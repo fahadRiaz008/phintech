@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:phintech/controllers/homework_controller/homework_controller.dart';
-import 'package:phintech/utils/AppColors/app_colors.dart';
-import 'package:phintech/views/Homework/add_homework.dart';
+import 'package:phintech/teachers_app/controllers/homework_controller/homework_controller.dart';
+import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
+import 'package:phintech/teachers_app/views/Homework/add_homework.dart';
 
 class HomeworkList extends StatelessWidget {
   final String className;

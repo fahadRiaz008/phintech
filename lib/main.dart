@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:phintech/views/TeacherDashboard/TeacherDashboard.dart';
+import 'package:phintech/teachers_app/views/TeacherDashboard/TeacherDashboard.dart';
 
 void main() {
   runApp(const MyApp());

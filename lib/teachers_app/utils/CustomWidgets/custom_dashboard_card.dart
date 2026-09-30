@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:phintech/utils/AppColors/app_colors.dart';
+import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
 
 class CustomDashboardCard extends StatelessWidget {
   final String title;

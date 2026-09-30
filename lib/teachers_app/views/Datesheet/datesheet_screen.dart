@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:phintech/controllers/datesheet_controller/datesheet_controller.dart';
-import 'package:phintech/utils/AppColors/app_colors.dart';
+import 'package:phintech/teachers_app/controllers/datesheet_controller/datesheet_controller.dart';
+import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
 
 class DateSheetScreen extends StatelessWidget {
   DateSheetScreen({super.key});

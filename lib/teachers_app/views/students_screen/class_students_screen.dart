@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
-import 'package:phintech/controllers/class_students_controller/class_students_controller.dart';
-import 'package:phintech/utils/AppColors/app_colors.dart';
+import 'package:phintech/teachers_app/controllers/class_students_controller/class_students_controller.dart';
+import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
 
 class ClassStudentsScreen extends StatelessWidget {
   final String className;

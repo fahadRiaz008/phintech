@@ -11,119 +11,139 @@ import 'package:phintech/teachers_app/views/Timetable/timetable_screen.dart';
 class TeacherDashboard extends StatelessWidget {
   const TeacherDashboard({super.key});
 
+  String _greeting() {
+    final hour = DateTime.now().hour;
+    if (hour < 12) return 'Good Morning 👋';
+    if (hour < 17) return 'Good Afternoon ☀️';
+    return 'Good Evening 🌙';
+  }
+
+  String _todayLabel() {
+    const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    const months = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
+    final now = DateTime.now();
+    return '${days[now.weekday - 1]}, ${now.day} ${months[now.month - 1]}';
+  }
+
   @override
   Widget build(BuildContext context) {
-    final screenHeight = MediaQuery.of(context).size.height;
+    final mq = MediaQuery.of(context);
 
-    final topPadding = MediaQuery.of(context).padding.top;
-    final bottomPadding = MediaQuery.of(context).padding.bottom;
+    final clampedScale = mq.textScaler.scale(1.0).clamp(0.9, 1.1);
 
-    final availableHeight = screenHeight - topPadding - bottomPadding;
+    final hPad = (mq.size.width * 0.05).clamp(16.0, 24.0);
+    final gap = (mq.size.height * 0.013).clamp(8.0, 14.0);
 
-    final welcomeHeight = availableHeight < 700 ? 120.0 : 135.0;
+    return MediaQuery(
+      data: mq.copyWith(textScaler: TextScaler.linear(clampedScale)),
+      child: Scaffold(
+        backgroundColor: AppColors.background,
+        body: SafeArea(
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(hPad, gap, hPad, gap),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildHeader(),
 
-    final cardHeight = availableHeight < 700 ? 82.0 : 92.0;
+                SizedBox(height: gap * 1.2),
 
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _buildHeader(),
+                Expanded(flex: 3, child: _buildWelcomeBanner()),
 
-              const SizedBox(height: 10),
+                SizedBox(height: gap * 1.2),
 
-              _buildWelcomeBanner(welcomeHeight),
+                _sectionLabel('Quick Access'),
 
-              const SizedBox(height: 10),
+                SizedBox(height: gap * 0.9),
 
-              _sectionLabel('Quick Access'),
+                Expanded(
+                  flex: 7,
+                  child: Column(
+                    children: [
+                      Expanded(
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: CustomDashboardCard(
+                                title: 'Classes',
+                                subtitle: 'Manage classes',
+                                icon: Icons.groups_rounded,
+                                color: AppColors.classes,
+                                onTap: () => Get.to(() => ClassesScreen()),
+                              ),
+                            ),
+                            SizedBox(width: gap),
+                            Expanded(
+                              child: CustomDashboardCard(
+                                title: 'Homework',
+                                subtitle: 'Assignments',
+                                icon: Icons.assignment_rounded,
+                                color: AppColors.homework,
+                                onTap: () => Get.to(() => HomeworkClasses()),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
 
-              const SizedBox(height: 8),
+                      SizedBox(height: gap),
 
-              Row(
-                children: [
-                  Expanded(
-                    child: CustomDashboardCard(
-                      title: 'Classes',
-                      subtitle: 'Manage classes',
-                      icon: Icons.groups_rounded,
-                      color: AppColors.classes,
-                      height: cardHeight,
-                      onTap: () {
-                        Get.to(() => ClassesScreen());
-                      },
-                    ),
+                      Expanded(
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: CustomDashboardCard(
+                                title: 'Calendar',
+                                subtitle: 'School events',
+                                icon: Icons.calendar_month_rounded,
+                                color: AppColors.calendar,
+                                onTap: () => Get.to(() => CalendarScreen()),
+                              ),
+                            ),
+                            SizedBox(width: gap),
+                            Expanded(
+                              child: CustomDashboardCard(
+                                title: 'Timetable',
+                                subtitle: 'Daily schedule',
+                                icon: Icons.schedule_rounded,
+                                color: AppColors.timetable,
+                                onTap: () => Get.to(() => TimetableScreen()),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      SizedBox(height: gap),
+
+                      Expanded(
+                        child: CustomDashboardCard(
+                          title: 'Date Sheet',
+                          subtitle: 'Examination schedule',
+                          icon: Icons.event_note_rounded,
+                          color: AppColors.datesheet,
+                          wide: true,
+                          onTap: () => Get.to(() => DateSheetScreen()),
+                        ),
+                      ),
+                    ],
                   ),
-
-                  const SizedBox(width: 10),
-
-                  Expanded(
-                    child: CustomDashboardCard(
-                      title: 'Homework',
-                      subtitle: 'Assignments',
-                      icon: Icons.assignment_rounded,
-                      color: AppColors.homework,
-                      height: cardHeight,
-                      onTap: () {
-                        Get.to(() => HomeworkClasses());
-                      },
-                    ),
-                  ),
-                ],
-              ),
-
-              const SizedBox(height: 8),
-
-              Row(
-                children: [
-                  Expanded(
-                    child: CustomDashboardCard(
-                      title: 'Calendar',
-                      subtitle: 'School events',
-                      icon: Icons.calendar_month_rounded,
-                      color: AppColors.calendar,
-                      height: cardHeight,
-                      onTap: () {
-                        Get.to(() => CalendarScreen());
-                      },
-                    ),
-                  ),
-
-                  const SizedBox(width: 10),
-
-                  Expanded(
-                    child: CustomDashboardCard(
-                      title: 'Timetable',
-                      subtitle: 'Daily schedule',
-                      icon: Icons.schedule_rounded,
-                      color: AppColors.timetable,
-                      height: cardHeight,
-                      onTap: () {
-                        Get.to(() => TimetableScreen());
-                      },
-                    ),
-                  ),
-                ],
-              ),
-
-              const SizedBox(height: 8),
-
-              CustomDashboardCard(
-                title: 'Date Sheet',
-                subtitle: 'Examination schedule',
-                icon: Icons.event_note_rounded,
-                color: AppColors.datesheet,
-                wide: true,
-                height: cardHeight,
-                onTap: () {
-                  Get.to(() => DateSheetScreen());
-                },
-              ),
-            ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -134,23 +154,36 @@ class TeacherDashboard extends StatelessWidget {
     return Row(
       children: [
         Container(
-          height: 16,
+          height: 18,
           width: 4,
           decoration: BoxDecoration(
-            color: AppColors.primary,
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [AppColors.primary, AppColors.primary.withOpacity(0.5)],
+            ),
             borderRadius: BorderRadius.circular(4),
           ),
         ),
-
-        const SizedBox(width: 8),
-
+        const SizedBox(width: 10),
         Text(
           text,
           style: const TextStyle(
             color: AppColors.textPrimary,
-            fontSize: 15,
+            fontSize: 16,
             fontWeight: FontWeight.w800,
-            letterSpacing: -0.2,
+            letterSpacing: -0.3,
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Container(
+            height: 1,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [AppColors.border, AppColors.border.withOpacity(0)],
+              ),
+            ),
           ),
         ),
       ],
@@ -159,107 +192,132 @@ class TeacherDashboard extends StatelessWidget {
 
   Widget _buildHeader() {
     return SizedBox(
-      height: 48,
+      height: 52,
       child: Row(
         children: [
+          // Avatar with ring
           Container(
-            height: 46,
-            width: 46,
+            height: 50,
+            width: 50,
+            padding: const EdgeInsets.all(2.5),
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: [
-                  AppColors.primary.withOpacity(0.85),
-                  Color.lerp(
-                    AppColors.primary,
-                    Colors.white,
-                    0.15,
-                  )!.withOpacity(0.85),
+                  AppColors.primary,
+                  AppColors.primary.withOpacity(0.35),
                 ],
               ),
               boxShadow: [
                 BoxShadow(
-                  color: AppColors.primary.withOpacity(0.30),
-                  blurRadius: 12,
-                  offset: const Offset(0, 5),
+                  color: AppColors.primary.withOpacity(0.28),
+                  blurRadius: 14,
+                  offset: const Offset(0, 6),
                 ),
               ],
             ),
-            child: const Icon(
-              Icons.person_rounded,
-              color: Colors.white,
-              size: 24,
+            child: Container(
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: AppColors.white,
+              ),
+              padding: const EdgeInsets.all(2),
+              child: Container(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      AppColors.primary,
+                      Color.lerp(AppColors.primary, Colors.black, 0.18)!,
+                    ],
+                  ),
+                ),
+                child: const Icon(
+                  Icons.person_rounded,
+                  color: Colors.white,
+                  size: 24,
+                ),
+              ),
             ),
           ),
 
           const SizedBox(width: 12),
 
-          const Expanded(
+          Expanded(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Good Morning 👋',
-                  style: TextStyle(
+                  _greeting(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
                     color: AppColors.textSecondary,
-                    fontSize: 11,
+                    fontSize: 12,
                     fontWeight: FontWeight.w500,
+                    letterSpacing: 0.1,
                   ),
                 ),
-
-                SizedBox(height: 2),
-
-                Text(
+                const SizedBox(height: 2),
+                const Text(
                   'Teacher',
                   style: TextStyle(
                     color: AppColors.textPrimary,
-                    fontSize: 18,
+                    fontSize: 20,
                     fontWeight: FontWeight.w800,
-                    letterSpacing: -0.3,
+                    letterSpacing: -0.4,
                   ),
                 ),
               ],
             ),
           ),
 
+          // Notification button
           Stack(
             clipBehavior: Clip.none,
             children: [
               Container(
-                height: 42,
-                width: 42,
+                height: 46,
+                width: 46,
                 decoration: BoxDecoration(
                   color: AppColors.white,
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(16),
                   border: Border.all(color: AppColors.border),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.04),
-                      blurRadius: 8,
-                      offset: const Offset(0, 3),
+                      color: Colors.black.withOpacity(0.05),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
                     ),
                   ],
                 ),
                 child: const Icon(
                   Icons.notifications_none_rounded,
                   color: AppColors.textPrimary,
-                  size: 22,
+                  size: 24,
                 ),
               ),
-
               Positioned(
-                top: 6,
-                right: 7,
+                top: 9,
+                right: 10,
                 child: Container(
-                  height: 8,
-                  width: 8,
+                  height: 10,
+                  width: 10,
                   decoration: BoxDecoration(
                     color: AppColors.notification,
                     shape: BoxShape.circle,
-                    border: Border.all(color: Colors.white, width: 1.5),
+                    border: Border.all(color: Colors.white, width: 1.8),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.notification.withOpacity(0.4),
+                        blurRadius: 6,
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -270,117 +328,215 @@ class TeacherDashboard extends StatelessWidget {
     );
   }
 
-  Widget _buildWelcomeBanner(double height) {
-    return Container(
-      height: height,
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-      decoration: BoxDecoration(
-        gradient: AppColors.welcomeGradient,
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.primary.withOpacity(0.25),
-            blurRadius: 20,
-            spreadRadius: -5,
-            offset: const Offset(0, 10),
-          ),
-        ],
-      ),
-      child: Stack(
-        clipBehavior: Clip.hardEdge,
-        children: [
-          Positioned(
-            bottom: -42,
-            left: -30,
-            child: Container(
-              height: 100,
-              width: 100,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Colors.white.withOpacity(0.07),
-              ),
-            ),
-          ),
+  Widget _buildWelcomeBanner() {
+    return LayoutBuilder(
+      builder: (context, c) {
+        final h = c.maxHeight;
+        final iconBox = (h * 0.42).clamp(48.0, 68.0);
+        final titleSize = (h * 0.17).clamp(19.0, 24.0);
+        final subSize = (h * 0.095).clamp(12.0, 14.0);
+        final showChip = h >= 120;
 
-          Positioned(
-            top: -42,
-            right: -30,
-            child: Container(
-              height: 90,
-              width: 90,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Colors.white.withOpacity(0.05),
+        return Container(
+          width: double.infinity,
+          decoration: BoxDecoration(
+            gradient: AppColors.welcomeGradient,
+            borderRadius: BorderRadius.circular(26),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.primary.withOpacity(0.32),
+                blurRadius: 24,
+                spreadRadius: -6,
+                offset: const Offset(0, 12),
               ),
-            ),
+            ],
           ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(26),
+            child: Stack(
+              clipBehavior: Clip.hardEdge,
+              children: [
+                // Soft sheen overlay
+                Positioned.fill(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          Colors.white.withOpacity(0.14),
+                          Colors.white.withOpacity(0.0),
+                        ],
+                        stops: const [0.0, 0.6],
+                      ),
+                    ),
+                  ),
+                ),
 
-          Row(
-            children: [
-              Expanded(
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                // Decorative glow
+                Positioned(
+                  bottom: -h * 0.45,
+                  left: -30,
+                  child: Container(
+                    height: 130,
+                    width: 130,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Colors.white.withOpacity(0.07),
+                    ),
+                  ),
+                ),
+
+                // Concentric rings behind icon
+                Positioned(
+                  right: -h * 0.28,
+                  top: -h * 0.22,
+                  child: Container(
+                    height: h * 1.25,
+                    width: h * 1.25,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: Colors.white.withOpacity(0.10),
+                        width: 1.2,
+                      ),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  right: -h * 0.10,
+                  top: -h * 0.05,
+                  child: Container(
+                    height: h * 0.9,
+                    width: h * 0.9,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: Colors.white.withOpacity(0.12),
+                        width: 1.2,
+                      ),
+                    ),
+                  ),
+                ),
+
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 12,
+                  ),
+                  child: Row(
                     children: [
-                      Text(
-                        'Welcome Back!',
-                        maxLines: 1,
-                        softWrap: false,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 20,
-                          height: 1.15,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -0.3,
+                      Expanded(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (showChip) ...[
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 4,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withOpacity(0.18),
+                                  borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(
+                                    color: Colors.white.withOpacity(0.25),
+                                  ),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Icon(
+                                      Icons.calendar_today_rounded,
+                                      color: Colors.white,
+                                      size: 11,
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      _todayLabel(),
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w600,
+                                        letterSpacing: 0.2,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                            ],
+                            Text(
+                              'Welcome Back!',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: titleSize,
+                                height: 1.15,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: -0.4,
+                              ),
+                            ),
+                            const SizedBox(height: 5),
+                            Text(
+                              'Ready for a productive day?',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: Colors.white.withOpacity(0.82),
+                                fontSize: subSize,
+                                height: 1.15,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
 
-                      const SizedBox(height: 5),
+                      const SizedBox(width: 10),
 
-                      Text(
-                        'Ready for a productive day?',
-                        maxLines: 1,
-                        softWrap: false,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Colors.white70,
-                          fontSize: 11,
-                          height: 1.15,
-                          fontWeight: FontWeight.w500,
+                      // Glass icon
+                      Container(
+                        height: iconBox,
+                        width: iconBox,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(20),
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [
+                              Colors.white.withOpacity(0.30),
+                              Colors.white.withOpacity(0.10),
+                            ],
+                          ),
+                          border: Border.all(
+                            color: Colors.white.withOpacity(0.35),
+                            width: 1,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.10),
+                              blurRadius: 14,
+                              offset: const Offset(0, 6),
+                            ),
+                          ],
+                        ),
+                        child: Icon(
+                          Icons.school_rounded,
+                          color: Colors.white,
+                          size: iconBox * 0.52,
                         ),
                       ),
                     ],
                   ),
                 ),
-              ),
-
-              const SizedBox(width: 10),
-
-              Container(
-                height: 54,
-                width: 54,
-                decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.15),
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(
-                    color: Colors.white.withOpacity(0.25),
-                    width: 1,
-                  ),
-                ),
-                child: const Icon(
-                  Icons.school_rounded,
-                  color: Colors.white,
-                  size: 29,
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 }

@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
 
-class CustomDashboardCard extends StatelessWidget {
+class CustomDashboardCard extends StatefulWidget {
   final String title;
   final String subtitle;
   final IconData icon;
   final Color color;
-  final double height;
   final bool wide;
   final VoidCallback onTap;
 
@@ -17,136 +17,229 @@ class CustomDashboardCard extends StatelessWidget {
     required this.icon,
     required this.color,
     required this.onTap,
-    this.height = 92,
     this.wide = false,
   });
 
   @override
+  State<CustomDashboardCard> createState() => _CustomDashboardCardState();
+}
+
+class _CustomDashboardCardState extends State<CustomDashboardCard> {
+  bool _pressed = false;
+
+  void _setPressed(bool value) {
+    if (_pressed != value) setState(() => _pressed = value);
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final color = widget.color;
+
     return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        height: height,
-        width: double.infinity,
-        decoration: BoxDecoration(
-          color: AppColors.white,
-          borderRadius: BorderRadius.circular(21),
-          border: Border.all(color: AppColors.border),
-          boxShadow: [
-            BoxShadow(
-              color: color.withOpacity(0.07),
-              blurRadius: 14,
-              offset: const Offset(0, 5),
+      behavior: HitTestBehavior.opaque,
+      onTapDown: (_) => _setPressed(true),
+      onTapCancel: () => _setPressed(false),
+      onTapUp: (_) => _setPressed(false),
+      onTap: () {
+        HapticFeedback.lightImpact();
+        widget.onTap();
+      },
+      child: AnimatedScale(
+        scale: _pressed ? 0.97 : 1.0,
+        duration: const Duration(milliseconds: 120),
+        curve: Curves.easeOut,
+        child: Container(
+          width: double.infinity,
+          height: double.infinity,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(24),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                AppColors.white,
+                Color.alphaBlend(color.withOpacity(0.07), AppColors.white),
+              ],
             ),
-          ],
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(21),
-          child: Stack(
-            clipBehavior: Clip.hardEdge,
-            children: [
-              Positioned(
-                left: 0,
-                top: 0,
-                bottom: 0,
-                child: Container(width: 4, color: color),
+            border: Border.all(color: color.withOpacity(0.14), width: 1),
+            boxShadow: [
+              BoxShadow(
+                color: color.withOpacity(0.14),
+                blurRadius: 22,
+                spreadRadius: -4,
+                offset: const Offset(0, 10),
               ),
-
-              Positioned(
-                top: -25,
-                right: -25,
-                child: Container(
-                  height: 70,
-                  width: 70,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: color.withOpacity(0.07),
-                  ),
-                ),
-              ),
-
-              Positioned(
-                top: -8,
-                right: -8,
-                child: Container(
-                  height: 35,
-                  width: 35,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: color.withOpacity(0.05),
-                  ),
-                ),
-              ),
-
-              Padding(
-                padding: const EdgeInsets.fromLTRB(14, 10, 12, 10),
-                child: Row(
-                  children: [
-                    Container(
-                      height: 46,
-                      width: 46,
-                      decoration: BoxDecoration(
-                        color: color.withOpacity(0.10),
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: Icon(icon, color: color, size: 24),
-                    ),
-
-                    const SizedBox(width: 10),
-
-                    Expanded(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: AppColors.textPrimary,
-                              fontSize: 14,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: -0.2,
-                            ),
-                          ),
-
-                          const SizedBox(height: 3),
-
-                          Text(
-                            subtitle,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: AppColors.textSecondary,
-                              fontSize: 10.5,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-
-                    const SizedBox(width: 6),
-
-                    Container(
-                      height: 28,
-                      width: 28,
-                      decoration: BoxDecoration(
-                        color: color.withOpacity(0.08),
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(
-                        Icons.arrow_forward_ios_rounded,
-                        color: color,
-                        size: 11,
-                      ),
-                    ),
-                  ],
-                ),
+              BoxShadow(
+                color: Colors.black.withOpacity(0.03),
+                blurRadius: 6,
+                offset: const Offset(0, 2),
               ),
             ],
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(24),
+            child: LayoutBuilder(
+              builder: (context, c) {
+                final h = c.maxHeight;
+
+                final iconBox = (h * (widget.wide ? 0.55 : 0.34)).clamp(
+                  40.0,
+                  58.0,
+                );
+                final titleSize = (h * 0.11).clamp(15.0, 18.0);
+                final subSize = (h * 0.078).clamp(11.5, 13.0);
+
+                // Gradient icon tile with glow
+                final iconWidget = Container(
+                  height: iconBox,
+                  width: iconBox,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(16),
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        Color.lerp(color, Colors.white, 0.12)!,
+                        Color.lerp(color, Colors.black, 0.15)!,
+                      ],
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: color.withOpacity(0.38),
+                        blurRadius: 14,
+                        offset: const Offset(0, 6),
+                      ),
+                    ],
+                  ),
+                  child: Icon(
+                    widget.icon,
+                    color: Colors.white,
+                    size: iconBox * 0.5,
+                  ),
+                );
+
+                // Outlined arrow pill
+                final arrowWidget = Container(
+                  height: 30,
+                  width: 30,
+                  decoration: BoxDecoration(
+                    color: AppColors.white.withOpacity(0.9),
+                    shape: BoxShape.circle,
+                    border: Border.all(color: color.withOpacity(0.22)),
+                  ),
+                  child: Icon(Icons.north_east_rounded, color: color, size: 15),
+                );
+
+                final titleWidget = Text(
+                  widget.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: titleSize,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.3,
+                  ),
+                );
+
+                final subtitleWidget = Text(
+                  widget.subtitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: subSize,
+                    fontWeight: FontWeight.w500,
+                  ),
+                );
+
+                return Stack(
+                  clipBehavior: Clip.hardEdge,
+                  children: [
+                    // Soft glow top-right
+                    Positioned(
+                      top: -h * 0.35,
+                      right: -h * 0.30,
+                      child: Container(
+                        height: h * 0.95,
+                        width: h * 0.95,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: RadialGradient(
+                            colors: [
+                              color.withOpacity(0.16),
+                              color.withOpacity(0.0),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+
+                    // Subtle ring
+                    Positioned(
+                      bottom: -h * 0.40,
+                      right: -h * 0.15,
+                      child: Container(
+                        height: h * 0.9,
+                        width: h * 0.9,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: color.withOpacity(0.06),
+                            width: 1.5,
+                          ),
+                        ),
+                      ),
+                    ),
+
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
+                      child: widget.wide
+                          ? Row(
+                              children: [
+                                iconWidget,
+                                const SizedBox(width: 14),
+                                Expanded(
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      titleWidget,
+                                      const SizedBox(height: 3),
+                                      subtitleWidget,
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(width: 6),
+                                arrowWidget,
+                              ],
+                            )
+                          : Column(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [iconWidget, arrowWidget],
+                                ),
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    titleWidget,
+                                    const SizedBox(height: 3),
+                                    subtitleWidget,
+                                  ],
+                                ),
+                              ],
+                            ),
+                    ),
+                  ],
+                );
+              },
+            ),
           ),
         ),
       ),

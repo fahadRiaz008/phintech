@@ -1,0 +1,889 @@
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:phintech/students_app/Controllers/std_dashboard_controller.dart.dart';
+
+class StdDashboardScreen extends StatelessWidget {
+  const StdDashboardScreen({Key? key}) : super(key: key);
+
+  // Ultra-Luxury Design Tokens
+  static const Color darkCanvas = Color(0xFF0F172A); // Slate 900
+  static const Color bgSurface = Color(0xFFF6F8FA);
+  static const Color cardColor = Colors.white;
+  static const Color primaryPurple = Color(0xFF6366F1);
+  static const Color accentCyan = Color(0xFF06B6D4);
+  static const Color textDark = Color(0xFF0F172A);
+  static const Color textSubtle = Color(0xFF64748B);
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = Get.put(StdDashboardController());
+
+    return Scaffold(
+      backgroundColor: bgSurface,
+      body: Stack(
+        children: [
+          // Ambient Radial Glow Background
+          Positioned(
+            top: -120,
+            left: -80,
+            child: Container(
+              width: 320,
+              height: 320,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(
+                  colors: [
+                    primaryPurple.withOpacity(0.22),
+                    Colors.transparent,
+                  ],
+                ),
+              ),
+            ),
+          ),
+          Positioned(
+            top: 40,
+            right: -100,
+            child: Container(
+              width: 280,
+              height: 280,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(
+                  colors: [
+                    accentCyan.withOpacity(0.18),
+                    Colors.transparent,
+                  ],
+                ),
+              ),
+            ),
+          ),
+
+          SafeArea(
+            child: CustomScrollView(
+              physics: const BouncingScrollPhysics(),
+              slivers: [
+                // Top Custom Header
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 12.0),
+                    child: _buildLuxuryHeader(controller),
+                  ),
+                ),
+
+                // Hero Identity Card
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                    child: _buildStudentHeroCard(controller),
+                  ),
+                ),
+
+                const SliverToBoxAdapter(child: SizedBox(height: 20)),
+
+                // Bento Matrix 2x2: Core Stats & Fee Snapshot
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                    child: _buildBentoStatsGrid(controller),
+                  ),
+                ),
+
+                const SliverToBoxAdapter(child: SizedBox(height: 22)),
+
+                // Live Schedule Header & Carousel
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                    child: _buildSectionBar(
+                      title: "Today's Schedule",
+                      actionLabel: "Full Week",
+                      onTap: controller.openTimetable,
+                    ),
+                  ),
+                ),
+                const SliverToBoxAdapter(child: SizedBox(height: 12)),
+                SliverToBoxAdapter(
+                  child: _buildScheduleSlider(controller),
+                ),
+
+                const SliverToBoxAdapter(child: SizedBox(height: 24)),
+
+                // Pending Deliverables & Tasks
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                    child: _buildSectionBar(
+                      title: "Tasks & Homework",
+                      actionLabel: "View All",
+                      onTap: controller.openHomework,
+                    ),
+                  ),
+                ),
+                const SliverToBoxAdapter(child: SizedBox(height: 12)),
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                    child: _buildTaskDeliverablesList(controller),
+                  ),
+                ),
+
+                const SliverToBoxAdapter(child: SizedBox(height: 20)),
+
+                // Upcoming Exam Highlight Card
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                    child: _buildExamNoticeCard(controller),
+                  ),
+                ),
+
+                const SliverToBoxAdapter(child: SizedBox(height: 35)),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // Top Minimal Navigation Bar
+  Widget _buildLuxuryHeader(StdDashboardController controller) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(3),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: primaryPurple.withOpacity(0.4), width: 1.5),
+              ),
+              child: const CircleAvatar(
+                radius: 20,
+                backgroundColor: darkCanvas,
+                child: Icon(Icons.school_rounded, color: Colors.white, size: 20),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Text(
+                      'PORTAL 2.0',
+                      style: TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w800,
+                        color: primaryPurple.withOpacity(0.9),
+                        letterSpacing: 1.2,
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    Container(
+                      width: 5,
+                      height: 5,
+                      decoration: const BoxDecoration(
+                        color: Color(0xFF10B981),
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                  ],
+                ),
+                Obx(() => Text(
+                  'Hey, ${controller.studentName.value.split(" ").first}',
+                  style: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w900,
+                    color: textDark,
+                    letterSpacing: -0.4,
+                  ),
+                )),
+              ],
+            ),
+          ],
+        ),
+
+        // Action Buttons: Fee & Notification Pill
+        Row(
+          children: [
+            InkWell(
+              onTap: controller.openFeeScreen,
+              borderRadius: BorderRadius.circular(14),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                decoration: BoxDecoration(
+                  color: cardColor,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: Colors.grey.shade200),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.03),
+                      blurRadius: 10,
+                      offset: const Offset(0, 3),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  children: const [
+                    Icon(Icons.account_balance_wallet_outlined, size: 16, color: primaryPurple),
+                    SizedBox(width: 6),
+                    Text(
+                      'Fee',
+                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: textDark),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  // Hero Card: Dark Obsidian Velvet Card with Gold accents
+  Widget _buildStudentHeroCard(StdDashboardController controller) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(22),
+      decoration: BoxDecoration(
+        color: darkCanvas,
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(
+            color: darkCanvas.withOpacity(0.35),
+            blurRadius: 25,
+            offset: const Offset(0, 12),
+          ),
+        ],
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Color(0xFF0F172A),
+            Color(0xFF1E1B4B),
+            Color(0xFF2E1065),
+          ],
+        ),
+      ),
+      child: Column(
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: Colors.white.withOpacity(0.15)),
+                    ),
+                    child: Obx(() => Text(
+                      '${controller.studentClass.value} • Section A',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: 0.3,
+                      ),
+                    )),
+                  ),
+                  const SizedBox(height: 12),
+                  Obx(() => Text(
+                    controller.studentName.value,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 21,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: -0.3,
+                    ),
+                  )),
+                  const SizedBox(height: 3),
+                  Obx(() => Text(
+                    'Campus Roll: 0${controller.rollNumber.value}',
+                    style: TextStyle(color: Colors.grey.shade400, fontSize: 13),
+                  )),
+                ],
+              ),
+
+              // Attendance Ring Meter
+              Column(
+                children: [
+                  Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      SizedBox(
+                        width: 52,
+                        height: 52,
+                        child: Obx(() => CircularProgressIndicator(
+                          value: controller.attendancePercentage.value / 100,
+                          backgroundColor: Colors.white.withOpacity(0.08),
+                          color: const Color(0xFF10B981),
+                          strokeWidth: 5,
+                        )),
+                      ),
+                      Obx(() => Text(
+                        '${controller.attendancePercentage.value.toInt()}%',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w900,
+                          fontSize: 13,
+                        ),
+                      )),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    'Presence',
+                    style: TextStyle(color: Colors.grey.shade400, fontSize: 10, fontWeight: FontWeight.w600),
+                  ),
+                ],
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 20),
+          Container(
+            height: 1,
+            color: Colors.white.withOpacity(0.08),
+          ),
+          const SizedBox(height: 14),
+
+          // Card Footer Quick Actions
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                children: const [
+                  Icon(Icons.verified_rounded, color: Color(0xFF38BDF8), size: 16),
+                  SizedBox(width: 6),
+                  Text(
+                    'Academic Term 2026-27',
+                    style: TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w500),
+                  ),
+                ],
+              ),
+              InkWell(
+                onTap: controller.openDateSheet,
+                child: Row(
+                  children: const [
+                    Text(
+                      'Exam Card',
+                      style: TextStyle(color: Color(0xFFFBBF24), fontSize: 12, fontWeight: FontWeight.w700),
+                    ),
+                    SizedBox(width: 2),
+                    Icon(Icons.arrow_right_alt_rounded, color: Color(0xFFFBBF24), size: 18),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  // Bento Box Matrix (Fee status banner & Metrics in modern asymmetric layout)
+  Widget _buildBentoStatsGrid(StdDashboardController controller) {
+    return Column(
+      children: [
+        // 1. Fee Dynamic FinTech Bar
+        Obx(() {
+          final isPending = controller.feeController.hasPendingDues;
+          return InkWell(
+            onTap: controller.openFeeScreen,
+            borderRadius: BorderRadius.circular(18),
+            child: Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: cardColor,
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(
+                  color: isPending ? const Color(0xFFFECACA) : const Color(0xFFA7F3D0),
+                  width: 1.2,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: (isPending ? Colors.red : Colors.green).withOpacity(0.04),
+                    blurRadius: 16,
+                    offset: const Offset(0, 6),
+                  ),
+                ],
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    height: 44,
+                    width: 44,
+                    decoration: BoxDecoration(
+                      color: isPending ? const Color(0xFFFEF2F2) : const Color(0xFFECFDF5),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(
+                      isPending ? Icons.account_balance_rounded : Icons.check_circle_rounded,
+                      color: isPending ? const Color(0xFFDC2626) : const Color(0xFF059669),
+                      size: 22,
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          isPending ? 'October Voucher Unpaid' : 'Tuition Dues Cleared',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w800,
+                            color: isPending ? const Color(0xFF991B1B) : const Color(0xFF065F46),
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          isPending
+                              ? 'Pay Rs. ${controller.feeController.totalPayable} before ${controller.feeController.currentVoucher['dueDate']}'
+                              : 'All accounts up-to-date',
+                          style: TextStyle(fontSize: 11, color: textSubtle),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: isPending ? const Color(0xFFEF4444) : const Color(0xFF10B981),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Text(
+                      isPending ? 'Pay Now' : 'Receipt',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        }),
+
+        const SizedBox(height: 12),
+
+        // 2. Metrics Dual Bento Row
+        Row(
+          children: [
+            Expanded(
+              child: _bentoTile(
+                title: "Today's Lectures",
+                count: "${controller.todayPeriodsCount}",
+                caption: "Periods on roster",
+                icon: Icons.access_time_filled_rounded,
+                accentColor: const Color(0xFF6366F1),
+                softColor: const Color(0xFFEEF2FF),
+                onTap: controller.openTimetable,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: _bentoTile(
+                title: "Homework Due",
+                count: "${controller.pendingHomeworkCount}",
+                caption: "Tasks pending",
+                icon: Icons.drive_file_rename_outline_rounded,
+                accentColor: const Color(0xFFF97316),
+                softColor: const Color(0xFFFFF7ED),
+                onTap: controller.openHomework,
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _bentoTile({
+    required String title,
+    required String count,
+    required String caption,
+    required IconData icon,
+    required Color accentColor,
+    required Color softColor,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(18),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: cardColor,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: Colors.grey.shade100),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.02),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: softColor,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Icon(icon, color: accentColor, size: 20),
+                ),
+                Text(
+                  count,
+                  style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w900,
+                    color: textDark,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            Text(
+              title,
+              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: textDark),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              caption,
+              style: const TextStyle(fontSize: 11, color: textSubtle),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // Section Bar with Pill Trigger
+  Widget _buildSectionBar({
+    required String title,
+    required String actionLabel,
+    required VoidCallback onTap,
+  }) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(
+          title,
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: textDark),
+        ),
+        InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(8),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+            child: Row(
+              children: [
+                Text(
+                  actionLabel,
+                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: primaryPurple),
+                ),
+                const SizedBox(width: 2),
+                const Icon(Icons.arrow_forward_ios_rounded, size: 10, color: primaryPurple),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  // Class Schedule Horizon Slider
+  Widget _buildScheduleSlider(StdDashboardController controller) {
+    final classes = controller.todayClasses;
+
+    if (classes.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20.0),
+        child: _emptyContainer("No lectures lined up for today"),
+      );
+    }
+
+    return SizedBox(
+      height: 132,
+      child: ListView.separated(
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        scrollDirection: Axis.horizontal,
+        physics: const BouncingScrollPhysics(),
+        itemCount: classes.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 12),
+        itemBuilder: (context, index) {
+          final item = classes[index];
+          final bool isFirst = index == 0;
+
+          return Container(
+            width: 205,
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: isFirst ? const Color(0xFF1E1B4B) : cardColor,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                color: isFirst ? Colors.transparent : Colors.grey.shade100,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: isFirst
+                      ? const Color(0xFF1E1B4B).withOpacity(0.2)
+                      : Colors.black.withOpacity(0.02),
+                  blurRadius: 12,
+                  offset: const Offset(0, 5),
+                ),
+              ],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: isFirst
+                            ? Colors.white.withOpacity(0.15)
+                            : const Color(0xFFEEF2FF),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Text(
+                        'Slot ${item['period']}',
+                        style: TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w800,
+                          color: isFirst ? Colors.white : primaryPurple,
+                        ),
+                      ),
+                    ),
+                    Text(
+                      item['room'] ?? '',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: isFirst ? Colors.white60 : textSubtle,
+                      ),
+                    ),
+                  ],
+                ),
+                Text(
+                  item['subject'] ?? '',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w900,
+                    color: isFirst ? Colors.white : textDark,
+                  ),
+                ),
+                Row(
+                  children: [
+                    Icon(
+                      Icons.schedule_rounded,
+                      size: 13,
+                      color: isFirst ? Colors.white60 : textSubtle,
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      item['time'] ?? '',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: isFirst ? Colors.white70 : textSubtle,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  // Homework Task Stack
+  Widget _buildTaskDeliverablesList(StdDashboardController controller) {
+    final hw = controller.myHomework;
+
+    if (hw.isEmpty) {
+      return _emptyContainer("All clear! No pending deliverables.");
+    }
+
+    return Column(
+      children: hw.take(2).map((item) {
+        return Container(
+          margin: const EdgeInsets.only(bottom: 10),
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: cardColor,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: Colors.grey.shade100),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.015),
+                blurRadius: 12,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Row(
+            children: [
+              Container(
+                height: 42,
+                width: 42,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF1F5F9),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(Icons.description_outlined, color: primaryPurple, size: 20),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          item['subject'] ?? '',
+                          style: const TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w800,
+                            color: primaryPurple,
+                          ),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFFEF2F2),
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                          child: Text(
+                            'Due ${item['dueDate']}',
+                            style: const TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w800,
+                              color: Color(0xFFDC2626),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      item['title'] ?? '',
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w800,
+                        color: textDark,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      item['description'] ?? '',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 12, color: textSubtle),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+      }).toList(),
+    );
+  }
+
+  // Exam Highlight Alert
+  Widget _buildExamNoticeCard(StdDashboardController controller) {
+    final exam = controller.nextExam;
+    if (exam == null) return const SizedBox.shrink();
+
+    return InkWell(
+      onTap: controller.openDateSheet,
+      borderRadius: BorderRadius.circular(18),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: const Color(0xFFFFFBEB),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: const Color(0xFFFDE68A)),
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: const BoxDecoration(
+                color: Color(0xFFFEF3C7),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(Icons.military_tech_rounded, color: Color(0xFFD97706), size: 22),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '${exam['subject']} Examination',
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w900,
+                      color: Color(0xFF92400E),
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    'Scheduled on ${exam['date']} (${exam['time']})',
+                    style: const TextStyle(fontSize: 12, color: Color(0xFFB45309)),
+                  ),
+                ],
+              ),
+            ),
+            const Icon(Icons.arrow_forward_ios_rounded, size: 12, color: Color(0xFFB45309)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _emptyContainer(String message) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: cardColor,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: Colors.grey.shade100),
+      ),
+      child: Center(
+        child: Text(
+          message,
+          style: const TextStyle(color: textSubtle, fontSize: 13, fontWeight: FontWeight.w600),
+        ),
+      ),
+    );
+  }
+}

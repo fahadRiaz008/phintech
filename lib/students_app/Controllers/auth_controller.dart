@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:phintech/login/home_view.dart';
 import 'package:phintech/login/login_view.dart';
+import 'package:phintech/students_app/views/student_dashboard/std_dashboard_screen.dart';
 import 'package:phintech/teachers_app/views/TeacherDashboard/TeacherDashboard.dart';
  
 
@@ -36,7 +36,7 @@ class AuthController extends GetxController {
   // Navigates to the correct dashboard based on the selected role.
   void _goToDashboard() {
     if (isStudent.value) {
-      Get.offAll(() => HomeView(role: 'Student'));
+      Get.offAll(() => StdDashboardScreen());
     } else {
       Get.offAll(() => const TeacherDashboard());
     }

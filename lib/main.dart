@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:phintech/teachers_app/views/TeacherDashboard/TeacherDashboard.dart';
+import 'package:phintech/login/splash_view.dart';
+import 'package:phintech/students_app/Controllers/auth_controller.dart';
 
 void main() {
+   Get.put(AuthController());
   runApp(const MyApp());
 }
 
@@ -21,7 +23,7 @@ class MyApp extends StatelessWidget {
         scaffoldBackgroundColor: const Color(0xFFF6F7FB),
         colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF4F46E5)),
       ),
-      home: TeacherDashboard(),
+      home: SplashView(),
     );
   }
 }

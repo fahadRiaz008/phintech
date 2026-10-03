@@ -1,0 +1,423 @@
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:phintech/students_app/Controllers/auth_controller.dart';
+import 'package:phintech/students_app/widgets/custom_button.dart';
+import 'package:phintech/students_app/widgets/custom_input_field.dart';
+import 'signup_view.dart';
+
+class LoginView extends StatelessWidget {
+  const LoginView({super.key});
+
+  static const purple = Color(0xFF4B20A8);
+  static const violet = Color(0xFF7040E8);
+  static const dark = Color(0xFF171329);
+  static const muted = Color(0xFF817B91);
+  static const bg = Color(0xFFF7F5FF);
+
+  @override
+  Widget build(BuildContext context) {
+    final auth = Get.find<AuthController>();
+
+    return Scaffold(
+      backgroundColor: bg,
+      body: Stack(
+        children: [
+          // Premium decorative background
+          Positioned(
+            top: -100,
+            right: -90,
+            child: _bubble(280, const Color(0xFFDCD0FF)),
+          ),
+          Positioned(
+            top: 250,
+            left: -100,
+            child: _bubble(190, const Color(0xFFE9E1FF)),
+          ),
+          Positioned(
+            bottom: -100,
+            right: -70,
+            child: _bubble(240, const Color(0xFFD8CCFF)),
+          ),
+
+          SafeArea(
+            child: SingleChildScrollView(
+              physics: const BouncingScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(22, 22, 22, 28),
+              child: Column(
+                children: [
+                  // School branding
+                  Row(
+                    children: [
+                      Container(
+                        height: 48,
+                        width: 48,
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(
+                            colors: [purple, violet],
+                          ),
+                          borderRadius: BorderRadius.circular(15),
+                          boxShadow: [
+                            BoxShadow(
+                              color: violet.withAlpha(55),
+                              blurRadius: 15,
+                              offset: const Offset(0, 6),
+                            ),
+                          ],
+                        ),
+                        child: const Icon(
+                          Icons.school_rounded,
+                          color: Colors.white,
+                          size: 29,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      const Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'PHINTECH',
+                            style: TextStyle(
+                              fontSize: 19,
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: 1.1,
+                              color: dark,
+                            ),
+                          ),
+                          Text(
+                            'S C H O O L',
+                            style: TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 2.4,
+                              color: purple,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+
+                  const SizedBox(height: 34),
+
+                  // Welcome section
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(23),
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        colors: [Color(0xFF321078), Color(0xFF7040E8)],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
+                      borderRadius: BorderRadius.circular(28),
+                      boxShadow: [
+                        BoxShadow(
+                          color: purple.withAlpha(45),
+                          blurRadius: 25,
+                          offset: const Offset(0, 12),
+                        ),
+                      ],
+                    ),
+                    child: Stack(
+                      children: [
+                        Positioned(
+                          right: -12,
+                          top: -15,
+                          child: Icon(
+                            Icons.auto_awesome_rounded,
+                            size: 100,
+                            color: Colors.white.withAlpha(20),
+                          ),
+                        ),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 7,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withAlpha(25),
+                                borderRadius: BorderRadius.circular(30),
+                                border: Border.all(
+                                  color: Colors.white.withAlpha(35),
+                                ),
+                              ),
+                              child: const Text(
+                                '✦  YOUR FUTURE STARTS HERE',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: .7,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 20),
+                            const Text(
+                              'Welcome\nBack!',
+                              style: TextStyle(
+                                fontSize: 35,
+                                height: 1.12,
+                                fontWeight: FontWeight.w900,
+                                color: Colors.white,
+                                letterSpacing: -.7,
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            Text(
+                              'Learn with confidence. Grow with purpose.',
+                              style: TextStyle(
+                                color: Colors.white.withAlpha(220),
+                                fontSize: 13,
+                                height: 1.5,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 25),
+
+                  // Login form card
+                  Container(
+                    padding: const EdgeInsets.all(21),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(26),
+                      border: Border.all(
+                        color: const Color(0xFFEAE4FA),
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0xFF362064).withAlpha(15),
+                          blurRadius: 30,
+                          offset: const Offset(0, 10),
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Sign in to your account',
+                          style: TextStyle(
+                            color: dark,
+                            fontSize: 21,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        const SizedBox(height: 7),
+                        const Text(
+                          'Choose your role to continue.',
+                          style: TextStyle(
+                            color: muted,
+                            fontSize: 13,
+                          ),
+                        ),
+
+                        const SizedBox(height: 22),
+
+                        // Student / Teacher selector
+                        Obx(
+                          () => Container(
+                            padding: const EdgeInsets.all(5),
+                            decoration: BoxDecoration(
+                              color: bg,
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                            child: Row(
+                              children: [
+                                _role(
+                                  'Student',
+                                  Icons.school_rounded,
+                                  auth.isStudent.value,
+                                  () => auth.changeRole(true),
+                                ),
+                                _role(
+                                  'Teacher',
+                                  Icons.cast_for_education_rounded,
+                                  !auth.isStudent.value,
+                                  () => auth.changeRole(false),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+
+                        const SizedBox(height: 23),
+
+                        CustomInputField(
+                          label: 'Email Address',
+                          hint: 'Enter your email',
+                          controller: auth.emailController,
+                          icon: Icons.alternate_email_rounded,
+                          keyboardType: TextInputType.emailAddress,
+                        ),
+
+                        const SizedBox(height: 18),
+
+                        CustomInputField(
+                          label: 'Password',
+                          hint: 'Enter your password',
+                          controller: auth.passwordController,
+                          icon: Icons.lock_outline_rounded,
+                          isPassword: true,
+                        ),
+
+                        const SizedBox(height: 4),
+
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: TextButton(
+                            onPressed: () {},
+                            child: const Text(
+                              'Forgot Password?',
+                              style: TextStyle(
+                                color: violet,
+                                fontWeight: FontWeight.w700,
+                                fontSize: 12,
+                              ),
+                            ),
+                          ),
+                        ),
+
+                        const SizedBox(height: 9),
+
+                        SizedBox(
+                          width: double.infinity,
+                          child: Obx(
+                            () => CustomButton(
+                              text: auth.isStudent.value
+                                  ? 'Student Login'
+                                  : 'Teacher Login',
+                              icon: Icons.arrow_forward_rounded,
+                              isLoading: auth.isLoading.value,
+                              onPressed: auth.login,
+                            ),
+                          ),
+                        ),
+
+                        const SizedBox(height: 22),
+
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Flexible(
+                              child: Text(
+                                "Don't have an account? ",
+                                style: TextStyle(
+                                  color: muted,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ),
+                            GestureDetector(
+                              onTap: () {
+                                Get.to(() => const SignupView());
+                              },
+                              child: const Text(
+                                'Sign Up',
+                                style: TextStyle(
+                                  color: purple,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 22),
+
+                  const Text(
+                    'PHINTECH SCHOOL  •  LEARN. GROW. SUCCEED.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: muted,
+                      fontSize: 9,
+                      letterSpacing: 1,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  static Widget _bubble(double size, Color color) {
+    return Container(
+      height: size,
+      width: size,
+      decoration: BoxDecoration(
+        color: color.withAlpha(100),
+        shape: BoxShape.circle,
+      ),
+    );
+  }
+
+  static Widget _role(
+    String title,
+    IconData icon,
+    bool selected,
+    VoidCallback onTap,
+  ) {
+    return Expanded(
+      child: GestureDetector(
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 220),
+          padding: const EdgeInsets.symmetric(vertical: 13),
+          decoration: BoxDecoration(
+            gradient: selected
+                ? const LinearGradient(
+                    colors: [purple, violet],
+                  )
+                : null,
+            borderRadius: BorderRadius.circular(12),
+            boxShadow: selected
+                ? [
+                    BoxShadow(
+                      color: violet.withAlpha(40),
+                      blurRadius: 10,
+                      offset: const Offset(0, 4),
+                    ),
+                  ]
+                : null,
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                icon,
+                size: 18,
+                color: selected ? Colors.white : muted,
+              ),
+              const SizedBox(width: 7),
+              Flexible(
+                child: Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: selected ? Colors.white : muted,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

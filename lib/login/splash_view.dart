@@ -35,11 +35,7 @@ class _SplashViewState extends State<SplashView> {
       body: Container(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
-            colors: [
-              Color(0xFF321078),
-              purple,
-              violet,
-            ],
+            colors: [Color(0xFF321078), purple, violet],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
@@ -50,18 +46,12 @@ class _SplashViewState extends State<SplashView> {
             Positioned(
               top: -100,
               right: -80,
-              child: _circle(
-                260,
-                Colors.white.withAlpha(18),
-              ),
+              child: _circle(260, Colors.white.withAlpha(18)),
             ),
             Positioned(
               bottom: -100,
               left: -80,
-              child: _circle(
-                240,
-                Colors.white.withAlpha(15),
-              ),
+              child: _circle(240, Colors.white.withAlpha(15)),
             ),
 
             Center(
@@ -87,8 +77,7 @@ class _SplashViewState extends State<SplashView> {
                     child: Image.asset(
                       'assets/images/phintech_logo.jpeg',
                       fit: BoxFit.contain,
-                      errorBuilder: (context, error, stackTrace) =>
-                          const Icon(
+                      errorBuilder: (context, error, stackTrace) => const Icon(
                         Icons.school_rounded,
                         size: 60,
                         color: purple,
@@ -173,10 +162,7 @@ class _SplashViewState extends State<SplashView> {
     return Container(
       height: size,
       width: size,
-      decoration: BoxDecoration(
-        color: color,
-        shape: BoxShape.circle,
-      ),
+      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
     );
   }
 }

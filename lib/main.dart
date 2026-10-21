@@ -2,16 +2,24 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:phintech/login/splash_view.dart';
 import 'package:phintech/students_app/Controllers/auth_controller.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
-void main() {
-   Get.put(AuthController());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  await Supabase.initialize(
+    url: 'https://omxpwvtmyklvowgvimbz.supabase.co',
+    publishableKey: 'sb_publishable_CG8IbGzNa8BSbKiYPy16lQ_gCW79k5Q',
+  );
+
+  Get.put(AuthController());
+
   runApp(const MyApp());
 }
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
-  // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
     return GetMaterialApp(
@@ -21,7 +29,9 @@ class MyApp extends StatelessWidget {
         useMaterial3: true,
         fontFamily: 'Poppins',
         scaffoldBackgroundColor: const Color(0xFFF6F7FB),
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color.fromARGB(255, 180, 177, 237)),
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: const Color.fromARGB(255, 180, 177, 237),
+        ),
       ),
       home: SplashView(),
     );

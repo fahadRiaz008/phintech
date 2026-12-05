@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:intl/intl.dart';
 import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
 
 import '../../controllers/admin_controller.dart';
@@ -34,26 +35,66 @@ class SchoolOverviewScreen extends StatelessWidget {
         () => ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
-            _sectionLabel('Upcoming Events'),
+            Row(
+              children: [
+                Expanded(child: _sectionLabel('Upcoming Events')),
+                _addButton(
+                  'Add Event',
+                  Icons.event_rounded,
+                  AppColors.calendar,
+                  () => _showEventForm(context, controller),
+                ),
+              ],
+            ),
             const SizedBox(height: 10),
             if (controller.events.isEmpty)
               const Text(
                 'No events scheduled',
                 style: TextStyle(color: AppColors.textSecondary),
               ),
-            ...controller.events.map((event) => _eventCard(event)),
+            ...controller.events
+                .map((event) => _eventCard(context, controller, event)),
             const SizedBox(height: 20),
-            _sectionLabel('Exams / Date Sheet'),
+            Row(
+              children: [
+                Expanded(child: _sectionLabel('Exams / Date Sheet')),
+                _addButton(
+                  'Add Exam',
+                  Icons.description_rounded,
+                  AppColors.datesheet,
+                  () => _showExamForm(context, controller),
+                ),
+              ],
+            ),
             const SizedBox(height: 10),
             if (controller.exams.isEmpty)
               const Text(
                 'No exams scheduled',
                 style: TextStyle(color: AppColors.textSecondary),
               ),
-            ...controller.exams.map((exam) => _examCard(exam)),
+            ...controller.exams
+                .map((exam) => _examCard(context, controller, exam)),
           ],
         ),
       ),
+    );
+  }
+
+  Widget _addButton(
+    String label,
+    IconData icon,
+    Color color,
+    VoidCallback onTap,
+  ) {
+    return ElevatedButton.icon(
+      style: ElevatedButton.styleFrom(
+        backgroundColor: color,
+        foregroundColor: AppColors.white,
+        visualDensity: VisualDensity.compact,
+      ),
+      onPressed: onTap,
+      icon: Icon(icon, size: 16),
+      label: Text(label, style: const TextStyle(fontSize: 12)),
     );
   }
 
@@ -81,7 +122,12 @@ class SchoolOverviewScreen extends StatelessWidget {
     );
   }
 
-  Widget _eventCard(Map<String, String> event) {
+  Widget _eventCard(
+    BuildContext context,
+    AdminController controller,
+    Map<String, String> event,
+  ) {
+    final className = event['className'] ?? '';
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
@@ -120,7 +166,7 @@ class SchoolOverviewScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  event['time'] ?? '',
+                  '${event['date'] ?? ''}  •  ${event['time'] ?? ''}',
                   style: const TextStyle(
                     color: AppColors.textSecondary,
                     fontSize: 13,
@@ -131,6 +177,13 @@ class SchoolOverviewScreen extends StatelessWidget {
                   style: const TextStyle(
                     color: AppColors.textSecondary,
                     fontSize: 13,
+                  ),
+                ),
+                Text(
+                  className.isEmpty ? 'Whole School' : className,
+                  style: const TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 12,
                   ),
                 ),
               ],
@@ -145,12 +198,33 @@ class SchoolOverviewScreen extends StatelessWidget {
             side: BorderSide.none,
             visualDensity: VisualDensity.compact,
           ),
+          IconButton(
+            icon: const Icon(Icons.edit_rounded,
+                color: AppColors.primary, size: 20),
+            visualDensity: VisualDensity.compact,
+            onPressed: () =>
+                _showEventForm(context, controller, existing: event),
+          ),
+          IconButton(
+            icon: const Icon(Icons.delete_rounded,
+                color: AppColors.notification, size: 20),
+            visualDensity: VisualDensity.compact,
+            onPressed: () => _confirmDelete(
+              'Delete Event',
+              event['title'] ?? '',
+              () => controller.deleteEvent(event),
+            ),
+          ),
         ],
       ),
     );
   }
 
-  Widget _examCard(Map<String, String> exam) {
+  Widget _examCard(
+    BuildContext context,
+    AdminController controller,
+    Map<String, String> exam,
+  ) {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
@@ -213,6 +287,381 @@ class SchoolOverviewScreen extends StatelessWidget {
             backgroundColor: AppColors.datesheet.withOpacity(0.08),
             side: BorderSide.none,
             visualDensity: VisualDensity.compact,
+          ),
+          IconButton(
+            icon: const Icon(Icons.edit_rounded,
+                color: AppColors.primary, size: 20),
+            visualDensity: VisualDensity.compact,
+            onPressed: () =>
+                _showExamForm(context, controller, existing: exam),
+          ),
+          IconButton(
+            icon: const Icon(Icons.delete_rounded,
+                color: AppColors.notification, size: 20),
+            visualDensity: VisualDensity.compact,
+            onPressed: () => _confirmDelete(
+              'Delete Exam',
+              exam['subject'] ?? '',
+              () => controller.deleteExam(exam),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _confirmDelete(String title, String name, VoidCallback onDelete) {
+    Get.defaultDialog(
+      title: title,
+      middleText: 'Are you sure you want to delete $name?',
+      textCancel: 'Cancel',
+      textConfirm: 'Delete',
+      confirmTextColor: AppColors.white,
+      buttonColor: AppColors.notification,
+      onConfirm: () {
+        onDelete();
+        Get.back();
+      },
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // Forms
+  // ---------------------------------------------------------------------------
+  static String _fmtDate(String raw) {
+    final d = DateTime.tryParse(raw);
+    return d == null ? raw : DateFormat('dd MMM yyyy').format(d);
+  }
+
+  static String _fmtTime(String raw) {
+    final parts = raw.split(':');
+    if (parts.length < 2) return raw;
+    final dt = DateTime(2000, 1, 1, int.tryParse(parts[0]) ?? 0,
+        int.tryParse(parts[1]) ?? 0);
+    return DateFormat('hh:mm a').format(dt);
+  }
+
+  static String _timeRaw(TimeOfDay t) =>
+      '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}:00';
+
+  Widget _dateField(
+    BuildContext context,
+    String label,
+    String raw,
+    void Function(String) onPicked,
+    StateSetter setDialogState,
+  ) {
+    return TextField(
+      readOnly: true,
+      controller: TextEditingController(text: raw.isEmpty ? '' : _fmtDate(raw)),
+      decoration: InputDecoration(
+        labelText: label,
+        suffixIcon: const Icon(Icons.calendar_month_rounded),
+      ),
+      onTap: () async {
+        final picked = await showDatePicker(
+          context: context,
+          initialDate: DateTime.tryParse(raw) ?? DateTime.now(),
+          firstDate: DateTime(2020),
+          lastDate: DateTime(2100),
+        );
+        if (picked != null) {
+          setDialogState(
+              () => onPicked(DateFormat('yyyy-MM-dd').format(picked)));
+        }
+      },
+    );
+  }
+
+  Widget _timeField(
+    BuildContext context,
+    String label,
+    String raw,
+    void Function(String) onPicked,
+    StateSetter setDialogState,
+  ) {
+    return TextField(
+      readOnly: true,
+      controller: TextEditingController(text: raw.isEmpty ? '' : _fmtTime(raw)),
+      decoration: InputDecoration(
+        labelText: label,
+        suffixIcon: const Icon(Icons.access_time_rounded),
+      ),
+      onTap: () async {
+        final parts = raw.split(':');
+        final initial = parts.length >= 2
+            ? TimeOfDay(
+                hour: int.tryParse(parts[0]) ?? 9,
+                minute: int.tryParse(parts[1]) ?? 0,
+              )
+            : const TimeOfDay(hour: 9, minute: 0);
+        final picked =
+            await showTimePicker(context: context, initialTime: initial);
+        if (picked != null) {
+          setDialogState(() => onPicked(_timeRaw(picked)));
+        }
+      },
+    );
+  }
+
+  void _showEventForm(
+    BuildContext context,
+    AdminController controller, {
+    Map<String, String>? existing,
+  }) {
+    final titleCtrl =
+        TextEditingController(text: existing?['title'] ?? '');
+    final locationCtrl =
+        TextEditingController(text: existing?['location'] ?? '');
+    String dateRaw = existing?['dateRaw'] ??
+        DateFormat('yyyy-MM-dd').format(DateTime.now());
+    String startRaw = existing?['startRaw'] ?? '';
+    String endRaw = existing?['endRaw'] ?? '';
+    String type = existing?['type'] ?? 'Meeting';
+    if (!['Meeting', 'Holiday', 'Exam', 'Other'].contains(type)) {
+      type = 'Other';
+    }
+    String className = existing?['className'] ?? '';
+
+    Get.dialog(
+      AlertDialog(
+        backgroundColor: AppColors.white,
+        title: Text(existing == null ? 'Add Event' : 'Edit Event'),
+        content: SingleChildScrollView(
+          child: StatefulBuilder(
+            builder: (dialogContext, setDialogState) {
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TextField(
+                    controller: titleCtrl,
+                    decoration: const InputDecoration(labelText: 'Title'),
+                  ),
+                  _dateField(dialogContext, 'Date', dateRaw, (v) => dateRaw = v,
+                      setDialogState),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _timeField(dialogContext, 'Start (optional)',
+                            startRaw, (v) => startRaw = v, setDialogState),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: _timeField(dialogContext, 'End (optional)',
+                            endRaw, (v) => endRaw = v, setDialogState),
+                      ),
+                    ],
+                  ),
+                  TextField(
+                    controller: locationCtrl,
+                    decoration: const InputDecoration(labelText: 'Location'),
+                  ),
+                  const SizedBox(height: 8),
+                  DropdownButtonFormField<String>(
+                    value: type,
+                    decoration: const InputDecoration(labelText: 'Type'),
+                    items: const [
+                      DropdownMenuItem(
+                          value: 'Meeting', child: Text('Meeting')),
+                      DropdownMenuItem(
+                          value: 'Holiday', child: Text('Holiday')),
+                      DropdownMenuItem(value: 'Exam', child: Text('Exam')),
+                      DropdownMenuItem(value: 'Other', child: Text('Other')),
+                    ],
+                    onChanged: (value) {
+                      if (value != null) setDialogState(() => type = value);
+                    },
+                  ),
+                  const SizedBox(height: 8),
+                  DropdownButtonFormField<String>(
+                    value: className,
+                    decoration: const InputDecoration(
+                      labelText: 'Class (empty = whole school)',
+                    ),
+                    items: [
+                      const DropdownMenuItem<String>(
+                        value: '',
+                        child: Text('Whole School'),
+                      ),
+                      ...controller.classes.map(
+                        (c) => DropdownMenuItem<String>(
+                          value: c,
+                          child: Text(c),
+                        ),
+                      ),
+                    ],
+                    onChanged: (value) {
+                      setDialogState(() => className = value ?? '');
+                    },
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
+        actions: [
+          TextButton(onPressed: () => Get.back(), child: const Text('Cancel')),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.primary,
+              foregroundColor: AppColors.white,
+            ),
+            onPressed: () {
+              if (titleCtrl.text.trim().isEmpty) {
+                Get.snackbar(
+                  'Required',
+                  'Please enter the event title',
+                  snackPosition: SnackPosition.BOTTOM,
+                );
+                return;
+              }
+              final data = <String, String>{
+                'title': titleCtrl.text.trim(),
+                'dateRaw': dateRaw,
+                'startRaw': startRaw,
+                'endRaw': endRaw,
+                'location': locationCtrl.text.trim(),
+                'type': type,
+                'className': className,
+              };
+              if (existing == null) {
+                controller.addEvent(data);
+              } else {
+                controller.updateEvent(existing, data);
+              }
+              Get.back();
+            },
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showExamForm(
+    BuildContext context,
+    AdminController controller, {
+    Map<String, String>? existing,
+  }) {
+    final subjectCtrl =
+        TextEditingController(text: existing?['subject'] ?? '');
+    final roomCtrl = TextEditingController(text: existing?['room'] ?? '');
+    String dateRaw = existing?['dateRaw'] ??
+        DateFormat('yyyy-MM-dd').format(DateTime.now());
+    String startRaw = existing?['startRaw'] ?? '09:00:00';
+    String endRaw = existing?['endRaw'] ?? '11:00:00';
+    String type = existing?['type'] ?? 'Written';
+    if (!['Written', 'Practical'].contains(type)) type = 'Written';
+    String className = existing?['className'] ??
+        (controller.classes.isNotEmpty ? controller.classes.first : '');
+    if (!controller.classes.contains(className) &&
+        controller.classes.isNotEmpty) {
+      className = controller.classes.first;
+    }
+
+    Get.dialog(
+      AlertDialog(
+        backgroundColor: AppColors.white,
+        title: Text(existing == null ? 'Add Exam' : 'Edit Exam'),
+        content: SingleChildScrollView(
+          child: StatefulBuilder(
+            builder: (dialogContext, setDialogState) {
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TextField(
+                    controller: subjectCtrl,
+                    decoration: const InputDecoration(labelText: 'Subject'),
+                  ),
+                  const SizedBox(height: 8),
+                  DropdownButtonFormField<String>(
+                    value: className.isEmpty ? null : className,
+                    decoration: const InputDecoration(labelText: 'Class'),
+                    items: controller.classes
+                        .map(
+                          (c) => DropdownMenuItem<String>(
+                            value: c,
+                            child: Text(c),
+                          ),
+                        )
+                        .toList(),
+                    onChanged: (value) {
+                      if (value != null) {
+                        setDialogState(() => className = value);
+                      }
+                    },
+                  ),
+                  _dateField(dialogContext, 'Exam Date', dateRaw,
+                      (v) => dateRaw = v, setDialogState),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _timeField(dialogContext, 'Start Time',
+                            startRaw, (v) => startRaw = v, setDialogState),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: _timeField(dialogContext, 'End Time', endRaw,
+                            (v) => endRaw = v, setDialogState),
+                      ),
+                    ],
+                  ),
+                  TextField(
+                    controller: roomCtrl,
+                    decoration: const InputDecoration(labelText: 'Room'),
+                  ),
+                  const SizedBox(height: 8),
+                  DropdownButtonFormField<String>(
+                    value: type,
+                    decoration: const InputDecoration(labelText: 'Type'),
+                    items: const [
+                      DropdownMenuItem(
+                          value: 'Written', child: Text('Written')),
+                      DropdownMenuItem(
+                          value: 'Practical', child: Text('Practical')),
+                    ],
+                    onChanged: (value) {
+                      if (value != null) setDialogState(() => type = value);
+                    },
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
+        actions: [
+          TextButton(onPressed: () => Get.back(), child: const Text('Cancel')),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.primary,
+              foregroundColor: AppColors.white,
+            ),
+            onPressed: () {
+              if (subjectCtrl.text.trim().isEmpty || className.isEmpty) {
+                Get.snackbar(
+                  'Required',
+                  'Please enter subject and class',
+                  snackPosition: SnackPosition.BOTTOM,
+                );
+                return;
+              }
+              final data = <String, String>{
+                'subject': subjectCtrl.text.trim(),
+                'className': className,
+                'dateRaw': dateRaw,
+                'startRaw': startRaw,
+                'endRaw': endRaw,
+                'room': roomCtrl.text.trim(),
+                'type': type,
+              };
+              if (existing == null) {
+                controller.addExam(data);
+              } else {
+                controller.updateExam(existing, data);
+              }
+              Get.back();
+            },
+            child: const Text('Save'),
           ),
         ],
       ),

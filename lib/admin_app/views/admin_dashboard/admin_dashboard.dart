@@ -5,7 +5,6 @@ import 'package:phintech/teachers_app/utils/CustomWidgets/custom_dashboard_card.
 
 import '../../controllers/admin_controller.dart';
 import '../assignments/assign_classes_screen.dart';
-import '../classes/manage_classes_screen.dart';
 import '../overview/school_overview_screen.dart';
 import '../students/manage_students_screen.dart';
 import '../teachers/manage_teachers_screen.dart';
@@ -102,17 +101,6 @@ class AdminDashboard extends StatelessWidget {
                           children: [
                             Expanded(
                               child: CustomDashboardCard(
-                                title: 'Classes',
-                                subtitle: 'School classes',
-                                icon: Icons.class_rounded,
-                                color: AppColors.timetable,
-                                onTap: () =>
-                                    Get.to(() => const ManageClassesScreen()),
-                              ),
-                            ),
-                            SizedBox(width: gap),
-                            Expanded(
-                              child: CustomDashboardCard(
                                 title: 'Assign Classes',
                                 subtitle: 'Assign to teachers',
                                 icon: Icons.assignment_ind_rounded,
@@ -121,13 +109,7 @@ class AdminDashboard extends StatelessWidget {
                                     Get.to(() => const AssignClassesScreen()),
                               ),
                             ),
-                          ],
-                        ),
-                      ),
-                      SizedBox(height: gap),
-                      Expanded(
-                        child: Row(
-                          children: [
+                            SizedBox(width: gap),
                             Expanded(
                               child: CustomDashboardCard(
                                 title: 'Admissions',
@@ -138,18 +120,18 @@ class AdminDashboard extends StatelessWidget {
                                     Get.to(() => const ManageStudentsScreen()),
                               ),
                             ),
-                            SizedBox(width: gap),
-                            Expanded(
-                              child: CustomDashboardCard(
-                                title: 'Events & Exams',
-                                subtitle: 'Scheduled by teachers',
-                                icon: Icons.calendar_month_rounded,
-                                color: AppColors.calendar,
-                                onTap: () =>
-                                    Get.to(() => const SchoolOverviewScreen()),
-                              ),
-                            ),
                           ],
+                        ),
+                      ),
+                      SizedBox(height: gap),
+                      Expanded(
+                        child: CustomDashboardCard(
+                          title: 'Events & Exams',
+                          subtitle: 'Schedule events & exams',
+                          icon: Icons.calendar_month_rounded,
+                          color: AppColors.calendar,
+                          onTap: () =>
+                              Get.to(() => const SchoolOverviewScreen()),
                         ),
                       ),
                     ],

@@ -95,7 +95,9 @@ class AdminController extends GetxController {
     final rows = await _db
         .from('profiles')
         .select(
-          'id, full_name, email, teachers(subject), '
+          'id, full_name, email, '
+          'teachers(subject, phone, qualification, experience_years, '
+          'gender, address, joining_date), '
           'teacher_classes(classes(name))',
         )
         .eq('role', 'teacher')
@@ -114,19 +116,26 @@ class AdminController extends GetxController {
       }
       assigned.sort(_classOrder);
 
-      var subject = '';
+      var details = <String, dynamic>{};
       final teacherRow = row['teachers'];
       if (teacherRow is Map) {
-        subject = (teacherRow['subject'] ?? '') as String;
+        details = teacherRow.map((k, v) => MapEntry(k.toString(), v));
       } else if (teacherRow is List && teacherRow.isNotEmpty) {
-        subject = (teacherRow.first['subject'] ?? '') as String;
+        details = (teacherRow.first as Map)
+            .map((k, v) => MapEntry(k.toString(), v));
       }
 
       loaded.add({
         'id': row['id'],
         'name': row['full_name'] ?? '',
         'email': row['email'] ?? '',
-        'subject': subject,
+        'subject': details['subject']?.toString() ?? '',
+        'phone': details['phone']?.toString() ?? '',
+        'qualification': details['qualification']?.toString() ?? '',
+        'experience': details['experience_years']?.toString() ?? '',
+        'gender': details['gender']?.toString() ?? '',
+        'address': details['address']?.toString() ?? '',
+        'joiningDate': details['joining_date']?.toString() ?? '',
         'assignedClasses': assigned,
       });
     }
@@ -135,7 +144,8 @@ class AdminController extends GetxController {
 
   Future<void> _loadStudents() async {
     final rows = await _db.from('students').select(
-      'profile_id, roll_number, admission_no, classes(name), '
+      'profile_id, roll_number, admission_no, father_name, guardian_phone, '
+      'address, date_of_birth, gender, classes(name), '
       'profiles(full_name, email)',
     );
 
@@ -150,6 +160,11 @@ class AdminController extends GetxController {
         'roll': row['roll_number']?.toString() ?? '',
         'className': cls is Map ? (cls['name'] ?? '') : '',
         'admissionNo': row['admission_no']?.toString() ?? '',
+        'fatherName': row['father_name']?.toString() ?? '',
+        'guardianPhone': row['guardian_phone']?.toString() ?? '',
+        'address': row['address']?.toString() ?? '',
+        'dob': row['date_of_birth']?.toString() ?? '',
+        'gender': row['gender']?.toString() ?? '',
       });
     }
     loaded.sort((a, b) => (a['name'] ?? '').compareTo(b['name'] ?? ''));
@@ -160,16 +175,13 @@ class AdminController extends GetxController {
     try {
       final eventRows = await _db
           .from('events')
-          .select('title, event_date, start_time, end_time, location, event_type')
+          .select(
+            'id, title, event_date, start_time, end_time, location, '
+            'event_type, classes(name)',
+          )
           .order('event_date');
       events.assignAll([
-        for (final row in eventRows)
-          {
-            'title': (row['title'] ?? '') as String,
-            'time': _timeRange(row['start_time'], row['end_time']),
-            'location': (row['location'] ?? '') as String,
-            'type': (row['event_type'] ?? '') as String,
-          },
+        for (final row in eventRows) _eventDisplay(row),
       ]);
     } catch (_) {
       // Phase 2 SQL not run yet — leave empty.
@@ -179,27 +191,53 @@ class AdminController extends GetxController {
       final examRows = await _db
           .from('exams')
           .select(
-            'subject, exam_date, start_time, end_time, room, exam_type, '
+            'id, subject, exam_date, start_time, end_time, room, exam_type, '
             'classes(name)',
           )
           .order('exam_date');
       exams.assignAll([
-        for (final row in examRows)
-          {
-            'date': _formatDate(row['exam_date']),
-            'day': _weekday(row['exam_date']),
-            'subject': (row['subject'] ?? '') as String,
-            'class': row['classes'] is Map
-                ? ((row['classes']['name'] ?? '') as String)
-                : '',
-            'time': _timeRange(row['start_time'], row['end_time']),
-            'room': (row['room'] ?? '') as String,
-            'type': (row['exam_type'] ?? '') as String,
-          },
+        for (final row in examRows) _examDisplay(row),
       ]);
     } catch (_) {
       // Phase 2 SQL not run yet — leave empty.
     }
+  }
+
+  // Display maps keep the keys the UI was built with, plus the raw
+  // values ('id', 'dateRaw', 'startRaw', 'endRaw', 'className') the
+  // edit forms need.
+  Map<String, String> _eventDisplay(Map<String, dynamic> row) {
+    final cls = row['classes'];
+    return {
+      'id': row['id']?.toString() ?? '',
+      'title': (row['title'] ?? '') as String,
+      'date': _formatDate(row['event_date']),
+      'dateRaw': row['event_date']?.toString() ?? '',
+      'time': _timeRange(row['start_time'], row['end_time']),
+      'startRaw': row['start_time']?.toString() ?? '',
+      'endRaw': row['end_time']?.toString() ?? '',
+      'location': (row['location'] ?? '') as String,
+      'type': (row['event_type'] ?? '') as String,
+      'className': cls is Map ? (cls['name']?.toString() ?? '') : '',
+    };
+  }
+
+  Map<String, String> _examDisplay(Map<String, dynamic> row) {
+    final cls = row['classes'];
+    return {
+      'id': row['id']?.toString() ?? '',
+      'date': _formatDate(row['exam_date']),
+      'day': _weekday(row['exam_date']),
+      'dateRaw': row['exam_date']?.toString() ?? '',
+      'subject': (row['subject'] ?? '') as String,
+      'class': cls is Map ? (cls['name']?.toString() ?? '') : '',
+      'className': cls is Map ? (cls['name']?.toString() ?? '') : '',
+      'time': _timeRange(row['start_time'], row['end_time']),
+      'startRaw': row['start_time']?.toString() ?? '',
+      'endRaw': row['end_time']?.toString() ?? '',
+      'room': (row['room'] ?? '') as String,
+      'type': (row['exam_type'] ?? '') as String,
+    };
   }
 
   static String _formatDate(dynamic value) {
@@ -264,6 +302,46 @@ class AdminController extends GetxController {
     }).toList();
   }
 
+  // Builds the teachers-table row from a form map.
+  Map<String, dynamic> _teacherPayload(
+    String profileId,
+    Map<String, dynamic> data,
+  ) {
+    final experience = int.tryParse((data['experience'] ?? '').toString());
+    final joining = (data['joiningDate'] ?? '').toString().trim();
+    return {
+      'profile_id': profileId,
+      'subject': (data['subject'] ?? '').toString(),
+      'phone': (data['phone'] ?? '').toString(),
+      'qualification': (data['qualification'] ?? '').toString(),
+      'experience_years': experience,
+      'gender': (data['gender'] ?? '').toString(),
+      'address': (data['address'] ?? '').toString(),
+      'joining_date': joining.isEmpty ? null : joining,
+    };
+  }
+
+  // Builds the students-table row from a form map.
+  Map<String, dynamic> _studentPayload(
+    String profileId,
+    Map<String, String> data,
+  ) {
+    final dob = (data['dob'] ?? '').trim();
+    return {
+      'profile_id': profileId,
+      'class_id': _classIds[data['className']],
+      'roll_number': data['roll'] ?? '',
+      'admission_no': (data['admissionNo'] ?? '').isEmpty
+          ? null
+          : data['admissionNo'],
+      'father_name': data['fatherName'] ?? '',
+      'guardian_phone': data['guardianPhone'] ?? '',
+      'address': data['address'] ?? '',
+      'date_of_birth': dob.isEmpty ? null : dob,
+      'gender': data['gender'] ?? '',
+    };
+  }
+
   // ---------------------------------------------------------------------------
   // Teacher CRUD
   //
@@ -290,7 +368,7 @@ class AdminController extends GetxController {
       }
       final id = profile['id'] as String;
       await _db.from('teachers').upsert(
-        {'profile_id': id, 'subject': (teacher['subject'] ?? '').toString()},
+        _teacherPayload(id, teacher),
         onConflict: 'profile_id',
       );
       teachers.add({
@@ -298,6 +376,12 @@ class AdminController extends GetxController {
         'name': (teacher['name'] ?? profile['full_name'] ?? '').toString(),
         'email': email,
         'subject': (teacher['subject'] ?? '').toString(),
+        'phone': (teacher['phone'] ?? '').toString(),
+        'qualification': (teacher['qualification'] ?? '').toString(),
+        'experience': (teacher['experience'] ?? '').toString(),
+        'gender': (teacher['gender'] ?? '').toString(),
+        'address': (teacher['address'] ?? '').toString(),
+        'joiningDate': (teacher['joiningDate'] ?? '').toString(),
         'assignedClasses': <String>[],
       });
     } catch (e) {
@@ -323,7 +407,7 @@ class AdminController extends GetxController {
             .update({'full_name': (newTeacher['name'] ?? '').toString()})
             .eq('id', id);
         await _db.from('teachers').upsert(
-          {'profile_id': id, 'subject': (newTeacher['subject'] ?? '').toString()},
+          _teacherPayload(id, newTeacher),
           onConflict: 'profile_id',
         );
       }
@@ -373,14 +457,7 @@ class AdminController extends GetxController {
       }
       final id = profile['id'] as String;
       await _db.from('students').upsert(
-        {
-          'profile_id': id,
-          'class_id': _classIds[student['className']],
-          'roll_number': student['roll'] ?? '',
-          'admission_no': (student['admissionNo'] ?? '').isEmpty
-              ? null
-              : student['admissionNo'],
-        },
+        _studentPayload(id, student),
         onConflict: 'profile_id',
       );
       students.add({
@@ -390,6 +467,11 @@ class AdminController extends GetxController {
         'roll': student['roll'] ?? '',
         'className': student['className'] ?? '',
         'admissionNo': student['admissionNo'] ?? '',
+        'fatherName': student['fatherName'] ?? '',
+        'guardianPhone': student['guardianPhone'] ?? '',
+        'address': student['address'] ?? '',
+        'dob': student['dob'] ?? '',
+        'gender': student['gender'] ?? '',
       });
     } catch (e) {
       _dbError('Student admit nahi hua. Dobara koshish karen.');
@@ -414,14 +496,7 @@ class AdminController extends GetxController {
             .update({'full_name': newStudent['name'] ?? ''})
             .eq('id', id);
         await _db.from('students').upsert(
-          {
-            'profile_id': id,
-            'class_id': _classIds[newStudent['className']],
-            'roll_number': newStudent['roll'] ?? '',
-            'admission_no': (newStudent['admissionNo'] ?? '').isEmpty
-                ? null
-                : newStudent['admissionNo'],
-          },
+          _studentPayload(id, newStudent),
           onConflict: 'profile_id',
         );
       }
@@ -528,6 +603,143 @@ class AdminController extends GetxController {
       }
     } catch (e) {
       _dbError('Class remove nahi hui. Dobara koshish karen.');
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Event CRUD (Phase 2 events table)
+  // Form data keys: title, dateRaw, startRaw, endRaw, location, type,
+  // className ('' = whole school)
+  // ---------------------------------------------------------------------------
+  Map<String, dynamic> _eventPayload(Map<String, String> data) {
+    final className = (data['className'] ?? '').trim();
+    return {
+      'title': (data['title'] ?? '').trim(),
+      'event_date': data['dateRaw'],
+      'start_time': (data['startRaw'] ?? '').isEmpty ? null : data['startRaw'],
+      'end_time': (data['endRaw'] ?? '').isEmpty ? null : data['endRaw'],
+      'location': (data['location'] ?? '').trim(),
+      'event_type': data['type'] ?? 'Other',
+      'class_id': className.isEmpty ? null : _classIds[className],
+    };
+  }
+
+  Future<void> addEvent(Map<String, String> data) async {
+    final userId = _db.auth.currentUser?.id;
+    if (userId == null) return;
+    try {
+      final payload = _eventPayload(data)..['created_by'] = userId;
+      final row =
+          await _db.from('events').insert(payload).select('id').single();
+      final display = _eventDisplay({...payload, 'id': row['id']});
+      // Keep the class name the form used (payload holds class_id).
+      display['className'] = data['className'] ?? '';
+      events.add(display);
+      events.sort((a, b) => (a['dateRaw'] ?? '').compareTo(b['dateRaw'] ?? ''));
+    } catch (e) {
+      _dbError(
+        'Event save nahi hua. Pehle Supabase mein Phase 2 SQL chalaya hai?',
+      );
+    }
+  }
+
+  Future<void> updateEvent(
+    Map<String, String> oldEvent,
+    Map<String, String> data,
+  ) async {
+    final index = events.indexOf(oldEvent);
+    if (index == -1) return;
+    final id = oldEvent['id'] ?? '';
+    try {
+      if (id.isNotEmpty) {
+        await _db.from('events').update(_eventPayload(data)).eq('id', id);
+      }
+      final display = _eventDisplay({..._eventPayload(data), 'id': id});
+      display['className'] = data['className'] ?? '';
+      events[index] = display;
+      events.sort((a, b) => (a['dateRaw'] ?? '').compareTo(b['dateRaw'] ?? ''));
+    } catch (e) {
+      _dbError('Event update nahi hua. Dobara koshish karen.');
+    }
+  }
+
+  Future<void> deleteEvent(Map<String, String> event) async {
+    final id = event['id'] ?? '';
+    try {
+      if (id.isNotEmpty) {
+        await _db.from('events').delete().eq('id', id);
+      }
+      events.remove(event);
+    } catch (e) {
+      _dbError('Event delete nahi hua. Dobara koshish karen.');
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Exam CRUD (Phase 2 exams table)
+  // Form data keys: subject, className, dateRaw, startRaw, endRaw,
+  // room, type
+  // ---------------------------------------------------------------------------
+  Map<String, dynamic> _examPayload(Map<String, String> data) {
+    return {
+      'subject': (data['subject'] ?? '').trim(),
+      'exam_date': data['dateRaw'],
+      'start_time': data['startRaw'],
+      'end_time': data['endRaw'],
+      'room': (data['room'] ?? '').trim(),
+      'exam_type': data['type'] ?? 'Written',
+      'class_id': _classIds[(data['className'] ?? '').trim()],
+    };
+  }
+
+  Future<void> addExam(Map<String, String> data) async {
+    final userId = _db.auth.currentUser?.id;
+    if (userId == null) return;
+    try {
+      final payload = _examPayload(data)..['created_by'] = userId;
+      final row = await _db.from('exams').insert(payload).select('id').single();
+      final display = _examDisplay({...payload, 'id': row['id']});
+      display['class'] = data['className'] ?? '';
+      display['className'] = data['className'] ?? '';
+      exams.add(display);
+      exams.sort((a, b) => (a['dateRaw'] ?? '').compareTo(b['dateRaw'] ?? ''));
+    } catch (e) {
+      _dbError(
+        'Exam save nahi hua. Pehle Supabase mein Phase 2 SQL chalaya hai?',
+      );
+    }
+  }
+
+  Future<void> updateExam(
+    Map<String, String> oldExam,
+    Map<String, String> data,
+  ) async {
+    final index = exams.indexOf(oldExam);
+    if (index == -1) return;
+    final id = oldExam['id'] ?? '';
+    try {
+      if (id.isNotEmpty) {
+        await _db.from('exams').update(_examPayload(data)).eq('id', id);
+      }
+      final display = _examDisplay({..._examPayload(data), 'id': id});
+      display['class'] = data['className'] ?? '';
+      display['className'] = data['className'] ?? '';
+      exams[index] = display;
+      exams.sort((a, b) => (a['dateRaw'] ?? '').compareTo(b['dateRaw'] ?? ''));
+    } catch (e) {
+      _dbError('Exam update nahi hua. Dobara koshish karen.');
+    }
+  }
+
+  Future<void> deleteExam(Map<String, String> exam) async {
+    final id = exam['id'] ?? '';
+    try {
+      if (id.isNotEmpty) {
+        await _db.from('exams').delete().eq('id', id);
+      }
+      exams.remove(exam);
+    } catch (e) {
+      _dbError('Exam delete nahi hua. Dobara koshish karen.');
     }
   }
 }

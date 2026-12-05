@@ -273,6 +273,7 @@ class ManageTeachersScreen extends StatelessWidget {
 
     final nameCtrl = TextEditingController(text: val('name'));
     final emailCtrl = TextEditingController(text: val('email'));
+    final passwordCtrl = TextEditingController();
     final subjectCtrl = TextEditingController(text: val('subject'));
     final phoneCtrl = TextEditingController(text: val('phone'));
     final qualificationCtrl = TextEditingController(text: val('qualification'));
@@ -301,6 +302,14 @@ class ManageTeachersScreen extends StatelessWidget {
                     keyboardType: TextInputType.emailAddress,
                     decoration: const InputDecoration(labelText: 'Email'),
                   ),
+                  if (existing == null)
+                    TextField(
+                      controller: passwordCtrl,
+                      obscureText: true,
+                      decoration: const InputDecoration(
+                        labelText: 'Password (teacher isi se login kare ga)',
+                      ),
+                    ),
                   TextField(
                     controller: subjectCtrl,
                     decoration: const InputDecoration(labelText: 'Subject'),
@@ -393,9 +402,18 @@ class ManageTeachersScreen extends StatelessWidget {
                 );
                 return;
               }
+              if (existing == null && passwordCtrl.text.length < 6) {
+                Get.snackbar(
+                  'Required',
+                  'Password kam az kam 6 characters ka rakhen',
+                  snackPosition: SnackPosition.BOTTOM,
+                );
+                return;
+              }
               final data = <String, dynamic>{
                 'name': nameCtrl.text.trim(),
                 'email': emailCtrl.text.trim(),
+                'password': passwordCtrl.text,
                 'subject': subjectCtrl.text.trim(),
                 'phone': phoneCtrl.text.trim(),
                 'qualification': qualificationCtrl.text.trim(),

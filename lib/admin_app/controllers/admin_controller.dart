@@ -342,38 +342,66 @@ class AdminController extends GetxController {
     };
   }
 
+  // Creates a login account for a teacher/student through the
+  // create-user Edge Function (service role lives there, never in
+  // the app). Returns the new user's id.
+  Future<String> _createAccount({
+    required String email,
+    required String password,
+    required String fullName,
+    required String role,
+    required Map<String, dynamic> details,
+  }) async {
+    try {
+      final response = await _db.functions.invoke(
+        'create-user',
+        body: {
+          'email': email,
+          'password': password,
+          'full_name': fullName,
+          'role': role,
+          'details': details,
+        },
+      );
+      final data = response.data;
+      if (data is Map && data['id'] != null) {
+        return data['id'].toString();
+      }
+      if (data is Map && data['error'] != null) {
+        throw data['error'].toString();
+      }
+      throw 'Unknown response';
+    } on FunctionException catch (e) {
+      final details = e.details;
+      if (details is Map && details['error'] != null) {
+        throw details['error'].toString();
+      }
+      throw 'create-user function nahi mila — pehle Supabase mein '
+          'Edge Function deploy karen.';
+    }
+  }
+
   // ---------------------------------------------------------------------------
   // Teacher CRUD
   //
-  // A teacher's login is created by signing up with the Teacher role
-  // (creating logins for other people from inside the app needs an
-  // Edge Function — planned later). "Add Teacher" therefore links an
-  // existing signed-up teacher account by email.
+  // "Add Teacher" creates the teacher's login + record in one step
+  // (via the create-user Edge Function). The teacher then signs in
+  // with the email/password the admin set here.
   // ---------------------------------------------------------------------------
   Future<void> addTeacher(Map<String, dynamic> teacher) async {
     final email = (teacher['email'] ?? '').toString().trim();
     try {
-      final profile = await _db
-          .from('profiles')
-          .select('id, full_name')
-          .eq('email', email)
-          .eq('role', 'teacher')
-          .maybeSingle();
-      if (profile == null) {
-        _dbError(
-          'Is email ka teacher account nahi mila. Pehle is email se '
-          'Teacher role ke saath signup karwayen, phir yahan add karen.',
-        );
-        return;
-      }
-      final id = profile['id'] as String;
-      await _db.from('teachers').upsert(
-        _teacherPayload(id, teacher),
-        onConflict: 'profile_id',
+      final details = _teacherPayload('', teacher)..remove('profile_id');
+      final id = await _createAccount(
+        email: email,
+        password: (teacher['password'] ?? '').toString(),
+        fullName: (teacher['name'] ?? '').toString(),
+        role: 'teacher',
+        details: details,
       );
       teachers.add({
         'id': id,
-        'name': (teacher['name'] ?? profile['full_name'] ?? '').toString(),
+        'name': (teacher['name'] ?? '').toString(),
         'email': email,
         'subject': (teacher['subject'] ?? '').toString(),
         'phone': (teacher['phone'] ?? '').toString(),
@@ -384,8 +412,13 @@ class AdminController extends GetxController {
         'joiningDate': (teacher['joiningDate'] ?? '').toString(),
         'assignedClasses': <String>[],
       });
+      Get.snackbar(
+        'Teacher Added',
+        'Account ban gaya hai — teacher ab is email/password se login kar sakta hai.',
+        snackPosition: SnackPosition.BOTTOM,
+      );
     } catch (e) {
-      _dbError('Teacher add nahi hua. Dobara koshish karen.');
+      _dbError('Teacher add nahi hua: $e');
     }
   }
 
@@ -435,34 +468,24 @@ class AdminController extends GetxController {
   // ---------------------------------------------------------------------------
   // Student CRUD (admitStudent is the admission entry point)
   //
-  // Like teachers, a student's login comes from signing up with the
-  // Student role; admission links that account by email and sets the
-  // class + roll number.
+  // Admission creates the student's login + record in one step (via
+  // the create-user Edge Function). The student then signs in with
+  // the email/password the admin set here.
   // ---------------------------------------------------------------------------
   Future<void> admitStudent(Map<String, String> student) async {
     final email = (student['email'] ?? '').trim();
     try {
-      final profile = await _db
-          .from('profiles')
-          .select('id, full_name')
-          .eq('email', email)
-          .eq('role', 'student')
-          .maybeSingle();
-      if (profile == null) {
-        _dbError(
-          'Is email ka student account nahi mila. Pehle is email se '
-          'Student role ke saath signup karwayen, phir admission karen.',
-        );
-        return;
-      }
-      final id = profile['id'] as String;
-      await _db.from('students').upsert(
-        _studentPayload(id, student),
-        onConflict: 'profile_id',
+      final details = _studentPayload('', student)..remove('profile_id');
+      final id = await _createAccount(
+        email: email,
+        password: student['password'] ?? '',
+        fullName: student['name'] ?? '',
+        role: 'student',
+        details: details,
       );
       students.add({
         'id': id,
-        'name': student['name'] ?? (profile['full_name'] ?? ''),
+        'name': student['name'] ?? '',
         'email': email,
         'roll': student['roll'] ?? '',
         'className': student['className'] ?? '',
@@ -473,8 +496,13 @@ class AdminController extends GetxController {
         'dob': student['dob'] ?? '',
         'gender': student['gender'] ?? '',
       });
+      Get.snackbar(
+        'Student Admitted',
+        'Account ban gaya hai — student ab is email/password se login kar sakta hai.',
+        snackPosition: SnackPosition.BOTTOM,
+      );
     } catch (e) {
-      _dbError('Student admit nahi hua. Dobara koshish karen.');
+      _dbError('Student admit nahi hua: $e');
     }
   }
 

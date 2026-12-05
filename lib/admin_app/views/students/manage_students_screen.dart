@@ -279,6 +279,7 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
   }) {
     final nameCtrl = TextEditingController(text: existing?['name'] ?? '');
     final emailCtrl = TextEditingController(text: existing?['email'] ?? '');
+    final passwordCtrl = TextEditingController();
     final rollCtrl = TextEditingController(text: existing?['roll'] ?? '');
     final fatherCtrl =
         TextEditingController(text: existing?['fatherName'] ?? '');
@@ -314,6 +315,14 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
                     keyboardType: TextInputType.emailAddress,
                     decoration: const InputDecoration(labelText: 'Email'),
                   ),
+                  if (existing == null)
+                    TextField(
+                      controller: passwordCtrl,
+                      obscureText: true,
+                      decoration: const InputDecoration(
+                        labelText: 'Password (student isi se login kare ga)',
+                      ),
+                    ),
                   TextField(
                     controller: rollCtrl,
                     keyboardType: TextInputType.number,
@@ -418,9 +427,18 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
                 );
                 return;
               }
+              if (existing == null && passwordCtrl.text.length < 6) {
+                Get.snackbar(
+                  'Required',
+                  'Password kam az kam 6 characters ka rakhen',
+                  snackPosition: SnackPosition.BOTTOM,
+                );
+                return;
+              }
               final data = <String, String>{
                 'name': nameCtrl.text.trim(),
                 'email': emailCtrl.text.trim(),
+                'password': passwordCtrl.text,
                 'roll': rollCtrl.text.trim(),
                 'className': className,
                 'fatherName': fatherCtrl.text.trim(),

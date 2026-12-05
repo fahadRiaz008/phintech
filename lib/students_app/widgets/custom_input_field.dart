@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:phintech/students_app/Controllers/auth_controller.dart';
+import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
 
 
 class CustomInputField extends StatelessWidget {
@@ -33,7 +34,7 @@ class CustomInputField extends StatelessWidget {
           style: const TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w600,
-            color: Color(0xff20243A),
+            color: AppColors.textPrimary,
           ),
         ),
 
@@ -69,7 +70,7 @@ class CustomInputField extends StatelessWidget {
 
         prefixIcon: Icon(
           icon,
-          color: const Color(0xff667EEA),
+          color: AppColors.primary,
         ),
 
         suffixIcon: isPassword
@@ -105,7 +106,7 @@ class CustomInputField extends StatelessWidget {
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
           borderSide: const BorderSide(
-            color: Color(0xff667EEA),
+            color: AppColors.primary,
             width: 1.5,
           ),
         ),

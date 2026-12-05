@@ -15,7 +15,7 @@ class HomeworkClasses extends StatelessWidget {
     AppColors.calendar,
     AppColors.timetable,
     AppColors.datesheet,
-    const Color(0xFF7B61FF),
+    AppColors.primaryDark,
   ];
 
   @override

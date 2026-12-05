@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:phintech/students_app/Controllers/std_homework_controller.dart';
+import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
 
 
 class StdHomeworkScreen extends StatelessWidget {
@@ -12,10 +13,10 @@ class StdHomeworkScreen extends StatelessWidget {
     final controller = Get.put(StdHomeworkController());
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF7F9FC),
+      backgroundColor: AppColors.background,
       appBar: AppBar(
         title: const Text('Homework & Tasks', style: TextStyle(fontWeight: FontWeight.bold)),
-        backgroundColor: Colors.indigo,
+        backgroundColor: AppColors.primary,
         elevation: 0,
       ),
       body: Obx(() {
@@ -47,13 +48,13 @@ class StdHomeworkScreen extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                         decoration: BoxDecoration(
-                          color: Colors.indigo.shade50,
+                          color: const Color(0xFFEDEFFF),
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
                           hw['subject'] ?? '',
                           style: const TextStyle(
-                            color: Colors.indigo,
+                            color: AppColors.primary,
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
                           ),

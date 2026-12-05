@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:phintech/students_app/Controllers/std_datesheet_controller.dart';
+import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
 
 class StdDateSheetScreen extends StatelessWidget {
   const StdDateSheetScreen({Key? key}) : super(key: key);
@@ -10,10 +11,10 @@ class StdDateSheetScreen extends StatelessWidget {
     final controller = Get.put(StdDateSheetController());
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF7F9FC),
+      backgroundColor: AppColors.background,
       appBar: AppBar(
         title: const Text('Examination Date Sheet', style: TextStyle(fontWeight: FontWeight.bold)),
-        backgroundColor: Colors.indigo,
+        backgroundColor: AppColors.primary,
         elevation: 0,
       ),
       body: Column(
@@ -106,7 +107,7 @@ class StdDateSheetScreen extends StatelessWidget {
                         ),
                         Text(
                           exam['class'] ?? '',
-                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.indigo),
+                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.primary),
                         ),
                       ],
                     ),

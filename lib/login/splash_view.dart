@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
 
 import 'login_view.dart';
 
 class SplashView extends StatefulWidget {
   const SplashView({super.key});
 
-  static const purple = Color(0xFF4B20A8);
-  static const violet = Color(0xFF7040E8);
+  static const purple = AppColors.primary;
+  static const violet = Color(0xFF777AF5); // welcomeGradient end
 
   @override
   State<SplashView> createState() => _SplashViewState();
@@ -29,16 +30,11 @@ class _SplashViewState extends State<SplashView> {
   @override
   Widget build(BuildContext context) {
     const purple = SplashView.purple;
-    const violet = SplashView.violet;
 
     return Scaffold(
       body: Container(
         decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            colors: [Color(0xFF321078), purple, violet],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
+          gradient: AppColors.welcomeGradient,
         ),
         child: Stack(
           children: [

@@ -3,16 +3,17 @@ import 'package:get/get.dart';
 import 'package:phintech/students_app/Controllers/auth_controller.dart';
 import 'package:phintech/students_app/widgets/custom_button.dart';
 import 'package:phintech/students_app/widgets/custom_input_field.dart';
+import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
 import 'signup_view.dart';
 
 class LoginView extends StatelessWidget {
   const LoginView({super.key});
 
-  static const purple = Color(0xFF4B20A8);
-  static const violet = Color(0xFF7040E8);
-  static const dark = Color(0xFF171329);
-  static const muted = Color(0xFF817B91);
-  static const bg = Color(0xFFF7F5FF);
+  static const purple = AppColors.primary;
+  static const violet = Color(0xFF777AF5); // welcomeGradient end
+  static const dark = AppColors.textPrimary;
+  static const muted = AppColors.textSecondary;
+  static const bg = AppColors.background;
 
   @override
   Widget build(BuildContext context) {
@@ -26,17 +27,17 @@ class LoginView extends StatelessWidget {
           Positioned(
             top: -100,
             right: -90,
-            child: _bubble(280, const Color(0xFFDCD0FF)),
+            child: _bubble(280, const Color(0xFFEDEFFF)),
           ),
           Positioned(
             top: 250,
             left: -100,
-            child: _bubble(190, const Color(0xFFE9E1FF)),
+            child: _bubble(190, const Color(0xFFEDEFFF)),
           ),
           Positioned(
             bottom: -100,
             right: -70,
-            child: _bubble(240, const Color(0xFFD8CCFF)),
+            child: _bubble(240, const Color(0xFFEDEFFF)),
           ),
 
           SafeArea(
@@ -104,11 +105,7 @@ class LoginView extends StatelessWidget {
                     width: double.infinity,
                     padding: const EdgeInsets.all(23),
                     decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [Color(0xFF321078), Color(0xFF7040E8)],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
+                      gradient: AppColors.welcomeGradient,
                       borderRadius: BorderRadius.circular(28),
                       boxShadow: [
                         BoxShadow(
@@ -189,11 +186,11 @@ class LoginView extends StatelessWidget {
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(26),
                       border: Border.all(
-                        color: const Color(0xFFEAE4FA),
+                        color: AppColors.border,
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFF362064).withAlpha(15),
+                          color: AppColors.textPrimary.withAlpha(15),
                           blurRadius: 30,
                           offset: const Offset(0, 10),
                         ),

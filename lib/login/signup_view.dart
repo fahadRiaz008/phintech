@@ -3,16 +3,17 @@ import 'package:get/get.dart';
 import 'package:phintech/students_app/Controllers/auth_controller.dart';
 import 'package:phintech/students_app/widgets/custom_button.dart';
 import 'package:phintech/students_app/widgets/custom_input_field.dart';
+import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
 
 
 class SignupView extends StatelessWidget {
   const SignupView({super.key});
 
-  static const purple = Color(0xFF4B20A8);
-  static const violet = Color(0xFF7040E8);
-  static const dark = Color(0xFF171329);
-  static const muted = Color(0xFF817B91);
-  static const bg = Color(0xFFF7F5FF);
+  static const purple = AppColors.primary;
+  static const violet = Color(0xFF777AF5); // welcomeGradient end
+  static const dark = AppColors.textPrimary;
+  static const muted = AppColors.textSecondary;
+  static const bg = AppColors.background;
 
   @override
   Widget build(BuildContext context) {
@@ -26,12 +27,12 @@ class SignupView extends StatelessWidget {
           Positioned(
             top: -100,
             right: -90,
-            child: _bubble(260, const Color(0xFFDCD0FF)),
+            child: _bubble(260, const Color(0xFFEDEFFF)),
           ),
           Positioned(
             bottom: -100,
             left: -80,
-            child: _bubble(230, const Color(0xFFE4DAFF)),
+            child: _bubble(230, const Color(0xFFEDEFFF)),
           ),
 
           SafeArea(
@@ -81,11 +82,7 @@ class SignupView extends StatelessWidget {
                     width: double.infinity,
                     padding: const EdgeInsets.all(23),
                     decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [Color(0xFF321078), violet],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
+                      gradient: AppColors.welcomeGradient,
                       borderRadius: BorderRadius.circular(25),
                       boxShadow: [
                         BoxShadow(
@@ -100,7 +97,7 @@ class SignupView extends StatelessWidget {
                       children: [
                         const Icon(
                           Icons.auto_awesome_rounded,
-                          color: Color(0xFFE3D7FF),
+                          color: Color(0xFFEDEFFF),
                           size: 29,
                         ),
                         const SizedBox(height: 14),
@@ -139,7 +136,7 @@ class SignupView extends StatelessWidget {
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(25),
                       border: Border.all(
-                        color: const Color(0xFFEAE4FA),
+                        color: AppColors.border,
                       ),
                       boxShadow: [
                         BoxShadow(
@@ -256,7 +253,7 @@ class SignupView extends StatelessWidget {
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(15),
                           border: Border.all(
-                            color: const Color(0xFFEAE4FA),
+                            color: AppColors.border,
                           ),
                         ),
                         child: const Text.rich(

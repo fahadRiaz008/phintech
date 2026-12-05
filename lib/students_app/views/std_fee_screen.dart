@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:phintech/students_app/Controllers/std_fee_controller.dart';
+import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
 
 
 class StdFeeScreen extends StatelessWidget {
@@ -11,10 +12,10 @@ class StdFeeScreen extends StatelessWidget {
     final controller = Get.put(StdFeeController());
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF7F9FC),
+      backgroundColor: AppColors.background,
       appBar: AppBar(
         title: const Text('Fee & Payments', style: TextStyle(fontWeight: FontWeight.bold)),
-        backgroundColor: Colors.indigo,
+        backgroundColor: AppColors.primary,
         elevation: 0,
       ),
       body: SingleChildScrollView(
@@ -99,7 +100,7 @@ class StdFeeScreen extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
-                        color: isPaid ? Colors.green : Colors.indigo,
+                        color: isPaid ? Colors.green : AppColors.primary,
                       ),
                     ),
                   ],
@@ -121,8 +122,8 @@ class StdFeeScreen extends StatelessWidget {
                         icon: const Icon(Icons.download, size: 18),
                         label: const Text('Download'),
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: Colors.indigo,
-                          side: const BorderSide(color: Colors.indigo),
+                          foregroundColor: AppColors.primary,
+                          side: const BorderSide(color: AppColors.primary),
                           padding: const EdgeInsets.symmetric(vertical: 12),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                         ),
@@ -136,7 +137,7 @@ class StdFeeScreen extends StatelessWidget {
                           icon: const Icon(Icons.payment, size: 18),
                           label: const Text('Pay Now'),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.indigo,
+                            backgroundColor: AppColors.primary,
                             padding: const EdgeInsets.symmetric(vertical: 12),
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                           ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
 
 class CustomButton extends StatelessWidget {
   final String text;
@@ -22,7 +23,7 @@ class CustomButton extends StatelessWidget {
       child: ElevatedButton(
         onPressed: isLoading ? null : onPressed,
         style: ElevatedButton.styleFrom(
-          backgroundColor: const Color(0xff667EEA),
+          backgroundColor: AppColors.primary,
           foregroundColor: Colors.white,
           elevation: 2,
           shape: RoundedRectangleBorder(

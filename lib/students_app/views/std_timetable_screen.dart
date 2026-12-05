@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:phintech/students_app/Controllers/std_timetable_controller.dart';
+import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
 
 class StdTimetableScreen extends StatelessWidget {
   const StdTimetableScreen({Key? key}) : super(key: key);
@@ -10,16 +11,16 @@ class StdTimetableScreen extends StatelessWidget {
     final controller = Get.put(StdTimetableController());
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF7F9FC),
+      backgroundColor: AppColors.background,
       appBar: AppBar(
         title: const Text('My Timetable', style: TextStyle(fontWeight: FontWeight.bold)),
-        backgroundColor: Colors.indigo,
+        backgroundColor: AppColors.primary,
         elevation: 0,
       ),
       body: Column(
         children: [
           Container(
-            color: Colors.indigo,
+            color: AppColors.primary,
             padding: const EdgeInsets.only(bottom: 12),
             child: SizedBox(
               height: 40,
@@ -37,13 +38,13 @@ class StdTimetableScreen extends StatelessWidget {
                         label: Text(
                           controller.dayName(dayIndex).substring(0, 3),
                           style: TextStyle(
-                            color: isSelected ? Colors.indigo : Colors.white,
+                            color: isSelected ? AppColors.primary : Colors.white,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
                         selected: isSelected,
                         selectedColor: Colors.white,
-                        backgroundColor: Colors.indigo.shade400,
+                        backgroundColor: AppColors.primary,
                         onSelected: (_) => controller.selectDay(dayIndex),
                       ),
                     );
@@ -76,10 +77,10 @@ class StdTimetableScreen extends StatelessWidget {
                     child: Row(
                       children: [
                         CircleAvatar(
-                          backgroundColor: Colors.indigo.shade50,
+                          backgroundColor: const Color(0xFFEDEFFF),
                           child: Text(
                             period['period'] ?? '',
-                            style: const TextStyle(color: Colors.indigo, fontWeight: FontWeight.bold),
+                            style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold),
                           ),
                         ),
                         const SizedBox(width: 14),

@@ -218,7 +218,7 @@ class LoginView extends StatelessWidget {
 
                         const SizedBox(height: 22),
 
-                        // Student / Teacher selector
+                        // Student / Teacher / Admin selector
                         Obx(
                           () => Container(
                             padding: const EdgeInsets.all(5),
@@ -231,14 +231,20 @@ class LoginView extends StatelessWidget {
                                 _role(
                                   'Student',
                                   Icons.school_rounded,
-                                  auth.isStudent.value,
-                                  () => auth.changeRole(true),
+                                  auth.selectedRole.value == UserRole.student,
+                                  () => auth.changeRole(UserRole.student),
                                 ),
                                 _role(
                                   'Teacher',
                                   Icons.cast_for_education_rounded,
-                                  !auth.isStudent.value,
-                                  () => auth.changeRole(false),
+                                  auth.selectedRole.value == UserRole.teacher,
+                                  () => auth.changeRole(UserRole.teacher),
+                                ),
+                                _role(
+                                  'Admin',
+                                  Icons.admin_panel_settings_rounded,
+                                  auth.selectedRole.value == UserRole.admin,
+                                  () => auth.changeRole(UserRole.admin),
                                 ),
                               ],
                             ),
@@ -288,9 +294,7 @@ class LoginView extends StatelessWidget {
                           width: double.infinity,
                           child: Obx(
                             () => CustomButton(
-                              text: auth.isStudent.value
-                                  ? 'Student Login'
-                                  : 'Teacher Login',
+                              text: '${auth.roleName} Login',
                               icon: Icons.arrow_forward_rounded,
                               isLoading: auth.isLoading.value,
                               onPressed: auth.login,

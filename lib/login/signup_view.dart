@@ -103,9 +103,7 @@ class SignupView extends StatelessWidget {
                         const SizedBox(height: 14),
                         Obx(
                           () => Text(
-                            auth.isStudent.value
-                                ? 'Create Student\nAccount'
-                                : 'Create Teacher\nAccount',
+                            'Create ${auth.roleName}\nAccount',
                             style: const TextStyle(
                               color: Colors.white,
                               fontSize: 29,
@@ -178,7 +176,7 @@ class SignupView extends StatelessWidget {
                         const SizedBox(height: 18),
 
                         Obx(() {
-                          if (!auth.isStudent.value) {
+                          if (!auth.isStudent) {
                             return const SizedBox.shrink();
                           }
 
@@ -226,9 +224,7 @@ class SignupView extends StatelessWidget {
                           width: double.infinity,
                           child: Obx(
                             () => CustomButton(
-                              text: auth.isStudent.value
-                                  ? 'Create Student Account'
-                                  : 'Create Teacher Account',
+                              text: 'Create ${auth.roleName} Account',
                               icon: Icons.arrow_forward_rounded,
                               isLoading: auth.isLoading.value,
                               onPressed: auth.signup,

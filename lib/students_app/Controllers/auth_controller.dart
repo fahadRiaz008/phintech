@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:phintech/admin_app/views/admin_dashboard/admin_dashboard.dart';
 import 'package:phintech/login/login_view.dart';
 import 'package:phintech/students_app/views/student_dashboard/std_dashboard_screen.dart';
 import 'package:phintech/teachers_app/views/TeacherDashboard/TeacherDashboard.dart';
- 
+
+enum UserRole { student, teacher, admin }
 
 class AuthController extends GetxController {
   // Login
@@ -15,9 +17,23 @@ class AuthController extends GetxController {
   final studentIdController = TextEditingController();
   final classController = TextEditingController();
 
-  // true = Student
-  // false = Teacher
-  final isStudent = true.obs;
+  // Selected role on the login / signup screens.
+  final selectedRole = UserRole.student.obs;
+
+  bool get isStudent => selectedRole.value == UserRole.student;
+  bool get isTeacher => selectedRole.value == UserRole.teacher;
+  bool get isAdmin => selectedRole.value == UserRole.admin;
+
+  String get roleName {
+    switch (selectedRole.value) {
+      case UserRole.student:
+        return 'Student';
+      case UserRole.teacher:
+        return 'Teacher';
+      case UserRole.admin:
+        return 'Admin';
+    }
+  }
 
   // Password
   final hidePassword = true.obs;
@@ -25,8 +41,8 @@ class AuthController extends GetxController {
   // Loading
   final isLoading = false.obs;
 
-  void changeRole(bool student) {
-    isStudent.value = student;
+  void changeRole(UserRole role) {
+    selectedRole.value = role;
   }
 
   void changePasswordVisibility() {
@@ -35,10 +51,16 @@ class AuthController extends GetxController {
 
   // Navigates to the correct dashboard based on the selected role.
   void _goToDashboard() {
-    if (isStudent.value) {
-      Get.offAll(() => StdDashboardScreen());
-    } else {
-      Get.offAll(() => const TeacherDashboard());
+    switch (selectedRole.value) {
+      case UserRole.student:
+        Get.offAll(() => StdDashboardScreen());
+        break;
+      case UserRole.teacher:
+        Get.offAll(() => const TeacherDashboard());
+        break;
+      case UserRole.admin:
+        Get.offAll(() => const AdminDashboard());
+        break;
     }
   }
 

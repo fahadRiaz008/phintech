@@ -1,18 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:phintech/students_app/Controllers/std_dashboard_controller.dart.dart';
+import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
 
 class StdDashboardScreen extends StatelessWidget {
   const StdDashboardScreen({Key? key}) : super(key: key);
 
-  // Ultra-Luxury Design Tokens
-  static const Color darkCanvas = Color(0xFF0F172A); // Slate 900
-  static const Color bgSurface = Color(0xFFF6F8FA);
-  static const Color cardColor = Colors.white;
-  static const Color primaryPurple = Color(0xFF6366F1);
-  static const Color accentCyan = Color(0xFF06B6D4);
-  static const Color textDark = Color(0xFF0F172A);
-  static const Color textSubtle = Color(0xFF64748B);
+  // Shared app theme (same AppColors as the Teacher / Admin dashboards)
+  static const Color darkCanvas = AppColors.primaryDark;
+  static const Color bgSurface = AppColors.background;
+  static const Color cardColor = AppColors.white;
+  static const Color primaryPurple = AppColors.primary;
+  static const Color accentCyan = AppColors.calendar;
+  static const Color textDark = AppColors.textPrimary;
+  static const Color textSubtle = AppColors.textSecondary;
 
   @override
   Widget build(BuildContext context) {
@@ -258,15 +259,7 @@ class StdDashboardScreen extends StatelessWidget {
             offset: const Offset(0, 12),
           ),
         ],
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Color(0xFF0F172A),
-            Color(0xFF1E1B4B),
-            Color(0xFF2E1065),
-          ],
-        ),
+        gradient: AppColors.welcomeGradient,
       ),
       child: Column(
         children: [
@@ -361,7 +354,7 @@ class StdDashboardScreen extends StatelessWidget {
             children: [
               Row(
                 children: const [
-                  Icon(Icons.verified_rounded, color: Color(0xFF38BDF8), size: 16),
+                  Icon(Icons.verified_rounded, color: accentCyan, size: 16),
                   SizedBox(width: 6),
                   Text(
                     'Academic Term 2026-27',
@@ -486,8 +479,8 @@ class StdDashboardScreen extends StatelessWidget {
                 count: "${controller.todayPeriodsCount}",
                 caption: "Periods on roster",
                 icon: Icons.access_time_filled_rounded,
-                accentColor: const Color(0xFF6366F1),
-                softColor: const Color(0xFFEEF2FF),
+                accentColor: primaryPurple,
+                softColor: const Color(0xFFEDEFFF),
                 onTap: controller.openTimetable,
               ),
             ),
@@ -636,7 +629,7 @@ class StdDashboardScreen extends StatelessWidget {
             width: 205,
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: isFirst ? const Color(0xFF1E1B4B) : cardColor,
+              color: isFirst ? darkCanvas : cardColor,
               borderRadius: BorderRadius.circular(20),
               border: Border.all(
                 color: isFirst ? Colors.transparent : Colors.grey.shade100,
@@ -644,7 +637,7 @@ class StdDashboardScreen extends StatelessWidget {
               boxShadow: [
                 BoxShadow(
                   color: isFirst
-                      ? const Color(0xFF1E1B4B).withOpacity(0.2)
+                      ? darkCanvas.withOpacity(0.2)
                       : Colors.black.withOpacity(0.02),
                   blurRadius: 12,
                   offset: const Offset(0, 5),
@@ -663,7 +656,7 @@ class StdDashboardScreen extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: isFirst
                             ? Colors.white.withOpacity(0.15)
-                            : const Color(0xFFEEF2FF),
+                            : const Color(0xFFEDEFFF),
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(

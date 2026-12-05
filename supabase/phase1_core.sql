@@ -5,15 +5,19 @@
 --
 -- HOW TO RUN: Supabase Dashboard -> SQL Editor -> paste this
 -- whole file -> Run. It is safe to run more than once.
+--
+-- Structure: ALL tables are created first, then functions,
+-- then RLS policies — so nothing references a table or column
+-- that does not exist yet.
 -- ============================================================
 
 create extension if not exists pgcrypto;
 
--- ------------------------------------------------------------
+-- ============================================================
+-- PART 1 — Tables
+-- ============================================================
+
 -- 1. profiles — one row per login user
--- (created FIRST: the helper functions below read from it, and
--- Postgres validates SQL function bodies at creation time)
--- ------------------------------------------------------------
 create table if not exists public.profiles (
   id uuid primary key references auth.users (id) on delete cascade,
   full_name text not null default '',
@@ -24,10 +28,50 @@ create table if not exists public.profiles (
 
 create index if not exists profiles_role_idx on public.profiles (role);
 
--- ------------------------------------------------------------
--- Helpers (security definer, so RLS policies can read the
--- caller's own role without recursive policy checks)
--- ------------------------------------------------------------
+-- 2. classes
+create table if not exists public.classes (
+  id uuid primary key default gen_random_uuid(),
+  name text not null unique,
+  created_at timestamptz not null default now()
+);
+
+-- 3. teachers — extra info for role = teacher
+create table if not exists public.teachers (
+  profile_id uuid primary key references public.profiles (id) on delete cascade,
+  subject text not null default '',
+  created_at timestamptz not null default now()
+);
+
+-- 4. students — extra info for role = student
+create table if not exists public.students (
+  profile_id uuid primary key references public.profiles (id) on delete cascade,
+  class_id uuid references public.classes (id) on delete set null,
+  roll_number text not null default '',
+  admission_no text unique,
+  admission_date date not null default current_date,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists students_class_idx on public.students (class_id);
+
+-- 5. teacher_classes — Admin's assignments
+--    (teacher panel shows only these classes for that teacher)
+create table if not exists public.teacher_classes (
+  teacher_id uuid not null references public.profiles (id) on delete cascade,
+  class_id uuid not null references public.classes (id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (teacher_id, class_id)
+);
+
+create index if not exists teacher_classes_class_idx
+  on public.teacher_classes (class_id);
+
+-- ============================================================
+-- PART 2 — Helper functions
+-- (security definer, so RLS policies can read the caller's
+-- own role without recursive policy checks)
+-- ============================================================
+
 create or replace function public.my_role()
 returns text
 language sql
@@ -47,33 +91,6 @@ stable
 as $$
   select coalesce(public.my_role() = 'admin', false)
 $$;
-
-alter table public.profiles enable row level security;
-
-drop policy if exists "profiles: read own or admin" on public.profiles;
-create policy "profiles: read own or admin"
-  on public.profiles for select
-  to authenticated
-  using (id = auth.uid() or public.is_admin());
-
-drop policy if exists "profiles: update own or admin" on public.profiles;
-create policy "profiles: update own or admin"
-  on public.profiles for update
-  to authenticated
-  using (id = auth.uid() or public.is_admin())
-  with check (id = auth.uid() or public.is_admin());
-
-drop policy if exists "profiles: admin insert" on public.profiles;
-create policy "profiles: admin insert"
-  on public.profiles for insert
-  to authenticated
-  with check (public.is_admin());
-
-drop policy if exists "profiles: admin delete" on public.profiles;
-create policy "profiles: admin delete"
-  on public.profiles for delete
-  to authenticated
-  using (public.is_admin());
 
 -- Auto-create a profile when a user signs up.
 -- The app passes full_name and role in the signup metadata
@@ -106,17 +123,43 @@ create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_user();
 
--- ------------------------------------------------------------
--- 2. classes
--- ------------------------------------------------------------
-create table if not exists public.classes (
-  id uuid primary key default gen_random_uuid(),
-  name text not null unique,
-  created_at timestamptz not null default now()
-);
+-- ============================================================
+-- PART 3 — Row Level Security + policies
+-- ============================================================
 
+alter table public.profiles enable row level security;
 alter table public.classes enable row level security;
+alter table public.teachers enable row level security;
+alter table public.students enable row level security;
+alter table public.teacher_classes enable row level security;
 
+-- profiles ---------------------------------------------------
+drop policy if exists "profiles: read own or admin" on public.profiles;
+create policy "profiles: read own or admin"
+  on public.profiles for select
+  to authenticated
+  using (id = auth.uid() or public.is_admin());
+
+drop policy if exists "profiles: update own or admin" on public.profiles;
+create policy "profiles: update own or admin"
+  on public.profiles for update
+  to authenticated
+  using (id = auth.uid() or public.is_admin())
+  with check (id = auth.uid() or public.is_admin());
+
+drop policy if exists "profiles: admin insert" on public.profiles;
+create policy "profiles: admin insert"
+  on public.profiles for insert
+  to authenticated
+  with check (public.is_admin());
+
+drop policy if exists "profiles: admin delete" on public.profiles;
+create policy "profiles: admin delete"
+  on public.profiles for delete
+  to authenticated
+  using (public.is_admin());
+
+-- classes ----------------------------------------------------
 drop policy if exists "classes: read all" on public.classes;
 create policy "classes: read all"
   on public.classes for select
@@ -130,24 +173,7 @@ create policy "classes: admin write"
   using (public.is_admin())
   with check (public.is_admin());
 
--- Seed the 12 classes already used in the app UI.
-insert into public.classes (name) values
-  ('Nursery'), ('Prep'),
-  ('Class 1'), ('Class 2'), ('Class 3'), ('Class 4'), ('Class 5'),
-  ('Class 6'), ('Class 7'), ('Class 8'), ('Class 9'), ('Class 10')
-on conflict (name) do nothing;
-
--- ------------------------------------------------------------
--- 3. teachers — extra info for role = teacher
--- ------------------------------------------------------------
-create table if not exists public.teachers (
-  profile_id uuid primary key references public.profiles (id) on delete cascade,
-  subject text not null default '',
-  created_at timestamptz not null default now()
-);
-
-alter table public.teachers enable row level security;
-
+-- teachers ---------------------------------------------------
 drop policy if exists "teachers: read all" on public.teachers;
 create policy "teachers: read all"
   on public.teachers for select
@@ -173,22 +199,7 @@ create policy "teachers: admin delete"
   to authenticated
   using (public.is_admin());
 
--- ------------------------------------------------------------
--- 4. students — extra info for role = student
--- ------------------------------------------------------------
-create table if not exists public.students (
-  profile_id uuid primary key references public.profiles (id) on delete cascade,
-  class_id uuid references public.classes (id) on delete set null,
-  roll_number text not null default '',
-  admission_no text unique,
-  admission_date date not null default current_date,
-  created_at timestamptz not null default now()
-);
-
-create index if not exists students_class_idx on public.students (class_id);
-
-alter table public.students enable row level security;
-
+-- students ---------------------------------------------------
 drop policy if exists "students: read own, teacher of class, or admin" on public.students;
 create policy "students: read own, teacher of class, or admin"
   on public.students for select
@@ -210,22 +221,7 @@ create policy "students: admin write"
   using (public.is_admin())
   with check (public.is_admin());
 
--- ------------------------------------------------------------
--- 5. teacher_classes — Admin's assignments
---    (teacher panel shows only these classes for that teacher)
--- ------------------------------------------------------------
-create table if not exists public.teacher_classes (
-  teacher_id uuid not null references public.profiles (id) on delete cascade,
-  class_id uuid not null references public.classes (id) on delete cascade,
-  created_at timestamptz not null default now(),
-  primary key (teacher_id, class_id)
-);
-
-create index if not exists teacher_classes_class_idx
-  on public.teacher_classes (class_id);
-
-alter table public.teacher_classes enable row level security;
-
+-- teacher_classes ---------------------------------------------
 drop policy if exists "teacher_classes: read own or admin" on public.teacher_classes;
 create policy "teacher_classes: read own or admin"
   on public.teacher_classes for select
@@ -239,9 +235,18 @@ create policy "teacher_classes: admin write"
   using (public.is_admin())
   with check (public.is_admin());
 
--- ------------------------------------------------------------
+-- ============================================================
+-- PART 4 — Seed data + grants
+-- ============================================================
+
+-- Seed the 12 classes already used in the app UI.
+insert into public.classes (name) values
+  ('Nursery'), ('Prep'),
+  ('Class 1'), ('Class 2'), ('Class 3'), ('Class 4'), ('Class 5'),
+  ('Class 6'), ('Class 7'), ('Class 8'), ('Class 9'), ('Class 10')
+on conflict (name) do nothing;
+
 -- Grants (RLS still applies on top of these)
--- ------------------------------------------------------------
 grant select, insert, update, delete
   on public.profiles, public.classes, public.teachers,
      public.students, public.teacher_classes
@@ -255,6 +260,5 @@ grant execute on function public.is_admin() to authenticated;
 -- 1. Sign up once in the app choosing role "admin" (or update
 --    your profiles row's role to 'admin' in the Table Editor)
 --    so you have an admin account.
--- 2. Next step: wire AuthController to real Supabase Auth and
---    the Admin screens to these tables.
+-- 2. The app (Auth + Admin) is already wired to these tables.
 -- ============================================================

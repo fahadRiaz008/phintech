@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:phintech/students_app/Controllers/auth_controller.dart';
 import 'package:phintech/students_app/Controllers/std_dashboard_controller.dart.dart';
 import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
 
@@ -209,6 +210,28 @@ class StdDashboardScreen extends StatelessWidget {
         // Action Buttons: Fee & Notification Pill
         Row(
           children: [
+            InkWell(
+              onTap: () =>
+                  Get.find<AuthController>().showChangePasswordDialog(),
+              borderRadius: BorderRadius.circular(14),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                decoration: BoxDecoration(
+                  color: cardColor,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: Colors.grey.shade200),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.03),
+                      blurRadius: 10,
+                      offset: const Offset(0, 3),
+                    ),
+                  ],
+                ),
+                child: const Icon(Icons.lock_rounded, size: 16, color: primaryPurple),
+              ),
+            ),
+            const SizedBox(width: 8),
             InkWell(
               onTap: controller.openFeeScreen,
               borderRadius: BorderRadius.circular(14),

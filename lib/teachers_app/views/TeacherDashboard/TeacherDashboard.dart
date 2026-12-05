@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:phintech/students_app/Controllers/auth_controller.dart';
 import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
 import 'package:phintech/teachers_app/utils/CustomWidgets/custom_dashboard_card.dart';
 import 'package:phintech/teachers_app/views/Calender/calendar_screen.dart';
@@ -276,6 +277,35 @@ class TeacherDashboard extends StatelessWidget {
               ],
             ),
           ),
+
+          // Change password button
+          GestureDetector(
+            onTap: () =>
+                Get.find<AuthController>().showChangePasswordDialog(),
+            child: Container(
+              height: 46,
+              width: 46,
+              decoration: BoxDecoration(
+                color: AppColors.white,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: AppColors.border),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.05),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: const Icon(
+                Icons.lock_rounded,
+                color: AppColors.textPrimary,
+                size: 22,
+              ),
+            ),
+          ),
+
+          const SizedBox(width: 10),
 
           // Notification button
           Stack(

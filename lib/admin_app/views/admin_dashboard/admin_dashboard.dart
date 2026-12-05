@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:phintech/students_app/Controllers/auth_controller.dart';
 import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
 import 'package:phintech/teachers_app/utils/CustomWidgets/custom_dashboard_card.dart';
 
@@ -195,6 +196,22 @@ class AdminDashboard extends StatelessWidget {
             color: AppColors.textSecondary,
             fontSize: 12,
             fontWeight: FontWeight.w500,
+          ),
+        ),
+        const SizedBox(width: 10),
+        Container(
+          decoration: BoxDecoration(
+            color: AppColors.white,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: AppColors.border),
+          ),
+          child: IconButton(
+            onPressed: () =>
+                Get.find<AuthController>().showChangePasswordDialog(),
+            icon: const Icon(
+              Icons.lock_rounded,
+              color: AppColors.textPrimary,
+            ),
           ),
         ),
         const SizedBox(width: 10),

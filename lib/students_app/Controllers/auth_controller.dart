@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:phintech/admin_app/views/admin_dashboard/admin_dashboard.dart';
 import 'package:phintech/login/login_view.dart';
 import 'package:phintech/students_app/views/student_dashboard/std_dashboard_screen.dart';
+import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
 import 'package:phintech/teachers_app/views/TeacherDashboard/TeacherDashboard.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -247,6 +248,89 @@ class AuthController extends GetxController {
     } catch (_) {
       return false;
     }
+  }
+
+  // Lets the signed-in user change their own password. Built into
+  // Supabase Auth — no admin or Edge Function needed. Called from
+  // the lock button on all three dashboards.
+  void showChangePasswordDialog() {
+    final newPasswordCtrl = TextEditingController();
+    final confirmCtrl = TextEditingController();
+
+    Get.dialog(
+      AlertDialog(
+        backgroundColor: AppColors.white,
+        title: const Text('Change Password'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: newPasswordCtrl,
+              obscureText: true,
+              decoration: const InputDecoration(labelText: 'New Password'),
+            ),
+            TextField(
+              controller: confirmCtrl,
+              obscureText: true,
+              decoration:
+                  const InputDecoration(labelText: 'Confirm New Password'),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(onPressed: () => Get.back(), child: const Text('Cancel')),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.primary,
+              foregroundColor: AppColors.white,
+            ),
+            onPressed: () async {
+              final newPassword = newPasswordCtrl.text;
+              if (newPassword.length < 6) {
+                Get.snackbar(
+                  'Required',
+                  'Password kam az kam 6 characters ka rakhen',
+                  snackPosition: SnackPosition.BOTTOM,
+                );
+                return;
+              }
+              if (newPassword != confirmCtrl.text) {
+                Get.snackbar(
+                  'Mismatch',
+                  'Dono passwords aik jese nahi hain',
+                  snackPosition: SnackPosition.BOTTOM,
+                );
+                return;
+              }
+              try {
+                await _db.auth.updateUser(
+                  UserAttributes(password: newPassword),
+                );
+                Get.back();
+                Get.snackbar(
+                  'Success',
+                  'Password change ho gaya hai',
+                  snackPosition: SnackPosition.BOTTOM,
+                );
+              } on AuthException catch (e) {
+                Get.snackbar(
+                  'Error',
+                  e.message,
+                  snackPosition: SnackPosition.BOTTOM,
+                );
+              } catch (_) {
+                Get.snackbar(
+                  'Error',
+                  'Password change nahi hua. Dobara koshish karen.',
+                  snackPosition: SnackPosition.BOTTOM,
+                );
+              }
+            },
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
   }
 
   Future<void> logout() async {

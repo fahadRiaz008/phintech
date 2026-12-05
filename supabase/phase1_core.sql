@@ -10,6 +10,21 @@
 create extension if not exists pgcrypto;
 
 -- ------------------------------------------------------------
+-- 1. profiles — one row per login user
+-- (created FIRST: the helper functions below read from it, and
+-- Postgres validates SQL function bodies at creation time)
+-- ------------------------------------------------------------
+create table if not exists public.profiles (
+  id uuid primary key references auth.users (id) on delete cascade,
+  full_name text not null default '',
+  email text not null unique,
+  role text not null check (role in ('admin', 'teacher', 'student')),
+  created_at timestamptz not null default now()
+);
+
+create index if not exists profiles_role_idx on public.profiles (role);
+
+-- ------------------------------------------------------------
 -- Helpers (security definer, so RLS policies can read the
 -- caller's own role without recursive policy checks)
 -- ------------------------------------------------------------
@@ -32,19 +47,6 @@ stable
 as $$
   select coalesce(public.my_role() = 'admin', false)
 $$;
-
--- ------------------------------------------------------------
--- 1. profiles — one row per login user
--- ------------------------------------------------------------
-create table if not exists public.profiles (
-  id uuid primary key references auth.users (id) on delete cascade,
-  full_name text not null default '',
-  email text not null unique,
-  role text not null check (role in ('admin', 'teacher', 'student')),
-  created_at timestamptz not null default now()
-);
-
-create index if not exists profiles_role_idx on public.profiles (role);
 
 alter table public.profiles enable row level security;
 

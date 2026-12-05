@@ -170,12 +170,14 @@ class ClassesScreen extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(width: 6),
-                        Text(
-                          '${controller.classes.length} Classes',
-                          style: const TextStyle(
-                            color: AppColors.primary,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
+                        Obx(
+                          () => Text(
+                            '${controller.classes.length} Classes',
+                            style: const TextStyle(
+                              color: AppColors.primary,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
                       ],
@@ -187,7 +189,8 @@ class ClassesScreen extends StatelessWidget {
               const SizedBox(height: 18),
 
               Expanded(
-                child: ListView.builder(
+                child: Obx(
+                  () => ListView.builder(
                   physics: const BouncingScrollPhysics(),
                   padding: const EdgeInsets.only(bottom: 10),
                   itemCount: controller.classes.length,
@@ -323,6 +326,7 @@ class ClassesScreen extends StatelessWidget {
                       ),
                     );
                   },
+                  ),
                 ),
               ),
             ],

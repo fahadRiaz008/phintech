@@ -4,10 +4,13 @@ import 'package:phintech/admin_app/views/admin_dashboard/admin_dashboard.dart';
 import 'package:phintech/login/login_view.dart';
 import 'package:phintech/students_app/views/student_dashboard/std_dashboard_screen.dart';
 import 'package:phintech/teachers_app/views/TeacherDashboard/TeacherDashboard.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 enum UserRole { student, teacher, admin }
 
 class AuthController extends GetxController {
+  SupabaseClient get _db => Supabase.instance.client;
+
   // Login
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
@@ -17,7 +20,8 @@ class AuthController extends GetxController {
   final studentIdController = TextEditingController();
   final classController = TextEditingController();
 
-  // Selected role on the login / signup screens.
+  // Selected role on the login / signup screens. After a real login this
+  // is overwritten with the role stored in the user's profile.
   final selectedRole = UserRole.student.obs;
 
   bool get isStudent => selectedRole.value == UserRole.student;
@@ -49,9 +53,24 @@ class AuthController extends GetxController {
     hidePassword.value = !hidePassword.value;
   }
 
-  // Navigates to the correct dashboard based on the selected role.
-  void _goToDashboard() {
-    switch (selectedRole.value) {
+  static UserRole? roleFromString(String? value) {
+    switch (value) {
+      case 'student':
+        return UserRole.student;
+      case 'teacher':
+        return UserRole.teacher;
+      case 'admin':
+        return UserRole.admin;
+      default:
+        return null;
+    }
+  }
+
+  // Navigates to the correct dashboard for [role] and makes it the
+  // controller's current role.
+  void _goToDashboardFor(UserRole role) {
+    selectedRole.value = role;
+    switch (role) {
       case UserRole.student:
         Get.offAll(() => StdDashboardScreen());
         break;
@@ -62,6 +81,27 @@ class AuthController extends GetxController {
         Get.offAll(() => const AdminDashboard());
         break;
     }
+  }
+
+  // Reads the signed-in user's role from the profiles table.
+  Future<UserRole?> _fetchMyRole() async {
+    final user = _db.auth.currentUser;
+    if (user == null) return null;
+    final row = await _db
+        .from('profiles')
+        .select('role')
+        .eq('id', user.id)
+        .maybeSingle();
+    if (row == null) return null;
+    return roleFromString(row['role'] as String?);
+  }
+
+  void _showError(String message) {
+    Get.snackbar(
+      'Error',
+      message,
+      snackPosition: SnackPosition.BOTTOM,
+    );
   }
 
   Future<void> login() async {
@@ -76,14 +116,30 @@ class AuthController extends GetxController {
     }
 
     isLoading.value = true;
+    try {
+      await _db.auth.signInWithPassword(
+        email: emailController.text.trim(),
+        password: passwordController.text.trim(),
+      );
 
-    await Future.delayed(
-      const Duration(seconds: 1),
-    );
+      final role = await _fetchMyRole();
+      if (role == null) {
+        await _db.auth.signOut();
+        _showError(
+          'Profile not found for this account. Please sign up first, '
+          'or ask the admin to check the profiles table.',
+        );
+        return;
+      }
 
-    isLoading.value = false;
-
-    _goToDashboard();
+      _goToDashboardFor(role);
+    } on AuthException catch (e) {
+      _showError(e.message);
+    } catch (e) {
+      _showError('Login failed. Please check your connection and try again.');
+    } finally {
+      isLoading.value = false;
+    }
   }
 
   Future<void> signup() async {
@@ -99,23 +155,107 @@ class AuthController extends GetxController {
     }
 
     isLoading.value = true;
+    try {
+      final response = await _db.auth.signUp(
+        email: emailController.text.trim(),
+        password: passwordController.text.trim(),
+        data: {
+          'full_name': nameController.text.trim(),
+          'role': roleName.toLowerCase(),
+        },
+      );
 
-    await Future.delayed(
-      const Duration(seconds: 1),
-    );
+      // Email confirmation is enabled on the project: there is no session
+      // yet, so the user must confirm and then log in.
+      if (response.session == null) {
+        Get.snackbar(
+          'Account Created',
+          'Please confirm your email, then log in.',
+          snackPosition: SnackPosition.BOTTOM,
+        );
+        Get.offAll(() => const LoginView());
+        return;
+      }
 
-    isLoading.value = false;
+      final userId = response.user?.id ?? _db.auth.currentUser?.id;
+      if (userId != null) {
+        await _createRoleDetails(userId);
+      }
 
-    Get.snackbar(
-      'Success',
-      'Account created successfully',
-      snackPosition: SnackPosition.BOTTOM,
-    );
+      Get.snackbar(
+        'Success',
+        'Account created successfully',
+        snackPosition: SnackPosition.BOTTOM,
+      );
 
-    _goToDashboard();
+      _goToDashboardFor(selectedRole.value);
+    } on AuthException catch (e) {
+      _showError(e.message);
+    } catch (e) {
+      _showError('Signup failed. Please check your connection and try again.');
+    } finally {
+      isLoading.value = false;
+    }
   }
 
-  void logout() {
+  // Creates the teachers / students detail row for a fresh signup.
+  // The profiles row itself is created by the handle_new_user trigger.
+  Future<void> _createRoleDetails(String userId) async {
+    try {
+      if (isTeacher) {
+        await _db.from('teachers').upsert(
+          {'profile_id': userId, 'subject': ''},
+          onConflict: 'profile_id',
+        );
+      } else if (isStudent) {
+        String? classId;
+        final className = classController.text.trim();
+        if (className.isNotEmpty) {
+          final classRow = await _db
+              .from('classes')
+              .select('id')
+              .eq('name', className)
+              .maybeSingle();
+          classId = classRow?['id'] as String?;
+        }
+        await _db.from('students').upsert(
+          {
+            'profile_id': userId,
+            'class_id': classId,
+            'roll_number': '',
+            'admission_no': studentIdController.text.trim().isEmpty
+                ? null
+                : studentIdController.text.trim(),
+          },
+          onConflict: 'profile_id',
+        );
+      }
+    } catch (_) {
+      // Non-fatal: the admin can complete the record from the Admin panel.
+    }
+  }
+
+  // Used by the splash screen: if a session already exists, go straight
+  // to that user's dashboard. Returns true when it navigated.
+  Future<bool> restoreSession() async {
+    try {
+      if (_db.auth.currentSession == null) return false;
+      final role = await _fetchMyRole();
+      if (role == null) return false;
+      _goToDashboardFor(role);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<void> logout() async {
+    try {
+      await _db.auth.signOut();
+    } catch (_) {
+      // Even if the network call fails, leave the app logged out locally.
+    }
+
     emailController.clear();
     passwordController.clear();
 

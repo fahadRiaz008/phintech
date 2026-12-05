@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:phintech/students_app/Controllers/auth_controller.dart';
 import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
 
 import 'login_view.dart';
@@ -20,8 +21,16 @@ class _SplashViewState extends State<SplashView> {
     super.initState();
 
     // Runs only once, when the splash screen is first created.
-    Future.delayed(const Duration(seconds: 3), () {
-      if (mounted) {
+    // If a Supabase session already exists, go straight to that
+    // user's dashboard; otherwise show the login screen.
+    Future.delayed(const Duration(seconds: 3), () async {
+      var restored = false;
+      try {
+        restored = await Get.find<AuthController>().restoreSession();
+      } catch (_) {
+        restored = false;
+      }
+      if (mounted && !restored) {
         Get.offAll(() => const LoginView());
       }
     });

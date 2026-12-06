@@ -4,7 +4,7 @@ import 'package:phintech/students_app/Controllers/auth_controller.dart';
 import 'package:phintech/students_app/widgets/custom_button.dart';
 import 'package:phintech/students_app/widgets/custom_input_field.dart';
 import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
-
+import 'package:phintech/widgets/animated_widgets.dart';
 
 class SignupView extends StatelessWidget {
   const SignupView({super.key});
@@ -23,11 +23,11 @@ class SignupView extends StatelessWidget {
       backgroundColor: bg,
       body: Stack(
         children: [
-          // Decorative background
+          // Decorative background (one bubble gently floats)
           Positioned(
             top: -100,
             right: -90,
-            child: _bubble(260, const Color(0xFFEDEFFF)),
+            child: GentleFloat(child: _bubble(260, const Color(0xFFEDEFFF))),
           ),
           Positioned(
             bottom: -100,
@@ -35,255 +35,280 @@ class SignupView extends StatelessWidget {
             child: _bubble(230, const Color(0xFFEDEFFF)),
           ),
 
+          // Full-screen layout — everything fits without scrolling,
+          // sections animate in one after another.
           SafeArea(
-            child: SingleChildScrollView(
-              physics: const BouncingScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(22, 12, 22, 30),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(22, 12, 22, 16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // Back button and branding
-                  Row(
-                    children: [
-                      IconButton(
-                        onPressed: Get.back,
-                        style: IconButton.styleFrom(
-                          backgroundColor: Colors.white,
-                          foregroundColor: purple,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
+                  FadeSlideIn(
+                    child: Row(
+                      children: [
+                        IconButton(
+                          onPressed: Get.back,
+                          style: IconButton.styleFrom(
+                            backgroundColor: Colors.white,
+                            foregroundColor: purple,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                          ),
+                          icon: const Icon(Icons.arrow_back_rounded),
+                        ),
+                        const SizedBox(width: 10),
+                        Container(
+                          height: 38,
+                          width: 38,
+                          padding: const EdgeInsets.all(5),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(12),
+                            boxShadow: [
+                              BoxShadow(
+                                color: violet.withAlpha(35),
+                                blurRadius: 12,
+                                offset: const Offset(0, 5),
+                              ),
+                            ],
+                          ),
+                          child: Image.asset(
+                            'assets/images/phintech_logo.jpeg',
+                            fit: BoxFit.contain,
+                            errorBuilder: (context, error, stackTrace) =>
+                                const Icon(
+                              Icons.school_rounded,
+                              color: purple,
+                              size: 20,
+                            ),
                           ),
                         ),
-                        icon: const Icon(Icons.arrow_back_rounded),
-                      ),
-                      const SizedBox(width: 10),
-                      const Icon(
-                        Icons.school_rounded,
-                        color: purple,
-                        size: 29,
-                      ),
-                      const SizedBox(width: 8),
-                      const Text(
-                        'PHINTECH SCHOOL',
-                        style: TextStyle(
-                          color: dark,
-                          fontWeight: FontWeight.w900,
-                          fontSize: 15,
-                          letterSpacing: .5,
+                        const SizedBox(width: 9),
+                        const Text(
+                          'PHINTECH SCHOOL',
+                          style: TextStyle(
+                            color: dark,
+                            fontWeight: FontWeight.w900,
+                            fontSize: 15,
+                            letterSpacing: .5,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
 
-                  const SizedBox(height: 27),
+                  const SizedBox(height: 16),
 
                   // Heading
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(23),
-                    decoration: BoxDecoration(
-                      gradient: AppColors.welcomeGradient,
-                      borderRadius: BorderRadius.circular(25),
-                      boxShadow: [
-                        BoxShadow(
-                          color: purple.withAlpha(40),
-                          blurRadius: 22,
-                          offset: const Offset(0, 10),
-                        ),
-                      ],
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Icon(
-                          Icons.auto_awesome_rounded,
-                          color: Color(0xFFEDEFFF),
-                          size: 29,
-                        ),
-                        const SizedBox(height: 14),
-                        Obx(
-                          () => Text(
-                            'Create ${auth.roleName}\nAccount',
-                            style: const TextStyle(
+                  FadeSlideIn(
+                    delay: const Duration(milliseconds: 120),
+                    child: Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        gradient: AppColors.welcomeGradient,
+                        borderRadius: BorderRadius.circular(25),
+                        boxShadow: [
+                          BoxShadow(
+                            color: purple.withAlpha(40),
+                            blurRadius: 22,
+                            offset: const Offset(0, 10),
+                          ),
+                        ],
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withAlpha(25),
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            child: const Icon(
+                              Icons.auto_awesome_rounded,
                               color: Colors.white,
-                              fontSize: 29,
-                              height: 1.2,
-                              fontWeight: FontWeight.w900,
+                              size: 24,
                             ),
                           ),
-                        ),
-                        const SizedBox(height: 10),
-                        Text(
-                          'Your journey towards learning and success begins here.',
-                          style: TextStyle(
-                            color: Colors.white.withAlpha(220),
-                            fontSize: 13,
-                            height: 1.5,
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Obx(
+                                  () => Text(
+                                    'Create ${auth.roleName} Account',
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 22,
+                                      height: 1.15,
+                                      fontWeight: FontWeight.w900,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  'Your journey towards success begins here.',
+                                  style: TextStyle(
+                                    color: Colors.white.withAlpha(220),
+                                    fontSize: 12,
+                                    height: 1.4,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
 
-                  const SizedBox(height: 23),
+                  const SizedBox(height: 14),
 
                   // Form
-                  Container(
-                    padding: const EdgeInsets.all(20),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(25),
-                      border: Border.all(
-                        color: AppColors.border,
+                  FadeSlideIn(
+                    delay: const Duration(milliseconds: 240),
+                    child: Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(25),
+                        border: Border.all(
+                          color: AppColors.border,
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: purple.withAlpha(14),
+                            blurRadius: 25,
+                            offset: const Offset(0, 8),
+                          ),
+                        ],
                       ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: purple.withAlpha(14),
-                          blurRadius: 25,
-                          offset: const Offset(0, 8),
-                        ),
-                      ],
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'Your Information',
-                          style: TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.w800,
-                            color: dark,
-                          ),
-                        ),
-                        const SizedBox(height: 7),
-                        const Text(
-                          'Fill in the details below to get started.',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: muted,
-                          ),
-                        ),
-
-                        const SizedBox(height: 23),
-
-                        CustomInputField(
-                          label: 'Full Name',
-                          hint: 'Enter your full name',
-                          controller: auth.nameController,
-                          icon: Icons.person_outline_rounded,
-                        ),
-
-                        const SizedBox(height: 18),
-
-                        Obx(() {
-                          if (!auth.isStudent) {
-                            return const SizedBox.shrink();
-                          }
-
-                          return Column(
-                            children: [
-                              CustomInputField(
-                                label: 'Student ID',
-                                hint: 'Enter student ID',
-                                controller: auth.studentIdController,
-                                icon: Icons.badge_outlined,
-                              ),
-                              const SizedBox(height: 18),
-                              CustomInputField(
-                                label: 'Class',
-                                hint: 'e.g. 10th',
-                                controller: auth.classController,
-                                icon: Icons.class_outlined,
-                              ),
-                              const SizedBox(height: 18),
-                            ],
-                          );
-                        }),
-
-                        CustomInputField(
-                          label: 'Email Address',
-                          hint: 'Enter your email',
-                          controller: auth.emailController,
-                          icon: Icons.alternate_email_rounded,
-                          keyboardType: TextInputType.emailAddress,
-                        ),
-
-                        const SizedBox(height: 18),
-
-                        CustomInputField(
-                          label: 'Password',
-                          hint: 'Create a password',
-                          controller: auth.passwordController,
-                          icon: Icons.lock_outline_rounded,
-                          isPassword: true,
-                        ),
-
-                        const SizedBox(height: 25),
-
-                        SizedBox(
-                          width: double.infinity,
-                          child: Obx(
-                            () => CustomButton(
-                              text: 'Create ${auth.roleName} Account',
-                              icon: Icons.arrow_forward_rounded,
-                              isLoading: auth.isLoading.value,
-                              onPressed: auth.signup,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  const SizedBox(height: 23),
-
-                  Center(
-                    child: GestureDetector(
-                      onTap: Get.back,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 20,
-                          vertical: 14,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(15),
-                          border: Border.all(
-                            color: AppColors.border,
-                          ),
-                        ),
-                        child: const Text.rich(
-                          TextSpan(
-                            text: 'Already have an account? ',
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'Your Information',
                             style: TextStyle(
-                              fontSize: 12,
-                              color: muted,
+                              fontSize: 17,
+                              fontWeight: FontWeight.w800,
+                              color: dark,
                             ),
+                          ),
+
+                          const SizedBox(height: 14),
+
+                          CustomInputField(
+                            label: 'Full Name',
+                            hint: 'Enter your full name',
+                            controller: auth.nameController,
+                            icon: Icons.person_outline_rounded,
+                          ),
+
+                          Obx(() {
+                            if (!auth.isStudent) {
+                              return const SizedBox.shrink();
+                            }
+
+                            return Column(
+                              children: [
+                                const SizedBox(height: 10),
+                                CustomInputField(
+                                  label: 'Student ID',
+                                  hint: 'Enter student ID',
+                                  controller: auth.studentIdController,
+                                  icon: Icons.badge_outlined,
+                                ),
+                                const SizedBox(height: 10),
+                                CustomInputField(
+                                  label: 'Class',
+                                  hint: 'e.g. 10th',
+                                  controller: auth.classController,
+                                  icon: Icons.class_outlined,
+                                ),
+                              ],
+                            );
+                          }),
+
+                          const SizedBox(height: 10),
+
+                          CustomInputField(
+                            label: 'Email Address',
+                            hint: 'Enter your email',
+                            controller: auth.emailController,
+                            icon: Icons.alternate_email_rounded,
+                            keyboardType: TextInputType.emailAddress,
+                          ),
+
+                          const SizedBox(height: 10),
+
+                          CustomInputField(
+                            label: 'Password',
+                            hint: 'Create a password',
+                            controller: auth.passwordController,
+                            icon: Icons.lock_outline_rounded,
+                            isPassword: true,
+                          ),
+
+                          const SizedBox(height: 16),
+
+                          SizedBox(
+                            width: double.infinity,
+                            child: Obx(
+                              () => CustomButton(
+                                text: 'Create ${auth.roleName} Account',
+                                icon: Icons.arrow_forward_rounded,
+                                isLoading: auth.isLoading.value,
+                                onPressed: auth.signup,
+                              ),
+                            ),
+                          ),
+
+                          const SizedBox(height: 14),
+
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              TextSpan(
-                                text: 'Login',
+                              const Text(
+                                'Already have an account? ',
                                 style: TextStyle(
-                                  color: purple,
-                                  fontWeight: FontWeight.w800,
+                                  color: muted,
+                                  fontSize: 12,
+                                ),
+                              ),
+                              GestureDetector(
+                                onTap: Get.back,
+                                child: const Text(
+                                  'Login',
+                                  style: TextStyle(
+                                    color: purple,
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w800,
+                                  ),
                                 ),
                               ),
                             ],
                           ),
-                        ),
+                        ],
                       ),
                     ),
                   ),
 
-                  const SizedBox(height: 20),
+                  const Spacer(),
 
-                  const Center(
-                    child: Text(
-                      'LEARN. GROW. SUCCEED.',
-                      style: TextStyle(
-                        color: muted,
-                        fontSize: 10,
-                        letterSpacing: 1.5,
-                        fontWeight: FontWeight.w700,
+                  const FadeSlideIn(
+                    delay: Duration(milliseconds: 360),
+                    child: Center(
+                      child: Text(
+                        'LEARN. GROW. SUCCEED.',
+                        style: TextStyle(
+                          color: muted,
+                          fontSize: 10,
+                          letterSpacing: 1.5,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                   ),

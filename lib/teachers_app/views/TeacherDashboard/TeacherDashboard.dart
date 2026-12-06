@@ -54,7 +54,41 @@ class TeacherDashboard extends StatelessWidget {
       data: mq.copyWith(textScaler: TextScaler.linear(clampedScale)),
       child: Scaffold(
         backgroundColor: AppColors.background,
-        drawer: const AccountDrawer(roleLabel: 'Teacher'),
+        drawer: AccountDrawer(
+          roleLabel: 'Teacher',
+          navItems: [
+            AccountDrawerItem(
+              icon: Icons.groups_rounded,
+              label: 'My Classes',
+              color: AppColors.classes,
+              onTap: () => Get.to(() => ClassesScreen()),
+            ),
+            AccountDrawerItem(
+              icon: Icons.assignment_rounded,
+              label: 'Homework',
+              color: AppColors.homework,
+              onTap: () => Get.to(() => HomeworkClasses()),
+            ),
+            AccountDrawerItem(
+              icon: Icons.calendar_month_rounded,
+              label: 'Calendar',
+              color: AppColors.calendar,
+              onTap: () => Get.to(() => CalendarScreen()),
+            ),
+            AccountDrawerItem(
+              icon: Icons.schedule_rounded,
+              label: 'Timetable',
+              color: AppColors.timetable,
+              onTap: () => Get.to(() => TimetableScreen()),
+            ),
+            AccountDrawerItem(
+              icon: Icons.event_note_rounded,
+              label: 'DateSheet',
+              color: AppColors.datesheet,
+              onTap: () => Get.to(() => DateSheetScreen()),
+            ),
+          ],
+        ),
         body: SafeArea(
           child: Padding(
             padding: EdgeInsets.fromLTRB(hPad, gap, hPad, gap),

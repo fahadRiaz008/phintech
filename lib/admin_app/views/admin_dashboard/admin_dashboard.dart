@@ -37,7 +37,35 @@ class AdminDashboard extends StatelessWidget {
       data: mq.copyWith(textScaler: TextScaler.linear(clampedScale)),
       child: Scaffold(
         backgroundColor: AppColors.background,
-        drawer: const AccountDrawer(roleLabel: 'Admin'),
+        drawer: AccountDrawer(
+          roleLabel: 'Admin',
+          navItems: [
+            AccountDrawerItem(
+              icon: Icons.people_rounded,
+              label: 'Manage Teachers',
+              color: AppColors.classes,
+              onTap: () => Get.to(() => ManageTeachersScreen()),
+            ),
+            AccountDrawerItem(
+              icon: Icons.school_rounded,
+              label: 'Manage Students',
+              color: AppColors.homework,
+              onTap: () => Get.to(() => ManageStudentsScreen()),
+            ),
+            AccountDrawerItem(
+              icon: Icons.assignment_rounded,
+              label: 'Assign Classes',
+              color: AppColors.timetable,
+              onTap: () => Get.to(() => AssignClassesScreen()),
+            ),
+            AccountDrawerItem(
+              icon: Icons.event_note_rounded,
+              label: 'Events & Exams',
+              color: AppColors.datesheet,
+              onTap: () => Get.to(() => SchoolOverviewScreen()),
+            ),
+          ],
+        ),
         body: SafeArea(
           child: Padding(
             padding: EdgeInsets.fromLTRB(hPad, gap, hPad, gap),

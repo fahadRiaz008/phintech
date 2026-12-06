@@ -24,7 +24,35 @@ class StdDashboardScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: bgSurface,
-      drawer: const AccountDrawer(roleLabel: 'Student'),
+      drawer: AccountDrawer(
+        roleLabel: 'Student',
+        navItems: [
+          AccountDrawerItem(
+            icon: Icons.assignment_rounded,
+            label: 'Homework',
+            color: AppColors.homework,
+            onTap: controller.openHomework,
+          ),
+          AccountDrawerItem(
+            icon: Icons.schedule_rounded,
+            label: 'Timetable',
+            color: AppColors.timetable,
+            onTap: controller.openTimetable,
+          ),
+          AccountDrawerItem(
+            icon: Icons.event_note_rounded,
+            label: 'DateSheet',
+            color: AppColors.datesheet,
+            onTap: controller.openDateSheet,
+          ),
+          AccountDrawerItem(
+            icon: Icons.account_balance_wallet_rounded,
+            label: 'Fee',
+            color: AppColors.calendar,
+            onTap: controller.openFeeScreen,
+          ),
+        ],
+      ),
       body: Stack(
         children: [
           // Ambient Radial Glow Background

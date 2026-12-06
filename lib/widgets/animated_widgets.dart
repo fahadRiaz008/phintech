@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
 
 // Fades a widget in while sliding it up slightly, once, when it
 // first appears. [delay] staggers entrances (e.g. dashboard
@@ -102,6 +103,29 @@ class _GentleFloatState extends State<GentleFloat>
       builder: (context, child) =>
           Transform.translate(offset: Offset(0, _bob.value), child: child),
       child: widget.child,
+    );
+  }
+}
+
+// Small camera badge shown on profile-photo avatars (headers and
+// drawer) to signal "tap to set/change your photo".
+class CameraBadge extends StatelessWidget {
+  const CameraBadge({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        shape: BoxShape.circle,
+        border: Border.all(color: AppColors.primary, width: 1.5),
+      ),
+      child: const Icon(
+        Icons.camera_alt_rounded,
+        size: 11,
+        color: AppColors.primary,
+      ),
     );
   }
 }

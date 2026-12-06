@@ -192,6 +192,7 @@ class StdDashboardScreen extends StatelessWidget {
 
   // Top Minimal Navigation Bar
   Widget _buildLuxuryHeader(StdDashboardController controller) {
+    final auth = Get.find<AuthController>();
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -207,16 +208,38 @@ class StdDashboardScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 4),
-            Container(
-              padding: const EdgeInsets.all(3),
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(color: primaryPurple.withOpacity(0.4), width: 1.5),
-              ),
-              child: const CircleAvatar(
-                radius: 20,
-                backgroundColor: darkCanvas,
-                child: Icon(Icons.school_rounded, color: Colors.white, size: 20),
+            GestureDetector(
+              onTap: auth.pickAndUploadAvatar,
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(3),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                          color: primaryPurple.withOpacity(0.4), width: 1.5),
+                    ),
+                    child: Obx(
+                      () => CircleAvatar(
+                        radius: 20,
+                        backgroundColor: darkCanvas,
+                        backgroundImage: auth.avatarUrl.value.isNotEmpty
+                            ? NetworkImage(auth.avatarUrl.value)
+                            : null,
+                        child: auth.avatarUrl.value.isNotEmpty
+                            ? null
+                            : const Icon(Icons.school_rounded,
+                                color: Colors.white, size: 20),
+                      ),
+                    ),
+                  ),
+                  const Positioned(
+                    right: -2,
+                    bottom: -2,
+                    child: CameraBadge(),
+                  ),
+                ],
               ),
             ),
             const SizedBox(width: 12),

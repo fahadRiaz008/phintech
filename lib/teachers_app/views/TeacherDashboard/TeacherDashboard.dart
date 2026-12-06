@@ -237,6 +237,7 @@ class TeacherDashboard extends StatelessWidget {
   }
 
   Widget _buildHeader() {
+    final auth = Get.find<AuthController>();
     return SizedBox(
       height: 52,
       child: Row(
@@ -285,22 +286,33 @@ class TeacherDashboard extends StatelessWidget {
                 color: AppColors.white,
               ),
               padding: const EdgeInsets.all(2),
-              child: Container(
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      AppColors.primary,
-                      Color.lerp(AppColors.primary, Colors.black, 0.18)!,
-                    ],
-                  ),
-                ),
-                child: const Icon(
-                  Icons.person_rounded,
-                  color: Colors.white,
-                  size: 24,
+              child: GestureDetector(
+                onTap: auth.pickAndUploadAvatar,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Obx(
+                      () => CircleAvatar(
+                        radius: 21,
+                        backgroundColor: AppColors.primary,
+                        backgroundImage: auth.avatarUrl.value.isNotEmpty
+                            ? NetworkImage(auth.avatarUrl.value)
+                            : null,
+                        child: auth.avatarUrl.value.isNotEmpty
+                            ? null
+                            : const Icon(
+                                Icons.person_rounded,
+                                color: Colors.white,
+                                size: 22,
+                              ),
+                      ),
+                    ),
+                    const Positioned(
+                      right: -3,
+                      bottom: -3,
+                      child: CameraBadge(),
+                    ),
+                  ],
                 ),
               ),
             ),

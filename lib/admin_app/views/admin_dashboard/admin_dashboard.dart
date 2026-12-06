@@ -168,6 +168,7 @@ class AdminDashboard extends StatelessWidget {
   }
 
   Widget _buildHeader() {
+    final auth = Get.find<AuthController>();
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
@@ -192,21 +193,38 @@ class AdminDashboard extends StatelessWidget {
             shape: BoxShape.circle,
             gradient: AppColors.welcomeGradient,
           ),
-          child: CircleAvatar(
-            radius: 24,
-            backgroundColor: AppColors.white,
-            child: ClipOval(
-              child: Image.asset(
-                'assets/images/phintech_logo.jpeg',
-                width: 48,
-                height: 48,
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) => const Icon(
-                  Icons.admin_panel_settings_rounded,
-                  color: AppColors.primary,
-                  size: 26,
+          child: GestureDetector(
+            onTap: auth.pickAndUploadAvatar,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Obx(
+                  () => CircleAvatar(
+                    radius: 24,
+                    backgroundColor: AppColors.white,
+                    backgroundImage: auth.avatarUrl.value.isNotEmpty
+                        ? NetworkImage(auth.avatarUrl.value)
+                        : null,
+                    child: auth.avatarUrl.value.isNotEmpty
+                        ? null
+                        : Text(
+                            auth.userName.isNotEmpty
+                                ? auth.userName.trim()[0].toUpperCase()
+                                : 'A',
+                            style: const TextStyle(
+                              color: AppColors.primary,
+                              fontSize: 18,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                  ),
                 ),
-              ),
+                const Positioned(
+                  right: -1,
+                  bottom: -1,
+                  child: CameraBadge(),
+                ),
+              ],
             ),
           ),
         ),

@@ -23,25 +23,6 @@ class AdminDashboard extends StatelessWidget {
     return 'Good Evening 🌙';
   }
 
-  String _todayLabel() {
-    const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-    const months = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
-    ];
-    final now = DateTime.now();
-    return '${days[now.weekday - 1]}, ${now.day} ${months[now.month - 1]}';
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -155,6 +136,7 @@ class AdminDashboard extends StatelessWidget {
 
   Widget _buildHeader() {
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         // Menu button (opens the account drawer)
         Builder(
@@ -168,7 +150,9 @@ class AdminDashboard extends StatelessWidget {
             constraints: const BoxConstraints(),
           ),
         ),
-        const SizedBox(width: 4),
+        const SizedBox(width: 8),
+
+        // School logo avatar
         Container(
           padding: const EdgeInsets.all(2.5),
           decoration: const BoxDecoration(
@@ -194,21 +178,28 @@ class AdminDashboard extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 12),
+
+        // Greeting + name
         Expanded(
           child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 _greeting(),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   color: AppColors.textSecondary,
-                  fontSize: 13,
+                  fontSize: 12,
                   fontWeight: FontWeight.w500,
                 ),
               ),
               const SizedBox(height: 2),
               const Text(
                 'Admin',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: AppColors.textPrimary,
                   fontSize: 19,
@@ -218,16 +209,12 @@ class AdminDashboard extends StatelessWidget {
             ],
           ),
         ),
-        Text(
-          _todayLabel(),
-          style: const TextStyle(
-            color: AppColors.textSecondary,
-            fontSize: 12,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-        const SizedBox(width: 10),
+        const SizedBox(width: 8),
+
+        // Change password button
         Container(
+          height: 42,
+          width: 42,
           decoration: BoxDecoration(
             color: AppColors.white,
             borderRadius: BorderRadius.circular(14),
@@ -239,14 +226,21 @@ class AdminDashboard extends StatelessWidget {
             icon: const Icon(
               Icons.lock_rounded,
               color: AppColors.textPrimary,
+              size: 20,
             ),
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(),
           ),
         ),
-        const SizedBox(width: 10),
+        const SizedBox(width: 8),
+
+        // Notification button
         Stack(
           clipBehavior: Clip.none,
           children: [
             Container(
+              height: 42,
+              width: 42,
               decoration: BoxDecoration(
                 color: AppColors.white,
                 borderRadius: BorderRadius.circular(14),
@@ -257,12 +251,15 @@ class AdminDashboard extends StatelessWidget {
                 icon: const Icon(
                   Icons.notifications_none_rounded,
                   color: AppColors.textPrimary,
+                  size: 20,
                 ),
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(),
               ),
             ),
             const Positioned(
-              right: 10,
-              top: 10,
+              right: 9,
+              top: 9,
               child: CircleAvatar(
                 radius: 4.5,
                 backgroundColor: AppColors.notification,

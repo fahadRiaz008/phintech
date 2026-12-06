@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:phintech/students_app/Controllers/auth_controller.dart';
 import 'package:phintech/students_app/Controllers/std_dashboard_controller.dart.dart';
 import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
+import 'package:phintech/widgets/account_drawer.dart';
 
 class StdDashboardScreen extends StatelessWidget {
   const StdDashboardScreen({Key? key}) : super(key: key);
@@ -22,6 +23,7 @@ class StdDashboardScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: bgSurface,
+      drawer: const AccountDrawer(roleLabel: 'Student'),
       body: Stack(
         children: [
           // Ambient Radial Glow Background
@@ -155,6 +157,16 @@ class StdDashboardScreen extends StatelessWidget {
       children: [
         Row(
           children: [
+            // Menu button (opens the account drawer)
+            Builder(
+              builder: (headerContext) => IconButton(
+                onPressed: () => Scaffold.of(headerContext).openDrawer(),
+                icon: const Icon(Icons.menu_rounded, color: textDark),
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(),
+              ),
+            ),
+            const SizedBox(width: 4),
             Container(
               padding: const EdgeInsets.all(3),
               decoration: BoxDecoration(

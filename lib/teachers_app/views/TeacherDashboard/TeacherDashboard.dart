@@ -8,6 +8,7 @@ import 'package:phintech/teachers_app/views/Classes/classes_screen.dart';
 import 'package:phintech/teachers_app/views/Datesheet/datesheet_screen.dart';
 import 'package:phintech/teachers_app/views/Homework/homework_classes.dart';
 import 'package:phintech/teachers_app/views/Timetable/timetable_screen.dart';
+import 'package:phintech/widgets/account_drawer.dart';
 
 class TeacherDashboard extends StatelessWidget {
   const TeacherDashboard({super.key});
@@ -52,6 +53,7 @@ class TeacherDashboard extends StatelessWidget {
       data: mq.copyWith(textScaler: TextScaler.linear(clampedScale)),
       child: Scaffold(
         backgroundColor: AppColors.background,
+        drawer: const AccountDrawer(roleLabel: 'Teacher'),
         body: SafeArea(
           child: Padding(
             padding: EdgeInsets.fromLTRB(hPad, gap, hPad, gap),
@@ -196,6 +198,21 @@ class TeacherDashboard extends StatelessWidget {
       height: 52,
       child: Row(
         children: [
+          // Menu button (opens the account drawer)
+          Builder(
+            builder: (headerContext) => IconButton(
+              onPressed: () => Scaffold.of(headerContext).openDrawer(),
+              icon: const Icon(
+                Icons.menu_rounded,
+                color: AppColors.textPrimary,
+              ),
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(),
+            ),
+          ),
+
+          const SizedBox(width: 4),
+
           // Avatar with ring
           Container(
             height: 50,

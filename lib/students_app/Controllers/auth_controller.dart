@@ -333,6 +333,37 @@ class AuthController extends GetxController {
     );
   }
 
+  // Signed-in user's details, shown in the account drawer.
+  String get userEmail => _db.auth.currentUser?.email ?? '';
+
+  String get userName =>
+      (_db.auth.currentUser?.userMetadata?['full_name'] ?? '').toString();
+
+  // Confirmation before logging out (used by the account drawer).
+  void showLogoutDialog() {
+    Get.dialog(
+      AlertDialog(
+        backgroundColor: AppColors.white,
+        title: const Text('Logout'),
+        content: const Text('Kya aap waqai logout karna chahte hain?'),
+        actions: [
+          TextButton(onPressed: () => Get.back(), child: const Text('Cancel')),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.notification,
+              foregroundColor: AppColors.white,
+            ),
+            onPressed: () {
+              Get.back();
+              logout();
+            },
+            child: const Text('Logout'),
+          ),
+        ],
+      ),
+    );
+  }
+
   Future<void> logout() async {
     try {
       await _db.auth.signOut();

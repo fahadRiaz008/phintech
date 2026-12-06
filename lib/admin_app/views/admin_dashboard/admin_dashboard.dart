@@ -4,6 +4,8 @@ import 'package:phintech/students_app/Controllers/auth_controller.dart';
 import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
 import 'package:phintech/teachers_app/utils/CustomWidgets/custom_dashboard_card.dart';
 
+import 'package:phintech/widgets/account_drawer.dart';
+
 import '../../controllers/admin_controller.dart';
 import '../assignments/assign_classes_screen.dart';
 import '../overview/school_overview_screen.dart';
@@ -53,6 +55,7 @@ class AdminDashboard extends StatelessWidget {
       data: mq.copyWith(textScaler: TextScaler.linear(clampedScale)),
       child: Scaffold(
         backgroundColor: AppColors.background,
+        drawer: const AccountDrawer(roleLabel: 'Admin'),
         body: SafeArea(
           child: Padding(
             padding: EdgeInsets.fromLTRB(hPad, gap, hPad, gap),
@@ -149,6 +152,19 @@ class AdminDashboard extends StatelessWidget {
   Widget _buildHeader() {
     return Row(
       children: [
+        // Menu button (opens the account drawer)
+        Builder(
+          builder: (headerContext) => IconButton(
+            onPressed: () => Scaffold.of(headerContext).openDrawer(),
+            icon: const Icon(
+              Icons.menu_rounded,
+              color: AppColors.textPrimary,
+            ),
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(),
+          ),
+        ),
+        const SizedBox(width: 4),
         Container(
           padding: const EdgeInsets.all(2.5),
           decoration: const BoxDecoration(

@@ -11,6 +11,7 @@ import '../../controllers/admin_controller.dart';
 import '../assignments/assign_classes_screen.dart';
 import '../overview/school_overview_screen.dart';
 import '../students/manage_students_screen.dart';
+import '../students/class_students_screen.dart';
 import '../teachers/manage_teachers_screen.dart';
 
 class AdminDashboard extends StatelessWidget {
@@ -58,6 +59,12 @@ class AdminDashboard extends StatelessWidget {
               onTap: () => Get.to(() => ManageStudentsScreen()),
             ),
             AccountDrawerItem(
+              icon: Icons.groups_rounded,
+              label: 'Students',
+              color: AppColors.calendar,
+              onTap: () => Get.to(() => ClassStudentsScreen()),
+            ),
+            AccountDrawerItem(
               icon: Icons.assignment_rounded,
               label: 'Assign Classes',
               color: AppColors.timetable,
@@ -93,8 +100,8 @@ class AdminDashboard extends StatelessWidget {
                       // Compact, near-square cards: the row height is
                       // capped so the blocks never stretch into long
                       // shapes on tall screens.
-                      final rowH =
-                          ((gridC.maxHeight - gap) / 2).clamp(96.0, 140.0);
+                      final rowH = ((gridC.maxHeight - gap * 2 - 30) / 3)
+                          .clamp(92.0, 132.0);
                       return Column(
                         children: [
                           SizedBox(
@@ -115,11 +122,11 @@ class AdminDashboard extends StatelessWidget {
                                 Expanded(
                                   child: CustomDashboardCard(
                                     animationDelay: Duration(milliseconds: 300),
-                                    title: 'Admissions',
-                                    subtitle: 'Admit & manage students',
-                                    icon: Icons.person_add_rounded,
-                                    color: AppColors.datesheet,
-                                    onTap: () => Get.to(() => const ManageStudentsScreen()),
+                                    title: 'Students',
+                                    subtitle: 'View class students',
+                                    icon: Icons.school_rounded,
+                                    color: AppColors.homework,
+                                    onTap: () => Get.to(() => const ClassStudentsScreen()),
                                   ),
                                 ),
                               ],
@@ -133,6 +140,17 @@ class AdminDashboard extends StatelessWidget {
                                 Expanded(
                                   child: CustomDashboardCard(
                                     animationDelay: Duration(milliseconds: 390),
+                                    title: 'Admissions',
+                                    subtitle: 'Admit & manage students',
+                                    icon: Icons.person_add_rounded,
+                                    color: AppColors.datesheet,
+                                    onTap: () => Get.to(() => const ManageStudentsScreen()),
+                                  ),
+                                ),
+                                SizedBox(width: gap),
+                                Expanded(
+                                  child: CustomDashboardCard(
+                                    animationDelay: Duration(milliseconds: 480),
                                     title: 'Assign Classes',
                                     subtitle: 'Assign to teachers',
                                     icon: Icons.assignment_ind_rounded,
@@ -140,18 +158,22 @@ class AdminDashboard extends StatelessWidget {
                                     onTap: () => Get.to(() => const AssignClassesScreen()),
                                   ),
                                 ),
-                                SizedBox(width: gap),
-                                Expanded(
-                                  child: CustomDashboardCard(
-                                    animationDelay: Duration(milliseconds: 480),
-                                    title: 'Events & Exams',
-                                    subtitle: 'Schedule events & exams',
-                                    icon: Icons.calendar_month_rounded,
-                                    color: AppColors.calendar,
-                                    onTap: () => Get.to(() => const SchoolOverviewScreen()),
-                                  ),
-                                ),
                               ],
+                            ),
+                          ),
+                          SizedBox(height: gap),
+                          SizedBox(
+                            height: rowH,
+                            child: CustomDashboardCard(
+                              animationDelay:
+                                  const Duration(milliseconds: 570),
+                              title: 'Events & Exams',
+                              subtitle: 'Schedule events & exams',
+                              icon: Icons.calendar_month_rounded,
+                              color: AppColors.calendar,
+                              wide: true,
+                              onTap: () =>
+                                  Get.to(() => const SchoolOverviewScreen()),
                             ),
                           ),
                           const Spacer(),

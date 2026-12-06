@@ -38,9 +38,15 @@ class SignupView extends StatelessWidget {
           // Full-screen layout — everything fits without scrolling,
           // sections animate in one after another.
           SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(22, 12, 22, 16),
-              child: Column(
+            child: LayoutBuilder(
+              builder: (context, constraints) => SingleChildScrollView(
+                physics: const BouncingScrollPhysics(),
+                child: ConstrainedBox(
+                  constraints:
+                      BoxConstraints(minHeight: constraints.maxHeight),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(22, 12, 22, 16),
+                    child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // Back button and branding
@@ -315,6 +321,9 @@ class SignupView extends StatelessWidget {
                 ],
               ),
             ),
+          ),
+          ),
+          ),
           ),
         ],
       ),

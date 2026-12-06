@@ -106,14 +106,14 @@ class LoginView extends StatelessWidget {
                     ),
                   ),
 
-                  const SizedBox(height: 18),
+                  const SizedBox(height: 12),
 
                   // Welcome section
                   FadeSlideIn(
                     delay: const Duration(milliseconds: 120),
                     child: Container(
                       width: double.infinity,
-                      padding: const EdgeInsets.all(18),
+                      padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
                         gradient: AppColors.welcomeGradient,
                         borderRadius: BorderRadius.circular(28),
@@ -161,11 +161,11 @@ class LoginView extends StatelessWidget {
                                   ),
                                 ),
                               ),
-                              const SizedBox(height: 14),
+                              const SizedBox(height: 12),
                               const Text(
                                 'Welcome Back!',
                                 style: TextStyle(
-                                  fontSize: 29,
+                                  fontSize: 27,
                                   height: 1.12,
                                   fontWeight: FontWeight.w900,
                                   color: Colors.white,
@@ -188,13 +188,13 @@ class LoginView extends StatelessWidget {
                     ),
                   ),
 
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 12),
 
                   // Login form card
                   FadeSlideIn(
                     delay: const Duration(milliseconds: 240),
                     child: Container(
-                      padding: const EdgeInsets.all(18),
+                      padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(26),
@@ -229,7 +229,7 @@ class LoginView extends StatelessWidget {
                             ),
                           ),
 
-                          const SizedBox(height: 16),
+                          const SizedBox(height: 14),
 
                           // Student / Teacher / Admin selector
                           Obx(
@@ -276,7 +276,7 @@ class LoginView extends StatelessWidget {
                             keyboardType: TextInputType.emailAddress,
                           ),
 
-                          const SizedBox(height: 14),
+                          const SizedBox(height: 12),
 
                           CustomInputField(
                             label: 'Password',
@@ -286,7 +286,7 @@ class LoginView extends StatelessWidget {
                             isPassword: true,
                           ),
 
-                          const SizedBox(height: 18),
+                          const SizedBox(height: 14),
 
                           SizedBox(
                             width: double.infinity,

@@ -10,6 +10,10 @@ class CustomDashboardCard extends StatefulWidget {
   final bool wide;
   final VoidCallback onTap;
 
+  // Staggers the entrance animation when several cards appear
+  // together (dashboard grids).
+  final Duration animationDelay;
+
   const CustomDashboardCard({
     super.key,
     required this.title,
@@ -18,14 +22,49 @@ class CustomDashboardCard extends StatefulWidget {
     required this.color,
     required this.onTap,
     this.wide = false,
+    this.animationDelay = Duration.zero,
   });
 
   @override
   State<CustomDashboardCard> createState() => _CustomDashboardCardState();
 }
 
-class _CustomDashboardCardState extends State<CustomDashboardCard> {
+class _CustomDashboardCardState extends State<CustomDashboardCard>
+    with SingleTickerProviderStateMixin {
   bool _pressed = false;
+
+  late final AnimationController _entrance;
+  late final Animation<double> _fade;
+  late final Animation<Offset> _slide;
+
+  @override
+  void initState() {
+    super.initState();
+    _entrance = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 500),
+    );
+    final curved = CurvedAnimation(parent: _entrance, curve: Curves.easeOut);
+    _fade = curved;
+    _slide = Tween<Offset>(
+      begin: const Offset(0, 0.10),
+      end: Offset.zero,
+    ).animate(curved);
+
+    if (widget.animationDelay == Duration.zero) {
+      _entrance.forward();
+    } else {
+      Future.delayed(widget.animationDelay, () {
+        if (mounted) _entrance.forward();
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _entrance.dispose();
+    super.dispose();
+  }
 
   void _setPressed(bool value) {
     if (_pressed != value) setState(() => _pressed = value);
@@ -35,7 +74,11 @@ class _CustomDashboardCardState extends State<CustomDashboardCard> {
   Widget build(BuildContext context) {
     final color = widget.color;
 
-    return GestureDetector(
+    return FadeTransition(
+      opacity: _fade,
+      child: SlideTransition(
+        position: _slide,
+        child: GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTapDown: (_) => _setPressed(true),
       onTapCancel: () => _setPressed(false),
@@ -242,6 +285,8 @@ class _CustomDashboardCardState extends State<CustomDashboardCard> {
             ),
           ),
         ),
+        ),
+      ),
       ),
     );
   }

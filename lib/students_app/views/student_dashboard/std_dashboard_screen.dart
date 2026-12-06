@@ -4,6 +4,7 @@ import 'package:phintech/students_app/Controllers/auth_controller.dart';
 import 'package:phintech/students_app/Controllers/std_dashboard_controller.dart.dart';
 import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
 import 'package:phintech/widgets/account_drawer.dart';
+import 'package:phintech/widgets/animated_widgets.dart';
 
 class StdDashboardScreen extends StatelessWidget {
   const StdDashboardScreen({Key? key}) : super(key: key);
@@ -78,7 +79,10 @@ class StdDashboardScreen extends StatelessWidget {
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                    child: _buildStudentHeroCard(controller),
+                    child: FadeSlideIn(
+                      delay: const Duration(milliseconds: 100),
+                      child: _buildStudentHeroCard(controller),
+                    ),
                   ),
                 ),
 
@@ -88,7 +92,10 @@ class StdDashboardScreen extends StatelessWidget {
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                    child: _buildBentoStatsGrid(controller),
+                    child: FadeSlideIn(
+                      delay: const Duration(milliseconds: 220),
+                      child: _buildBentoStatsGrid(controller),
+                    ),
                   ),
                 ),
 

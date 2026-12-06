@@ -9,6 +9,7 @@ import 'package:phintech/teachers_app/views/Datesheet/datesheet_screen.dart';
 import 'package:phintech/teachers_app/views/Homework/homework_classes.dart';
 import 'package:phintech/teachers_app/views/Timetable/timetable_screen.dart';
 import 'package:phintech/widgets/account_drawer.dart';
+import 'package:phintech/widgets/animated_widgets.dart';
 
 class TeacherDashboard extends StatelessWidget {
   const TeacherDashboard({super.key});
@@ -64,7 +65,10 @@ class TeacherDashboard extends StatelessWidget {
 
                 SizedBox(height: gap * 1.2),
 
-                Expanded(flex: 3, child: _buildWelcomeBanner()),
+                Expanded(
+                  flex: 3,
+                  child: FadeSlideIn(child: _buildWelcomeBanner()),
+                ),
 
                 SizedBox(height: gap * 1.2),
 
@@ -81,7 +85,7 @@ class TeacherDashboard extends StatelessWidget {
                           children: [
                             Expanded(
                               child: CustomDashboardCard(
-                                title: 'Classes',
+                                animationDelay: Duration(milliseconds: 210),title: 'Classes',
                                 subtitle: 'Manage classes',
                                 icon: Icons.groups_rounded,
                                 color: AppColors.classes,
@@ -91,7 +95,7 @@ class TeacherDashboard extends StatelessWidget {
                             SizedBox(width: gap),
                             Expanded(
                               child: CustomDashboardCard(
-                                title: 'Homework',
+                                animationDelay: Duration(milliseconds: 300),title: 'Homework',
                                 subtitle: 'Assignments',
                                 icon: Icons.assignment_rounded,
                                 color: AppColors.homework,
@@ -109,7 +113,7 @@ class TeacherDashboard extends StatelessWidget {
                           children: [
                             Expanded(
                               child: CustomDashboardCard(
-                                title: 'Calendar',
+                                animationDelay: Duration(milliseconds: 390),title: 'Calendar',
                                 subtitle: 'School events',
                                 icon: Icons.calendar_month_rounded,
                                 color: AppColors.calendar,
@@ -119,7 +123,7 @@ class TeacherDashboard extends StatelessWidget {
                             SizedBox(width: gap),
                             Expanded(
                               child: CustomDashboardCard(
-                                title: 'Timetable',
+                                animationDelay: Duration(milliseconds: 480),title: 'Timetable',
                                 subtitle: 'Daily schedule',
                                 icon: Icons.schedule_rounded,
                                 color: AppColors.timetable,
@@ -134,7 +138,7 @@ class TeacherDashboard extends StatelessWidget {
 
                       Expanded(
                         child: CustomDashboardCard(
-                          title: 'Date Sheet',
+                          animationDelay: Duration(milliseconds: 570),title: 'Date Sheet',
                           subtitle: 'Examination schedule',
                           icon: Icons.event_note_rounded,
                           color: AppColors.datesheet,

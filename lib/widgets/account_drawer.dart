@@ -127,6 +127,7 @@ class AccountDrawer extends StatelessWidget {
   }
 
   Widget _buildHeader(String displayName, String initial, String email) {
+    final auth = Get.find<AuthController>();
     return Container(
       width: double.infinity,
       decoration: const BoxDecoration(gradient: AppColors.welcomeGradient),

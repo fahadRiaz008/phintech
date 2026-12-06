@@ -4,6 +4,7 @@ import 'package:phintech/students_app/Controllers/auth_controller.dart';
 import 'package:phintech/students_app/widgets/custom_button.dart';
 import 'package:phintech/students_app/widgets/custom_input_field.dart';
 import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
+import 'package:phintech/widgets/animated_widgets.dart';
 import 'signup_view.dart';
 
 class LoginView extends StatelessWidget {
@@ -23,11 +24,11 @@ class LoginView extends StatelessWidget {
       backgroundColor: bg,
       body: Stack(
         children: [
-          // Premium decorative background
+          // Premium decorative background (one bubble gently floats)
           Positioned(
             top: -100,
             right: -90,
-            child: _bubble(280, const Color(0xFFEDEFFF)),
+            child: GentleFloat(child: _bubble(280, const Color(0xFFEDEFFF))),
           ),
           Positioned(
             top: 250,
@@ -40,311 +41,312 @@ class LoginView extends StatelessWidget {
             child: _bubble(240, const Color(0xFFEDEFFF)),
           ),
 
+          // Full-screen layout — everything fits without scrolling,
+          // sections animate in one after another.
           SafeArea(
-            child: SingleChildScrollView(
-              physics: const BouncingScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(22, 22, 22, 28),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(22, 14, 22, 16),
               child: Column(
                 children: [
                   // School branding
-                  Row(
-                    children: [
-                      Container(
-                        height: 48,
-                        width: 48,
-                        decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            colors: [purple, violet],
+                  FadeSlideIn(
+                    child: Row(
+                      children: [
+                        Container(
+                          height: 48,
+                          width: 48,
+                          padding: const EdgeInsets.all(7),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(15),
+                            boxShadow: [
+                              BoxShadow(
+                                color: violet.withAlpha(40),
+                                blurRadius: 15,
+                                offset: const Offset(0, 6),
+                              ),
+                            ],
                           ),
-                          borderRadius: BorderRadius.circular(15),
-                          boxShadow: [
-                            BoxShadow(
-                              color: violet.withAlpha(55),
-                              blurRadius: 15,
-                              offset: const Offset(0, 6),
+                          child: Image.asset(
+                            'assets/images/phintech_logo.jpeg',
+                            fit: BoxFit.contain,
+                            errorBuilder: (context, error, stackTrace) =>
+                                const Icon(
+                              Icons.school_rounded,
+                              color: purple,
+                              size: 26,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        const Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'PHINTECH',
+                              style: TextStyle(
+                                fontSize: 19,
+                                fontWeight: FontWeight.w900,
+                                letterSpacing: 1.1,
+                                color: dark,
+                              ),
+                            ),
+                            Text(
+                              'S C H O O L',
+                              style: TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 2.4,
+                                color: purple,
+                              ),
                             ),
                           ],
                         ),
-                        child: const Icon(
-                          Icons.school_rounded,
-                          color: Colors.white,
-                          size: 29,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      const Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'PHINTECH',
-                            style: TextStyle(
-                              fontSize: 19,
-                              fontWeight: FontWeight.w900,
-                              letterSpacing: 1.1,
-                              color: dark,
-                            ),
-                          ),
-                          Text(
-                            'S C H O O L',
-                            style: TextStyle(
-                              fontSize: 10,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 2.4,
-                              color: purple,
-                            ),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 18),
+
+                  // Welcome section
+                  FadeSlideIn(
+                    delay: const Duration(milliseconds: 120),
+                    child: Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(18),
+                      decoration: BoxDecoration(
+                        gradient: AppColors.welcomeGradient,
+                        borderRadius: BorderRadius.circular(28),
+                        boxShadow: [
+                          BoxShadow(
+                            color: purple.withAlpha(45),
+                            blurRadius: 25,
+                            offset: const Offset(0, 12),
                           ),
                         ],
                       ),
-                    ],
-                  ),
-
-                  const SizedBox(height: 34),
-
-                  // Welcome section
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(23),
-                    decoration: BoxDecoration(
-                      gradient: AppColors.welcomeGradient,
-                      borderRadius: BorderRadius.circular(28),
-                      boxShadow: [
-                        BoxShadow(
-                          color: purple.withAlpha(45),
-                          blurRadius: 25,
-                          offset: const Offset(0, 12),
-                        ),
-                      ],
-                    ),
-                    child: Stack(
-                      children: [
-                        Positioned(
-                          right: -12,
-                          top: -15,
-                          child: Icon(
-                            Icons.auto_awesome_rounded,
-                            size: 100,
-                            color: Colors.white.withAlpha(20),
+                      child: Stack(
+                        children: [
+                          Positioned(
+                            right: -12,
+                            top: -15,
+                            child: Icon(
+                              Icons.auto_awesome_rounded,
+                              size: 90,
+                              color: Colors.white.withAlpha(20),
+                            ),
                           ),
-                        ),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 7,
-                              ),
-                              decoration: BoxDecoration(
-                                color: Colors.white.withAlpha(25),
-                                borderRadius: BorderRadius.circular(30),
-                                border: Border.all(
-                                  color: Colors.white.withAlpha(35),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 7,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withAlpha(25),
+                                  borderRadius: BorderRadius.circular(30),
+                                  border: Border.all(
+                                    color: Colors.white.withAlpha(35),
+                                  ),
+                                ),
+                                child: const Text(
+                                  '✦  YOUR FUTURE STARTS HERE',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w700,
+                                    letterSpacing: .7,
+                                  ),
                                 ),
                               ),
-                              child: const Text(
-                                '✦  YOUR FUTURE STARTS HERE',
+                              const SizedBox(height: 14),
+                              const Text(
+                                'Welcome Back!',
                                 style: TextStyle(
+                                  fontSize: 29,
+                                  height: 1.12,
+                                  fontWeight: FontWeight.w900,
                                   color: Colors.white,
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: .7,
+                                  letterSpacing: -.7,
                                 ),
                               ),
-                            ),
-                            const SizedBox(height: 20),
-                            const Text(
-                              'Welcome\nBack!',
-                              style: TextStyle(
-                                fontSize: 35,
-                                height: 1.12,
-                                fontWeight: FontWeight.w900,
-                                color: Colors.white,
-                                letterSpacing: -.7,
+                              const SizedBox(height: 8),
+                              Text(
+                                'Learn with confidence. Grow with purpose.',
+                                style: TextStyle(
+                                  color: Colors.white.withAlpha(220),
+                                  fontSize: 13,
+                                  height: 1.5,
+                                ),
                               ),
-                            ),
-                            const SizedBox(height: 12),
-                            Text(
-                              'Learn with confidence. Grow with purpose.',
-                              style: TextStyle(
-                                color: Colors.white.withAlpha(220),
-                                fontSize: 13,
-                                height: 1.5,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
+                            ],
+                          ),
+                        ],
+                      ),
                     ),
                   ),
 
-                  const SizedBox(height: 25),
+                  const SizedBox(height: 16),
 
                   // Login form card
-                  Container(
-                    padding: const EdgeInsets.all(21),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(26),
-                      border: Border.all(
-                        color: AppColors.border,
+                  FadeSlideIn(
+                    delay: const Duration(milliseconds: 240),
+                    child: Container(
+                      padding: const EdgeInsets.all(18),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(26),
+                        border: Border.all(
+                          color: AppColors.border,
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppColors.textPrimary.withAlpha(15),
+                            blurRadius: 30,
+                            offset: const Offset(0, 10),
+                          ),
+                        ],
                       ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.textPrimary.withAlpha(15),
-                          blurRadius: 30,
-                          offset: const Offset(0, 10),
-                        ),
-                      ],
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'Sign in to your account',
-                          style: TextStyle(
-                            color: dark,
-                            fontSize: 21,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        const SizedBox(height: 7),
-                        const Text(
-                          'Choose your role to continue.',
-                          style: TextStyle(
-                            color: muted,
-                            fontSize: 13,
-                          ),
-                        ),
-
-                        const SizedBox(height: 22),
-
-                        // Student / Teacher / Admin selector
-                        Obx(
-                          () => Container(
-                            padding: const EdgeInsets.all(5),
-                            decoration: BoxDecoration(
-                              color: bg,
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                            child: Row(
-                              children: [
-                                _role(
-                                  'Student',
-                                  Icons.school_rounded,
-                                  auth.selectedRole.value == UserRole.student,
-                                  () => auth.changeRole(UserRole.student),
-                                ),
-                                _role(
-                                  'Teacher',
-                                  Icons.cast_for_education_rounded,
-                                  auth.selectedRole.value == UserRole.teacher,
-                                  () => auth.changeRole(UserRole.teacher),
-                                ),
-                                _role(
-                                  'Admin',
-                                  Icons.admin_panel_settings_rounded,
-                                  auth.selectedRole.value == UserRole.admin,
-                                  () => auth.changeRole(UserRole.admin),
-                                ),
-                              ],
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'Sign in to your account',
+                            style: TextStyle(
+                              color: dark,
+                              fontSize: 20,
+                              fontWeight: FontWeight.w800,
                             ),
                           ),
-                        ),
+                          const SizedBox(height: 6),
+                          const Text(
+                            'Choose your role to continue.',
+                            style: TextStyle(
+                              color: muted,
+                              fontSize: 13,
+                            ),
+                          ),
 
-                        const SizedBox(height: 23),
+                          const SizedBox(height: 16),
 
-                        CustomInputField(
-                          label: 'Email Address',
-                          hint: 'Enter your email',
-                          controller: auth.emailController,
-                          icon: Icons.alternate_email_rounded,
-                          keyboardType: TextInputType.emailAddress,
-                        ),
-
-                        const SizedBox(height: 18),
-
-                        CustomInputField(
-                          label: 'Password',
-                          hint: 'Enter your password',
-                          controller: auth.passwordController,
-                          icon: Icons.lock_outline_rounded,
-                          isPassword: true,
-                        ),
-
-                        const SizedBox(height: 4),
-
-                        Align(
-                          alignment: Alignment.centerRight,
-                          child: TextButton(
-                            onPressed: () {},
-                            child: const Text(
-                              'Forgot Password?',
-                              style: TextStyle(
-                                color: violet,
-                                fontWeight: FontWeight.w700,
-                                fontSize: 12,
+                          // Student / Teacher / Admin selector
+                          Obx(
+                            () => Container(
+                              padding: const EdgeInsets.all(5),
+                              decoration: BoxDecoration(
+                                color: bg,
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                              child: Row(
+                                children: [
+                                  _role(
+                                    'Student',
+                                    Icons.school_rounded,
+                                    auth.selectedRole.value ==
+                                        UserRole.student,
+                                    () => auth.changeRole(UserRole.student),
+                                  ),
+                                  _role(
+                                    'Teacher',
+                                    Icons.cast_for_education_rounded,
+                                    auth.selectedRole.value ==
+                                        UserRole.teacher,
+                                    () => auth.changeRole(UserRole.teacher),
+                                  ),
+                                  _role(
+                                    'Admin',
+                                    Icons.admin_panel_settings_rounded,
+                                    auth.selectedRole.value == UserRole.admin,
+                                    () => auth.changeRole(UserRole.admin),
+                                  ),
+                                ],
                               ),
                             ),
                           ),
-                        ),
 
-                        const SizedBox(height: 9),
+                          const SizedBox(height: 16),
 
-                        SizedBox(
-                          width: double.infinity,
-                          child: Obx(
-                            () => CustomButton(
-                              text: '${auth.roleName} Login',
-                              icon: Icons.arrow_forward_rounded,
-                              isLoading: auth.isLoading.value,
-                              onPressed: auth.login,
+                          CustomInputField(
+                            label: 'Email Address',
+                            hint: 'Enter your email',
+                            controller: auth.emailController,
+                            icon: Icons.alternate_email_rounded,
+                            keyboardType: TextInputType.emailAddress,
+                          ),
+
+                          const SizedBox(height: 14),
+
+                          CustomInputField(
+                            label: 'Password',
+                            hint: 'Enter your password',
+                            controller: auth.passwordController,
+                            icon: Icons.lock_outline_rounded,
+                            isPassword: true,
+                          ),
+
+                          const SizedBox(height: 18),
+
+                          SizedBox(
+                            width: double.infinity,
+                            child: Obx(
+                              () => CustomButton(
+                                text: '${auth.roleName} Login',
+                                icon: Icons.arrow_forward_rounded,
+                                isLoading: auth.isLoading.value,
+                                onPressed: auth.login,
+                              ),
                             ),
                           ),
-                        ),
 
-                        const SizedBox(height: 22),
+                          const SizedBox(height: 16),
 
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            const Flexible(
-                              child: Text(
-                                "Don't have an account? ",
-                                style: TextStyle(
-                                  color: muted,
-                                  fontSize: 12,
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const Flexible(
+                                child: Text(
+                                  "Don't have an account? ",
+                                  style: TextStyle(
+                                    color: muted,
+                                    fontSize: 12,
+                                  ),
                                 ),
                               ),
-                            ),
-                            GestureDetector(
-                              onTap: () {
-                                Get.to(() => const SignupView());
-                              },
-                              child: const Text(
-                                'Sign Up',
-                                style: TextStyle(
-                                  color: purple,
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w800,
+                              GestureDetector(
+                                onTap: () {
+                                  Get.to(() => const SignupView());
+                                },
+                                child: const Text(
+                                  'Sign Up',
+                                  style: TextStyle(
+                                    color: purple,
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w800,
+                                  ),
                                 ),
                               ),
-                            ),
-                          ],
-                        ),
-                      ],
+                            ],
+                          ),
+                        ],
+                      ),
                     ),
                   ),
 
-                  const SizedBox(height: 22),
+                  const Spacer(),
 
-                  const Text(
-                    'PHINTECH SCHOOL  •  LEARN. GROW. SUCCEED.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: muted,
-                      fontSize: 9,
-                      letterSpacing: 1,
-                      fontWeight: FontWeight.w600,
+                  const FadeSlideIn(
+                    delay: Duration(milliseconds: 360),
+                    child: Text(
+                      'PHINTECH SCHOOL  •  LEARN. GROW. SUCCEED.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: muted,
+                        fontSize: 9,
+                        letterSpacing: 1,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                 ],

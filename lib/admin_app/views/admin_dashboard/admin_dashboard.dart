@@ -338,77 +338,77 @@ class AdminDashboard extends StatelessWidget {
             ),
 
             Padding(
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.all(16),
               child: Obx(
-                () => Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
+                () => Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Text(
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        const Expanded(
+                          child: Text(
                             'Manage your school,\nall in one place',
                             style: TextStyle(
                               color: AppColors.white,
-                              fontSize: 20,
+                              fontSize: 18,
                               fontWeight: FontWeight.w700,
                               height: 1.25,
                             ),
                           ),
-                          const SizedBox(height: 12),
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            children: [
-                              _statChip(
-                                Icons.people_rounded,
-                                '${controller.totalTeachers} Teachers',
-                              ),
-                              _statChip(
-                                Icons.school_rounded,
-                                '${controller.totalStudents} Students',
-                              ),
-                              _statChip(
-                                Icons.meeting_room_rounded,
-                                '${controller.totalClasses} Classes',
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 14),
+                        ),
+                        const SizedBox(width: 14),
 
-                    // Floating school logo tile
-                    GentleFloat(
-                      child: Container(
-                        width: 82,
-                        height: 82,
-                        padding: const EdgeInsets.all(10),
-                        decoration: BoxDecoration(
-                          color: AppColors.white,
-                          borderRadius: BorderRadius.circular(22),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.18),
-                              blurRadius: 16,
-                              offset: const Offset(0, 8),
+                        // Floating school logo tile
+                        GentleFloat(
+                          child: Container(
+                            width: 68,
+                            height: 68,
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: AppColors.white,
+                              borderRadius: BorderRadius.circular(19),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.18),
+                                  blurRadius: 16,
+                                  offset: const Offset(0, 8),
+                                ),
+                              ],
                             ),
-                          ],
-                        ),
-                        child: Image.asset(
-                          'assets/images/phintech_logo.jpeg',
-                          fit: BoxFit.contain,
-                          errorBuilder: (context, error, stackTrace) =>
-                              const Icon(
-                            Icons.school_rounded,
-                            color: AppColors.primary,
-                            size: 40,
+                            child: Image.asset(
+                              'assets/images/phintech_logo.jpeg',
+                              fit: BoxFit.contain,
+                              errorBuilder: (context, error, stackTrace) =>
+                                  const Icon(
+                                Icons.school_rounded,
+                                color: AppColors.primary,
+                                size: 34,
+                              ),
+                            ),
                           ),
                         ),
-                      ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        _statChip(
+                          Icons.people_rounded,
+                          '${controller.totalTeachers} Teachers',
+                        ),
+                        _statChip(
+                          Icons.school_rounded,
+                          '${controller.totalStudents} Students',
+                        ),
+                        _statChip(
+                          Icons.meeting_room_rounded,
+                          '${controller.totalClasses} Classes',
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -423,7 +423,7 @@ class AdminDashboard extends StatelessWidget {
   // Small glass pill used for the live counts on the welcome banner.
   Widget _statChip(IconData icon, String label) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
       decoration: BoxDecoration(
         color: Colors.white.withOpacity(0.18),
         borderRadius: BorderRadius.circular(20),
@@ -432,13 +432,13 @@ class AdminDashboard extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, color: Colors.white, size: 14),
-          const SizedBox(width: 6),
+          Icon(icon, color: Colors.white, size: 12),
+          const SizedBox(width: 5),
           Text(
             label,
             style: const TextStyle(
               color: Colors.white,
-              fontSize: 12,
+              fontSize: 11,
               fontWeight: FontWeight.w600,
             ),
           ),

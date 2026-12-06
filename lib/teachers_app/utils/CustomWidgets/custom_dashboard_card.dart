@@ -126,7 +126,7 @@ class _CustomDashboardCardState extends State<CustomDashboardCard>
                 final h = c.maxHeight;
 
                 final iconBox = (h * (widget.wide ? 0.55 : 0.34)).clamp(
-                  40.0,
+                  36.0,
                   58.0,
                 );
                 final titleSize = (h * 0.11).clamp(15.0, 18.0);
@@ -236,7 +236,7 @@ class _CustomDashboardCardState extends State<CustomDashboardCard>
                     ),
 
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
+                      padding: const EdgeInsets.fromLTRB(16, 12, 14, 12),
                       child: widget.wide
                           ? Row(
                               children: [

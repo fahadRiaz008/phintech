@@ -50,8 +50,9 @@ class LoginView extends StatelessWidget {
                 child: ConstrainedBox(
                   constraints:
                       BoxConstraints(minHeight: constraints.maxHeight),
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(22, 14, 22, 16),
+                  child: IntrinsicHeight(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(22, 14, 22, 16),
                     child: Column(
                 children: [
                   // School branding
@@ -358,6 +359,7 @@ class LoginView extends StatelessWidget {
                 ],
               ),
             ),
+          ),
           ),
           ),
           ),

@@ -126,11 +126,11 @@ class _CustomDashboardCardState extends State<CustomDashboardCard>
                 final h = c.maxHeight;
 
                 final iconBox = (h * (widget.wide ? 0.55 : 0.34)).clamp(
-                  36.0,
+                  28.0,
                   58.0,
                 );
-                final titleSize = (h * 0.11).clamp(15.0, 18.0);
-                final subSize = (h * 0.078).clamp(11.5, 13.0);
+                final titleSize = (h * 0.11).clamp(12.5, 18.0);
+                final subSize = (h * 0.078).clamp(10.0, 13.0);
 
                 // Gradient icon tile with glow
                 final iconWidget = Container(
@@ -236,7 +236,12 @@ class _CustomDashboardCardState extends State<CustomDashboardCard>
                     ),
 
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 12, 14, 12),
+                      padding: EdgeInsets.fromLTRB(
+                        16,
+                        (h * 0.07).clamp(8.0, 12.0),
+                        14,
+                        (h * 0.07).clamp(8.0, 12.0),
+                      ),
                       child: widget.wide
                           ? Row(
                               children: [

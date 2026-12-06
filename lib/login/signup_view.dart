@@ -44,8 +44,9 @@ class SignupView extends StatelessWidget {
                 child: ConstrainedBox(
                   constraints:
                       BoxConstraints(minHeight: constraints.maxHeight),
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(22, 12, 22, 16),
+                  child: IntrinsicHeight(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(22, 12, 22, 16),
                     child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -321,6 +322,7 @@ class SignupView extends StatelessWidget {
                 ],
               ),
             ),
+          ),
           ),
           ),
           ),

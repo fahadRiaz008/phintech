@@ -30,7 +30,12 @@ class AdminDashboard extends StatelessWidget {
 
     final mq = MediaQuery.of(context);
     final clampedScale = mq.textScaler.scale(1.0).clamp(0.9, 1.1);
-    final hPad = (mq.size.width * 0.05).clamp(16.0, 24.0);
+    // Responsive: side padding grows on wide screens (web/desktop)
+    // so the content stays centred in a max-width column instead
+    // of stretching edge to edge.
+    final hPad = mq.size.width > 1128
+        ? (mq.size.width - 1080) / 2
+        : (mq.size.width * 0.05).clamp(16.0, 24.0);
     final gap = (mq.size.height * 0.013).clamp(8.0, 14.0);
 
     return MediaQuery(

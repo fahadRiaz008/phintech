@@ -92,7 +92,10 @@ class StdDashboardScreen extends StatelessWidget {
           ),
 
           SafeArea(
-            child: CustomScrollView(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 860),
+                child: CustomScrollView(
               physics: const BouncingScrollPhysics(),
               slivers: [
                 // Top Custom Header
@@ -179,6 +182,8 @@ class StdDashboardScreen extends StatelessWidget {
                 const SliverToBoxAdapter(child: SizedBox(height: 35)),
               ],
             ),
+            ),
+          ),
           ),
         ],
       ),

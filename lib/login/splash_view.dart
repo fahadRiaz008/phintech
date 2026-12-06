@@ -60,8 +60,9 @@ class _SplashViewState extends State<SplashView> {
             ),
 
             Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   // Logo
                   Container(
@@ -139,6 +140,7 @@ class _SplashViewState extends State<SplashView> {
                     ),
                   ),
                 ],
+                ),
               ),
             ),
 

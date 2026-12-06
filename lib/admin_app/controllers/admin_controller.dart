@@ -38,10 +38,50 @@ class AdminController extends GetxController {
   final events = <Map<String, String>>[].obs;
   final exams = <Map<String, String>>[].obs;
 
+  RealtimeChannel? _profilesChannel;
+
   @override
   void onInit() {
     super.onInit();
     loadAll();
+    _watchProfiles();
+  }
+
+  @override
+  void onClose() {
+    if (_profilesChannel != null) {
+      _db.removeChannel(_profilesChannel!);
+    }
+    super.onClose();
+  }
+
+  // Realtime: when a teacher or student changes their own profile
+  // (e.g. sets a profile photo), reload the lists so the admin sees
+  // it live. Needs public.profiles in the supabase_realtime
+  // publication; if that is not enabled this simply never fires and
+  // the manage screens still refresh on open / pull-to-refresh.
+  void _watchProfiles() {
+    try {
+      _profilesChannel = _db.channel('admin-profiles-watch');
+      _profilesChannel!
+          .onPostgresChanges(
+            event: PostgresChangeEvent.all,
+            schema: 'public',
+            table: 'profiles',
+            callback: (_) => refreshLists(),
+          )
+          .subscribe();
+    } catch (_) {
+      // Realtime is a bonus; ignore if unavailable.
+    }
+  }
+
+  // Reloads just the teacher/student lists (fresh data + photos).
+  Future<void> refreshLists() async {
+    try {
+      await _loadTeachers();
+      await _loadStudents();
+    } catch (_) {}
   }
 
   // ---------------------------------------------------------------------------

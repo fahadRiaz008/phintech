@@ -15,6 +15,8 @@ class ManageTeachersScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = _controller;
+    // Fresh data (incl. profile photos) every time this screen opens.
+    Future.microtask(() => controller.refreshLists());
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -46,155 +48,227 @@ class ManageTeachersScreen extends StatelessWidget {
             ),
           );
         }
-        return ListView.builder(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 88),
-          itemCount: controller.teachers.length,
-          itemBuilder: (context, index) {
-            final teacher = controller.teachers[index];
-            final assigned =
-                (teacher['assignedClasses'] as List?)?.cast<String>() ??
-                    <String>[];
-            final name = teacher['name']?.toString() ?? '';
-            final avatarUrl = teacher['avatarUrl']?.toString() ?? '';
-            final phone = teacher['phone']?.toString() ?? '';
-            final qualification =
-                teacher['qualification']?.toString() ?? '';
+        return RefreshIndicator(
+          onRefresh: controller.refreshLists,
+          child: ListView.builder(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 88),
+            itemCount: controller.teachers.length,
+            itemBuilder: (context, index) {
+              final teacher = controller.teachers[index];
+              final assigned =
+                  (teacher['assignedClasses'] as List?)?.cast<String>() ??
+                      <String>[];
+              final name = teacher['name']?.toString() ?? '';
+              final avatarUrl = teacher['avatarUrl']?.toString() ?? '';
+              final phone = teacher['phone']?.toString() ?? '';
+              final qualification =
+                  teacher['qualification']?.toString() ?? '';
+              final subject = teacher['subject']?.toString() ?? '';
+              final email = teacher['email']?.toString() ?? '';
 
-            return GestureDetector(
-              onTap: () => _showTeacherDetails(teacher),
-              child: Container(
-                margin: const EdgeInsets.only(bottom: 12),
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: AppColors.white,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: AppColors.border),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.04),
-                      blurRadius: 12,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        CircleAvatar(
-                          radius: 24,
-                          backgroundColor:
-                              AppColors.primary.withOpacity(0.12),
-                          backgroundImage: avatarUrl.isNotEmpty
-                              ? NetworkImage(avatarUrl)
-                              : null,
-                          child: avatarUrl.isNotEmpty
-                              ? null
-                              : Text(
-                                  name.isNotEmpty
-                                      ? name[0].toUpperCase()
-                                      : '?',
-                                  style: const TextStyle(
-                                    color: AppColors.primary,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                name,
-                                style: const TextStyle(
-                                  color: AppColors.textPrimary,
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                              Text(
-                                teacher['subject']?.toString() ?? '',
-                                style: const TextStyle(
-                                  color: AppColors.textSecondary,
-                                  fontSize: 13,
-                                ),
-                              ),
-                              if (qualification.isNotEmpty)
-                                Text(
-                                  qualification,
-                                  style: const TextStyle(
-                                    color: AppColors.textSecondary,
-                                    fontSize: 12,
-                                  ),
-                                ),
-                              if (phone.isNotEmpty)
-                                Text(
-                                  phone,
-                                  style: const TextStyle(
-                                    color: AppColors.textSecondary,
-                                    fontSize: 12,
-                                  ),
-                                ),
-                              Text(
-                                teacher['email']?.toString() ?? '',
-                                style: const TextStyle(
-                                  color: AppColors.textSecondary,
-                                  fontSize: 12,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        IconButton(
-                          icon: const Icon(Icons.edit_rounded,
-                              color: AppColors.primary),
-                          onPressed: () => _showTeacherForm(
-                            context,
-                            controller,
-                            existing: teacher,
-                          ),
-                        ),
-                        IconButton(
-                          icon: const Icon(Icons.delete_rounded,
-                              color: AppColors.notification),
-                          onPressed: () =>
-                              _confirmDelete(controller, teacher),
+              return GestureDetector(
+                onTap: () => _showTeacherDetails(teacher),
+                child: Container(
+                  margin: const EdgeInsets.only(bottom: 12),
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(22),
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        AppColors.white,
+                        Color.alphaBlend(
+                          AppColors.primary.withOpacity(0.05),
+                          AppColors.white,
                         ),
                       ],
                     ),
-                    if (assigned.isNotEmpty) ...[
-                      const SizedBox(height: 10),
-                      Wrap(
-                        spacing: 6,
-                        runSpacing: 6,
-                        children: assigned
-                            .map(
-                              (c) => Chip(
-                                label: Text(
-                                  c,
-                                  style: const TextStyle(
-                                    fontSize: 11,
-                                    color: AppColors.primary,
-                                  ),
-                                ),
-                                backgroundColor:
-                                    AppColors.primary.withOpacity(0.08),
-                                side: BorderSide.none,
-                                visualDensity: VisualDensity.compact,
-                              ),
-                            )
-                            .toList(),
+                    border: Border.all(
+                      color: AppColors.primary.withOpacity(0.12),
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.primary.withOpacity(0.08),
+                        blurRadius: 16,
+                        offset: const Offset(0, 6),
                       ),
                     ],
-                  ],
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // Profile photo with a gradient ring
+                          Container(
+                            padding: const EdgeInsets.all(2.5),
+                            decoration: const BoxDecoration(
+                              shape: BoxShape.circle,
+                              gradient: AppColors.welcomeGradient,
+                            ),
+                            child: CircleAvatar(
+                              radius: 26,
+                              backgroundColor: AppColors.white,
+                              backgroundImage: avatarUrl.isNotEmpty
+                                  ? NetworkImage(avatarUrl)
+                                  : null,
+                              child: avatarUrl.isNotEmpty
+                                  ? null
+                                  : Text(
+                                      name.isNotEmpty
+                                          ? name[0].toUpperCase()
+                                          : '?',
+                                      style: const TextStyle(
+                                        color: AppColors.primary,
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    color: AppColors.textPrimary,
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                                const SizedBox(height: 5),
+                                Wrap(
+                                  spacing: 6,
+                                  runSpacing: 4,
+                                  children: [
+                                    if (subject.isNotEmpty)
+                                      _miniChip(subject, AppColors.primary),
+                                    if (qualification.isNotEmpty)
+                                      _miniChip(
+                                          qualification, AppColors.calendar),
+                                  ],
+                                ),
+                                const SizedBox(height: 4),
+                                if (phone.isNotEmpty)
+                                  _infoRow(Icons.phone_rounded, phone),
+                                if (email.isNotEmpty)
+                                  _infoRow(Icons.mail_rounded, email),
+                              ],
+                            ),
+                          ),
+                          _roundIconButton(
+                            Icons.edit_rounded,
+                            AppColors.primary,
+                            () => _showTeacherForm(
+                              context,
+                              controller,
+                              existing: teacher,
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          _roundIconButton(
+                            Icons.delete_rounded,
+                            AppColors.notification,
+                            () => _confirmDelete(controller, teacher),
+                          ),
+                        ],
+                      ),
+                      if (assigned.isNotEmpty) ...[
+                        const SizedBox(height: 10),
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 6,
+                          children: assigned
+                              .map(
+                                (c) => Chip(
+                                  label: Text(
+                                    c,
+                                    style: const TextStyle(
+                                      fontSize: 11,
+                                      color: AppColors.primary,
+                                    ),
+                                  ),
+                                  backgroundColor:
+                                      AppColors.primary.withOpacity(0.08),
+                                  side: BorderSide.none,
+                                  visualDensity: VisualDensity.compact,
+                                ),
+                              )
+                              .toList(),
+                        ),
+                      ],
+                    ],
+                  ),
                 ),
-              ),
-            );
-          },
+              );
+            },
+          ),
         );
       }),
+    );
+  }
+
+
+  Widget _miniChip(String label, Color color) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.10),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w600,
+          color: color,
+        ),
+      ),
+    );
+  }
+
+  Widget _infoRow(IconData icon, String text) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 2),
+      child: Row(
+        children: [
+          Icon(icon, size: 13, color: AppColors.textSecondary),
+          const SizedBox(width: 5),
+          Expanded(
+            child: Text(
+              text,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 12,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _roundIconButton(IconData icon, Color color, VoidCallback onTap) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        height: 34,
+        width: 34,
+        decoration: BoxDecoration(
+          color: color.withOpacity(0.10),
+          shape: BoxShape.circle,
+        ),
+        child: Icon(icon, size: 17, color: color),
+      ),
     );
   }
 

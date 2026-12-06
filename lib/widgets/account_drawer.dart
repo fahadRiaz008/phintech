@@ -78,6 +78,13 @@ class AccountDrawer extends StatelessWidget {
                 ),
                 _tile(
                   context,
+                  icon: Icons.camera_alt_rounded,
+                  label: 'Profile Photo',
+                  color: AppColors.timetable,
+                  onTap: auth.pickAndUploadAvatar,
+                ),
+                _tile(
+                  context,
                   icon: Icons.lock_rounded,
                   label: 'Change Password',
                   color: AppColors.homework,
@@ -203,16 +210,54 @@ class AccountDrawer extends StatelessWidget {
                 const SizedBox(height: 18),
                 Row(
                   children: [
-                    CircleAvatar(
-                      radius: 26,
-                      backgroundColor: Colors.white.withOpacity(0.25),
-                      child: Text(
-                        initial,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 20,
-                          fontWeight: FontWeight.w700,
-                        ),
+                    // Profile photo (tap to change) with a camera badge
+                    GestureDetector(
+                      onTap: auth.pickAndUploadAvatar,
+                      child: Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          Obx(
+                            () => CircleAvatar(
+                              radius: 26,
+                              backgroundColor:
+                                  Colors.white.withOpacity(0.25),
+                              backgroundImage:
+                                  auth.avatarUrl.value.isNotEmpty
+                                      ? NetworkImage(auth.avatarUrl.value)
+                                      : null,
+                              child: auth.avatarUrl.value.isNotEmpty
+                                  ? null
+                                  : Text(
+                                      initial,
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 20,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                            ),
+                          ),
+                          Positioned(
+                            right: -2,
+                            bottom: -2,
+                            child: Container(
+                              padding: const EdgeInsets.all(4),
+                              decoration: BoxDecoration(
+                                color: AppColors.white,
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: AppColors.primary,
+                                  width: 1.5,
+                                ),
+                              ),
+                              child: const Icon(
+                                Icons.camera_alt_rounded,
+                                size: 11,
+                                color: AppColors.primary,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                     const SizedBox(width: 12),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:phintech/admin_app/views/admin_dashboard/admin_dashboard.dart';
 import 'package:phintech/login/login_view.dart';
 import 'package:phintech/students_app/views/student_dashboard/std_dashboard_screen.dart';
@@ -43,6 +44,10 @@ class AuthController extends GetxController {
   // Password
   final hidePassword = true.obs;
 
+  // Profile picture URL (profiles.avatar_url), loaded on login.
+  // Empty when the user has not set a photo yet.
+  final RxString avatarUrl = ''.obs;
+
   // Loading
   final isLoading = false.obs;
 
@@ -84,17 +89,66 @@ class AuthController extends GetxController {
     }
   }
 
-  // Reads the signed-in user's role from the profiles table.
+  // Reads the signed-in user's role from the profiles table (and
+  // their profile picture URL, for the drawer).
   Future<UserRole?> _fetchMyRole() async {
     final user = _db.auth.currentUser;
     if (user == null) return null;
     final row = await _db
         .from('profiles')
-        .select('role')
+        .select('role, avatar_url')
         .eq('id', user.id)
         .maybeSingle();
     if (row == null) return null;
+    avatarUrl.value = (row['avatar_url'] ?? '').toString();
     return roleFromString(row['role'] as String?);
+  }
+
+  // Lets the signed-in user pick a profile photo from the gallery
+  // and uploads it to the "avatars" storage bucket, saving the URL
+  // on their profile. Called from the account drawer.
+  Future<void> pickAndUploadAvatar() async {
+    final user = _db.auth.currentUser;
+    if (user == null) return;
+
+    final picked = await ImagePicker().pickImage(
+      source: ImageSource.gallery,
+      maxWidth: 512,
+      maxHeight: 512,
+      imageQuality: 80,
+    );
+    if (picked == null) return;
+
+    try {
+      final bytes = await picked.readAsBytes();
+      final path = '${user.id}.jpg';
+      await _db.storage.from('avatars').uploadBinary(
+            path,
+            bytes,
+            fileOptions: const FileOptions(
+              upsert: true,
+              contentType: 'image/jpeg',
+            ),
+          );
+      // Cache-bust so the new photo shows immediately everywhere.
+      final url = '${_db.storage.from('avatars').getPublicUrl(path)}'
+          '?v=${DateTime.now().millisecondsSinceEpoch}';
+      await _db
+          .from('profiles')
+          .update({'avatar_url': url}).eq('id', user.id);
+      avatarUrl.value = url;
+      Get.snackbar(
+        'Profile Photo',
+        'Photo update ho gayi hai',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+    } catch (_) {
+      Get.snackbar(
+        'Error',
+        'Photo upload nahi hui. Dobara koshish karen.',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+    }
   }
 
   void _showError(String message) {
@@ -538,6 +592,7 @@ class AuthController extends GetxController {
       // Even if the network call fails, leave the app logged out locally.
     }
 
+    avatarUrl.value = '';
     emailController.clear();
     passwordController.clear();
 

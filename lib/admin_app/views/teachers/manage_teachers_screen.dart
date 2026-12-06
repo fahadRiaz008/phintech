@@ -55,6 +55,7 @@ class ManageTeachersScreen extends StatelessWidget {
                 (teacher['assignedClasses'] as List?)?.cast<String>() ??
                     <String>[];
             final name = teacher['name']?.toString() ?? '';
+            final avatarUrl = teacher['avatarUrl']?.toString() ?? '';
             final phone = teacher['phone']?.toString() ?? '';
             final qualification =
                 teacher['qualification']?.toString() ?? '';
@@ -68,6 +69,13 @@ class ManageTeachersScreen extends StatelessWidget {
                   color: AppColors.white,
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(color: AppColors.border),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.04),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -75,14 +83,23 @@ class ManageTeachersScreen extends StatelessWidget {
                     Row(
                       children: [
                         CircleAvatar(
-                          backgroundColor: AppColors.primary.withOpacity(0.12),
-                          child: Text(
-                            name.isNotEmpty ? name[0].toUpperCase() : '?',
-                            style: const TextStyle(
-                              color: AppColors.primary,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
+                          radius: 24,
+                          backgroundColor:
+                              AppColors.primary.withOpacity(0.12),
+                          backgroundImage: avatarUrl.isNotEmpty
+                              ? NetworkImage(avatarUrl)
+                              : null,
+                          child: avatarUrl.isNotEmpty
+                              ? null
+                              : Text(
+                                  name.isNotEmpty
+                                      ? name[0].toUpperCase()
+                                      : '?',
+                                  style: const TextStyle(
+                                    color: AppColors.primary,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
                         ),
                         const SizedBox(width: 12),
                         Expanded(

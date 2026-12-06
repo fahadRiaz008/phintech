@@ -60,6 +60,13 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
                   color: AppColors.white,
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(color: AppColors.border),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.04),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
                 ),
                 child: DropdownButtonHideUnderline(
                   child: DropdownButton<String>(
@@ -105,6 +112,7 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
                 itemBuilder: (context, index) {
                   final student = filtered[index];
                   final name = student['name'] ?? '';
+                  final avatarUrl = student['avatarUrl'] ?? '';
                   final fatherName = student['fatherName'] ?? '';
                   final guardianPhone = student['guardianPhone'] ?? '';
 
@@ -117,19 +125,34 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
                         color: AppColors.white,
                         borderRadius: BorderRadius.circular(20),
                         border: Border.all(color: AppColors.border),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.04),
+                            blurRadius: 12,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
                       ),
                       child: Row(
                         children: [
                           CircleAvatar(
+                            radius: 24,
                             backgroundColor:
                                 AppColors.homework.withOpacity(0.12),
-                            child: Text(
-                              name.isNotEmpty ? name[0].toUpperCase() : '?',
-                              style: const TextStyle(
-                                color: AppColors.homework,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
+                            backgroundImage: avatarUrl.isNotEmpty
+                                ? NetworkImage(avatarUrl)
+                                : null,
+                            child: avatarUrl.isNotEmpty
+                                ? null
+                                : Text(
+                                    name.isNotEmpty
+                                        ? name[0].toUpperCase()
+                                        : '?',
+                                    style: const TextStyle(
+                                      color: AppColors.homework,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
                           ),
                           const SizedBox(width: 12),
                           Expanded(

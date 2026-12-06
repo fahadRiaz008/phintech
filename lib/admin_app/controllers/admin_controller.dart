@@ -95,7 +95,7 @@ class AdminController extends GetxController {
     final rows = await _db
         .from('profiles')
         .select(
-          'id, full_name, email, '
+          'id, full_name, email, avatar_url, '
           'teachers(subject, phone, qualification, experience_years, '
           'gender, address, joining_date), '
           'teacher_classes(classes(name))',
@@ -129,6 +129,7 @@ class AdminController extends GetxController {
         'id': row['id'],
         'name': row['full_name'] ?? '',
         'email': row['email'] ?? '',
+        'avatarUrl': row['avatar_url']?.toString() ?? '',
         'subject': details['subject']?.toString() ?? '',
         'phone': details['phone']?.toString() ?? '',
         'qualification': details['qualification']?.toString() ?? '',
@@ -146,7 +147,7 @@ class AdminController extends GetxController {
     final rows = await _db.from('students').select(
       'profile_id, roll_number, admission_no, father_name, guardian_phone, '
       'address, date_of_birth, gender, classes(name), '
-      'profiles(full_name, email)',
+      'profiles(full_name, email, avatar_url)',
     );
 
     final loaded = <Map<String, String>>[];
@@ -157,6 +158,8 @@ class AdminController extends GetxController {
         'id': row['profile_id']?.toString() ?? '',
         'name': profile is Map ? (profile['full_name'] ?? '') : '',
         'email': profile is Map ? (profile['email'] ?? '') : '',
+        'avatarUrl':
+            profile is Map ? (profile['avatar_url']?.toString() ?? '') : '',
         'roll': row['roll_number']?.toString() ?? '',
         'className': cls is Map ? (cls['name'] ?? '') : '',
         'admissionNo': row['admission_no']?.toString() ?? '',

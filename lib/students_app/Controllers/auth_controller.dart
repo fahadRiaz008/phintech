@@ -1,5 +1,7 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:phintech/admin_app/views/admin_dashboard/admin_dashboard.dart';
 import 'package:phintech/login/login_view.dart';
@@ -113,14 +115,40 @@ class AuthController extends GetxController {
 
     final picked = await ImagePicker().pickImage(
       source: ImageSource.gallery,
-      maxWidth: 512,
-      maxHeight: 512,
-      imageQuality: 80,
+      maxWidth: 1024,
+      maxHeight: 1024,
+      imageQuality: 90,
     );
     if (picked == null) return;
 
+    // Let the user crop the photo (square, for avatars) before
+    // it is uploaded. Cancelling the crop cancels the change.
+    final cropped = await ImageCropper().cropImage(
+      sourcePath: picked.path,
+      aspectRatio: const CropAspectRatio(ratioX: 1, ratioY: 1),
+      compressFormat: ImageCompressFormat.jpg,
+      compressQuality: 85,
+      uiSettings: [
+        AndroidUiSettings(
+          toolbarTitle: 'Photo Crop Karen',
+          toolbarColor: AppColors.primary,
+          toolbarWidgetColor: Colors.white,
+          activeControlsWidgetColor: AppColors.primary,
+          initAspectRatio: CropAspectRatioPreset.square,
+          lockAspectRatio: true,
+        ),
+        IOSUiSettings(
+          title: 'Photo Crop Karen',
+          aspectRatioLockEnabled: true,
+        ),
+        if (kIsWeb && Get.context != null)
+          WebUiSettings(context: Get.context!),
+      ],
+    );
+    if (cropped == null) return;
+
     try {
-      final bytes = await picked.readAsBytes();
+      final bytes = await cropped.readAsBytes();
       final path = '${user.id}.jpg';
       await _db.storage.from('avatars').uploadBinary(
             path,

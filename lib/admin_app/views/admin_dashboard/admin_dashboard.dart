@@ -193,38 +193,25 @@ class AdminDashboard extends StatelessWidget {
             shape: BoxShape.circle,
             gradient: AppColors.welcomeGradient,
           ),
-          child: GestureDetector(
-            onTap: auth.pickAndUploadAvatar,
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Obx(
-                  () => CircleAvatar(
-                    radius: 24,
-                    backgroundColor: AppColors.white,
-                    backgroundImage: auth.avatarUrl.value.isNotEmpty
-                        ? NetworkImage(auth.avatarUrl.value)
-                        : null,
-                    child: auth.avatarUrl.value.isNotEmpty
-                        ? null
-                        : Text(
-                            auth.userName.isNotEmpty
-                                ? auth.userName.trim()[0].toUpperCase()
-                                : 'A',
-                            style: const TextStyle(
-                              color: AppColors.primary,
-                              fontSize: 18,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                  ),
-                ),
-                const Positioned(
-                  right: -1,
-                  bottom: -1,
-                  child: CameraBadge(),
-                ),
-              ],
+          child: Obx(
+            () => CircleAvatar(
+              radius: 24,
+              backgroundColor: AppColors.white,
+              backgroundImage: auth.avatarUrl.value.isNotEmpty
+                  ? NetworkImage(auth.avatarUrl.value)
+                  : null,
+              child: auth.avatarUrl.value.isNotEmpty
+                  ? null
+                  : Text(
+                      auth.userName.isNotEmpty
+                          ? auth.userName.trim()[0].toUpperCase()
+                          : 'A',
+                      style: const TextStyle(
+                        color: AppColors.primary,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
             ),
           ),
         ),

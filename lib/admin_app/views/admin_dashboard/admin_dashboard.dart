@@ -88,64 +88,104 @@ class AdminDashboard extends StatelessWidget {
                 SizedBox(height: gap * 0.9),
                 Expanded(
                   flex: 7,
-                  child: Column(
-                    children: [
-                      Expanded(
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: CustomDashboardCard(
-                                animationDelay: Duration(milliseconds: 210),title: 'Teachers',
-                                subtitle: 'Manage teachers',
-                                icon: Icons.person_rounded,
-                                color: AppColors.classes,
-                                onTap: () =>
-                                    Get.to(() => const ManageTeachersScreen()),
-                              ),
+                  child: LayoutBuilder(
+                    builder: (context, gridC) {
+                      // Compact, near-square cards: the row height is
+                      // capped so the blocks never stretch into long
+                      // shapes on tall screens.
+                      final rowH =
+                          ((gridC.maxHeight - gap) / 2).clamp(96.0, 140.0);
+                      return Column(
+                        children: [
+                          SizedBox(
+                            height: rowH,
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: CustomDashboardCard(
+                                    animationDelay: Duration(milliseconds: 210),
+                                    title: 'Teachers',
+                                    subtitle: 'Manage teachers',
+                                    icon: Icons.person_rounded,
+                                    color: AppColors.classes,
+                                    onTap: () => Get.to(() => const ManageTeachersScreen()),
+                                  ),
+                                ),
+                                SizedBox(width: gap),
+                                Expanded(
+                                  child: CustomDashboardCard(
+                                    animationDelay: Duration(milliseconds: 300),
+                                    title: 'Admissions',
+                                    subtitle: 'Admit & manage students',
+                                    icon: Icons.person_add_rounded,
+                                    color: AppColors.datesheet,
+                                    onTap: () => Get.to(() => const ManageStudentsScreen()),
+                                  ),
+                                ),
+                              ],
                             ),
-                            SizedBox(width: gap),
-                            Expanded(
-                              child: CustomDashboardCard(
-                                animationDelay: Duration(milliseconds: 300),title: 'Admissions',
-                                subtitle: 'Admit & manage students',
-                                icon: Icons.person_add_rounded,
-                                color: AppColors.datesheet,
-                                onTap: () =>
-                                    Get.to(() => const ManageStudentsScreen()),
-                              ),
+                          ),
+                          SizedBox(height: gap),
+                          SizedBox(
+                            height: rowH,
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: CustomDashboardCard(
+                                    animationDelay: Duration(milliseconds: 390),
+                                    title: 'Assign Classes',
+                                    subtitle: 'Assign to teachers',
+                                    icon: Icons.assignment_ind_rounded,
+                                    color: AppColors.primary,
+                                    onTap: () => Get.to(() => const AssignClassesScreen()),
+                                  ),
+                                ),
+                                SizedBox(width: gap),
+                                Expanded(
+                                  child: CustomDashboardCard(
+                                    animationDelay: Duration(milliseconds: 480),
+                                    title: 'Events & Exams',
+                                    subtitle: 'Schedule events & exams',
+                                    icon: Icons.calendar_month_rounded,
+                                    color: AppColors.calendar,
+                                    onTap: () => Get.to(() => const SchoolOverviewScreen()),
+                                  ),
+                                ),
+                              ],
                             ),
-                          ],
-                        ),
-                      ),
-                      SizedBox(height: gap),
-                      Expanded(
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: CustomDashboardCard(
-                                animationDelay: Duration(milliseconds: 390),title: 'Assign Classes',
-                                subtitle: 'Assign to teachers',
-                                icon: Icons.assignment_ind_rounded,
-                                color: AppColors.primary,
-                                onTap: () =>
-                                    Get.to(() => const AssignClassesScreen()),
+                          ),
+                          const Spacer(),
+                          // Small footer so the capped grid still
+                          // feels finished on tall screens.
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              ClipOval(
+                                child: Image.asset(
+                                  'assets/images/phintech_logo.jpeg',
+                                  height: 16,
+                                  width: 16,
+                                  fit: BoxFit.cover,
+                                  errorBuilder:
+                                      (context, error, stackTrace) =>
+                                          const SizedBox.shrink(),
+                                ),
                               ),
-                            ),
-                            SizedBox(width: gap),
-                            Expanded(
-                              child: CustomDashboardCard(
-                                animationDelay: Duration(milliseconds: 480),title: 'Events & Exams',
-                                subtitle: 'Schedule events & exams',
-                                icon: Icons.calendar_month_rounded,
-                                color: AppColors.calendar,
-                                onTap: () =>
-                                    Get.to(() => const SchoolOverviewScreen()),
+                              const SizedBox(width: 6),
+                              const Text(
+                                'Phintech • School LMS',
+                                style: TextStyle(
+                                  color: AppColors.textSecondary,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w600,
+                                  letterSpacing: 0.4,
+                                ),
                               ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
+                            ],
+                          ),
+                        ],
+                      );
+                    },
                   ),
                 ),
               ],

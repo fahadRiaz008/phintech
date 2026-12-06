@@ -335,6 +335,121 @@ class AuthController extends GetxController {
   // Lets the signed-in user change their own password. Built into
   // Supabase Auth — no admin or Edge Function needed. Called from
   // the lock button on all three dashboards.
+  // Notifications: upcoming school events and exams, read live from
+  // Supabase. RLS scopes the rows automatically — admin sees
+  // everything, teachers their classes, students their own class.
+  Future<void> showNotifications() async {
+    final items = <Map<String, dynamic>>[];
+    try {
+      final now = DateTime.now();
+      final today =
+          '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+      final events = await _supabase
+          .from('events')
+          .select('title, event_date')
+          .gte('event_date', today)
+          .order('event_date')
+          .limit(10);
+      for (final e in events) {
+        items.add({
+          'icon': Icons.event_rounded,
+          'color': AppColors.calendar,
+          'title': (e['title'] ?? 'Event').toString(),
+          'date': (e['event_date'] ?? '').toString(),
+        });
+      }
+      final exams = await _supabase
+          .from('exams')
+          .select('subject, exam_date')
+          .gte('exam_date', today)
+          .order('exam_date')
+          .limit(10);
+      for (final e in exams) {
+        items.add({
+          'icon': Icons.assignment_rounded,
+          'color': AppColors.datesheet,
+          'title': '${e['subject'] ?? ''} Exam',
+          'date': (e['exam_date'] ?? '').toString(),
+        });
+      }
+      items.sort(
+          (a, b) => (a['date'] as String).compareTo(b['date'] as String));
+    } catch (_) {
+      // Tables missing or offline: fall through to the empty state.
+    }
+
+    Get.dialog(
+      Dialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  const Icon(Icons.notifications_rounded,
+                      color: AppColors.primary),
+                  const SizedBox(width: 8),
+                  const Text(
+                    'Notifications',
+                    style: TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                  const Spacer(),
+                  IconButton(
+                    onPressed: () => Get.back(),
+                    icon: const Icon(Icons.close_rounded),
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              if (items.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 16),
+                  child: Text(
+                    'Koi nayi notification nahi hai.',
+                    style: TextStyle(color: AppColors.textSecondary),
+                  ),
+                )
+              else
+                Flexible(
+                  child: ListView.builder(
+                    shrinkWrap: true,
+                    itemCount: items.length,
+                    itemBuilder: (context, i) {
+                      final it = items[i];
+                      return ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: CircleAvatar(
+                          backgroundColor:
+                              (it['color'] as Color).withOpacity(0.12),
+                          child: Icon(it['icon'] as IconData,
+                              color: it['color'] as Color, size: 20),
+                        ),
+                        title: Text(
+                          it['title'] as String,
+                          style: const TextStyle(
+                              fontWeight: FontWeight.w600, fontSize: 14),
+                        ),
+                        subtitle: Text(it['date'] as String),
+                      );
+                    },
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   void showChangePasswordDialog() {
     final newPasswordCtrl = TextEditingController();
     final confirmCtrl = TextEditingController();

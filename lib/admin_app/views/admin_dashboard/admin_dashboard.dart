@@ -53,7 +53,7 @@ class AdminDashboard extends StatelessWidget {
             ),
             AccountDrawerItem(
               icon: Icons.school_rounded,
-              label: 'Manage Students',
+              label: 'Admissions',
               color: AppColors.homework,
               onTap: () => Get.to(() => ManageStudentsScreen()),
             ),
@@ -106,10 +106,10 @@ class AdminDashboard extends StatelessWidget {
                             SizedBox(width: gap),
                             Expanded(
                               child: CustomDashboardCard(
-                                animationDelay: Duration(milliseconds: 300),title: 'Students',
-                                subtitle: 'Manage students',
-                                icon: Icons.school_rounded,
-                                color: AppColors.homework,
+                                animationDelay: Duration(milliseconds: 300),title: 'Admissions',
+                                subtitle: 'Admit & manage students',
+                                icon: Icons.person_add_rounded,
+                                color: AppColors.datesheet,
                                 onTap: () =>
                                     Get.to(() => const ManageStudentsScreen()),
                               ),
@@ -134,26 +134,15 @@ class AdminDashboard extends StatelessWidget {
                             SizedBox(width: gap),
                             Expanded(
                               child: CustomDashboardCard(
-                                animationDelay: Duration(milliseconds: 480),title: 'Admissions',
-                                subtitle: 'Admit new student',
-                                icon: Icons.person_add_rounded,
-                                color: AppColors.datesheet,
+                                animationDelay: Duration(milliseconds: 480),title: 'Events & Exams',
+                                subtitle: 'Schedule events & exams',
+                                icon: Icons.calendar_month_rounded,
+                                color: AppColors.calendar,
                                 onTap: () =>
-                                    Get.to(() => const ManageStudentsScreen()),
+                                    Get.to(() => const SchoolOverviewScreen()),
                               ),
                             ),
                           ],
-                        ),
-                      ),
-                      SizedBox(height: gap),
-                      Expanded(
-                        child: CustomDashboardCard(
-                          animationDelay: Duration(milliseconds: 570),title: 'Events & Exams',
-                          subtitle: 'Schedule events & exams',
-                          icon: Icons.calendar_month_rounded,
-                          color: AppColors.calendar,
-                          onTap: () =>
-                              Get.to(() => const SchoolOverviewScreen()),
                         ),
                       ),
                     ],
@@ -285,7 +274,7 @@ class AdminDashboard extends StatelessWidget {
                 border: Border.all(color: AppColors.border),
               ),
               child: IconButton(
-                onPressed: () {},
+                onPressed: auth.showNotifications,
                 icon: const Icon(
                   Icons.notifications_none_rounded,
                   color: AppColors.textPrimary,

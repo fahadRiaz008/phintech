@@ -323,6 +323,28 @@ class StdDashboardScreen extends StatelessWidget {
                 ),
               ),
             ),
+            const SizedBox(width: 8),
+            InkWell(
+              onTap: auth.showNotifications,
+              borderRadius: BorderRadius.circular(14),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                decoration: BoxDecoration(
+                  color: cardColor,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: Colors.grey.shade200),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.03),
+                      blurRadius: 10,
+                      offset: const Offset(0, 3),
+                    ),
+                  ],
+                ),
+                child: const Icon(Icons.notifications_none_rounded,
+                    size: 16, color: primaryPurple),
+              ),
+            ),
           ],
         ),
       ],

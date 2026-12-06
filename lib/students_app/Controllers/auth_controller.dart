@@ -344,7 +344,7 @@ class AuthController extends GetxController {
       final now = DateTime.now();
       final today =
           '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
-      final events = await _supabase
+      final events = await _db
           .from('events')
           .select('title, event_date')
           .gte('event_date', today)
@@ -358,7 +358,7 @@ class AuthController extends GetxController {
           'date': (e['event_date'] ?? '').toString(),
         });
       }
-      final exams = await _supabase
+      final exams = await _db
           .from('exams')
           .select('subject, exam_date')
           .gte('exam_date', today)

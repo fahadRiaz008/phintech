@@ -277,7 +277,7 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
                                   ],
                                 ),
                               ),
-                            )
+                            ),
                           Positioned(
                             top: 14,
                             right: 12,

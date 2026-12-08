@@ -230,7 +230,7 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
                                             ],
                                           ),
                                         ),
-                                      )
+                                      ),
                                       Positioned(
                                         top: 14,
                                         right: 12,

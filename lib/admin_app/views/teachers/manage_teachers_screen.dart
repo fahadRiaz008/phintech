@@ -166,7 +166,7 @@ class ManageTeachersScreen extends StatelessWidget {
                                     ],
                                   ),
                                 ),
-                              )
+                              ),
                               Positioned(
                                 top: 14,
                                 right: 12,

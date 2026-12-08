@@ -399,20 +399,18 @@ class TeacherDashboard extends StatelessWidget {
                 color: AppColors.white,
               ),
               padding: const EdgeInsets.all(2),
-              child: Obx(
-                () => CircleAvatar(
-                  radius: 21,
-                  backgroundColor: AppColors.primary,
-                  backgroundImage: auth.avatarUrl.value.isNotEmpty
-                      ? NetworkImage(auth.avatarUrl.value)
-                      : null,
-                  child: auth.avatarUrl.value.isNotEmpty
-                      ? null
-                      : const Icon(
-                          Icons.person_rounded,
-                          color: Colors.white,
-                          size: 22,
-                        ),
+              child: ClipOval(
+                child: Image.asset(
+                  'assets/images/phintech_logo.jpeg',
+                  fit: BoxFit.cover,
+                  errorBuilder: (context, error, stackTrace) => Container(
+                    color: AppColors.primary,
+                    child: const Icon(
+                      Icons.school_rounded,
+                      color: Colors.white,
+                      size: 22,
+                    ),
+                  ),
                 ),
               ),
             ),

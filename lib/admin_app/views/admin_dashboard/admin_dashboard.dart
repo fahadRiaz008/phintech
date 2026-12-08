@@ -379,32 +379,31 @@ class AdminDashboard extends StatelessWidget {
           const SizedBox(width: 8),
         ],
 
-        // School logo avatar
+        // School logo (the profile photo lives in the drawer only)
         Container(
-          padding: const EdgeInsets.all(2.5),
-          decoration: const BoxDecoration(
-            shape: BoxShape.circle,
-            gradient: AppColors.welcomeGradient,
+          height: 48,
+          width: 48,
+          decoration: BoxDecoration(
+            color: AppColors.white,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: AppColors.border),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.primary.withOpacity(0.08),
+                blurRadius: 10,
+                offset: const Offset(0, 3),
+              ),
+            ],
           ),
-          child: Obx(
-            () => CircleAvatar(
-              radius: 24,
-              backgroundColor: AppColors.white,
-              backgroundImage: auth.avatarUrl.value.isNotEmpty
-                  ? NetworkImage(auth.avatarUrl.value)
-                  : null,
-              child: auth.avatarUrl.value.isNotEmpty
-                  ? null
-                  : Text(
-                      auth.userName.isNotEmpty
-                          ? auth.userName.trim()[0].toUpperCase()
-                          : 'A',
-                      style: const TextStyle(
-                        color: AppColors.primary,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(14),
+            child: Image.asset(
+              'assets/images/phintech_logo.jpeg',
+              fit: BoxFit.cover,
+              errorBuilder: (context, error, stackTrace) => const Icon(
+                Icons.admin_panel_settings_rounded,
+                color: AppColors.primary,
+              ),
             ),
           ),
         ),

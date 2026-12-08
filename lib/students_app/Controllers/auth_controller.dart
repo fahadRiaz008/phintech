@@ -130,7 +130,7 @@ class AuthController extends GetxController {
       compressQuality: 85,
       uiSettings: [
         AndroidUiSettings(
-          toolbarTitle: 'Photo Crop Karen',
+          toolbarTitle: 'Crop Photo',
           toolbarColor: AppColors.primary,
           toolbarWidgetColor: Colors.white,
           activeControlsWidgetColor: AppColors.primary,
@@ -138,7 +138,7 @@ class AuthController extends GetxController {
           lockAspectRatio: true,
         ),
         IOSUiSettings(
-          title: 'Photo Crop Karen',
+          title: 'Crop Photo',
           aspectRatioLockEnabled: true,
         ),
         if (kIsWeb && Get.context != null)
@@ -167,13 +167,13 @@ class AuthController extends GetxController {
       avatarUrl.value = url;
       Get.snackbar(
         'Profile Photo',
-        'Photo update ho gayi hai',
+        'Your photo has been updated',
         snackPosition: SnackPosition.BOTTOM,
       );
     } catch (_) {
       Get.snackbar(
         'Error',
-        'Photo upload nahi hui. Dobara koshish karen.',
+        'The photo could not be uploaded. Please try again.',
         snackPosition: SnackPosition.BOTTOM,
       );
     }
@@ -414,7 +414,7 @@ class AuthController extends GetxController {
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: 16),
                   child: Text(
-                    'Koi nayi notification nahi hai.',
+                    'There are no new notifications.',
                     style: TextStyle(color: AppColors.textSecondary),
                   ),
                 )
@@ -486,7 +486,7 @@ class AuthController extends GetxController {
               if (newPassword.length < 6) {
                 Get.snackbar(
                   'Required',
-                  'Password kam az kam 6 characters ka rakhen',
+                  'Password must be at least 6 characters',
                   snackPosition: SnackPosition.BOTTOM,
                 );
                 return;
@@ -494,7 +494,7 @@ class AuthController extends GetxController {
               if (newPassword != confirmCtrl.text) {
                 Get.snackbar(
                   'Mismatch',
-                  'Dono passwords aik jese nahi hain',
+                  'The two passwords do not match',
                   snackPosition: SnackPosition.BOTTOM,
                 );
                 return;
@@ -506,7 +506,7 @@ class AuthController extends GetxController {
                 Get.back();
                 Get.snackbar(
                   'Success',
-                  'Password change ho gaya hai',
+                  'Your password has been changed',
                   snackPosition: SnackPosition.BOTTOM,
                 );
               } on AuthException catch (e) {
@@ -518,7 +518,7 @@ class AuthController extends GetxController {
               } catch (_) {
                 Get.snackbar(
                   'Error',
-                  'Password change nahi hua. Dobara koshish karen.',
+                  'The password could not be changed. Please try again.',
                   snackPosition: SnackPosition.BOTTOM,
                 );
               }
@@ -709,7 +709,7 @@ class AuthController extends GetxController {
       AlertDialog(
         backgroundColor: AppColors.white,
         title: const Text('Logout'),
-        content: const Text('Kya aap waqai logout karna chahte hain?'),
+        content: const Text('Are you sure you want to log out?'),
         actions: [
           TextButton(onPressed: () => Get.back(), child: const Text('Cancel')),
           ElevatedButton(

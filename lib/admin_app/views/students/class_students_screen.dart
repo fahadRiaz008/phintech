@@ -60,7 +60,7 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
               ),
             ),
             Text(
-              'Class ke students, roll number ki tartib mein ✦',
+              'Students of the class, in roll number order ✦',
               style: TextStyle(
                 color: AppColors.textSecondary,
                 fontSize: 11.5,
@@ -158,7 +158,7 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
               child: students.isEmpty
                   ? const Center(
                       child: Text(
-                        'Is class mein abhi koi student admit nahi hai',
+                        'No student has been admitted to this class yet',
                         style: TextStyle(color: AppColors.textSecondary),
                       ),
                     )

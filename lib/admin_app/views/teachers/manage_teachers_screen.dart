@@ -39,7 +39,7 @@ class ManageTeachersScreen extends StatelessWidget {
               ),
             ),
             Text(
-              'Hamare teachers — school ki shan ✦',
+              'Our teachers — the pride of our school ✦',
               style: TextStyle(
                 color: AppColors.textSecondary,
                 fontSize: 11.5,
@@ -482,7 +482,7 @@ class ManageTeachersScreen extends StatelessWidget {
                       controller: passwordCtrl,
                       obscureText: true,
                       decoration: const InputDecoration(
-                        labelText: 'Password (teacher isi se login kare ga)',
+                        labelText: 'Password (the teacher will log in with this)',
                       ),
                     ),
                   TextField(
@@ -580,7 +580,7 @@ class ManageTeachersScreen extends StatelessWidget {
               if (existing == null && passwordCtrl.text.length < 6) {
                 Get.snackbar(
                   'Required',
-                  'Password kam az kam 6 characters ka rakhen',
+                  'Password must be at least 6 characters',
                   snackPosition: SnackPosition.BOTTOM,
                 );
                 return;

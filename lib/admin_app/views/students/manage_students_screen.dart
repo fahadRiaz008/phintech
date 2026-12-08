@@ -51,7 +51,7 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
               ),
             ),
             Text(
-              'Har student ka record, ek hi jaga ✦',
+              'Every student record, all in one place ✦',
               style: TextStyle(
                 color: AppColors.textSecondary,
                 fontSize: 11.5,
@@ -560,7 +560,7 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
                       controller: passwordCtrl,
                       obscureText: true,
                       decoration: const InputDecoration(
-                        labelText: 'Password (student isi se login kare ga)',
+                        labelText: 'Password (the student will log in with this)',
                       ),
                     ),
                   TextField(
@@ -670,7 +670,7 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
               if (existing == null && passwordCtrl.text.length < 6) {
                 Get.snackbar(
                   'Required',
-                  'Password kam az kam 6 characters ka rakhen',
+                  'Password must be at least 6 characters',
                   snackPosition: SnackPosition.BOTTOM,
                 );
                 return;

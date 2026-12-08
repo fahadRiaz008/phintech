@@ -420,7 +420,7 @@ class AuthWebShell extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
                 const Text(
-                  'Apne school ko ek hi jaga se manage karen — teachers, students, classes, homework, timetable aur fees.',
+                  'Manage your whole school from one place — teachers, students, classes, homework, timetable and fees.',
                   style: TextStyle(
                     color: Colors.white,
                     fontSize: 14,

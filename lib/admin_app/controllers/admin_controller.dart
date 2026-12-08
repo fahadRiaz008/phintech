@@ -95,8 +95,8 @@ class AdminController extends GetxController {
       await _loadStudents();
     } catch (e) {
       _dbError(
-        'Admin data load nahi hua. Pehle Supabase mein Phase 1 SQL '
-        'chalayen aur internet check karen.',
+        'Admin data could not be loaded. Please run the Phase 1 SQL in '
+        'Supabase first and check your internet connection.',
       );
     } finally {
       isLoading.value = false;
@@ -419,8 +419,8 @@ class AdminController extends GetxController {
       if (details is Map && details['error'] != null) {
         throw details['error'].toString();
       }
-      throw 'create-user function nahi mila — pehle Supabase mein '
-          'Edge Function deploy karen.';
+      throw 'The create-user function was not found — please deploy '
+          'the Edge Function in Supabase first.';
     }
   }
 
@@ -457,11 +457,11 @@ class AdminController extends GetxController {
       });
       Get.snackbar(
         'Teacher Added',
-        'Account ban gaya hai — teacher ab is email/password se login kar sakta hai.',
+        'Account created — the teacher can now log in with this email and password.',
         snackPosition: SnackPosition.BOTTOM,
       );
     } catch (e) {
-      _dbError('Teacher add nahi hua: $e');
+      _dbError('Could not add the teacher: $e');
     }
   }
 
@@ -490,7 +490,7 @@ class AdminController extends GetxController {
       teachers[index] = newTeacher;
       teachers.refresh();
     } catch (e) {
-      _dbError('Teacher update nahi hua. Dobara koshish karen.');
+      _dbError('The teacher could not be updated. Please try again.');
     }
   }
 
@@ -504,7 +504,7 @@ class AdminController extends GetxController {
       }
       teachers.remove(teacher);
     } catch (e) {
-      _dbError('Teacher delete nahi hua. Dobara koshish karen.');
+      _dbError('The teacher could not be deleted. Please try again.');
     }
   }
 
@@ -541,11 +541,11 @@ class AdminController extends GetxController {
       });
       Get.snackbar(
         'Student Admitted',
-        'Account ban gaya hai — student ab is email/password se login kar sakta hai.',
+        'Account created — the student can now log in with this email and password.',
         snackPosition: SnackPosition.BOTTOM,
       );
     } catch (e) {
-      _dbError('Student admit nahi hua: $e');
+      _dbError('Could not admit the student: $e');
     }
   }
 
@@ -574,7 +574,7 @@ class AdminController extends GetxController {
       students[index] = newStudent;
       students.refresh();
     } catch (e) {
-      _dbError('Student update nahi hua. Dobara koshish karen.');
+      _dbError('The student could not be updated. Please try again.');
     }
   }
 
@@ -588,7 +588,7 @@ class AdminController extends GetxController {
       }
       students.remove(student);
     } catch (e) {
-      _dbError('Student delete nahi hua. Dobara koshish karen.');
+      _dbError('The student could not be deleted. Please try again.');
     }
   }
 
@@ -608,7 +608,7 @@ class AdminController extends GetxController {
       classes.add(name);
       classes.sort(_classOrder);
     } catch (e) {
-      _dbError('Class add nahi hui. Shayad ye naam pehle se maujood hai.');
+      _dbError('The class could not be added. A class with this name may already exist.');
     }
   }
 
@@ -621,7 +621,7 @@ class AdminController extends GetxController {
       }
       classes.remove(className);
     } catch (e) {
-      _dbError('Class delete nahi hui. Dobara koshish karen.');
+      _dbError('The class could not be deleted. Please try again.');
     }
   }
 
@@ -635,7 +635,7 @@ class AdminController extends GetxController {
     final teacherId = teacher['id']?.toString();
     final classId = _classIds[className];
     if (teacherId == null || teacherId.isEmpty || classId == null) {
-      _dbError('Assignment save nahi hui — data pehle load hone den.');
+      _dbError('The assignment could not be saved — please let the data load first.');
       return;
     }
     try {
@@ -649,7 +649,7 @@ class AdminController extends GetxController {
         teachers.refresh();
       }
     } catch (e) {
-      _dbError('Class assign nahi hui. Dobara koshish karen.');
+      _dbError('The class could not be assigned. Please try again.');
     }
   }
 
@@ -673,7 +673,7 @@ class AdminController extends GetxController {
         teachers.refresh();
       }
     } catch (e) {
-      _dbError('Class remove nahi hui. Dobara koshish karen.');
+      _dbError('The class could not be removed. Please try again.');
     }
   }
 
@@ -709,7 +709,7 @@ class AdminController extends GetxController {
       events.sort((a, b) => (a['dateRaw'] ?? '').compareTo(b['dateRaw'] ?? ''));
     } catch (e) {
       _dbError(
-        'Event save nahi hua. Pehle Supabase mein Phase 2 SQL chalaya hai?',
+        'The event could not be saved. Have you run the Phase 2 SQL in Supabase?',
       );
     }
   }
@@ -730,7 +730,7 @@ class AdminController extends GetxController {
       events[index] = display;
       events.sort((a, b) => (a['dateRaw'] ?? '').compareTo(b['dateRaw'] ?? ''));
     } catch (e) {
-      _dbError('Event update nahi hua. Dobara koshish karen.');
+      _dbError('The event could not be updated. Please try again.');
     }
   }
 
@@ -742,7 +742,7 @@ class AdminController extends GetxController {
       }
       events.remove(event);
     } catch (e) {
-      _dbError('Event delete nahi hua. Dobara koshish karen.');
+      _dbError('The event could not be deleted. Please try again.');
     }
   }
 
@@ -776,7 +776,7 @@ class AdminController extends GetxController {
       exams.sort((a, b) => (a['dateRaw'] ?? '').compareTo(b['dateRaw'] ?? ''));
     } catch (e) {
       _dbError(
-        'Exam save nahi hua. Pehle Supabase mein Phase 2 SQL chalaya hai?',
+        'The exam could not be saved. Have you run the Phase 2 SQL in Supabase?',
       );
     }
   }
@@ -798,7 +798,7 @@ class AdminController extends GetxController {
       exams[index] = display;
       exams.sort((a, b) => (a['dateRaw'] ?? '').compareTo(b['dateRaw'] ?? ''));
     } catch (e) {
-      _dbError('Exam update nahi hua. Dobara koshish karen.');
+      _dbError('The exam could not be updated. Please try again.');
     }
   }
 
@@ -810,7 +810,7 @@ class AdminController extends GetxController {
       }
       exams.remove(exam);
     } catch (e) {
-      _dbError('Exam delete nahi hua. Dobara koshish karen.');
+      _dbError('The exam could not be deleted. Please try again.');
     }
   }
 }

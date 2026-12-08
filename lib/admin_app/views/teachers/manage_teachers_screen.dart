@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
+import 'package:phintech/widgets/web_layout.dart';
 
 import '../../controllers/admin_controller.dart';
 
@@ -25,12 +26,27 @@ class ManageTeachersScreen extends StatelessWidget {
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         iconTheme: const IconThemeData(color: AppColors.textPrimary),
-        title: const Text(
-          'Teachers',
-          style: TextStyle(
-            color: AppColors.textPrimary,
-            fontWeight: FontWeight.w700,
-          ),
+        title: const Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              'Teachers',
+              style: TextStyle(
+                color: AppColors.textPrimary,
+                fontWeight: FontWeight.w700,
+                fontSize: 19,
+              ),
+            ),
+            Text(
+              'Hamare teachers — school ki shan ✦',
+              style: TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 11.5,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ],
         ),
       ),
       floatingActionButton: FloatingActionButton(
@@ -41,7 +57,11 @@ class ManageTeachersScreen extends StatelessWidget {
       ),
       body: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 980),
+          constraints: BoxConstraints(
+            maxWidth: MediaQuery.of(context).size.width >= kWebBreakpoint
+                ? double.infinity
+                : 980,
+          ),
           child: Obx(() {
         if (controller.teachers.isEmpty) {
           return const Center(

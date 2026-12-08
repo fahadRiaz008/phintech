@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
+import 'package:phintech/widgets/web_layout.dart';
 
 import '../../controllers/admin_controller.dart';
 
@@ -37,12 +38,27 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         iconTheme: const IconThemeData(color: AppColors.textPrimary),
-        title: const Text(
-          'Students & Admissions',
-          style: TextStyle(
-            color: AppColors.textPrimary,
-            fontWeight: FontWeight.w700,
-          ),
+        title: const Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              'Students & Admissions',
+              style: TextStyle(
+                color: AppColors.textPrimary,
+                fontWeight: FontWeight.w700,
+                fontSize: 19,
+              ),
+            ),
+            Text(
+              'Har student ka record, ek hi jaga ✦',
+              style: TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 11.5,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ],
         ),
       ),
       floatingActionButton: FloatingActionButton.extended(
@@ -54,7 +70,11 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
       ),
       body: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 980),
+          constraints: BoxConstraints(
+            maxWidth: MediaQuery.of(context).size.width >= kWebBreakpoint
+                ? double.infinity
+                : 980,
+          ),
           child: Column(
         children: [
           Padding(

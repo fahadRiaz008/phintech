@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
+import 'package:phintech/widgets/web_layout.dart';
 
 import '../../controllers/admin_controller.dart';
 
@@ -39,7 +40,11 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
       ),
       body: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 980),
+          constraints: BoxConstraints(
+            maxWidth: MediaQuery.of(context).size.width >= kWebBreakpoint
+                ? double.infinity
+                : 980,
+          ),
           child: Obx(() {
         if (controller.teachers.isEmpty) {
           return const Center(

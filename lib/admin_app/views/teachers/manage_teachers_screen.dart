@@ -39,7 +39,10 @@ class ManageTeachersScreen extends StatelessWidget {
         onPressed: () => _showTeacherForm(context, controller),
         child: const Icon(Icons.add),
       ),
-      body: Obx(() {
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 980),
+          child: Obx(() {
         if (controller.teachers.isEmpty) {
           return const Center(
             child: Text(
@@ -212,6 +215,8 @@ class ManageTeachersScreen extends StatelessWidget {
           ),
         );
       }),
+        ),
+      ),
     );
   }
 

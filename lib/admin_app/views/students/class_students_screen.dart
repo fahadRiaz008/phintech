@@ -54,7 +54,10 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
           ),
         ),
       ),
-      body: Obx(() {
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 980),
+          child: Obx(() {
         final classes = controller.classes.toList();
         final selected = (_selectedClass != null &&
                 classes.contains(_selectedClass))
@@ -154,6 +157,8 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
           ],
         );
       }),
+        ),
+      ),
     );
   }
 

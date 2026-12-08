@@ -5,6 +5,7 @@ import 'package:phintech/students_app/Controllers/std_dashboard_controller.dart.
 import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
 import 'package:phintech/widgets/account_drawer.dart';
 import 'package:phintech/widgets/animated_widgets.dart';
+import 'package:phintech/widgets/web_layout.dart';
 
 class StdDashboardScreen extends StatelessWidget {
   const StdDashboardScreen({Key? key}) : super(key: key);
@@ -21,12 +22,9 @@ class StdDashboardScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = Get.put(StdDashboardController());
+    final wide = MediaQuery.of(context).size.width >= kWebBreakpoint;
 
-    return Scaffold(
-      backgroundColor: bgSurface,
-      drawer: AccountDrawer(
-        roleLabel: 'Student',
-        navItems: [
+    final navItems = <AccountDrawerItem>[
           AccountDrawerItem(
             icon: Icons.assignment_rounded,
             label: 'Homework',
@@ -51,9 +49,16 @@ class StdDashboardScreen extends StatelessWidget {
             color: AppColors.calendar,
             onTap: controller.openFeeScreen,
           ),
-        ],
-      ),
-      body: Stack(
+        ];
+
+    return Scaffold(
+      backgroundColor: bgSurface,
+      drawer: wide ? null : AccountDrawer(roleLabel: 'Student', navItems: navItems),
+      body: Row(
+        children: [
+          if (wide) WebSidebar(roleLabel: 'Student', navItems: navItems),
+          Expanded(
+            child: Stack(
         children: [
           // Ambient Radial Glow Background
           Positioned(
@@ -94,7 +99,7 @@ class StdDashboardScreen extends StatelessWidget {
           SafeArea(
             child: Center(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 860),
+                constraints: BoxConstraints(maxWidth: wide ? 1120 : 860),
                 child: CustomScrollView(
               physics: const BouncingScrollPhysics(),
               slivers: [
@@ -102,7 +107,7 @@ class StdDashboardScreen extends StatelessWidget {
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 12.0),
-                    child: _buildLuxuryHeader(controller),
+                    child: _buildLuxuryHeader(controller, showMenu: !wide),
                   ),
                 ),
 
@@ -186,28 +191,33 @@ class StdDashboardScreen extends StatelessWidget {
           ),
           ),
         ],
+      )),
+        ],
       ),
     );
   }
 
   // Top Minimal Navigation Bar
-  Widget _buildLuxuryHeader(StdDashboardController controller) {
+  Widget _buildLuxuryHeader(StdDashboardController controller,
+      {bool showMenu = true}) {
     final auth = Get.find<AuthController>();
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Row(
           children: [
-            // Menu button (opens the account drawer)
-            Builder(
-              builder: (headerContext) => IconButton(
-                onPressed: () => Scaffold.of(headerContext).openDrawer(),
-                icon: const Icon(Icons.menu_rounded, color: textDark),
-                padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(),
+            if (showMenu) ...[
+              // Menu button (opens the account drawer)
+              Builder(
+                builder: (headerContext) => IconButton(
+                  onPressed: () => Scaffold.of(headerContext).openDrawer(),
+                  icon: const Icon(Icons.menu_rounded, color: textDark),
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(),
+                ),
               ),
-            ),
-            const SizedBox(width: 4),
+              const SizedBox(width: 4),
+            ],
             Container(
               padding: const EdgeInsets.all(3),
               decoration: BoxDecoration(

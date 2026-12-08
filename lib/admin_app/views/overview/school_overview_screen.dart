@@ -31,7 +31,10 @@ class SchoolOverviewScreen extends StatelessWidget {
           ),
         ),
       ),
-      body: Obx(
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 980),
+          child: Obx(
         () => ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
@@ -75,6 +78,8 @@ class SchoolOverviewScreen extends StatelessWidget {
             ...controller.exams
                 .map((exam) => _examCard(context, controller, exam)),
           ],
+        ),
+      ),
         ),
       ),
     );

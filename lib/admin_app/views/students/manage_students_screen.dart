@@ -52,7 +52,10 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
         icon: const Icon(Icons.person_add_rounded),
         label: const Text('Admit Student'),
       ),
-      body: Column(
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 980),
+          child: Column(
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
@@ -255,6 +258,8 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
             }),
           ),
         ],
+      ),
+        ),
       ),
     );
   }

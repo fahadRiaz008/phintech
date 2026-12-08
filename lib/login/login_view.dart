@@ -5,6 +5,7 @@ import 'package:phintech/students_app/widgets/custom_button.dart';
 import 'package:phintech/students_app/widgets/custom_input_field.dart';
 import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
 import 'package:phintech/widgets/animated_widgets.dart';
+import 'package:phintech/widgets/web_layout.dart';
 import 'signup_view.dart';
 
 class LoginView extends StatelessWidget {
@@ -53,7 +54,8 @@ class LoginView extends StatelessWidget {
                   child: IntrinsicHeight(
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(22, 14, 22, 16),
-                    child: Column(
+                    child: AuthWebShell(
+                      child: Column(
                 children: [
                   // School branding
                   FadeSlideIn(
@@ -357,7 +359,7 @@ class LoginView extends StatelessWidget {
                     ),
                   ),
                 ],
-              ),
+              )),
             ),
           ),
           ),

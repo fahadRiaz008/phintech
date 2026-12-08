@@ -10,6 +10,7 @@ import 'package:phintech/teachers_app/views/Homework/homework_classes.dart';
 import 'package:phintech/teachers_app/views/Timetable/timetable_screen.dart';
 import 'package:phintech/widgets/account_drawer.dart';
 import 'package:phintech/widgets/animated_widgets.dart';
+import 'package:phintech/widgets/web_layout.dart';
 
 class TeacherDashboard extends StatelessWidget {
   const TeacherDashboard({super.key});
@@ -54,14 +55,9 @@ class TeacherDashboard extends StatelessWidget {
         ? (mq.size.width - 1080) / 2
         : (mq.size.width * 0.05).clamp(16.0, 24.0);
     final gap = (mq.size.height * 0.013).clamp(8.0, 14.0);
+    final wide = mq.size.width >= kWebBreakpoint;
 
-    return MediaQuery(
-      data: mq.copyWith(textScaler: TextScaler.linear(clampedScale)),
-      child: Scaffold(
-        backgroundColor: AppColors.background,
-        drawer: AccountDrawer(
-          roleLabel: 'Teacher',
-          navItems: [
+    final navItems = <AccountDrawerItem>[
             AccountDrawerItem(
               icon: Icons.groups_rounded,
               label: 'My Classes',
@@ -92,9 +88,18 @@ class TeacherDashboard extends StatelessWidget {
               color: AppColors.datesheet,
               onTap: () => Get.to(() => DateSheetScreen()),
             ),
-          ],
-        ),
-        body: SafeArea(
+          ];
+
+    return MediaQuery(
+      data: mq.copyWith(textScaler: TextScaler.linear(clampedScale)),
+      child: Scaffold(
+        backgroundColor: AppColors.background,
+        drawer: wide
+            ? null
+            : AccountDrawer(roleLabel: 'Teacher', navItems: navItems),
+        body: wide
+            ? _buildWebBody(navItems, gap)
+            : SafeArea(
           child: Padding(
             padding: EdgeInsets.fromLTRB(hPad, gap, hPad, gap),
             child: Column(
@@ -236,26 +241,134 @@ class TeacherDashboard extends StatelessWidget {
     );
   }
 
-  Widget _buildHeader() {
+
+  // Web layout (wide screens): fixed sidebar + wide content —
+  // banner on top, cards three in a row, then two. Scrolls if
+  // the window is short, so nothing overflows.
+  Widget _buildWebBody(List<AccountDrawerItem> navItems, double gap) {
+    return Row(
+      children: [
+        WebSidebar(roleLabel: 'Teacher', navItems: navItems),
+        Expanded(
+          child: SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(30, 22, 30, 22),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1160),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildHeader(showMenu: false),
+                      const SizedBox(height: 22),
+                      SizedBox(
+                        height: 170,
+                        child: FadeSlideIn(child: _buildWelcomeBanner()),
+                      ),
+                      const SizedBox(height: 22),
+                      _sectionLabel('Quick Access'),
+                      const SizedBox(height: 14),
+                      SizedBox(
+                        height: 158,
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: CustomDashboardCard(
+                                animationDelay: Duration(milliseconds: 210),
+                                title: 'Classes',
+                                subtitle: 'Manage classes',
+                                icon: Icons.groups_rounded,
+                                color: AppColors.classes,
+                                onTap: () => Get.to(() => ClassesScreen()),
+                              ),
+                            ),
+                            SizedBox(width: gap),
+                            Expanded(
+                              child: CustomDashboardCard(
+                                animationDelay: Duration(milliseconds: 300),
+                                title: 'Homework',
+                                subtitle: 'Assignments',
+                                icon: Icons.assignment_rounded,
+                                color: AppColors.homework,
+                                onTap: () => Get.to(() => HomeworkClasses()),
+                              ),
+                            ),
+                            SizedBox(width: gap),
+                            Expanded(
+                              child: CustomDashboardCard(
+                                animationDelay: Duration(milliseconds: 390),
+                                title: 'Calendar',
+                                subtitle: 'School events',
+                                icon: Icons.calendar_month_rounded,
+                                color: AppColors.calendar,
+                                onTap: () => Get.to(() => CalendarScreen()),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      SizedBox(height: gap),
+                      SizedBox(
+                        height: 158,
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: CustomDashboardCard(
+                                animationDelay: Duration(milliseconds: 480),
+                                title: 'Timetable',
+                                subtitle: 'Daily schedule',
+                                icon: Icons.schedule_rounded,
+                                color: AppColors.timetable,
+                                onTap: () => Get.to(() => TimetableScreen()),
+                              ),
+                            ),
+                            SizedBox(width: gap),
+                            Expanded(
+                              child: CustomDashboardCard(
+                                animationDelay: Duration(milliseconds: 570),
+                                title: 'Date Sheet',
+                                subtitle: 'Examination schedule',
+                                icon: Icons.event_note_rounded,
+                                color: AppColors.datesheet,
+                                onTap: () => Get.to(() => DateSheetScreen()),
+                              ),
+                            ),
+                            const Expanded(child: SizedBox()),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildHeader({bool showMenu = true}) {
     final auth = Get.find<AuthController>();
     return SizedBox(
       height: 52,
       child: Row(
         children: [
-          // Menu button (opens the account drawer)
-          Builder(
-            builder: (headerContext) => IconButton(
-              onPressed: () => Scaffold.of(headerContext).openDrawer(),
-              icon: const Icon(
-                Icons.menu_rounded,
-                color: AppColors.textPrimary,
+          if (showMenu) ...[
+            // Menu button (opens the account drawer)
+            Builder(
+              builder: (headerContext) => IconButton(
+                onPressed: () => Scaffold.of(headerContext).openDrawer(),
+                icon: const Icon(
+                  Icons.menu_rounded,
+                  color: AppColors.textPrimary,
+                ),
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(),
               ),
-              padding: EdgeInsets.zero,
-              constraints: const BoxConstraints(),
             ),
-          ),
-
-          const SizedBox(width: 4),
+            const SizedBox(width: 4),
+          ],
 
           // Avatar with ring
           Container(

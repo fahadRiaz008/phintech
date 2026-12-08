@@ -37,7 +37,10 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
           ),
         ),
       ),
-      body: Obx(() {
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 980),
+          child: Obx(() {
         if (controller.teachers.isEmpty) {
           return const Center(
             child: Text(
@@ -166,6 +169,8 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
           ),
         );
       }),
+        ),
+      ),
     );
   }
 }

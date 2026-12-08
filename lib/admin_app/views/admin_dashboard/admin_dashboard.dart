@@ -6,6 +6,7 @@ import 'package:phintech/teachers_app/utils/CustomWidgets/custom_dashboard_card.
 
 import 'package:phintech/widgets/account_drawer.dart';
 import 'package:phintech/widgets/animated_widgets.dart';
+import 'package:phintech/widgets/web_layout.dart';
 
 import '../../controllers/admin_controller.dart';
 import '../assignments/assign_classes_screen.dart';
@@ -38,14 +39,9 @@ class AdminDashboard extends StatelessWidget {
         ? (mq.size.width - 1080) / 2
         : (mq.size.width * 0.05).clamp(16.0, 24.0);
     final gap = (mq.size.height * 0.013).clamp(8.0, 14.0);
+    final wide = mq.size.width >= kWebBreakpoint;
 
-    return MediaQuery(
-      data: mq.copyWith(textScaler: TextScaler.linear(clampedScale)),
-      child: Scaffold(
-        backgroundColor: AppColors.background,
-        drawer: AccountDrawer(
-          roleLabel: 'Admin',
-          navItems: [
+    final navItems = <AccountDrawerItem>[
             AccountDrawerItem(
               icon: Icons.people_rounded,
               label: 'Manage Teachers',
@@ -76,9 +72,18 @@ class AdminDashboard extends StatelessWidget {
               color: AppColors.datesheet,
               onTap: () => Get.to(() => SchoolOverviewScreen()),
             ),
-          ],
-        ),
-        body: SafeArea(
+          ];
+
+    return MediaQuery(
+      data: mq.copyWith(textScaler: TextScaler.linear(clampedScale)),
+      child: Scaffold(
+        backgroundColor: AppColors.background,
+        drawer: wide
+            ? null
+            : AccountDrawer(roleLabel: 'Admin', navItems: navItems),
+        body: wide
+            ? _buildWebBody(controller, navItems, gap)
+            : SafeArea(
           child: Padding(
             padding: EdgeInsets.fromLTRB(hPad, gap, hPad, gap),
             child: Column(
@@ -218,24 +223,161 @@ class AdminDashboard extends StatelessWidget {
     );
   }
 
-  Widget _buildHeader() {
+
+  // Web layout (wide screens): fixed sidebar on the left and a
+  // wide content column — banner on top, the four blocks in one
+  // row, Events & Exams as a wide card below. Scrolls if the
+  // window is short, so nothing overflows.
+  Widget _buildWebBody(
+    AdminController controller,
+    List<AccountDrawerItem> navItems,
+    double gap,
+  ) {
+    return Row(
+      children: [
+        WebSidebar(roleLabel: 'Admin', navItems: navItems),
+        Expanded(
+          child: SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(30, 22, 30, 22),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1160),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildHeader(showMenu: false),
+                      const SizedBox(height: 22),
+                      SizedBox(
+                        height: 170,
+                        child: FadeSlideIn(
+                          child: _buildWelcomeBanner(controller),
+                        ),
+                      ),
+                      const SizedBox(height: 22),
+                      _sectionLabel('Quick Access'),
+                      const SizedBox(height: 14),
+                      SizedBox(
+                        height: 158,
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: CustomDashboardCard(
+                                animationDelay: Duration(milliseconds: 210),
+                                title: 'Teachers',
+                                subtitle: 'Manage teachers',
+                                icon: Icons.person_rounded,
+                                color: AppColors.classes,
+                                onTap: () => Get.to(() => const ManageTeachersScreen()),
+                              ),
+                            ),
+                            SizedBox(width: gap),
+                            Expanded(
+                              child: CustomDashboardCard(
+                                animationDelay: Duration(milliseconds: 300),
+                                title: 'Students',
+                                subtitle: 'View class students',
+                                icon: Icons.school_rounded,
+                                color: AppColors.homework,
+                                onTap: () => Get.to(() => const ClassStudentsScreen()),
+                              ),
+                            ),
+                            SizedBox(width: gap),
+                            Expanded(
+                              child: CustomDashboardCard(
+                                animationDelay: Duration(milliseconds: 390),
+                                title: 'Admissions',
+                                subtitle: 'Admit & manage students',
+                                icon: Icons.person_add_rounded,
+                                color: AppColors.datesheet,
+                                onTap: () => Get.to(() => const ManageStudentsScreen()),
+                              ),
+                            ),
+                            SizedBox(width: gap),
+                            Expanded(
+                              child: CustomDashboardCard(
+                                animationDelay: Duration(milliseconds: 480),
+                                title: 'Assign Classes',
+                                subtitle: 'Assign to teachers',
+                                icon: Icons.assignment_ind_rounded,
+                                color: AppColors.primary,
+                                onTap: () => Get.to(() => const AssignClassesScreen()),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      SizedBox(height: gap),
+                      SizedBox(
+                        height: 112,
+                        child: CustomDashboardCard(
+                          animationDelay: const Duration(milliseconds: 570),
+                          title: 'Events & Exams',
+                          subtitle: 'Schedule events & exams',
+                          icon: Icons.calendar_month_rounded,
+                          color: AppColors.calendar,
+                          wide: true,
+                          onTap: () =>
+                              Get.to(() => const SchoolOverviewScreen()),
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          ClipOval(
+                            child: Image.asset(
+                              'assets/images/phintech_logo.jpeg',
+                              height: 16,
+                              width: 16,
+                              fit: BoxFit.cover,
+                              errorBuilder: (context, error, stackTrace) =>
+                                  const SizedBox.shrink(),
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          const Text(
+                            'Phintech • School LMS',
+                            style: TextStyle(
+                              color: AppColors.textSecondary,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: 0.4,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildHeader({bool showMenu = true}) {
     final auth = Get.find<AuthController>();
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        // Menu button (opens the account drawer)
-        Builder(
-          builder: (headerContext) => IconButton(
-            onPressed: () => Scaffold.of(headerContext).openDrawer(),
-            icon: const Icon(
-              Icons.menu_rounded,
-              color: AppColors.textPrimary,
+        if (showMenu) ...[
+          // Menu button (opens the account drawer)
+          Builder(
+            builder: (headerContext) => IconButton(
+              onPressed: () => Scaffold.of(headerContext).openDrawer(),
+              icon: const Icon(
+                Icons.menu_rounded,
+                color: AppColors.textPrimary,
+              ),
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(),
             ),
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(),
           ),
-        ),
-        const SizedBox(width: 8),
+          const SizedBox(width: 8),
+        ],
 
         // School logo avatar
         Container(

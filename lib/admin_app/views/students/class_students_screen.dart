@@ -79,12 +79,8 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
           ),
           child: Obx(() {
         final classes = controller.classes.toList();
-        final selected = (_selectedClass != null &&
-                classes.contains(_selectedClass))
-            ? _selectedClass!
-            : (classes.isNotEmpty ? classes.first : null);
 
-        if (selected == null) {
+        if (classes.isEmpty) {
           return const Center(
             child: Text(
               'No classes yet',
@@ -93,10 +89,24 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
           );
         }
 
-        final students = controller.students
-            .where((s) => s['className'] == selected)
-            .toList()
+        // 'All' (the first chip) shows every student in the school.
+        final selected = (_selectedClass != null &&
+                (_selectedClass == 'All' ||
+                    classes.contains(_selectedClass)))
+            ? _selectedClass!
+            : 'All';
+
+        final students = (selected == 'All'
+                ? controller.students.toList()
+                : controller.students
+                    .where((s) => s['className'] == selected)
+                    .toList())
           ..sort((a, b) {
+            if (selected == 'All') {
+              final byClass =
+                  (a['className'] ?? '').compareTo(b['className'] ?? '');
+              if (byClass != 0) return byClass;
+            }
             final byRoll = _rollNum(a).compareTo(_rollNum(b));
             return byRoll != 0
                 ? byRoll
@@ -112,9 +122,9 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
               child: ListView.builder(
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
-                itemCount: classes.length,
+                itemCount: classes.length + 1,
                 itemBuilder: (context, index) {
-                  final cls = classes[index];
+                  final cls = index == 0 ? 'All' : classes[index - 1];
                   final isSelected = cls == selected;
                   return Padding(
                     padding: const EdgeInsets.only(right: 8),
@@ -146,7 +156,7 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 6, 16, 2),
               child: Text(
-                '$selected  •  ${students.length} student${students.length == 1 ? '' : 's'}',
+                '${selected == 'All' ? 'All Classes' : selected}  •  ${students.length} student${students.length == 1 ? '' : 's'}',
                 style: const TextStyle(
                   color: AppColors.textSecondary,
                   fontSize: 13,
@@ -156,10 +166,12 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
             ),
             Expanded(
               child: students.isEmpty
-                  ? const Center(
+                  ? Center(
                       child: Text(
-                        'No student has been admitted to this class yet',
-                        style: TextStyle(color: AppColors.textSecondary),
+                        selected == 'All'
+                            ? 'No student has been admitted yet'
+                            : 'No student has been admitted to this class yet',
+                        style: const TextStyle(color: AppColors.textSecondary),
                       ),
                     )
                   : RefreshIndicator(
@@ -189,6 +201,8 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
     final guardianPhone = student['guardianPhone'] ?? '';
     final roll = student['roll'] ?? '';
     final admissionNo = student['admissionNo'] ?? '';
+    final className = student['className'] ?? '';
+    final showClass = _selectedClass == null || _selectedClass == 'All';
 
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
@@ -220,77 +234,70 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
                     Container(
                       height: 62,
                       width: double.infinity,
-                      decoration: BoxDecoration(gradient: const LinearGradient(
-                                  begin: Alignment.topLeft,
-                                  end: Alignment.bottomRight,
-                                  colors: [AppColors.homework, AppColors.calendar],
-                                )),
+                      decoration: const BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [AppColors.homework, AppColors.calendar],
+                        ),
+                      ),
                       child: Stack(
                         children: [
+                            Positioned(
+                              top: -22, right: 52,
+                              child: Container(height: 74, width: 74, decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withOpacity(0.10))),
+                            ),
+                            Positioned(
+                              bottom: -30, right: -12,
+                              child: Container(height: 62, width: 62, decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withOpacity(0.08))),
+                            ),
+                            Positioned(
+                              top: 15,
+                              right: 54,
+                              child: Container(
+                                constraints: const BoxConstraints(maxWidth: 128),
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withOpacity(0.22),
+                                  borderRadius: BorderRadius.circular(999),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Icon(Icons.tag_rounded, size: 12, color: Colors.white),
+                                    const SizedBox(width: 4),
+                                    Flexible(
+                                      child: Text(
+                                        roll.isNotEmpty ? 'Roll $roll' : 'Student',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            )
                           Positioned(
-                            top: -22,
-                            right: 52,
+                            top: 14,
+                            right: 12,
                             child: Container(
-                              height: 74,
-                              width: 74,
+                              height: 34,
+                              width: 34,
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                color: Colors.white.withOpacity(0.10),
-                              ),
-                            ),
-                          ),
-                          Positioned(
-                            bottom: -30,
-                            right: -12,
-                            child: Container(
-                              height: 62,
-                              width: 62,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: Colors.white.withOpacity(0.08),
-                              ),
-                            ),
-                          ),
-                          Positioned(
-                            top: 13,
-                            left: 16,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                              decoration: BoxDecoration(
                                 color: Colors.white.withOpacity(0.22),
-                                borderRadius: BorderRadius.circular(999),
                               ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  const Icon(Icons.tag_rounded, size: 12, color: Colors.white),
-                                  const SizedBox(width: 4),
-                                  Text(
-                                    roll.isNotEmpty ? 'Roll $roll' : 'Student',
-                                    style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700),
-                                  ),
-                                ],
+                              child: const Icon(
+                                Icons.chevron_right_rounded,
+                                color: Colors.white,
+                                size: 19,
                               ),
                             ),
                           ),
-                    Positioned(
-                      top: 14,
-                      right: 12,
-                      child: Container(
-                        height: 34,
-                        width: 34,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: Colors.white.withOpacity(0.22),
-                        ),
-                        child: const Icon(Icons.chevron_right_rounded,
-                            color: Colors.white, size: 19),
-                      ),
-                    ),
                         ],
                       ),
                     ),
-                    // Overlapping photo
                     Positioned(
                       left: 18,
                       bottom: -26,
@@ -309,60 +316,78 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
                                 ),
                         ),
                       ),
-                    ),
+                    )
                   ],
                 ),
-                const SizedBox(height: 34),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(18, 0, 16, 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: AppColors.textPrimary,
-                    fontSize: 17,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                if (admissionNo.isNotEmpty) ...[
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 6,
-                    runSpacing: 4,
+                const SizedBox(height: 10),
+                // Name sits beside the photo
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(18, 0, 16, 0),
+                  child: Row(
                     children: [
-                      _miniChip('Adm $admissionNo', AppColors.homework),
+                      const SizedBox(width: 66),
+                      Expanded(
+                        child: Text(
+                          name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: AppColors.textPrimary,
+                            fontSize: 17,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
                     ],
                   ),
-                ],
-                if (fatherName.isNotEmpty || guardianPhone.isNotEmpty) ...[
-                  const SizedBox(height: 12),
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 12, vertical: 10),
-                    decoration: BoxDecoration(
-                      color: AppColors.homework.withOpacity(0.05),
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        if (fatherName.isNotEmpty)
-                          _infoRow(
-                              Icons.person_rounded, 'Father: $fatherName'),
-                        if (guardianPhone.isNotEmpty)
-                          _infoRow(Icons.phone_rounded, guardianPhone),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(18, 10, 16, 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (admissionNo.isNotEmpty ||
+                          (showClass && className.isNotEmpty))
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 4,
+                          children: [
+                            if (showClass && className.isNotEmpty)
+                              _miniChip(className, AppColors.homework),
+                            if (admissionNo.isNotEmpty)
+                              _miniChip(
+                                  'Adm $admissionNo', AppColors.calendar),
+                          ],
+                        ),
+                      if (fatherName.isNotEmpty ||
+                          guardianPhone.isNotEmpty) ...[
+                        if (admissionNo.isNotEmpty ||
+                            (showClass && className.isNotEmpty))
+                          const SizedBox(height: 12),
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 10),
+                          decoration: BoxDecoration(
+                            color: AppColors.homework.withOpacity(0.05),
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              if (fatherName.isNotEmpty)
+                                _infoRow(Icons.person_rounded,
+                                    'Father: $fatherName'),
+                              if (guardianPhone.isNotEmpty)
+                                _infoRow(
+                                    Icons.phone_rounded, guardianPhone),
+                            ],
+                          ),
+                        ),
                       ],
-                    ),
+                    ],
                   ),
-                ],
-              ],
-            ),
-          ),
+                ),
               ],
             ),
           ),

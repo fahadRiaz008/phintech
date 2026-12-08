@@ -128,162 +128,134 @@ class ManageTeachersScreen extends StatelessWidget {
                                 ),
                                 child: Stack(
                                   children: [
-                                    Positioned(
-                                      top: -22,
-                                      right: 52,
-                                      child: Container(
-                                        height: 74,
-                                        width: 74,
-                                        decoration: BoxDecoration(
-                                          shape: BoxShape.circle,
-                                          color: Colors.white
-                                              .withOpacity(0.10),
-                                        ),
-                                      ),
-                                    ),
-                                    Positioned(
-                                      bottom: -30,
-                                      right: -12,
-                                      child: Container(
-                                        height: 62,
-                                        width: 62,
-                                        decoration: BoxDecoration(
-                                          shape: BoxShape.circle,
-                                          color: Colors.white
-                                              .withOpacity(0.08),
-                                        ),
-                                      ),
-                                    ),
-                                    Positioned(
-                                      top: 13,
-                                      left: 16,
-                                      child: Container(
-                                        padding: const EdgeInsets.symmetric(
-                                            horizontal: 10, vertical: 4),
-                                        decoration: BoxDecoration(
-                                          color: Colors.white
-                                              .withOpacity(0.22),
-                                          borderRadius:
-                                              BorderRadius.circular(999),
-                                        ),
-                                        child: Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            const Icon(
-                                              Icons.menu_book_rounded,
-                                              size: 12,
-                                              color: Colors.white,
-                                            ),
-                                            const SizedBox(width: 4),
-                                            Text(
-                                              subject.isNotEmpty
-                                                  ? subject
-                                                  : 'Teacher',
-                                              style: const TextStyle(
-                                                color: Colors.white,
-                                                fontSize: 11,
-                                                fontWeight: FontWeight.w700,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                    Positioned(
-                                      top: 14,
-                                      right: 12,
-                                      child:                                       Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          GestureDetector(
-                                            onTap: () => _showTeacherForm(context, controller, existing: teacher),
-                                            child: Container(
-                                              height: 34,
-                                              width: 34,
-                                              decoration: BoxDecoration(
-                                                shape: BoxShape.circle,
-                                                color: Colors.white.withOpacity(0.22),
-                                              ),
-                                              child: const Icon(Icons.edit_rounded,
-                                                  color: Colors.white, size: 17),
-                                            ),
+                              Positioned(
+                                top: -22, right: 52,
+                                child: Container(height: 74, width: 74, decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withOpacity(0.10))),
+                              ),
+                              Positioned(
+                                bottom: -30, right: -12,
+                                child: Container(height: 62, width: 62, decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withOpacity(0.08))),
+                              ),
+                              Positioned(
+                                top: 15,
+                                right: 96,
+                                child: Container(
+                                  constraints: const BoxConstraints(maxWidth: 128),
+                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withOpacity(0.22),
+                                    borderRadius: BorderRadius.circular(999),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Icon(Icons.menu_book_rounded, size: 12, color: Colors.white),
+                                      const SizedBox(width: 4),
+                                      Flexible(
+                                        child: Text(
+                                          subject.isNotEmpty ? subject : 'Teacher',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w700,
                                           ),
-                                          const SizedBox(width: 8),
-                                          GestureDetector(
-                                            onTap: () => _confirmDelete(controller, teacher),
-                                            child: Container(
-                                              height: 34,
-                                              width: 34,
-                                              decoration: BoxDecoration(
-                                                shape: BoxShape.circle,
-                                                color: Colors.white.withOpacity(0.22),
-                                              ),
-                                              child: const Icon(Icons.delete_rounded,
-                                                  color: Colors.white, size: 17),
-                                            ),
-                                          ),
-                                        ],
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              )
+                              Positioned(
+                                top: 14,
+                                right: 12,
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    GestureDetector(
+                                      onTap: () => _showTeacherForm(context, controller, existing: teacher),
+                                      child: Container(
+                                        height: 34, width: 34,
+                                        decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withOpacity(0.22)),
+                                        child: const Icon(Icons.edit_rounded, color: Colors.white, size: 17),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    GestureDetector(
+                                      onTap: () => _confirmDelete(controller, teacher),
+                                      child: Container(
+                                        height: 34, width: 34,
+                                        decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withOpacity(0.22)),
+                                        child: const Icon(Icons.delete_rounded, color: Colors.white, size: 17),
                                       ),
                                     ),
                                   ],
                                 ),
+                              )
+                                  ],
+                                ),
                               ),
-                              // Overlapping photo
                               Positioned(
                                 left: 18,
                                 bottom: -26,
                                 child: Container(
                                   padding: const EdgeInsets.all(3),
-                                  decoration: const BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: AppColors.white,
-                                  ),
+                                  decoration: const BoxDecoration(shape: BoxShape.circle, color: AppColors.white),
                                   child: CircleAvatar(
                                     radius: 27,
                                     backgroundColor: AppColors.primary.withOpacity(0.10),
-                                    backgroundImage: avatarUrl.isNotEmpty
-                                        ? NetworkImage(avatarUrl)
-                                        : null,
+                                    backgroundImage: avatarUrl.isNotEmpty ? NetworkImage(avatarUrl) : null,
                                     child: avatarUrl.isNotEmpty
                                         ? null
                                         : Text(
-                                            name.isNotEmpty
-                                                ? name[0].toUpperCase()
-                                                : '?',
-                                            style: const TextStyle(
-                                              color: AppColors.primary,
-                                              fontSize: 19,
-                                              fontWeight: FontWeight.w800,
-                                            ),
+                                            name.isNotEmpty ? name[0].toUpperCase() : '?',
+                                            style: TextStyle(color: AppColors.primary, fontSize: 19, fontWeight: FontWeight.w800),
                                           ),
                                   ),
                                 ),
-                              ),
+                              )
                             ],
                           ),
-                          const SizedBox(height: 34),
+                          const SizedBox(height: 10),
+                          // Name and email sit beside the photo
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(18, 0, 16, 0),
+                            child: Row(
+                              children: [
+                                const SizedBox(width: 66),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        name,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          color: AppColors.textPrimary,
+                                          fontSize: 17,
+                                          fontWeight: FontWeight.w800,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      if (email.isNotEmpty)
+                                        _infoRow(Icons.mail_rounded, email),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
                           Padding(
                             padding:
-                                const EdgeInsets.fromLTRB(18, 0, 16, 16),
+                                const EdgeInsets.fromLTRB(18, 10, 16, 16),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
-                                  name,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    color: AppColors.textPrimary,
-                                    fontSize: 17,
-                                    fontWeight: FontWeight.w800,
-                                  ),
-                                ),
-                                const SizedBox(height: 2),
-                                if (email.isNotEmpty)
-                                  _infoRow(Icons.mail_rounded, email),
                                 if (qualification.isNotEmpty ||
-                                    experience.isNotEmpty) ...[
-                                  const SizedBox(height: 8),
+                                    experience.isNotEmpty)
                                   Wrap(
                                     spacing: 6,
                                     runSpacing: 4,
@@ -296,10 +268,11 @@ class ManageTeachersScreen extends StatelessWidget {
                                             AppColors.timetable),
                                     ],
                                   ),
-                                ],
                                 if (phone.isNotEmpty ||
                                     assigned.isNotEmpty) ...[
-                                  const SizedBox(height: 12),
+                                  if (qualification.isNotEmpty ||
+                                      experience.isNotEmpty)
+                                    const SizedBox(height: 12),
                                   Container(
                                     width: double.infinity,
                                     padding: const EdgeInsets.symmetric(

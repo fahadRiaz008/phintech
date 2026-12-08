@@ -157,7 +157,9 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
                       decoration: BoxDecoration(
                         color: AppColors.white,
                         borderRadius: BorderRadius.circular(24),
-                        border: Border.all(color: AppColors.homework.withOpacity(0.14)),
+                        border: Border.all(
+                          color: AppColors.homework.withOpacity(0.14),
+                        ),
                         boxShadow: [
                           BoxShadow(
                             color: AppColors.homework.withOpacity(0.10),
@@ -182,91 +184,82 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
                                     Container(
                                       height: 62,
                                       width: double.infinity,
-                                      decoration: BoxDecoration(gradient: const LinearGradient(
-                                  begin: Alignment.topLeft,
-                                  end: Alignment.bottomRight,
-                                  colors: [AppColors.homework, AppColors.calendar],
-                                )),
+                                      decoration: const BoxDecoration(
+                                        gradient: const LinearGradient(
+                                    begin: Alignment.topLeft,
+                                    end: Alignment.bottomRight,
+                                    colors: [
+                                      AppColors.homework,
+                                      AppColors.calendar,
+                                    ],
+                                  ),
+                                      ),
                                       child: Stack(
                                         children: [
-                                          Positioned(
-                                            top: -22,
-                                            right: 52,
-                                            child: Container(
-                                              height: 74,
-                                              width: 74,
-                                              decoration: BoxDecoration(
-                                                shape: BoxShape.circle,
-                                                color: Colors.white.withOpacity(0.10),
-                                              ),
-                                            ),
+                                      Positioned(
+                                        top: -22, right: 52,
+                                        child: Container(height: 74, width: 74, decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withOpacity(0.10))),
+                                      ),
+                                      Positioned(
+                                        bottom: -30, right: -12,
+                                        child: Container(height: 62, width: 62, decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withOpacity(0.08))),
+                                      ),
+                                      Positioned(
+                                        top: 15,
+                                        right: 96,
+                                        child: Container(
+                                          constraints: const BoxConstraints(maxWidth: 128),
+                                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                          decoration: BoxDecoration(
+                                            color: Colors.white.withOpacity(0.22),
+                                            borderRadius: BorderRadius.circular(999),
                                           ),
-                                          Positioned(
-                                            bottom: -30,
-                                            right: -12,
-                                            child: Container(
-                                              height: 62,
-                                              width: 62,
-                                              decoration: BoxDecoration(
-                                                shape: BoxShape.circle,
-                                                color: Colors.white.withOpacity(0.08),
-                                              ),
-                                            ),
-                                          ),
-                                          Positioned(
-                                            top: 13,
-                                            left: 16,
-                                            child: Container(
-                                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                                              decoration: BoxDecoration(
-                                                color: Colors.white.withOpacity(0.22),
-                                                borderRadius: BorderRadius.circular(999),
-                                              ),
-                                              child: Row(
-                                                mainAxisSize: MainAxisSize.min,
-                                                children: [
-                                                  const Icon(Icons.school_rounded, size: 12, color: Colors.white),
-                                                  const SizedBox(width: 4),
-                                                  Text(
-                                                    className.isNotEmpty ? className : 'Student',
-                                                    style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700),
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-                                          ),
-                                        Positioned(
-                                          top: 14,
-                                          right: 12,
                                           child: Row(
                                             mainAxisSize: MainAxisSize.min,
                                             children: [
-                                              GestureDetector(
-                                                onTap: () => _showStudentForm(controller, existing: student),
-                                                child: Container(
-                                                  height: 34,
-                                                  width: 34,
-                                                  decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withOpacity(0.22)),
-                                                  child: const Icon(Icons.edit_rounded, color: Colors.white, size: 17),
-                                                ),
-                                              ),
-                                              const SizedBox(width: 8),
-                                              GestureDetector(
-                                                onTap: () => _confirmDelete(controller, student),
-                                                child: Container(
-                                                  height: 34,
-                                                  width: 34,
-                                                  decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withOpacity(0.22)),
-                                                  child: const Icon(Icons.delete_rounded, color: Colors.white, size: 17),
+                                              const Icon(Icons.school_rounded, size: 12, color: Colors.white),
+                                              const SizedBox(width: 4),
+                                              Flexible(
+                                                child: Text(
+                                                  className.isNotEmpty ? className : 'Student',
+                                                  maxLines: 1,
+                                                  overflow: TextOverflow.ellipsis,
+                                                  style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700),
                                                 ),
                                               ),
                                             ],
                                           ),
                                         ),
+                                      )
+                                      Positioned(
+                                        top: 14,
+                                        right: 12,
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            GestureDetector(
+                                              onTap: () => _showStudentForm(controller, existing: student),
+                                              child: Container(
+                                                height: 34, width: 34,
+                                                decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withOpacity(0.22)),
+                                                child: const Icon(Icons.edit_rounded, color: Colors.white, size: 17),
+                                              ),
+                                            ),
+                                            const SizedBox(width: 8),
+                                            GestureDetector(
+                                              onTap: () => _confirmDelete(controller, student),
+                                              child: Container(
+                                                height: 34, width: 34,
+                                                decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withOpacity(0.22)),
+                                                child: const Icon(Icons.delete_rounded, color: Colors.white, size: 17),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      )
                                         ],
                                       ),
                                     ),
-                                    // Overlapping photo
                                     Positioned(
                                       left: 18,
                                       bottom: -26,
@@ -285,74 +278,97 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
                                                 ),
                                         ),
                                       ),
-                                    ),
+                                    )
                                   ],
                                 ),
-                                const SizedBox(height: 34),
-                          Padding(
-                            padding:
-                                const EdgeInsets.fromLTRB(18, 0, 16, 16),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  name,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    color: AppColors.textPrimary,
-                                    fontSize: 17,
-                                    fontWeight: FontWeight.w800,
-                                  ),
-                                ),
-                                const SizedBox(height: 2),
-                                if (email.isNotEmpty)
-                                  _infoRow(Icons.mail_rounded, email),
-                                if (roll.isNotEmpty ||
-                                    admissionNo.isNotEmpty) ...[
-                                  const SizedBox(height: 8),
-                                  Wrap(
-                                    spacing: 6,
-                                    runSpacing: 4,
+                                const SizedBox(height: 10),
+                                // Name and email sit beside the photo
+                                Padding(
+                                  padding:
+                                      const EdgeInsets.fromLTRB(18, 0, 16, 0),
+                                  child: Row(
                                     children: [
-                                      if (roll.isNotEmpty)
-                                        _miniChip(
-                                            'Roll $roll', AppColors.primary),
-                                      if (admissionNo.isNotEmpty)
-                                        _miniChip('Adm $admissionNo',
-                                            AppColors.calendar),
+                                      const SizedBox(width: 66),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              name,
+                                              maxLines: 1,
+                                              overflow:
+                                                  TextOverflow.ellipsis,
+                                              style: const TextStyle(
+                                                color: AppColors.textPrimary,
+                                                fontSize: 17,
+                                                fontWeight: FontWeight.w800,
+                                              ),
+                                            ),
+                                            const SizedBox(height: 2),
+                                            if (email.isNotEmpty)
+                                              _infoRow(Icons.mail_rounded,
+                                                  email),
+                                          ],
+                                        ),
+                                      ),
                                     ],
                                   ),
-                                ],
-                                if (fatherName.isNotEmpty ||
-                                    guardianPhone.isNotEmpty) ...[
-                                  const SizedBox(height: 12),
-                                  Container(
-                                    width: double.infinity,
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 12, vertical: 10),
-                                    decoration: BoxDecoration(
-                                      color: AppColors.homework
-                                          .withOpacity(0.05),
-                                      borderRadius: BorderRadius.circular(14),
-                                    ),
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        if (fatherName.isNotEmpty)
-                                          _infoRow(Icons.person_rounded,
-                                              'Father: $fatherName'),
-                                        if (guardianPhone.isNotEmpty)
-                                          _infoRow(Icons.phone_rounded,
-                                              guardianPhone),
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.fromLTRB(
+                                      18, 10, 16, 16),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      if (roll.isNotEmpty ||
+                                          admissionNo.isNotEmpty)
+                                        Wrap(
+                                          spacing: 6,
+                                          runSpacing: 4,
+                                          children: [
+                                            if (roll.isNotEmpty)
+                                              _miniChip('Roll $roll',
+                                                  AppColors.primary),
+                                            if (admissionNo.isNotEmpty)
+                                              _miniChip('Adm $admissionNo',
+                                                  AppColors.calendar),
+                                          ],
+                                        ),
+                                      if (fatherName.isNotEmpty ||
+                                          guardianPhone.isNotEmpty) ...[
+                                        if (roll.isNotEmpty ||
+                                            admissionNo.isNotEmpty)
+                                          const SizedBox(height: 12),
+                                        Container(
+                                          width: double.infinity,
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 12, vertical: 10),
+                                          decoration: BoxDecoration(
+                                            color: AppColors.homework
+                                                .withOpacity(0.05),
+                                            borderRadius:
+                                                BorderRadius.circular(14),
+                                          ),
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              if (fatherName.isNotEmpty)
+                                                _infoRow(
+                                                    Icons.person_rounded,
+                                                    'Father: $fatherName'),
+                                              if (guardianPhone.isNotEmpty)
+                                                _infoRow(Icons.phone_rounded,
+                                                    guardianPhone),
+                                            ],
+                                          ),
+                                        ),
                                       ],
-                                    ),
+                                    ],
                                   ),
-                                ],
-                              ],
-                            ),
-                          ),
+                                ),
                               ],
                             ),
                           ),

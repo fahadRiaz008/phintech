@@ -415,12 +415,24 @@ class AdminController extends GetxController {
       }
       throw 'Unknown response';
     } on FunctionException catch (e) {
-      final details = e.details;
-      if (details is Map && details['error'] != null) {
-        throw details['error'].toString();
+      // Surface the server's real reason (e.g. "Only admin can create
+      // accounts", "User already registered") instead of guessing.
+      final raw = e.details;
+      String? serverError;
+      if (raw is Map && raw['error'] != null) {
+        serverError = raw['error'].toString();
+      } else if (raw is String && raw.trim().isNotEmpty) {
+        serverError = raw.trim();
       }
-      throw 'The create-user function was not found — please deploy '
-          'the Edge Function in Supabase first.';
+      if (serverError != null) {
+        throw serverError;
+      }
+      if (e.status == 404) {
+        throw 'The create-user function was not found — please deploy '
+            'the Edge Function in Supabase first.';
+      }
+      throw 'The create-user function failed (status ${e.status}). '
+          'Please try again.';
     }
   }
 

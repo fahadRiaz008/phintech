@@ -298,7 +298,7 @@ class AuthWebShell extends StatelessWidget {
     final mq = MediaQuery.of(context);
     if (mq.size.width < kWebBreakpoint) return child;
 
-    final cardHeight = (mq.size.height - 56).clamp(600.0, 720.0);
+    final cardHeight = (mq.size.height - 48).clamp(640.0, 780.0);
 
     return Center(
       child: Container(
@@ -319,8 +319,9 @@ class AuthWebShell extends StatelessWidget {
         child: Row(
           children: [
             Expanded(child: _brandingPanel()),
-            SizedBox(
+            Container(
               width: 470,
+              color: AppColors.background,
               child: SingleChildScrollView(
                 physics: const BouncingScrollPhysics(),
                 child: ConstrainedBox(

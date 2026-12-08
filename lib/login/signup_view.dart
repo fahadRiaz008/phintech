@@ -19,6 +19,7 @@ class SignupView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final auth = Get.find<AuthController>();
+    final web = MediaQuery.of(context).size.width >= kWebBreakpoint;
 
     return Scaffold(
       backgroundColor: bg,
@@ -52,8 +53,10 @@ class SignupView extends StatelessWidget {
                       child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Back button and branding
-                  FadeSlideIn(
+                  // Back button and branding (on web the shell's
+                  // left panel carries the branding instead)
+                  if (!web)
+                    FadeSlideIn(
                     child: Row(
                       children: [
                         IconButton(
@@ -307,7 +310,8 @@ class SignupView extends StatelessWidget {
 
                   const Spacer(),
 
-                  const FadeSlideIn(
+                  if (!web)
+                    const FadeSlideIn(
                     delay: Duration(milliseconds: 360),
                     child: Center(
                       child: Text(

@@ -20,6 +20,7 @@ class LoginView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final auth = Get.find<AuthController>();
+    final web = MediaQuery.of(context).size.width >= kWebBreakpoint;
 
     return Scaffold(
       backgroundColor: bg,
@@ -57,8 +58,10 @@ class LoginView extends StatelessWidget {
                     child: AuthWebShell(
                       child: Column(
                 children: [
-                  // School branding
-                  FadeSlideIn(
+                  // School branding (on web this lives in the
+                  // shell's left panel, so it is hidden here)
+                  if (!web)
+                    FadeSlideIn(
                     child: Row(
                       children: [
                         Container(
@@ -345,7 +348,8 @@ class LoginView extends StatelessWidget {
 
                   const Spacer(),
 
-                  const FadeSlideIn(
+                  if (!web)
+                    const FadeSlideIn(
                     delay: Duration(milliseconds: 360),
                     child: Text(
                       'PHINTECH SCHOOL  •  LEARN. GROW. SUCCEED.',

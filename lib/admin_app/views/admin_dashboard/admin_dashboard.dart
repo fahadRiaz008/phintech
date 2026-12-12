@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:fl_chart/fl_chart.dart';
+import 'package:flutter_animate/flutter_animate.dart';
+import 'package:google_nav_bar/google_nav_bar.dart';
 import 'package:get/get.dart';
 import 'package:phintech/students_app/Controllers/auth_controller.dart';
 import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
@@ -89,6 +92,7 @@ class AdminDashboard extends StatelessWidget {
         drawer: wide
             ? null
             : AccountDrawer(roleLabel: 'Admin', navItems: navItems),
+        bottomNavigationBar: wide ? null : const _AdminBottomNav(),
         body: wide
             ? _buildWebBody(controller, navItems, gap)
             : _buildMobileBody(controller, gap, hPad, mq),
@@ -98,11 +102,23 @@ class AdminDashboard extends StatelessWidget {
 
 
 
-  // Mobile layout — "Aurora Premium": aurora backdrop, header,
-  // welcome banner, one big Quick Access icon card, then live
-  // sections (school stats, fees overview, upcoming events &
-  // exams) so the screen feels rich, never empty. Web keeps its
+  // Mobile layout — "Liquid Glass": living mesh-gradient backdrop,
+  // frosted-glass cards, flutter_animate entrances, live charts
+  // (fl_chart) and a google_nav_bar bottom bar. Web keeps its
   // sidebar + card grid.
+  Widget _enter(Widget child, int delayMs) {
+    return child
+        .animate()
+        .fadeIn(duration: 480.ms, delay: delayMs.ms)
+        .slideY(
+          begin: 0.10,
+          end: 0,
+          duration: 480.ms,
+          delay: delayMs.ms,
+          curve: Curves.easeOutCubic,
+        );
+  }
+
   Widget _buildMobileBody(
     AdminController controller,
     double gap,
@@ -110,54 +126,44 @@ class AdminDashboard extends StatelessWidget {
     MediaQueryData mq,
   ) {
     final bannerH = (mq.size.height * 0.24).clamp(160.0, 210.0);
-    return AuroraBackground(
+    return LiquidBackground(
       child: SafeArea(
         child: SingleChildScrollView(
           padding: EdgeInsets.fromLTRB(hPad, gap, hPad, gap),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildHeader(),
+              _enter(_buildHeader(), 0),
               SizedBox(height: gap * 1.2),
-              SizedBox(
-                height: bannerH,
-                child: FadeSlideIn(child: _buildWelcomeBanner(controller)),
+              _enter(
+                SizedBox(
+                  height: bannerH,
+                  child: _buildWelcomeBanner(controller),
+                ),
+                90,
               ),
               SizedBox(height: gap * 1.4),
-              FadeSlideIn(
-                delay: const Duration(milliseconds: 140),
-                child: _quickAccessCard(),
-              ),
+              _enter(_quickAccessCard(), 200),
               SizedBox(height: gap * 1.6),
-              FadeSlideIn(
-                delay: const Duration(milliseconds: 240),
-                child: const SectionTitle(title: 'School at a Glance'),
-              ),
+              _enter(const SectionTitle(title: 'School at a Glance'), 300),
               const SizedBox(height: 12),
-              FadeSlideIn(
-                delay: const Duration(milliseconds: 320),
-                child: _glanceStats(controller),
-              ),
+              _enter(_glanceStats(controller), 380),
               SizedBox(height: gap * 1.6),
-              FadeSlideIn(
-                delay: const Duration(milliseconds: 420),
-                child: _feesStrip(controller),
-              ),
+              _enter(_feesDonutCard(controller), 480),
               SizedBox(height: gap * 1.6),
-              FadeSlideIn(
-                delay: const Duration(milliseconds: 520),
-                child: SectionTitle(
+              _enter(_classChartCard(controller), 580),
+              SizedBox(height: gap * 1.6),
+              _enter(
+                SectionTitle(
                   title: 'Upcoming Events & Exams',
                   actionLabel: 'See all',
                   onAction: () =>
                       Get.to(() => const SchoolOverviewScreen()),
                 ),
+                680,
               ),
               const SizedBox(height: 12),
-              FadeSlideIn(
-                delay: const Duration(milliseconds: 600),
-                child: _upcomingCard(controller),
-              ),
+              _enter(_upcomingCard(controller), 760),
               const SizedBox(height: 22),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -209,7 +215,7 @@ class AdminDashboard extends StatelessWidget {
                   icon: Icons.person_rounded,
                   label: 'Teachers',
                   color: AppColors.classes,
-                  delayMs: 210,
+                  delayMs: 320,
                   onTap: () => Get.to(() => const ManageTeachersScreen()),
                 ),
               ),
@@ -218,7 +224,7 @@ class AdminDashboard extends StatelessWidget {
                   icon: Icons.school_rounded,
                   label: 'Students',
                   color: AppColors.homework,
-                  delayMs: 300,
+                  delayMs: 400,
                   onTap: () => Get.to(() => const ClassStudentsScreen()),
                 ),
               ),
@@ -227,7 +233,7 @@ class AdminDashboard extends StatelessWidget {
                   icon: Icons.person_add_rounded,
                   label: 'Admissions',
                   color: AppColors.datesheet,
-                  delayMs: 390,
+                  delayMs: 480,
                   onTap: () => Get.to(() => const ManageStudentsScreen()),
                 ),
               ),
@@ -242,7 +248,7 @@ class AdminDashboard extends StatelessWidget {
                   icon: Icons.assignment_ind_rounded,
                   label: 'Assign Classes',
                   color: AppColors.primary,
-                  delayMs: 480,
+                  delayMs: 560,
                   onTap: () => Get.to(() => const AssignClassesScreen()),
                 ),
               ),
@@ -251,7 +257,7 @@ class AdminDashboard extends StatelessWidget {
                   icon: Icons.calendar_month_rounded,
                   label: 'Events & Exams',
                   color: AppColors.calendar,
-                  delayMs: 570,
+                  delayMs: 640,
                   onTap: () => Get.to(() => const SchoolOverviewScreen()),
                 ),
               ),
@@ -260,7 +266,7 @@ class AdminDashboard extends StatelessWidget {
                   icon: Icons.payments_rounded,
                   label: 'Fees',
                   color: AppColors.fees,
-                  delayMs: 660,
+                  delayMs: 720,
                   onTap: () => Get.to(() => const ManageFeesScreen()),
                 ),
               ),
@@ -278,34 +284,40 @@ class AdminDashboard extends StatelessWidget {
     required int delayMs,
     required VoidCallback onTap,
   }) {
-    return FadeSlideIn(
-      delay: Duration(milliseconds: delayMs),
-      child: PressScale(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 4),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              GradientIconTile(icon: icon, color: color),
-              const SizedBox(height: 8),
-              Text(
-                label,
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: AppColors.textPrimary,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  height: 1.15,
-                ),
+    return PressScale(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            GradientIconTile(icon: icon, color: color),
+            const SizedBox(height: 8),
+            Text(
+              label,
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: AppColors.textPrimary,
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                height: 1.15,
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
-    );
+    )
+        .animate()
+        .fadeIn(duration: 420.ms, delay: delayMs.ms)
+        .scale(
+          begin: const Offset(0.75, 0.75),
+          end: const Offset(1, 1),
+          duration: 460.ms,
+          delay: delayMs.ms,
+          curve: Curves.easeOutBack,
+        );
   }
 
   // Live school numbers with count-up animation.
@@ -371,7 +383,7 @@ class AdminDashboard extends StatelessWidget {
             height: 38,
             width: 38,
             decoration: BoxDecoration(
-              color: color.withOpacity(0.12),
+              color: color.withOpacity(0.14),
               shape: BoxShape.circle,
             ),
             child: Icon(icon, color: color, size: 19),
@@ -402,8 +414,8 @@ class AdminDashboard extends StatelessWidget {
     );
   }
 
-  // Fees overview strip: outstanding vs collected, tap to manage.
-  Widget _feesStrip(AdminController controller) {
+  // Fees collection donut (fl_chart): collected vs outstanding.
+  Widget _feesDonutCard(AdminController controller) {
     return Obx(() {
       var outstanding = 0;
       var collected = 0;
@@ -415,79 +427,158 @@ class AdminDashboard extends StatelessWidget {
           outstanding += total;
         }
       }
+      final total = outstanding + collected;
+      final pct = total == 0 ? 0 : (collected * 100 / total).round();
       return PressScale(
         onTap: () => Get.to(() => const ManageFeesScreen()),
-        child: Container(
-          width: double.infinity,
-          padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [AppColors.fees, AppColors.homework],
-            ),
-            borderRadius: BorderRadius.circular(28),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.fees.withOpacity(0.30),
-                blurRadius: 18,
-                offset: const Offset(0, 8),
-              ),
-            ],
-          ),
-          child: Row(
+        child: GlassCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                height: 46,
-                width: 46,
-                decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.20),
-                  borderRadius: BorderRadius.circular(15),
-                ),
-                child: const Icon(
-                  Icons.payments_rounded,
-                  color: Colors.white,
-                  size: 23,
-                ),
+              SectionTitle(
+                title: 'Fees Collection',
+                actionLabel: 'Manage',
+                onAction: () => Get.to(() => const ManageFeesScreen()),
               ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Fees Overview',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w800,
-                      ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  SizedBox(
+                    height: 132,
+                    width: 132,
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        PieChart(
+                          PieChartData(
+                            sectionsSpace: 3,
+                            centerSpaceRadius: 44,
+                            startDegreeOffset: -90,
+                            sections: total == 0
+                                ? [
+                                    PieChartSectionData(
+                                      color: AppColors.border,
+                                      value: 1,
+                                      radius: 15,
+                                      showTitle: false,
+                                    ),
+                                  ]
+                                : [
+                                    PieChartSectionData(
+                                      color: AppColors.fees,
+                                      value: collected.toDouble(),
+                                      radius: 15,
+                                      showTitle: false,
+                                    ),
+                                    PieChartSectionData(
+                                      color: AppColors.datesheet,
+                                      value: outstanding.toDouble(),
+                                      radius: 15,
+                                      showTitle: false,
+                                    ),
+                                  ],
+                          ),
+                          duration: 900.ms,
+                          curve: Curves.easeOutCubic,
+                        ),
+                        Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              '$pct%',
+                              style: const TextStyle(
+                                color: AppColors.textPrimary,
+                                fontSize: 22,
+                                fontWeight: FontWeight.w800,
+                                height: 1,
+                              ),
+                            ),
+                            const SizedBox(height: 3),
+                            const Text(
+                              'collected',
+                              style: TextStyle(
+                                color: AppColors.textSecondary,
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 3),
-                    Text(
-                      'Outstanding Rs ${_money(outstanding)}  •  '
-                      'Collected Rs ${_money(collected)}',
-                      maxLines: 2,
-                      style: TextStyle(
-                        color: Colors.white.withOpacity(0.88),
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w600,
-                        height: 1.3,
-                      ),
+                  ),
+                  const SizedBox(width: 18),
+                  Expanded(
+                    child: Column(
+                      children: [
+                        _legendRow(
+                          AppColors.fees,
+                          'Collected',
+                          'Rs ${_money(collected)}',
+                        ),
+                        const SizedBox(height: 12),
+                        _legendRow(
+                          AppColors.datesheet,
+                          'Outstanding',
+                          'Rs ${_money(outstanding)}',
+                        ),
+                        const SizedBox(height: 12),
+                        _legendRow(
+                          AppColors.primary,
+                          'Total billed',
+                          'Rs ${_money(total)}',
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
+                ],
+              ),
+              if (total == 0) ...[
+                const SizedBox(height: 12),
+                const Text(
+                  'No fees generated yet — tap to generate the first bills.',
+                  style: TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
-              ),
-              const Icon(
-                Icons.chevron_right_rounded,
-                color: Colors.white,
-                size: 22,
-              ),
+              ],
             ],
           ),
         ),
       );
     });
+  }
+
+  Widget _legendRow(Color color, String label, String amount) {
+    return Row(
+      children: [
+        Container(
+          height: 10,
+          width: 10,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        ),
+        const SizedBox(width: 8),
+        Text(
+          label,
+          style: const TextStyle(
+            color: AppColors.textSecondary,
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        const Spacer(),
+        Text(
+          amount,
+          style: const TextStyle(
+            color: AppColors.textPrimary,
+            fontSize: 12.5,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+      ],
+    );
   }
 
   String _money(int amount) {
@@ -498,6 +589,128 @@ class AdminDashboard extends StatelessWidget {
       buffer.write(digits[i]);
     }
     return buffer.toString();
+  }
+
+  // Students per class bar chart (fl_chart), live from admissions.
+  Widget _classChartCard(AdminController controller) {
+    return Obx(() {
+      const classNames = [
+        'Nursery', 'Prep', 'Class 1', 'Class 2', 'Class 3', 'Class 4',
+        'Class 5', 'Class 6', 'Class 7', 'Class 8', 'Class 9', 'Class 10',
+      ];
+      const short = [
+        'N', 'P', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10',
+      ];
+      final counts = [
+        for (final c in classNames)
+          controller.students.where((s) => s['className'] == c).length,
+      ];
+      final maxCount = counts.fold(0, (a, b) => a > b ? a : b);
+      final maxY = maxCount == 0 ? 4.0 : maxCount * 1.25;
+      return GlassCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const SectionTitle(title: 'Students by Class'),
+            const SizedBox(height: 18),
+            SizedBox(
+              height: 150,
+              child: BarChart(
+                BarChartData(
+                  maxY: maxY,
+                  minY: 0,
+                  alignment: BarChartAlignment.spaceAround,
+                  barTouchData: BarTouchData(enabled: false),
+                  gridData: FlGridData(
+                    show: true,
+                    drawVerticalLine: false,
+                    horizontalInterval: maxY / 4,
+                    getDrawingHorizontalLine: (value) => const FlLine(
+                      color: AppColors.border,
+                      strokeWidth: 1,
+                      dashArray: [4, 4],
+                    ),
+                  ),
+                  borderData: FlBorderData(show: false),
+                  titlesData: FlTitlesData(
+                    topTitles: const AxisTitles(
+                      sideTitles: SideTitles(showTitles: false),
+                    ),
+                    rightTitles: const AxisTitles(
+                      sideTitles: SideTitles(showTitles: false),
+                    ),
+                    leftTitles: const AxisTitles(
+                      sideTitles: SideTitles(showTitles: false),
+                    ),
+                    bottomTitles: AxisTitles(
+                      sideTitles: SideTitles(
+                        showTitles: true,
+                        reservedSize: 24,
+                        getTitlesWidget: (value, meta) {
+                          final i = value.toInt();
+                          if (i < 0 || i >= short.length) {
+                            return const SizedBox.shrink();
+                          }
+                          return Padding(
+                            padding: const EdgeInsets.only(top: 6),
+                            child: Text(
+                              short[i],
+                              style: const TextStyle(
+                                color: AppColors.textSecondary,
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                  barGroups: [
+                    for (var i = 0; i < counts.length; i++)
+                      BarChartGroupData(
+                        x: i,
+                        barRods: [
+                          BarChartRodData(
+                            toY: counts[i].toDouble(),
+                            width: 15,
+                            borderRadius: const BorderRadius.vertical(
+                              top: Radius.circular(7),
+                            ),
+                            gradient: const LinearGradient(
+                              begin: Alignment.bottomCenter,
+                              end: Alignment.topCenter,
+                              colors: [AppColors.primary, AppColors.homework],
+                            ),
+                            backDrawRodData: BackgroundBarChartRodData(
+                              show: true,
+                              toY: maxY,
+                              color: AppColors.primary.withOpacity(0.07),
+                            ),
+                          ),
+                        ],
+                      ),
+                  ],
+                ),
+                duration: 900.ms,
+                curve: Curves.easeOutCubic,
+              ),
+            ),
+            if (maxCount == 0) ...[
+              const SizedBox(height: 10),
+              const Text(
+                'Admit students and their classes will light up here.',
+                style: TextStyle(
+                  color: AppColors.textSecondary,
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ],
+        ),
+      );
+    });
   }
 
   // Next three events/exams, soonest first.
@@ -515,7 +728,7 @@ class AdminDashboard extends StatelessWidget {
                       height: 52,
                       width: 52,
                       decoration: BoxDecoration(
-                        color: AppColors.calendar.withOpacity(0.12),
+                        color: AppColors.calendar.withOpacity(0.14),
                         shape: BoxShape.circle,
                       ),
                       child: const Icon(
@@ -678,7 +891,7 @@ class AdminDashboard extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
             decoration: BoxDecoration(
-              color: color.withOpacity(0.12),
+              color: color.withOpacity(0.14),
               borderRadius: BorderRadius.circular(20),
             ),
             child: Text(
@@ -1181,6 +1394,81 @@ class AdminDashboard extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+// Premium bottom bar for the Admin dashboard on mobile
+// (google_nav_bar): the pill slides to the tapped tab, the screen
+// opens, and the pill glides back Home when you return.
+class _AdminBottomNav extends StatefulWidget {
+  const _AdminBottomNav();
+
+  @override
+  State<_AdminBottomNav> createState() => _AdminBottomNavState();
+}
+
+class _AdminBottomNavState extends State<_AdminBottomNav> {
+  int _index = 0;
+
+  void _onTap(int i) {
+    if (i == _index) return;
+    setState(() => _index = i);
+    final Future<dynamic>? route = switch (i) {
+      1 => Get.to(() => const ManageTeachersScreen()),
+      2 => Get.to(() => const ClassStudentsScreen()),
+      3 => Get.to(() => const ManageFeesScreen()),
+      _ => null,
+    };
+    route?.then((_) {
+      if (mounted) setState(() => _index = 0);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white.withOpacity(0.94),
+        border: const Border(top: BorderSide(color: AppColors.border)),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.primary.withOpacity(0.08),
+            blurRadius: 18,
+            offset: const Offset(0, -6),
+          ),
+        ],
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+          child: GNav(
+            gap: 6,
+            activeColor: AppColors.primary,
+            iconSize: 22,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            duration: 350.ms,
+            tabBackgroundColor: AppColors.primary.withOpacity(0.12),
+            color: AppColors.textSecondary,
+            textStyle: const TextStyle(
+              color: AppColors.primary,
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+            ),
+            haptic: true,
+            curve: Curves.easeOutCubic,
+            selectedIndex: _index,
+            onTabChange: _onTap,
+            tabs: const [
+              GButton(icon: Icons.home_rounded, text: 'Home'),
+              GButton(icon: Icons.person_rounded, text: 'Teachers'),
+              GButton(icon: Icons.school_rounded, text: 'Students'),
+              GButton(icon: Icons.payments_rounded, text: 'Fees'),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

@@ -1,73 +1,59 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
+import 'package:mesh_gradient/mesh_gradient.dart';
 import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
-import 'package:phintech/widgets/animated_widgets.dart';
 
-/// Phintech "Aurora Premium" design system.
+/// Phintech "Liquid Glass" design system (v2).
 ///
-/// One shared visual language for every screen: a soft aurora
-/// gradient background with slowly floating colour orbs, glassy
-/// white cards, gradient icon tiles, count-up numbers and
-/// press-scale micro-interactions — so no screen ever looks
-/// empty or flat.
+/// Built on real UI packages for a look that is unmistakably ours:
+/// a living animated mesh-gradient backdrop (mesh_gradient),
+/// frosted-glass cards floating over it, gradient icon tiles,
+/// count-up numbers and press-scale micro-interactions. Motion is
+/// handled by flutter_animate at the call site; charts by fl_chart;
+/// the bottom bar by google_nav_bar.
 
-/// Full-screen aurora backdrop: tinted gradient wash plus three
-/// soft colour orbs drifting gently behind the content.
-class AuroraBackground extends StatelessWidget {
+/// Full-screen living backdrop: vivid mesh gradient flowing slowly
+/// (indigo → violet → teal → pink), softened by a white wash that
+/// is lightest at the top so the colour glows behind the header
+/// and banner, and calmer below where the cards sit.
+class LiquidBackground extends StatelessWidget {
   final Widget child;
 
-  const AuroraBackground({super.key, required this.child});
-
-  Widget _orb(Color color, double size, double opacity) {
-    return GentleFloat(
-      child: Container(
-        height: size,
-        width: size,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          gradient: RadialGradient(
-            colors: [
-              color.withOpacity(opacity),
-              color.withOpacity(0),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+  const LiquidBackground({super.key, required this.child});
 
   @override
   Widget build(BuildContext context) {
     return Stack(
       fit: StackFit.expand,
       children: [
+        AnimatedMeshGradient(
+          colors: const [
+            Color(0xFF5B5FEF),
+            Color(0xFF8B5CF6),
+            Color(0xFF00A896),
+            Color(0xFFE76F9A),
+          ],
+          options: AnimatedMeshGradientOptions(
+            frequency: 4,
+            amplitude: 26,
+            speed: 1.6,
+            grain: 0.08,
+          ),
+        ),
         const DecoratedBox(
           decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
-                Color(0xFFECEEFE),
-                AppColors.background,
-                Color(0xFFFFF1F6),
+                Color(0x26FFFFFF),
+                Color(0x8CFFFFFF),
+                Color(0xC7FFFFFF),
               ],
-              stops: [0, 0.45, 1],
+              stops: [0, 0.38, 1],
             ),
           ),
-        ),
-        Positioned(
-          top: -90,
-          right: -70,
-          child: _orb(AppColors.primary, 260, 0.30),
-        ),
-        Positioned(
-          top: 240,
-          left: -110,
-          child: _orb(AppColors.homework, 240, 0.22),
-        ),
-        Positioned(
-          bottom: -80,
-          right: -60,
-          child: _orb(AppColors.datesheet, 240, 0.20),
         ),
         child,
       ],
@@ -75,7 +61,7 @@ class AuroraBackground extends StatelessWidget {
   }
 }
 
-/// Glassy white card that sits beautifully on the aurora backdrop.
+/// Frosted-glass card: blurs the living gradient behind it.
 class GlassCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
@@ -92,20 +78,31 @@ class GlassCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: padding,
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.86),
         borderRadius: BorderRadius.circular(radius),
-        border: Border.all(color: Colors.white),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primary.withOpacity(0.08),
-            blurRadius: 22,
-            offset: const Offset(0, 10),
+            color: AppColors.primary.withOpacity(0.12),
+            blurRadius: 24,
+            offset: const Offset(0, 12),
           ),
         ],
       ),
-      child: child,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(radius),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+          child: Container(
+            padding: padding,
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.72),
+              borderRadius: BorderRadius.circular(radius),
+              border: Border.all(color: Colors.white.withOpacity(0.9)),
+            ),
+            child: child,
+          ),
+        ),
+      ),
     );
   }
 }
@@ -254,9 +251,9 @@ class GradientIconTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(size * 0.32),
         boxShadow: [
           BoxShadow(
-            color: color.withOpacity(0.32),
-            blurRadius: 12,
-            offset: const Offset(0, 5),
+            color: color.withOpacity(0.35),
+            blurRadius: 14,
+            offset: const Offset(0, 6),
           ),
         ],
       ),

@@ -39,8 +39,6 @@ dependencies:
   supabase_flutter: ^2.18.3
   image_picker: ^1.1.2
   image_cropper: ^8.0.1
-  flutter_animate: ^4.5.2
-  hugeicons: ^4.5.0
   google_fonts: ^8.2.1
 
 

@@ -1,13 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:hugeicons/hugeicons.dart';
-import 'package:phintech/students_app/Controllers/std_fee_controller.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:phintech/students_app/Controllers/auth_controller.dart';
 import 'package:phintech/students_app/Controllers/std_dashboard_controller.dart.dart';
 import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
 import 'package:phintech/widgets/account_drawer.dart';
-import 'package:phintech/widgets/app_design.dart';
 import 'package:phintech/widgets/animated_widgets.dart';
 import 'package:phintech/widgets/web_layout.dart';
 
@@ -56,48 +52,13 @@ class StdDashboardScreen extends StatelessWidget {
         ];
 
     return Scaffold(
-      backgroundColor: wide ? bgSurface : cleanSheetBg,
+      backgroundColor: bgSurface,
       drawer: wide ? null : AccountDrawer(roleLabel: 'Student', navItems: navItems),
-      bottomNavigationBar: wide
-          ? null
-          : CleanBottomNav(
-              items: [
-                const CleanNavItem(
-                  icon: HugeIcons.strokeRoundedHome01,
-                  label: 'Home',
-                ),
-                CleanNavItem(
-                  icon: HugeIcons.strokeRoundedBookOpen01,
-                  label: 'Homework',
-                  onTap: () {
-                    controller.openHomework();
-                    return null;
-                  },
-                ),
-                CleanNavItem(
-                  icon: HugeIcons.strokeRoundedClock01,
-                  label: 'Timetable',
-                  onTap: () {
-                    controller.openTimetable();
-                    return null;
-                  },
-                ),
-                CleanNavItem(
-                  icon: HugeIcons.strokeRoundedDollarCircle,
-                  label: 'Fees',
-                  onTap: () {
-                    controller.openFeeScreen();
-                    return null;
-                  },
-                ),
-              ],
-            ),
       body: Row(
         children: [
           if (wide) WebSidebar(roleLabel: 'Student', navItems: navItems),
           Expanded(
-            child: wide
-                ? Stack(
+            child: Stack(
         children: [
           // Ambient Radial Glow Background
           Positioned(
@@ -135,326 +96,13 @@ class StdDashboardScreen extends StatelessWidget {
             ),
           ),
 
-          _buildScrollContent(controller, wide),
-        ],
-      )
-                : Builder(
-                    builder: (context) =>
-                        _buildMobileBody(context, controller),
-                  )),
-        ],
-      ),
-    );
-  }
-
-  // Mobile layout — clean EduGlass-inspired design: indigo header
-  // block with greeting + live stat pills, lavender sheet with
-  // pastel Services grid, my-fees progress and upcoming events.
-  // All numbers are live from Supabase. Web keeps its sidebar.
-  static String? _upcomingForUser;
-  static Future<List<Map<String, String>>>? _upcomingFuture;
-
-  Future<List<Map<String, String>>> _loadUpcoming() {
-    final userId = Supabase.instance.client.auth.currentUser?.id;
-    if (_upcomingFuture == null || _upcomingForUser != userId) {
-      _upcomingForUser = userId;
-      _upcomingFuture = _fetchUpcoming();
-    }
-    return _upcomingFuture!;
-  }
-
-  Future<List<Map<String, String>>> _fetchUpcoming() async {
-    final client = Supabase.instance.client;
-    final upcoming = <Map<String, String>>[];
-    String timeLabel(dynamic value) {
-      final text = value?.toString() ?? '';
-      return text.length >= 5 ? text.substring(0, 5) : text;
-    }
-
-    try {
-      final today = DateTime.now().toIso8601String().substring(0, 10);
-      final events = await client
-          .from('events')
-          .select('title, event_date, start_time, event_type')
-          .gte('event_date', today)
-          .order('event_date')
-          .limit(5);
-      for (final e in events) {
-        upcoming.add({
-          'title': '${e['title'] ?? ''}',
-          'dateRaw': '${e['event_date'] ?? ''}',
-          'sub': [
-            '${e['event_type'] ?? ''}',
-            timeLabel(e['start_time']),
-          ].where((s) => s.trim().isNotEmpty).join(' • '),
-          'kind': 'event',
-        });
-      }
-      final exams = await client
-          .from('exams')
-          .select('subject, exam_date, start_time, classes(name)')
-          .gte('exam_date', today)
-          .order('exam_date')
-          .limit(5);
-      for (final e in exams) {
-        final cls = e['classes'];
-        upcoming.add({
-          'title': '${e['subject'] ?? ''} Exam',
-          'dateRaw': '${e['exam_date'] ?? ''}',
-          'sub': [
-            cls is Map ? '${cls['name'] ?? ''}' : '',
-            timeLabel(e['start_time']),
-          ].where((s) => s.trim().isNotEmpty).join(' • '),
-          'kind': 'exam',
-        });
-      }
-    } catch (_) {
-      // Phase 2 tables not live yet — upcoming stays empty.
-    }
-    upcoming.sort((a, b) => (a['dateRaw'] ?? '').compareTo(b['dateRaw'] ?? ''));
-    return upcoming.take(3).toList();
-  }
-
-  Widget _buildMobileBody(
-    BuildContext context,
-    StdDashboardController controller,
-  ) {
-    final auth = Get.find<AuthController>();
-    return SingleChildScrollView(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Obx(() {
-            final name = controller.studentName.value.trim().isNotEmpty
-                ? controller.studentName.value.trim()
-                : auth.userName.trim();
-            final firstName = name.isEmpty ? 'Student' : name.split(' ').first;
-            return DashboardHeader(
-              title: 'Phintech',
-              subtitle: 'Student console',
-              greeting: '${greetingLabel()}, $firstName',
-              stats: [
-                HeaderStat(
-                  'Class',
-                  controller.studentClass.value.isEmpty
-                      ? '—'
-                      : controller.studentClass.value,
-                ),
-                HeaderStat(
-                  'Roll No',
-                  controller.rollNumber.value.isEmpty
-                      ? '—'
-                      : controller.rollNumber.value,
-                ),
-                HeaderStat(
-                  'Attendance',
-                  '${controller.attendancePercentage.value.round()}%',
-                ),
-              ],
-              onMenu: () => Scaffold.of(context).openDrawer(),
-              onBell: auth.showNotifications,
-              onLock: auth.showChangePasswordDialog,
-            );
-          }),
-          Transform.translate(
-            offset: const Offset(0, -32),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 18),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  enter(
-                    ServicesCard(
-                      items: [
-                        ServiceItem(
-                          icon: HugeIcons.strokeRoundedBookOpen01,
-                          label: 'Homework',
-                          pastel: Pastel.mint,
-                          onTap: controller.openHomework,
-                        ),
-                        ServiceItem(
-                          icon: HugeIcons.strokeRoundedClock01,
-                          label: 'Timetable',
-                          pastel: Pastel.sky,
-                          onTap: controller.openTimetable,
-                        ),
-                        ServiceItem(
-                          icon: HugeIcons.strokeRoundedNote01,
-                          label: 'Date Sheet',
-                          pastel: Pastel.peach,
-                          onTap: controller.openDateSheet,
-                        ),
-                        ServiceItem(
-                          icon: HugeIcons.strokeRoundedDollarCircle,
-                          label: 'Fees',
-                          pastel: Pastel.green,
-                          onTap: controller.openFeeScreen,
-                        ),
-                        ServiceItem(
-                          icon: HugeIcons.strokeRoundedNotification01,
-                          label: 'Notices',
-                          pastel: Pastel.rose,
-                          onTap: auth.showNotifications,
-                        ),
-                        ServiceItem(
-                          icon: HugeIcons.strokeRoundedUserCircle,
-                          label: 'My Profile',
-                          pastel: Pastel.grey,
-                          onTap: auth.showProfileDialog,
-                        ),
-                        ServiceItem(
-                          icon: HugeIcons.strokeRoundedLockPassword,
-                          label: 'Password',
-                          pastel: Pastel.lavender,
-                          onTap: auth.showChangePasswordDialog,
-                        ),
-                        ServiceItem(
-                          icon: HugeIcons.strokeRoundedSchool,
-                          label: 'About',
-                          pastel: Pastel.cream,
-                          onTap: auth.showAboutDialog,
-                        ),
-                      ],
-                    ),
-                    160,
-                  ),
-                  const SizedBox(height: 18),
-                  enter(_feeProgress(controller), 300),
-                  const SizedBox(height: 18),
-                  enter(_upcomingSection(), 420),
-                  const SizedBox(height: 90),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _feeProgress(StdDashboardController controller) {
-    return Obx(() {
-      final fee = controller.feeController;
-      if (!fee.hasRealVoucher) {
-        return const SectionCard(
-          child: Row(
-            children: [
-              HugeIcon(
-                icon: HugeIcons.strokeRoundedDollarCircle,
-                color: Color(0xFF2E7D32),
-                size: 26,
-              ),
-              SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  'No fee voucher issued yet. Your bill will appear '
-                  'here when the Admin generates it.',
-                  style: TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        );
-      }
-      final v = fee.currentVoucher;
-      final total = ((v['tuitionFee'] as num?) ?? 0) +
-          ((v['examFee'] as num?) ?? 0) +
-          ((v['labCharges'] as num?) ?? 0) -
-          ((v['discount'] as num?) ?? 0);
-      final paid = v['status'] == StdFeeStatus.paid;
-      return FeesProgressCard(
-        title: 'My Fees — ${v['month'] ?? ''}',
-        collected: paid ? total.round() : 0,
-        outstanding: paid ? 0 : total.round(),
-        onTap: controller.openFeeScreen,
-      );
-    });
-  }
-
-  Widget _upcomingSection() {
-    return FutureBuilder<List<Map<String, String>>>(
-      future: _loadUpcoming(),
-      builder: (context, snapshot) {
-        final items = snapshot.data ?? const <Map<String, String>>[];
-        return SectionCard(
-          padding: const EdgeInsets.fromLTRB(18, 18, 18, 8),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SectionTitle(title: 'Upcoming Events & Exams'),
-              const SizedBox(height: 6),
-              if (snapshot.connectionState == ConnectionState.waiting)
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 16),
-                  child: Center(child: CircularProgressIndicator()),
-                )
-              else if (items.isEmpty)
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 16),
-                  child: Text(
-                    'Nothing coming up yet.',
-                    style: TextStyle(
-                      color: AppColors.textSecondary,
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                )
-              else
-                for (var i = 0; i < items.length; i++) ...[
-                  if (i > 0)
-                    const Divider(height: 1, color: AppColors.border),
-                  _upcomingRow(items[i]),
-                ],
-              const SizedBox(height: 8),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _upcomingRow(Map<String, String> item) {
-    final date = DateTime.tryParse(item['dateRaw'] ?? '');
-    const months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
-    ];
-    final isExam = item['kind'] == 'exam';
-    return UpcomingRow(
-      day: date == null ? '--' : '${date.day}',
-      month: date == null ? '' : months[date.month - 1],
-      title: item['title'] ?? '',
-      subtitle: item['sub'] ?? '',
-      tag: isExam ? 'Exam' : 'Event',
-      pastel: isExam ? Pastel.pink : Pastel.sky,
-    );
-  }
-
-  // Scrollable dashboard content, shared by web (inside the old
-  // glow stack) and mobile (on the Liquid Glass backdrop).
-  // Mobile-only extras are gated on !wide inside the slivers.
-  Widget _buildScrollContent(StdDashboardController controller, bool wide) {
-    return SafeArea(
+          SafeArea(
             child: Center(
               child: ConstrainedBox(
                 constraints: BoxConstraints(maxWidth: wide ? 1120 : 860),
                 child: CustomScrollView(
               physics: const BouncingScrollPhysics(),
-              slivers: _dashboardSlivers(controller, wide),
-            ),
-            ),
-          ),
-          );
-  }
-
-  List<Widget> _dashboardSlivers(
-      StdDashboardController controller, bool wide) {
-    return [
+              slivers: [
                 // Top Custom Header
                 SliverToBoxAdapter(
                   child: Padding(
@@ -476,28 +124,13 @@ class StdDashboardScreen extends StatelessWidget {
 
                 const SliverToBoxAdapter(child: SizedBox(height: 20)),
 
-                // Liquid Glass (mobile only): one big Quick
-                // Access glass icon card, mirroring Admin/Teacher.
-                if (!wide) ...[
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                      child: FadeSlideIn(
-                        delay: const Duration(milliseconds: 180),
-                        child: _quickAccessCard(controller),
-                      ),
-                    ),
-                  ),
-                  const SliverToBoxAdapter(child: SizedBox(height: 20)),
-                ],
-
                 // Bento Matrix 2x2: Core Stats & Fee Snapshot
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 20.0),
                     child: FadeSlideIn(
                       delay: const Duration(milliseconds: 220),
-                      child: _buildBentoStatsGrid(controller, mobile: !wide),
+                      child: _buildBentoStatsGrid(controller),
                     ),
                   ),
                 ),
@@ -512,7 +145,6 @@ class StdDashboardScreen extends StatelessWidget {
                       title: "Today's Schedule",
                       actionLabel: "Full Week",
                       onTap: controller.openTimetable,
-                      mobile: !wide,
                     ),
                   ),
                 ),
@@ -531,7 +163,6 @@ class StdDashboardScreen extends StatelessWidget {
                       title: "Tasks & Homework",
                       actionLabel: "View All",
                       onTap: controller.openHomework,
-                      mobile: !wide,
                     ),
                   ),
                 ),
@@ -554,106 +185,14 @@ class StdDashboardScreen extends StatelessWidget {
                 ),
 
                 const SliverToBoxAdapter(child: SizedBox(height: 35)),
-    ];
-  }
-
-  // Liquid Glass Quick Access (mobile only): all four student
-  // tools in one glass card, headings underneath, staggered in.
-  Widget _quickAccessCard(StdDashboardController controller) {
-    return SectionCard(
-      padding: const EdgeInsets.fromLTRB(18, 18, 18, 20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const SectionTitle(title: 'Quick Access'),
-          const SizedBox(height: 18),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: _quickAccessItem(
-                  icon: Icons.assignment_rounded,
-                  label: 'Homework',
-                  color: AppColors.homework,
-                  delayMs: 210,
-                  onTap: controller.openHomework,
-                ),
-              ),
-              Expanded(
-                child: _quickAccessItem(
-                  icon: Icons.schedule_rounded,
-                  label: 'Timetable',
-                  color: AppColors.timetable,
-                  delayMs: 300,
-                  onTap: controller.openTimetable,
-                ),
-              ),
-              Expanded(
-                child: _quickAccessItem(
-                  icon: Icons.event_note_rounded,
-                  label: 'Date Sheet',
-                  color: AppColors.datesheet,
-                  delayMs: 390,
-                  onTap: controller.openDateSheet,
-                ),
-              ),
-              Expanded(
-                child: _quickAccessItem(
-                  icon: Icons.account_balance_wallet_rounded,
-                  label: 'Fees',
-                  color: AppColors.fees,
-                  delayMs: 480,
-                  onTap: controller.openFeeScreen,
-                ),
-              ),
-            ],
+              ],
+            ),
+            ),
+          ),
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _quickAccessItem({
-    required IconData icon,
-    required String label,
-    required Color color,
-    required int delayMs,
-    required VoidCallback onTap,
-  }) {
-    return FadeSlideIn(
-      delay: Duration(milliseconds: delayMs),
-      child: PressScale(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 4),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                height: 58,
-                width: 58,
-                decoration: BoxDecoration(
-                  color: color.withOpacity(0.14),
-                  borderRadius: BorderRadius.circular(19),
-                ),
-                child: Icon(icon, color: color, size: 27),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                label,
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: AppColors.textPrimary,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  height: 1.15,
-                ),
-              ),
-            ],
-          ),
-        ),
+      )),
+        ],
       ),
     );
   }
@@ -962,8 +501,7 @@ class StdDashboardScreen extends StatelessWidget {
   }
 
   // Bento Box Matrix (Fee status banner & Metrics in modern asymmetric layout)
-  Widget _buildBentoStatsGrid(StdDashboardController controller,
-      {bool mobile = false}) {
+  Widget _buildBentoStatsGrid(StdDashboardController controller) {
     return Column(
       children: [
         // 1. Fee Dynamic FinTech Bar
@@ -1069,8 +607,7 @@ class StdDashboardScreen extends StatelessWidget {
             Expanded(
               child: _bentoTile(
                 title: "Today's Lectures",
-                count: controller.todayPeriodsCount,
-                mobile: mobile,
+                count: "${controller.todayPeriodsCount}",
                 caption: "Periods on roster",
                 icon: Icons.access_time_filled_rounded,
                 accentColor: primaryPurple,
@@ -1082,8 +619,7 @@ class StdDashboardScreen extends StatelessWidget {
             Expanded(
               child: _bentoTile(
                 title: "Homework Due",
-                count: controller.pendingHomeworkCount,
-                mobile: mobile,
+                count: "${controller.pendingHomeworkCount}",
                 caption: "Tasks pending",
                 icon: Icons.drive_file_rename_outline_rounded,
                 accentColor: const Color(0xFFF97316),
@@ -1099,8 +635,7 @@ class StdDashboardScreen extends StatelessWidget {
 
   Widget _bentoTile({
     required String title,
-    required int count,
-    bool mobile = false,
+    required String count,
     required String caption,
     required IconData icon,
     required Color accentColor,
@@ -1138,25 +673,14 @@ class StdDashboardScreen extends StatelessWidget {
                   ),
                   child: Icon(icon, color: accentColor, size: 20),
                 ),
-                // Mobile counts up (Liquid Glass); web unchanged.
-                if (mobile)
-                  AnimatedCounter(
-                    value: count,
-                    style: const TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w900,
-                      color: textDark,
-                    ),
-                  )
-                else
-                  Text(
-                    '$count',
-                    style: const TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w900,
-                      color: textDark,
-                    ),
+                Text(
+                  count,
+                  style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w900,
+                    color: textDark,
                   ),
+                ),
               ],
             ),
             const SizedBox(height: 14),
@@ -1180,16 +704,7 @@ class StdDashboardScreen extends StatelessWidget {
     required String title,
     required String actionLabel,
     required VoidCallback onTap,
-    bool mobile = false,
   }) {
-    // Mobile uses the shared Liquid Glass SectionTitle.
-    if (mobile) {
-      return SectionTitle(
-        title: title,
-        actionLabel: actionLabel,
-        onAction: onTap,
-      );
-    }
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [

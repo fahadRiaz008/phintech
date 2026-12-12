@@ -29,7 +29,7 @@ class MyApp extends StatelessWidget {
       theme: ThemeData(
         useMaterial3: true,
         fontFamily: GoogleFonts.poppins().fontFamily,
-        scaffoldBackgroundColor: const Color(0xFFF2F3FA),
+        scaffoldBackgroundColor: const Color(0xFFF6F7FB),
         colorScheme: ColorScheme.fromSeed(
           seedColor: const Color(0xFF5B5FEF),
         ),

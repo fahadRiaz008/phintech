@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:fl_chart/fl_chart.dart';
-import 'package:flutter_animate/flutter_animate.dart';
-import 'package:google_nav_bar/google_nav_bar.dart';
+import 'package:hugeicons/hugeicons.dart';
 import 'package:get/get.dart';
 import 'package:phintech/students_app/Controllers/auth_controller.dart';
 import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
@@ -40,9 +38,6 @@ class AdminDashboard extends StatelessWidget {
     // Responsive: side padding grows on wide screens (web/desktop)
     // so the content stays centred in a max-width column instead
     // of stretching edge to edge.
-    final hPad = mq.size.width > 1128
-        ? (mq.size.width - 1080) / 2
-        : (mq.size.width * 0.05).clamp(16.0, 24.0);
     final gap = (mq.size.height * 0.013).clamp(8.0, 14.0);
     final wide = mq.size.width >= kWebBreakpoint;
 
@@ -88,685 +83,239 @@ class AdminDashboard extends StatelessWidget {
     return MediaQuery(
       data: mq.copyWith(textScaler: TextScaler.linear(clampedScale)),
       child: Scaffold(
-        backgroundColor: AppColors.background,
+        backgroundColor: wide ? AppColors.background : cleanSheetBg,
         drawer: wide
             ? null
             : AccountDrawer(roleLabel: 'Admin', navItems: navItems),
-        bottomNavigationBar: wide ? null : const _AdminBottomNav(),
-        body: wide
-            ? _buildWebBody(controller, navItems, gap)
-            : _buildMobileBody(controller, gap, hPad, mq),
-      ),
-    );
-  }
-
-
-
-  // Mobile layout — "Liquid Glass": living mesh-gradient backdrop,
-  // frosted-glass cards, flutter_animate entrances, live charts
-  // (fl_chart) and a google_nav_bar bottom bar. Web keeps its
-  // sidebar + card grid.
-  Widget _enter(Widget child, int delayMs) {
-    return child
-        .animate()
-        .fadeIn(duration: 480.ms, delay: delayMs.ms)
-        .slideY(
-          begin: 0.10,
-          end: 0,
-          duration: 480.ms,
-          delay: delayMs.ms,
-          curve: Curves.easeOutCubic,
-        );
-  }
-
-  Widget _buildMobileBody(
-    AdminController controller,
-    double gap,
-    double hPad,
-    MediaQueryData mq,
-  ) {
-    final bannerH = (mq.size.height * 0.24).clamp(160.0, 210.0);
-    return LiquidBackground(
-      child: SafeArea(
-        child: SingleChildScrollView(
-          padding: EdgeInsets.fromLTRB(hPad, gap, hPad, gap),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _enter(_buildHeader(), 0),
-              SizedBox(height: gap * 1.2),
-              _enter(
-                SizedBox(
-                  height: bannerH,
-                  child: _buildWelcomeBanner(controller),
-                ),
-                90,
-              ),
-              SizedBox(height: gap * 1.4),
-              _enter(_quickAccessCard(), 200),
-              SizedBox(height: gap * 1.6),
-              _enter(const SectionTitle(title: 'School at a Glance'), 300),
-              const SizedBox(height: 12),
-              _enter(_glanceStats(controller), 380),
-              SizedBox(height: gap * 1.6),
-              _enter(_feesDonutCard(controller), 480),
-              SizedBox(height: gap * 1.6),
-              _enter(_classChartCard(controller), 580),
-              SizedBox(height: gap * 1.6),
-              _enter(
-                SectionTitle(
-                  title: 'Upcoming Events & Exams',
-                  actionLabel: 'See all',
-                  onAction: () =>
-                      Get.to(() => const SchoolOverviewScreen()),
-                ),
-                680,
-              ),
-              const SizedBox(height: 12),
-              _enter(_upcomingCard(controller), 760),
-              const SizedBox(height: 22),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  ClipOval(
-                    child: Image.asset(
-                      'assets/images/phintech_logo.jpeg',
-                      height: 16,
-                      width: 16,
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) =>
-                          const SizedBox.shrink(),
-                    ),
+        bottomNavigationBar: wide
+            ? null
+            : CleanBottomNav(
+                items: [
+                  const CleanNavItem(
+                    icon: HugeIcons.strokeRoundedHome01,
+                    label: 'Home',
                   ),
-                  const SizedBox(width: 6),
-                  const Text(
-                    'Phintech • School LMS',
-                    style: TextStyle(
-                      color: AppColors.textSecondary,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: 0.4,
-                    ),
+                  CleanNavItem(
+                    icon: HugeIcons.strokeRoundedTeacher,
+                    label: 'Teachers',
+                    onTap: () => Get.to(() => const ManageTeachersScreen()),
+                  ),
+                  CleanNavItem(
+                    icon: HugeIcons.strokeRoundedStudents,
+                    label: 'Students',
+                    onTap: () => Get.to(() => const ClassStudentsScreen()),
+                  ),
+                  CleanNavItem(
+                    icon: HugeIcons.strokeRoundedDollarCircle,
+                    label: 'Fees',
+                    onTap: () => Get.to(() => const ManageFeesScreen()),
                   ),
                 ],
               ),
-            ],
-          ),
-        ),
+        body: wide
+            ? _buildWebBody(controller, navItems, gap)
+            : Builder(
+                builder: (context) => _buildMobileBody(context, controller),
+              ),
       ),
     );
   }
 
-  // The one big Quick Access card: all six manage icons inside,
-  // each with its heading underneath.
-  Widget _quickAccessCard() {
-    return GlassCard(
-      padding: const EdgeInsets.fromLTRB(18, 18, 18, 20),
+
+
+  // Mobile layout — clean EduGlass-inspired design: indigo header
+  // block with greeting + live stat pills, lavender sheet with
+  // search, pastel Services grid, fees progress and upcoming
+  // events. All numbers are live from Supabase. Web keeps its
+  // sidebar + card grid.
+  Widget _buildMobileBody(BuildContext context, AdminController controller) {
+    final auth = Get.find<AuthController>();
+    final firstName = auth.userName.trim().isEmpty
+        ? 'Admin'
+        : auth.userName.trim().split(' ').first;
+    return SingleChildScrollView(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SectionTitle(title: 'Quick Access'),
-          const SizedBox(height: 18),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: _quickAccessItem(
-                  icon: Icons.person_rounded,
-                  label: 'Teachers',
-                  color: AppColors.classes,
-                  delayMs: 320,
-                  onTap: () => Get.to(() => const ManageTeachersScreen()),
-                ),
-              ),
-              Expanded(
-                child: _quickAccessItem(
-                  icon: Icons.school_rounded,
-                  label: 'Students',
-                  color: AppColors.homework,
-                  delayMs: 400,
-                  onTap: () => Get.to(() => const ClassStudentsScreen()),
-                ),
-              ),
-              Expanded(
-                child: _quickAccessItem(
-                  icon: Icons.person_add_rounded,
-                  label: 'Admissions',
-                  color: AppColors.datesheet,
-                  delayMs: 480,
-                  onTap: () => Get.to(() => const ManageStudentsScreen()),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: _quickAccessItem(
-                  icon: Icons.assignment_ind_rounded,
-                  label: 'Assign Classes',
-                  color: AppColors.primary,
-                  delayMs: 560,
-                  onTap: () => Get.to(() => const AssignClassesScreen()),
-                ),
-              ),
-              Expanded(
-                child: _quickAccessItem(
-                  icon: Icons.calendar_month_rounded,
-                  label: 'Events & Exams',
-                  color: AppColors.calendar,
-                  delayMs: 640,
-                  onTap: () => Get.to(() => const SchoolOverviewScreen()),
-                ),
-              ),
-              Expanded(
-                child: _quickAccessItem(
-                  icon: Icons.payments_rounded,
-                  label: 'Fees',
-                  color: AppColors.fees,
-                  delayMs: 720,
-                  onTap: () => Get.to(() => const ManageFeesScreen()),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _quickAccessItem({
-    required IconData icon,
-    required String label,
-    required Color color,
-    required int delayMs,
-    required VoidCallback onTap,
-  }) {
-    return PressScale(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            GradientIconTile(icon: icon, color: color),
-            const SizedBox(height: 8),
-            Text(
-              label,
-              textAlign: TextAlign.center,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: AppColors.textPrimary,
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                height: 1.15,
-              ),
-            ),
-          ],
-        ),
-      ),
-    )
-        .animate()
-        .fadeIn(duration: 420.ms, delay: delayMs.ms)
-        .scale(
-          begin: const Offset(0.75, 0.75),
-          end: const Offset(1, 1),
-          duration: 460.ms,
-          delay: delayMs.ms,
-          curve: Curves.easeOutBack,
-        );
-  }
-
-  // Live school numbers with count-up animation.
-  Widget _glanceStats(AdminController controller) {
-    return Obx(
-      () => Row(
-        children: [
-          Expanded(
-            child: _statMini(
-              icon: Icons.person_rounded,
-              color: AppColors.classes,
-              value: controller.teachers.length,
-              label: 'Teachers',
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: _statMini(
-              icon: Icons.school_rounded,
-              color: AppColors.homework,
-              value: controller.students.length,
-              label: 'Students',
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: _statMini(
-              icon: Icons.grid_view_rounded,
-              color: AppColors.calendar,
-              value: controller.classes.isEmpty
-                  ? 12
-                  : controller.classes.length,
-              label: 'Classes',
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: _statMini(
-              icon: Icons.event_rounded,
-              color: AppColors.datesheet,
-              value: controller.events.length + controller.exams.length,
-              label: 'Events',
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _statMini({
-    required IconData icon,
-    required Color color,
-    required int value,
-    required String label,
-  }) {
-    return GlassCard(
-      radius: 22,
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 14),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            height: 38,
-            width: 38,
-            decoration: BoxDecoration(
-              color: color.withOpacity(0.14),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(icon, color: color, size: 19),
-          ),
-          const SizedBox(height: 8),
-          AnimatedCounter(
-            value: value,
-            style: const TextStyle(
-              color: AppColors.textPrimary,
-              fontSize: 17,
-              fontWeight: FontWeight.w800,
-              height: 1,
-            ),
-          ),
-          const SizedBox(height: 3),
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: AppColors.textSecondary,
-              fontSize: 10.5,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // Fees collection donut (fl_chart): collected vs outstanding.
-  Widget _feesDonutCard(AdminController controller) {
-    return Obx(() {
-      var outstanding = 0;
-      var collected = 0;
-      for (final v in controller.feeVouchers) {
-        final total = (v['total'] as num?)?.round() ?? 0;
-        if (v['status'] == 'paid') {
-          collected += total;
-        } else {
-          outstanding += total;
-        }
-      }
-      final total = outstanding + collected;
-      final pct = total == 0 ? 0 : (collected * 100 / total).round();
-      return PressScale(
-        onTap: () => Get.to(() => const ManageFeesScreen()),
-        child: GlassCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SectionTitle(
-                title: 'Fees Collection',
-                actionLabel: 'Manage',
-                onAction: () => Get.to(() => const ManageFeesScreen()),
-              ),
-              const SizedBox(height: 16),
-              Row(
+          Obx(() {
+            var collected = 0;
+            var outstanding = 0;
+            for (final v in controller.feeVouchers) {
+              final total = (v['total'] as num?)?.round() ?? 0;
+              if (v['status'] == 'paid') {
+                collected += total;
+              } else {
+                outstanding += total;
+              }
+            }
+            final totalFees = collected + outstanding;
+            final pct = totalFees == 0
+                ? '0%'
+                : '${(collected * 100 / totalFees).round()}%';
+            return DashboardHeader(
+              title: 'Phintech',
+              subtitle: 'Admin console',
+              greeting: '${greetingLabel()}, $firstName',
+              stats: [
+                HeaderStat('Students', money(controller.students.length)),
+                HeaderStat('Teachers', money(controller.teachers.length)),
+                HeaderStat('Fees', pct),
+              ],
+              onMenu: () => Scaffold.of(context).openDrawer(),
+              onBell: auth.showNotifications,
+              bellCount: controller.events.length + controller.exams.length,
+              onLock: auth.showChangePasswordDialog,
+            );
+          }),
+          Transform.translate(
+            offset: const Offset(0, -32),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 18),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  SizedBox(
-                    height: 132,
-                    width: 132,
-                    child: Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        PieChart(
-                          PieChartData(
-                            sectionsSpace: 3,
-                            centerSpaceRadius: 44,
-                            startDegreeOffset: -90,
-                            sections: total == 0
-                                ? [
-                                    PieChartSectionData(
-                                      color: AppColors.border,
-                                      value: 1,
-                                      radius: 15,
-                                      showTitle: false,
-                                    ),
-                                  ]
-                                : [
-                                    PieChartSectionData(
-                                      color: AppColors.fees,
-                                      value: collected.toDouble(),
-                                      radius: 15,
-                                      showTitle: false,
-                                    ),
-                                    PieChartSectionData(
-                                      color: AppColors.datesheet,
-                                      value: outstanding.toDouble(),
-                                      radius: 15,
-                                      showTitle: false,
-                                    ),
-                                  ],
-                          ),
-                          duration: 900.ms,
-                          curve: Curves.easeOutCubic,
+                  enter(
+                    SearchPill(
+                      hint: 'Search students, teachers, fees',
+                      onTap: () => showSearch(
+                        context: context,
+                        delegate: _AdminSearchDelegate(controller),
+                      ),
+                    ),
+                    120,
+                  ),
+                  const SizedBox(height: 18),
+                  enter(
+                    ServicesCard(
+                      items: [
+                        ServiceItem(
+                          icon: HugeIcons.strokeRoundedTeacher,
+                          label: 'Teachers',
+                          pastel: Pastel.lavender,
+                          onTap: () =>
+                              Get.to(() => const ManageTeachersScreen()),
                         ),
-                        Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              '$pct%',
-                              style: const TextStyle(
-                                color: AppColors.textPrimary,
-                                fontSize: 22,
-                                fontWeight: FontWeight.w800,
-                                height: 1,
-                              ),
-                            ),
-                            const SizedBox(height: 3),
-                            const Text(
-                              'collected',
-                              style: TextStyle(
-                                color: AppColors.textSecondary,
-                                fontSize: 10.5,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ],
+                        ServiceItem(
+                          icon: HugeIcons.strokeRoundedStudents,
+                          label: 'Students',
+                          pastel: Pastel.mint,
+                          onTap: () =>
+                              Get.to(() => const ClassStudentsScreen()),
+                        ),
+                        ServiceItem(
+                          icon: HugeIcons.strokeRoundedAddTeam,
+                          label: 'Admissions',
+                          pastel: Pastel.sky,
+                          onTap: () =>
+                              Get.to(() => const ManageStudentsScreen()),
+                        ),
+                        ServiceItem(
+                          icon: HugeIcons.strokeRoundedPresentation01,
+                          label: 'Assign classes',
+                          pastel: Pastel.cream,
+                          onTap: () =>
+                              Get.to(() => const AssignClassesScreen()),
+                        ),
+                        ServiceItem(
+                          icon: HugeIcons.strokeRoundedCalendar03,
+                          label: 'Events',
+                          pastel: Pastel.pink,
+                          onTap: () =>
+                              Get.to(() => const SchoolOverviewScreen()),
+                        ),
+                        ServiceItem(
+                          icon: HugeIcons.strokeRoundedAssignments,
+                          label: 'Exams',
+                          pastel: Pastel.peach,
+                          onTap: () =>
+                              Get.to(() => const SchoolOverviewScreen()),
+                        ),
+                        ServiceItem(
+                          icon: HugeIcons.strokeRoundedDollarCircle,
+                          label: 'Fees',
+                          pastel: Pastel.green,
+                          onTap: () =>
+                              Get.to(() => const ManageFeesScreen()),
+                        ),
+                        ServiceItem(
+                          icon: HugeIcons.strokeRoundedNotification01,
+                          label: 'Notices',
+                          pastel: Pastel.rose,
+                          onTap: auth.showNotifications,
                         ),
                       ],
                     ),
+                    220,
                   ),
-                  const SizedBox(width: 18),
-                  Expanded(
-                    child: Column(
-                      children: [
-                        _legendRow(
-                          AppColors.fees,
-                          'Collected',
-                          'Rs ${_money(collected)}',
-                        ),
-                        const SizedBox(height: 12),
-                        _legendRow(
-                          AppColors.datesheet,
-                          'Outstanding',
-                          'Rs ${_money(outstanding)}',
-                        ),
-                        const SizedBox(height: 12),
-                        _legendRow(
-                          AppColors.primary,
-                          'Total billed',
-                          'Rs ${_money(total)}',
-                        ),
-                      ],
-                    ),
+                  const SizedBox(height: 18),
+                  enter(
+                    Obx(() {
+                      var collected = 0;
+                      var outstanding = 0;
+                      for (final v in controller.feeVouchers) {
+                        final total = (v['total'] as num?)?.round() ?? 0;
+                        if (v['status'] == 'paid') {
+                          collected += total;
+                        } else {
+                          outstanding += total;
+                        }
+                      }
+                      return FeesProgressCard(
+                        title: 'Fees collected this term',
+                        collected: collected,
+                        outstanding: outstanding,
+                        onTap: () => Get.to(() => const ManageFeesScreen()),
+                      );
+                    }),
+                    340,
                   ),
+                  const SizedBox(height: 18),
+                  enter(_upcomingSection(controller), 440),
+                  const SizedBox(height: 90),
                 ],
               ),
-              if (total == 0) ...[
-                const SizedBox(height: 12),
-                const Text(
-                  'No fees generated yet — tap to generate the first bills.',
-                  style: TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-            ],
+            ),
           ),
-        ),
-      );
-    });
-  }
-
-  Widget _legendRow(Color color, String label, String amount) {
-    return Row(
-      children: [
-        Container(
-          height: 10,
-          width: 10,
-          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-        ),
-        const SizedBox(width: 8),
-        Text(
-          label,
-          style: const TextStyle(
-            color: AppColors.textSecondary,
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        const Spacer(),
-        Text(
-          amount,
-          style: const TextStyle(
-            color: AppColors.textPrimary,
-            fontSize: 12.5,
-            fontWeight: FontWeight.w800,
-          ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
-  String _money(int amount) {
-    final digits = amount.toString();
-    final buffer = StringBuffer();
-    for (var i = 0; i < digits.length; i++) {
-      if (i > 0 && (digits.length - i) % 3 == 0) buffer.write(',');
-      buffer.write(digits[i]);
-    }
-    return buffer.toString();
-  }
-
-  // Students per class bar chart (fl_chart), live from admissions.
-  Widget _classChartCard(AdminController controller) {
+  Widget _upcomingSection(AdminController controller) {
     return Obx(() {
-      const classNames = [
-        'Nursery', 'Prep', 'Class 1', 'Class 2', 'Class 3', 'Class 4',
-        'Class 5', 'Class 6', 'Class 7', 'Class 8', 'Class 9', 'Class 10',
-      ];
-      const short = [
-        'N', 'P', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10',
-      ];
-      final counts = [
-        for (final c in classNames)
-          controller.students.where((s) => s['className'] == c).length,
-      ];
-      final maxCount = counts.fold(0, (a, b) => a > b ? a : b);
-      final maxY = maxCount == 0 ? 4.0 : maxCount * 1.25;
-      return GlassCard(
+      final items = _upcomingItems(controller);
+      return SectionCard(
+        padding: const EdgeInsets.fromLTRB(18, 18, 18, 8),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const SectionTitle(title: 'Students by Class'),
-            const SizedBox(height: 18),
-            SizedBox(
-              height: 150,
-              child: BarChart(
-                BarChartData(
-                  maxY: maxY,
-                  minY: 0,
-                  alignment: BarChartAlignment.spaceAround,
-                  barTouchData: BarTouchData(enabled: false),
-                  gridData: FlGridData(
-                    show: true,
-                    drawVerticalLine: false,
-                    horizontalInterval: maxY / 4,
-                    getDrawingHorizontalLine: (value) => const FlLine(
-                      color: AppColors.border,
-                      strokeWidth: 1,
-                      dashArray: [4, 4],
-                    ),
-                  ),
-                  borderData: FlBorderData(show: false),
-                  titlesData: FlTitlesData(
-                    topTitles: const AxisTitles(
-                      sideTitles: SideTitles(showTitles: false),
-                    ),
-                    rightTitles: const AxisTitles(
-                      sideTitles: SideTitles(showTitles: false),
-                    ),
-                    leftTitles: const AxisTitles(
-                      sideTitles: SideTitles(showTitles: false),
-                    ),
-                    bottomTitles: AxisTitles(
-                      sideTitles: SideTitles(
-                        showTitles: true,
-                        reservedSize: 24,
-                        getTitlesWidget: (value, meta) {
-                          final i = value.toInt();
-                          if (i < 0 || i >= short.length) {
-                            return const SizedBox.shrink();
-                          }
-                          return Padding(
-                            padding: const EdgeInsets.only(top: 6),
-                            child: Text(
-                              short[i],
-                              style: const TextStyle(
-                                color: AppColors.textSecondary,
-                                fontSize: 10.5,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                  ),
-                  barGroups: [
-                    for (var i = 0; i < counts.length; i++)
-                      BarChartGroupData(
-                        x: i,
-                        barRods: [
-                          BarChartRodData(
-                            toY: counts[i].toDouble(),
-                            width: 15,
-                            borderRadius: const BorderRadius.vertical(
-                              top: Radius.circular(7),
-                            ),
-                            gradient: const LinearGradient(
-                              begin: Alignment.bottomCenter,
-                              end: Alignment.topCenter,
-                              colors: [AppColors.primary, AppColors.homework],
-                            ),
-                            backDrawRodData: BackgroundBarChartRodData(
-                              show: true,
-                              toY: maxY,
-                              color: AppColors.primary.withOpacity(0.07),
-                            ),
-                          ),
-                        ],
-                      ),
-                  ],
-                ),
-                duration: 900.ms,
-                curve: Curves.easeOutCubic,
-              ),
+            SectionTitle(
+              title: 'Upcoming Events & Exams',
+              actionLabel: 'See all',
+              onAction: () => Get.to(() => const SchoolOverviewScreen()),
             ),
-            if (maxCount == 0) ...[
-              const SizedBox(height: 10),
-              const Text(
-                'Admit students and their classes will light up here.',
-                style: TextStyle(
-                  color: AppColors.textSecondary,
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
-          ],
-        ),
-      );
-    });
-  }
-
-  // Next three events/exams, soonest first.
-  Widget _upcomingCard(AdminController controller) {
-    return Obx(() {
-      final items = _upcomingItems(controller);
-      return GlassCard(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-        child: items.isEmpty
-            ? Padding(
-                padding: const EdgeInsets.symmetric(vertical: 18),
-                child: Column(
-                  children: [
-                    Container(
-                      height: 52,
-                      width: 52,
-                      decoration: BoxDecoration(
-                        color: AppColors.calendar.withOpacity(0.14),
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        Icons.event_available_rounded,
-                        color: AppColors.calendar,
-                        size: 25,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    const Text(
-                      'Nothing coming up yet',
-                      style: TextStyle(
-                        color: AppColors.textPrimary,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: 3),
-                    const Text(
-                      'Add an event or exam and it will appear here.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: AppColors.textSecondary,
-                        fontSize: 11.5,
-                      ),
-                    ),
-                  ],
+            const SizedBox(height: 6),
+            if (items.isEmpty)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 16),
+                child: Text(
+                  'Nothing coming up yet. Add an event or exam and it '
+                  'will appear here.',
+                  style: TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               )
-            : Column(
-                children: [
-                  for (var i = 0; i < items.length; i++) ...[
-                    if (i > 0)
-                      const Divider(height: 1, color: AppColors.border),
-                    _upcomingRow(items[i]),
-                  ],
-                ],
-              ),
+            else
+              for (var i = 0; i < items.length; i++) ...[
+                if (i > 0) const Divider(height: 1, color: AppColors.border),
+                _upcomingRow(items[i]),
+              ],
+            const SizedBox(height: 8),
+          ],
+        ),
       );
     });
   }
@@ -809,102 +358,13 @@ class AdminDashboard extends StatelessWidget {
       'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
     ];
     final isExam = item['kind'] == 'exam';
-    final color = isExam ? AppColors.datesheet : AppColors.calendar;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 12),
-      child: Row(
-        children: [
-          Container(
-            height: 52,
-            width: 52,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [color, color.withOpacity(0.72)],
-              ),
-              borderRadius: BorderRadius.circular(16),
-              boxShadow: [
-                BoxShadow(
-                  color: color.withOpacity(0.28),
-                  blurRadius: 10,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-            ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  date == null ? '--' : '${date.day}',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w800,
-                    height: 1,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  date == null ? '' : months[date.month - 1],
-                  style: TextStyle(
-                    color: Colors.white.withOpacity(0.9),
-                    fontSize: 10,
-                    fontWeight: FontWeight.w700,
-                    height: 1,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  item['title'] ?? '',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: AppColors.textPrimary,
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                if ((item['sub'] ?? '').isNotEmpty) ...[
-                  const SizedBox(height: 3),
-                  Text(
-                    item['sub']!,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: AppColors.textSecondary,
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-            decoration: BoxDecoration(
-              color: color.withOpacity(0.14),
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Text(
-              isExam ? 'Exam' : 'Event',
-              style: TextStyle(
-                color: color,
-                fontSize: 10,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-          ),
-        ],
-      ),
+    return UpcomingRow(
+      day: date == null ? '--' : '${date.day}',
+      month: date == null ? '' : months[date.month - 1],
+      title: item['title'] ?? '',
+      subtitle: item['sub'] ?? '',
+      tag: isExam ? 'Exam' : 'Event',
+      pastel: isExam ? Pastel.pink : Pastel.sky,
     );
   }
 
@@ -1398,77 +858,112 @@ class AdminDashboard extends StatelessWidget {
   }
 }
 
-// Premium bottom bar for the Admin dashboard on mobile
-// (google_nav_bar): the pill slides to the tapped tab, the screen
-// opens, and the pill glides back Home when you return.
-class _AdminBottomNav extends StatefulWidget {
-  const _AdminBottomNav();
+
+// Live search over teachers and students from the dashboard.
+class _AdminSearchDelegate extends SearchDelegate<void> {
+  final AdminController controller;
+
+  _AdminSearchDelegate(this.controller)
+      : super(searchFieldLabel: 'Search students, teachers');
 
   @override
-  State<_AdminBottomNav> createState() => _AdminBottomNavState();
-}
-
-class _AdminBottomNavState extends State<_AdminBottomNav> {
-  int _index = 0;
-
-  void _onTap(int i) {
-    if (i == _index) return;
-    setState(() => _index = i);
-    final Future<dynamic>? route = switch (i) {
-      1 => Get.to(() => const ManageTeachersScreen()),
-      2 => Get.to(() => const ClassStudentsScreen()),
-      3 => Get.to(() => const ManageFeesScreen()),
-      _ => null,
-    };
-    route?.then((_) {
-      if (mounted) setState(() => _index = 0);
-    });
+  List<Widget> buildActions(BuildContext context) {
+    return [
+      if (query.isNotEmpty)
+        IconButton(
+          icon: const Icon(Icons.clear_rounded),
+          onPressed: () => query = '',
+        ),
+    ];
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.94),
-        border: const Border(top: BorderSide(color: AppColors.border)),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.primary.withOpacity(0.08),
-            blurRadius: 18,
-            offset: const Offset(0, -6),
-          ),
-        ],
-      ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-          child: GNav(
-            gap: 6,
-            activeColor: AppColors.primary,
-            iconSize: 22,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-            duration: 350.ms,
-            tabBackgroundColor: AppColors.primary.withOpacity(0.12),
-            color: AppColors.textSecondary,
-            textStyle: const TextStyle(
-              color: AppColors.primary,
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-            ),
-            haptic: true,
-            curve: Curves.easeOutCubic,
-            selectedIndex: _index,
-            onTabChange: _onTap,
-            tabs: const [
-              GButton(icon: Icons.home_rounded, text: 'Home'),
-              GButton(icon: Icons.person_rounded, text: 'Teachers'),
-              GButton(icon: Icons.school_rounded, text: 'Students'),
-              GButton(icon: Icons.payments_rounded, text: 'Fees'),
-            ],
-          ),
+  Widget buildLeading(BuildContext context) {
+    return IconButton(
+      icon: const Icon(Icons.arrow_back_rounded),
+      onPressed: () => close(context, null),
+    );
+  }
+
+  @override
+  Widget buildResults(BuildContext context) => _results(context);
+
+  @override
+  Widget buildSuggestions(BuildContext context) => _results(context);
+
+  Widget _results(BuildContext context) {
+    final q = query.trim().toLowerCase();
+    if (q.isEmpty) {
+      return const Center(
+        child: Text(
+          'Type a name to search teachers and students.',
+          style: TextStyle(color: AppColors.textSecondary),
         ),
-      ),
+      );
+    }
+    final teachers = controller.teachers
+        .where((t) => '${t['name'] ?? ''}'.toLowerCase().contains(q))
+        .toList();
+    final students = controller.students
+        .where((s) => (s['name'] ?? '').toLowerCase().contains(q))
+        .toList();
+    if (teachers.isEmpty && students.isEmpty) {
+      return Center(
+        child: Text(
+          'No matches for "$query".',
+          style: const TextStyle(color: AppColors.textSecondary),
+        ),
+      );
+    }
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        if (teachers.isNotEmpty) ...[
+          const SectionTitle(title: 'Teachers'),
+          const SizedBox(height: 8),
+          for (final t in teachers)
+            ListTile(
+              leading: const CircleAvatar(
+                backgroundColor: Color(0xFFECEBFF),
+                child: HugeIcon(
+                  icon: HugeIcons.strokeRoundedTeacher,
+                  color: Color(0xFF4F52D6),
+                  size: 20,
+                ),
+              ),
+              title: Text('${t['name'] ?? ''}'),
+              subtitle: Text('${t['subject'] ?? t['email'] ?? ''}'),
+              onTap: () {
+                close(context, null);
+                Get.to(() => const ManageTeachersScreen());
+              },
+            ),
+          const SizedBox(height: 16),
+        ],
+        if (students.isNotEmpty) ...[
+          const SectionTitle(title: 'Students'),
+          const SizedBox(height: 8),
+          for (final s in students)
+            ListTile(
+              leading: const CircleAvatar(
+                backgroundColor: Color(0xFFDFF5E9),
+                child: HugeIcon(
+                  icon: HugeIcons.strokeRoundedStudent,
+                  color: Color(0xFF12805C),
+                  size: 20,
+                ),
+              ),
+              title: Text(s['name'] ?? ''),
+              subtitle: Text(
+                '${s['className'] ?? ''} • Roll ${s['roll'] ?? ''}',
+              ),
+              onTap: () {
+                close(context, null);
+                Get.to(() => const ClassStudentsScreen());
+              },
+            ),
+        ],
+      ],
     );
   }
 }

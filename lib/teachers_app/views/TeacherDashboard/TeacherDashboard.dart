@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:hugeicons/hugeicons.dart';
+import 'package:phintech/teachers_app/controllers/classes_controller/classes_controller.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:phintech/students_app/Controllers/auth_controller.dart';
 import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
 import 'package:phintech/teachers_app/utils/CustomWidgets/custom_dashboard_card.dart';
@@ -13,8 +16,114 @@ import 'package:phintech/widgets/app_design.dart';
 import 'package:phintech/widgets/animated_widgets.dart';
 import 'package:phintech/widgets/web_layout.dart';
 
-class TeacherDashboard extends StatelessWidget {
+class TeacherDashboard extends StatefulWidget {
   const TeacherDashboard({super.key});
+
+  @override
+  State<TeacherDashboard> createState() => _TeacherDashboardState();
+}
+
+class _TeacherHomeData {
+  final int studentCount;
+  final int upcomingCount;
+  final List<Map<String, String>> upcoming;
+
+  const _TeacherHomeData(this.studentCount, this.upcomingCount, this.upcoming);
+}
+
+class _TeacherDashboardState extends State<TeacherDashboard> {
+  late final ClassesController _classesController;
+  late final Future<_TeacherHomeData> _homeFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _classesController = Get.isRegistered<ClassesController>()
+        ? Get.find<ClassesController>()
+        : Get.put(ClassesController());
+    _homeFuture = _loadHomeData();
+  }
+
+  // Live numbers: students in my assigned classes + upcoming
+  // events/exams (row-level security scopes both to this teacher).
+  Future<_TeacherHomeData> _loadHomeData() async {
+    final client = Supabase.instance.client;
+    final user = client.auth.currentUser;
+    var studentCount = 0;
+    final upcoming = <Map<String, String>>[];
+
+    try {
+      if (user != null) {
+        final rows = await client
+            .from('teacher_classes')
+            .select('class_id')
+            .eq('teacher_id', user.id);
+        final classIds = [for (final r in rows) r['class_id']];
+        if (classIds.isNotEmpty) {
+          final students = await client
+              .from('students')
+              .select('profile_id')
+              .inFilter('class_id', classIds);
+          studentCount = students.length;
+        }
+      }
+    } catch (_) {
+      // Tables not live yet — counts stay at zero.
+    }
+
+    String timeLabel(dynamic value) {
+      final text = value?.toString() ?? '';
+      return text.length >= 5 ? text.substring(0, 5) : text;
+    }
+
+    try {
+      final today = DateTime.now().toIso8601String().substring(0, 10);
+      final events = await client
+          .from('events')
+          .select('title, event_date, start_time, event_type')
+          .gte('event_date', today)
+          .order('event_date')
+          .limit(5);
+      for (final e in events) {
+        upcoming.add({
+          'title': '${e['title'] ?? ''}',
+          'dateRaw': '${e['event_date'] ?? ''}',
+          'sub': [
+            '${e['event_type'] ?? ''}',
+            timeLabel(e['start_time']),
+          ].where((s) => s.trim().isNotEmpty).join(' • '),
+          'kind': 'event',
+        });
+      }
+      final exams = await client
+          .from('exams')
+          .select('subject, exam_date, start_time, classes(name)')
+          .gte('exam_date', today)
+          .order('exam_date')
+          .limit(5);
+      for (final e in exams) {
+        final cls = e['classes'];
+        upcoming.add({
+          'title': '${e['subject'] ?? ''} Exam',
+          'dateRaw': '${e['exam_date'] ?? ''}',
+          'sub': [
+            cls is Map ? '${cls['name'] ?? ''}' : '',
+            timeLabel(e['start_time']),
+          ].where((s) => s.trim().isNotEmpty).join(' • '),
+          'kind': 'exam',
+        });
+      }
+    } catch (_) {
+      // Phase 2 tables not live yet — upcoming stays empty.
+    }
+
+    upcoming.sort((a, b) => (a['dateRaw'] ?? '').compareTo(b['dateRaw'] ?? ''));
+    return _TeacherHomeData(
+      studentCount,
+      upcoming.length,
+      upcoming.take(3).toList(),
+    );
+  }
 
   String _greeting() {
     final hour = DateTime.now().hour;
@@ -52,9 +161,6 @@ class TeacherDashboard extends StatelessWidget {
     // Responsive: side padding grows on wide screens (web/desktop)
     // so the content stays centred in a max-width column instead
     // of stretching edge to edge.
-    final hPad = mq.size.width > 1128
-        ? (mq.size.width - 1080) / 2
-        : (mq.size.width * 0.05).clamp(16.0, 24.0);
     final gap = (mq.size.height * 0.013).clamp(8.0, 14.0);
     final wide = mq.size.width >= kWebBreakpoint;
 
@@ -94,348 +200,288 @@ class TeacherDashboard extends StatelessWidget {
     return MediaQuery(
       data: mq.copyWith(textScaler: TextScaler.linear(clampedScale)),
       child: Scaffold(
-        backgroundColor: AppColors.background,
+        backgroundColor: wide ? AppColors.background : cleanSheetBg,
         drawer: wide
             ? null
             : AccountDrawer(roleLabel: 'Teacher', navItems: navItems),
-        body: wide
-            ? _buildWebBody(navItems, gap)
-            : _buildMobileBody(gap, hPad, mq),
-      ),
-    );
-  }
-
-  // Mobile layout — "Liquid Glass" (Wave 2, mirrors Admin):
-  // liquid backdrop, header, welcome banner, one big Quick
-  // Access glass icon card, then a Teaching Toolkit card with
-  // every tool described, so the screen feels rich, never
-  // empty. Scrolls on short screens, so nothing overflows.
-  // Web keeps its sidebar + card grid unchanged.
-  Widget _buildMobileBody(double gap, double hPad, MediaQueryData mq) {
-    final bannerH = (mq.size.height * 0.24).clamp(160.0, 210.0);
-    return LiquidBackground(
-      child: SafeArea(
-        child: SingleChildScrollView(
-          padding: EdgeInsets.fromLTRB(hPad, gap, hPad, gap),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _buildHeader(),
-              SizedBox(height: gap * 1.2),
-              SizedBox(
-                height: bannerH,
-                child: FadeSlideIn(child: _buildWelcomeBanner()),
-              ),
-              SizedBox(height: gap * 1.4),
-              FadeSlideIn(
-                delay: const Duration(milliseconds: 140),
-                child: _quickAccessCard(),
-              ),
-              SizedBox(height: gap * 1.6),
-              FadeSlideIn(
-                delay: const Duration(milliseconds: 320),
-                child: const SectionTitle(title: 'Teaching Toolkit'),
-              ),
-              const SizedBox(height: 12),
-              FadeSlideIn(
-                delay: const Duration(milliseconds: 400),
-                child: _toolkitCard(),
-              ),
-              const SizedBox(height: 22),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  ClipOval(
-                    child: Image.asset(
-                      'assets/images/phintech_logo.jpeg',
-                      height: 16,
-                      width: 16,
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) =>
-                          const SizedBox.shrink(),
-                    ),
+        bottomNavigationBar: wide
+            ? null
+            : CleanBottomNav(
+                items: [
+                  const CleanNavItem(
+                    icon: HugeIcons.strokeRoundedHome01,
+                    label: 'Home',
                   ),
-                  const SizedBox(width: 6),
-                  const Text(
-                    'Phintech \u2022 School LMS',
-                    style: TextStyle(
-                      color: AppColors.textSecondary,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: 0.4,
-                    ),
+                  CleanNavItem(
+                    icon: HugeIcons.strokeRoundedUserGroup,
+                    label: 'Classes',
+                    onTap: () => Get.to(() => ClassesScreen()),
+                  ),
+                  CleanNavItem(
+                    icon: HugeIcons.strokeRoundedBookOpen01,
+                    label: 'Homework',
+                    onTap: () => Get.to(() => HomeworkClasses()),
+                  ),
+                  CleanNavItem(
+                    icon: HugeIcons.strokeRoundedCalendar03,
+                    label: 'Calendar',
+                    onTap: () => Get.to(() => CalendarScreen()),
                   ),
                 ],
               ),
-            ],
-          ),
-        ),
+        body: wide
+            ? _buildWebBody(navItems, gap)
+            : Builder(
+                builder: (context) => _buildMobileBody(context),
+              ),
       ),
     );
   }
 
-  // The one big Quick Access card: all five teacher tools
-  // inside, each with its heading underneath (3 + 2).
-  Widget _quickAccessCard() {
-    return GlassCard(
-      padding: const EdgeInsets.fromLTRB(18, 18, 18, 20),
+  // Mobile layout — clean EduGlass-inspired design: indigo header
+  // block with greeting + live stat pills, lavender sheet with
+  // pastel Services grid, my-classes chips and upcoming events.
+  // All numbers are live from Supabase. Web keeps its sidebar.
+  Widget _buildMobileBody(BuildContext context) {
+    final auth = Get.find<AuthController>();
+    final firstName = auth.userName.trim().isEmpty
+        ? 'Teacher'
+        : auth.userName.trim().split(' ').first;
+    return SingleChildScrollView(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SectionTitle(title: 'Quick Access'),
-          const SizedBox(height: 18),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: _quickAccessItem(
-                  icon: Icons.groups_rounded,
-                  label: 'Classes',
-                  color: AppColors.classes,
-                  delayMs: 210,
-                  onTap: () => Get.to(() => ClassesScreen()),
+          FutureBuilder<_TeacherHomeData>(
+            future: _homeFuture,
+            builder: (context, snapshot) {
+              final data = snapshot.data;
+              return Obx(
+                () => DashboardHeader(
+                  title: 'Phintech',
+                  subtitle: 'Teacher console',
+                  greeting: '${greetingLabel()}, $firstName',
+                  stats: [
+                    HeaderStat(
+                      'My Classes',
+                      money(_classesController.classes.length),
+                    ),
+                    HeaderStat(
+                      'Students',
+                      data == null ? '…' : money(data.studentCount),
+                    ),
+                    HeaderStat(
+                      'Upcoming',
+                      data == null ? '…' : money(data.upcomingCount),
+                    ),
+                  ],
+                  onMenu: () => Scaffold.of(context).openDrawer(),
+                  onBell: auth.showNotifications,
+                  bellCount: data?.upcomingCount ?? 0,
+                  onLock: auth.showChangePasswordDialog,
                 ),
-              ),
-              Expanded(
-                child: _quickAccessItem(
-                  icon: Icons.assignment_rounded,
-                  label: 'Homework',
-                  color: AppColors.homework,
-                  delayMs: 300,
-                  onTap: () => Get.to(() => HomeworkClasses()),
-                ),
-              ),
-              Expanded(
-                child: _quickAccessItem(
-                  icon: Icons.calendar_month_rounded,
-                  label: 'Calendar',
-                  color: AppColors.calendar,
-                  delayMs: 390,
-                  onTap: () => Get.to(() => CalendarScreen()),
-                ),
-              ),
-            ],
+              );
+            },
           ),
-          const SizedBox(height: 16),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: _quickAccessItem(
-                  icon: Icons.schedule_rounded,
-                  label: 'Timetable',
-                  color: AppColors.timetable,
-                  delayMs: 480,
-                  onTap: () => Get.to(() => TimetableScreen()),
-                ),
-              ),
-              Expanded(
-                child: _quickAccessItem(
-                  icon: Icons.event_note_rounded,
-                  label: 'Date Sheet',
-                  color: AppColors.datesheet,
-                  delayMs: 570,
-                  onTap: () => Get.to(() => DateSheetScreen()),
-                ),
-              ),
-              const Expanded(child: SizedBox()),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _quickAccessItem({
-    required IconData icon,
-    required String label,
-    required Color color,
-    required int delayMs,
-    required VoidCallback onTap,
-  }) {
-    return FadeSlideIn(
-      delay: Duration(milliseconds: delayMs),
-      child: PressScale(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 4),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              GradientIconTile(icon: icon, color: color),
-              const SizedBox(height: 8),
-              Text(
-                label,
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: AppColors.textPrimary,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  height: 1.15,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  // Every teacher tool described in one glass card, so the
-  // old card subtitles live on as helpful rows.
-  Widget _toolkitCard() {
-    return GlassCard(
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
-      child: Column(
-        children: [
-          _toolkitRow(
-            icon: Icons.groups_rounded,
-            title: 'Classes',
-            subtitle: 'Manage classes',
-            color: AppColors.classes,
-            onTap: () => Get.to(() => ClassesScreen()),
-          ),
-          _toolkitDivider(),
-          _toolkitRow(
-            icon: Icons.assignment_rounded,
-            title: 'Homework',
-            subtitle: 'Assignments',
-            color: AppColors.homework,
-            onTap: () => Get.to(() => HomeworkClasses()),
-          ),
-          _toolkitDivider(),
-          _toolkitRow(
-            icon: Icons.calendar_month_rounded,
-            title: 'Calendar',
-            subtitle: 'School events',
-            color: AppColors.calendar,
-            onTap: () => Get.to(() => CalendarScreen()),
-          ),
-          _toolkitDivider(),
-          _toolkitRow(
-            icon: Icons.schedule_rounded,
-            title: 'Timetable',
-            subtitle: 'Daily schedule',
-            color: AppColors.timetable,
-            onTap: () => Get.to(() => TimetableScreen()),
-          ),
-          _toolkitDivider(),
-          _toolkitRow(
-            icon: Icons.event_note_rounded,
-            title: 'Date Sheet',
-            subtitle: 'Examination schedule',
-            color: AppColors.datesheet,
-            onTap: () => Get.to(() => DateSheetScreen()),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _toolkitDivider() {
-    return const Divider(height: 1, color: AppColors.border);
-  }
-
-  Widget _toolkitRow({
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    required Color color,
-    required VoidCallback onTap,
-  }) {
-    return PressScale(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        child: Row(
-          children: [
-            GradientIconTile(icon: icon, color: color, size: 44),
-            const SizedBox(width: 14),
-            Expanded(
+          Transform.translate(
+            offset: const Offset(0, -32),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 18),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w800,
+                  enter(
+                    ServicesCard(
+                      items: [
+                        ServiceItem(
+                          icon: HugeIcons.strokeRoundedUserGroup,
+                          label: 'Classes',
+                          pastel: Pastel.lavender,
+                          onTap: () => Get.to(() => ClassesScreen()),
+                        ),
+                        ServiceItem(
+                          icon: HugeIcons.strokeRoundedBookOpen01,
+                          label: 'Homework',
+                          pastel: Pastel.mint,
+                          onTap: () => Get.to(() => HomeworkClasses()),
+                        ),
+                        ServiceItem(
+                          icon: HugeIcons.strokeRoundedCalendar03,
+                          label: 'Calendar',
+                          pastel: Pastel.pink,
+                          onTap: () => Get.to(() => CalendarScreen()),
+                        ),
+                        ServiceItem(
+                          icon: HugeIcons.strokeRoundedClock01,
+                          label: 'Timetable',
+                          pastel: Pastel.sky,
+                          onTap: () => Get.to(() => TimetableScreen()),
+                        ),
+                        ServiceItem(
+                          icon: HugeIcons.strokeRoundedNote01,
+                          label: 'Date Sheet',
+                          pastel: Pastel.peach,
+                          onTap: () => Get.to(() => DateSheetScreen()),
+                        ),
+                        ServiceItem(
+                          icon: HugeIcons.strokeRoundedStudents,
+                          label: 'Students',
+                          pastel: Pastel.green,
+                          onTap: () => Get.to(() => ClassesScreen()),
+                        ),
+                        ServiceItem(
+                          icon: HugeIcons.strokeRoundedNotification01,
+                          label: 'Notices',
+                          pastel: Pastel.rose,
+                          onTap: auth.showNotifications,
+                        ),
+                        ServiceItem(
+                          icon: HugeIcons.strokeRoundedUserCircle,
+                          label: 'My Profile',
+                          pastel: Pastel.grey,
+                          onTap: auth.showProfileDialog,
+                        ),
+                      ],
                     ),
+                    160,
                   ),
-                  const SizedBox(height: 2),
-                  Text(
-                    subtitle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: AppColors.textSecondary,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
+                  const SizedBox(height: 18),
+                  enter(_myClassesCard(), 300),
+                  const SizedBox(height: 18),
+                  enter(_upcomingSection(), 420),
+                  const SizedBox(height: 90),
                 ],
               ),
             ),
-            const Icon(
-              Icons.chevron_right_rounded,
-              color: AppColors.textSecondary,
-              size: 20,
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 
-  Widget _sectionLabel(String text) {
-    return Row(
-      children: [
-        Container(
-          height: 18,
-          width: 4,
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [AppColors.primary, AppColors.primary.withOpacity(0.5)],
-            ),
-            borderRadius: BorderRadius.circular(4),
+  Widget _myClassesCard() {
+    return SectionCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SectionTitle(
+            title: 'My Classes',
+            actionLabel: 'Open',
+            onAction: () => Get.to(() => ClassesScreen()),
           ),
-        ),
-        const SizedBox(width: 10),
-        Text(
-          text,
-          style: const TextStyle(
-            color: AppColors.textPrimary,
-            fontSize: 16,
-            fontWeight: FontWeight.w800,
-            letterSpacing: -0.3,
-          ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Container(
-            height: 1,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [AppColors.border, AppColors.border.withOpacity(0)],
-              ),
-            ),
-          ),
-        ),
-      ],
+          const SizedBox(height: 14),
+          Obx(() {
+            final classes = _classesController.classes;
+            if (classes.isEmpty) {
+              return const Text(
+                'No classes assigned yet. Ask the Admin to assign '
+                'your classes.',
+                style: TextStyle(
+                  color: AppColors.textSecondary,
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                ),
+              );
+            }
+            return Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              children: [
+                for (final name in classes)
+                  PressScale(
+                    onTap: () => Get.to(() => ClassesScreen()),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 10,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Pastel.lavender.bg,
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Text(
+                        name,
+                        style: TextStyle(
+                          color: Pastel.lavender.fg,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            );
+          }),
+        ],
+      ),
     );
   }
 
+  Widget _upcomingSection() {
+    return FutureBuilder<_TeacherHomeData>(
+      future: _homeFuture,
+      builder: (context, snapshot) {
+        final items = snapshot.data?.upcoming ?? const <Map<String, String>>[];
+        return SectionCard(
+          padding: const EdgeInsets.fromLTRB(18, 18, 18, 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SectionTitle(
+                title: 'Upcoming Events & Exams',
+                actionLabel: 'See all',
+                onAction: () => Get.to(() => CalendarScreen()),
+              ),
+              const SizedBox(height: 6),
+              if (snapshot.connectionState == ConnectionState.waiting)
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 16),
+                  child: Center(child: CircularProgressIndicator()),
+                )
+              else if (items.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 16),
+                  child: Text(
+                    'Nothing coming up yet.',
+                    style: TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                )
+              else
+                for (var i = 0; i < items.length; i++) ...[
+                  if (i > 0)
+                    const Divider(height: 1, color: AppColors.border),
+                  _upcomingRow(items[i]),
+                ],
+              const SizedBox(height: 8),
+            ],
+          ),
+        );
+      },
+    );
+  }
 
-  // Web layout (wide screens): fixed sidebar + wide content —
-  // banner on top, cards three in a row, then two. Scrolls if
-  // the window is short, so nothing overflows.
+  Widget _upcomingRow(Map<String, String> item) {
+    final date = DateTime.tryParse(item['dateRaw'] ?? '');
+    const months = [
+      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+    ];
+    final isExam = item['kind'] == 'exam';
+    return UpcomingRow(
+      day: date == null ? '--' : '${date.day}',
+      month: date == null ? '' : months[date.month - 1],
+      title: item['title'] ?? '',
+      subtitle: item['sub'] ?? '',
+      tag: isExam ? 'Exam' : 'Event',
+      pastel: isExam ? Pastel.pink : Pastel.sky,
+    );
+  }
+
+  Widget _sectionLabel(String text) => SectionTitle(title: text);
+
   Widget _buildWebBody(List<AccountDrawerItem> navItems, double gap) {
     return Row(
       children: [

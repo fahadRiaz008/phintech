@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:phintech/login/splash_view.dart';
 import 'package:phintech/students_app/Controllers/auth_controller.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -27,10 +28,10 @@ class MyApp extends StatelessWidget {
       title: 'School App',
       theme: ThemeData(
         useMaterial3: true,
-        fontFamily: 'Poppins',
-        scaffoldBackgroundColor: const Color(0xFFF6F7FB),
+        fontFamily: GoogleFonts.poppins().fontFamily,
+        scaffoldBackgroundColor: const Color(0xFFF2F3FA),
         colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color.fromARGB(255, 180, 177, 237),
+          seedColor: const Color(0xFF5B5FEF),
         ),
       ),
       home: SplashView(),

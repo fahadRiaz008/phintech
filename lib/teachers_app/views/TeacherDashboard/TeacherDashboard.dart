@@ -9,6 +9,7 @@ import 'package:phintech/teachers_app/views/Datesheet/datesheet_screen.dart';
 import 'package:phintech/teachers_app/views/Homework/homework_classes.dart';
 import 'package:phintech/teachers_app/views/Timetable/timetable_screen.dart';
 import 'package:phintech/widgets/account_drawer.dart';
+import 'package:phintech/widgets/app_design.dart';
 import 'package:phintech/widgets/animated_widgets.dart';
 import 'package:phintech/widgets/web_layout.dart';
 
@@ -99,103 +100,293 @@ class TeacherDashboard extends StatelessWidget {
             : AccountDrawer(roleLabel: 'Teacher', navItems: navItems),
         body: wide
             ? _buildWebBody(navItems, gap)
-            : SafeArea(
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(hPad, gap, hPad, gap),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _buildHeader(),
+            : _buildMobileBody(gap, hPad, mq),
+      ),
+    );
+  }
 
-                SizedBox(height: gap * 1.2),
-
-                Expanded(
-                  flex: 3,
-                  child: FadeSlideIn(child: _buildWelcomeBanner()),
-                ),
-
-                SizedBox(height: gap * 1.2),
-
-                _sectionLabel('Quick Access'),
-
-                SizedBox(height: gap * 0.9),
-
-                Expanded(
-                  flex: 7,
-                  child: Column(
-                    children: [
-                      Expanded(
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: CustomDashboardCard(
-                                animationDelay: Duration(milliseconds: 210),title: 'Classes',
-                                subtitle: 'Manage classes',
-                                icon: Icons.groups_rounded,
-                                color: AppColors.classes,
-                                onTap: () => Get.to(() => ClassesScreen()),
-                              ),
-                            ),
-                            SizedBox(width: gap),
-                            Expanded(
-                              child: CustomDashboardCard(
-                                animationDelay: Duration(milliseconds: 300),title: 'Homework',
-                                subtitle: 'Assignments',
-                                icon: Icons.assignment_rounded,
-                                color: AppColors.homework,
-                                onTap: () => Get.to(() => HomeworkClasses()),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-
-                      SizedBox(height: gap),
-
-                      Expanded(
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: CustomDashboardCard(
-                                animationDelay: Duration(milliseconds: 390),title: 'Calendar',
-                                subtitle: 'School events',
-                                icon: Icons.calendar_month_rounded,
-                                color: AppColors.calendar,
-                                onTap: () => Get.to(() => CalendarScreen()),
-                              ),
-                            ),
-                            SizedBox(width: gap),
-                            Expanded(
-                              child: CustomDashboardCard(
-                                animationDelay: Duration(milliseconds: 480),title: 'Timetable',
-                                subtitle: 'Daily schedule',
-                                icon: Icons.schedule_rounded,
-                                color: AppColors.timetable,
-                                onTap: () => Get.to(() => TimetableScreen()),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-
-                      SizedBox(height: gap),
-
-                      Expanded(
-                        child: CustomDashboardCard(
-                          animationDelay: Duration(milliseconds: 570),title: 'Date Sheet',
-                          subtitle: 'Examination schedule',
-                          icon: Icons.event_note_rounded,
-                          color: AppColors.datesheet,
-                          wide: true,
-                          onTap: () => Get.to(() => DateSheetScreen()),
-                        ),
-                      ),
-                    ],
+  // Mobile layout — "Liquid Glass" (Wave 2, mirrors Admin):
+  // liquid backdrop, header, welcome banner, one big Quick
+  // Access glass icon card, then a Teaching Toolkit card with
+  // every tool described, so the screen feels rich, never
+  // empty. Scrolls on short screens, so nothing overflows.
+  // Web keeps its sidebar + card grid unchanged.
+  Widget _buildMobileBody(double gap, double hPad, MediaQueryData mq) {
+    final bannerH = (mq.size.height * 0.24).clamp(160.0, 210.0);
+    return LiquidBackground(
+      child: SafeArea(
+        child: SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(hPad, gap, hPad, gap),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildHeader(),
+              SizedBox(height: gap * 1.2),
+              SizedBox(
+                height: bannerH,
+                child: FadeSlideIn(child: _buildWelcomeBanner()),
+              ),
+              SizedBox(height: gap * 1.4),
+              FadeSlideIn(
+                delay: const Duration(milliseconds: 140),
+                child: _quickAccessCard(),
+              ),
+              SizedBox(height: gap * 1.6),
+              FadeSlideIn(
+                delay: const Duration(milliseconds: 320),
+                child: const SectionTitle(title: 'Teaching Toolkit'),
+              ),
+              const SizedBox(height: 12),
+              FadeSlideIn(
+                delay: const Duration(milliseconds: 400),
+                child: _toolkitCard(),
+              ),
+              const SizedBox(height: 22),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  ClipOval(
+                    child: Image.asset(
+                      'assets/images/phintech_logo.jpeg',
+                      height: 16,
+                      width: 16,
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) =>
+                          const SizedBox.shrink(),
+                    ),
                   ),
-                ),
-              ],
-            ),
+                  const SizedBox(width: 6),
+                  const Text(
+                    'Phintech \u2022 School LMS',
+                    style: TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: 0.4,
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ),
+        ),
+      ),
+    );
+  }
+
+  // The one big Quick Access card: all five teacher tools
+  // inside, each with its heading underneath (3 + 2).
+  Widget _quickAccessCard() {
+    return GlassCard(
+      padding: const EdgeInsets.fromLTRB(18, 18, 18, 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SectionTitle(title: 'Quick Access'),
+          const SizedBox(height: 18),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: _quickAccessItem(
+                  icon: Icons.groups_rounded,
+                  label: 'Classes',
+                  color: AppColors.classes,
+                  delayMs: 210,
+                  onTap: () => Get.to(() => ClassesScreen()),
+                ),
+              ),
+              Expanded(
+                child: _quickAccessItem(
+                  icon: Icons.assignment_rounded,
+                  label: 'Homework',
+                  color: AppColors.homework,
+                  delayMs: 300,
+                  onTap: () => Get.to(() => HomeworkClasses()),
+                ),
+              ),
+              Expanded(
+                child: _quickAccessItem(
+                  icon: Icons.calendar_month_rounded,
+                  label: 'Calendar',
+                  color: AppColors.calendar,
+                  delayMs: 390,
+                  onTap: () => Get.to(() => CalendarScreen()),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: _quickAccessItem(
+                  icon: Icons.schedule_rounded,
+                  label: 'Timetable',
+                  color: AppColors.timetable,
+                  delayMs: 480,
+                  onTap: () => Get.to(() => TimetableScreen()),
+                ),
+              ),
+              Expanded(
+                child: _quickAccessItem(
+                  icon: Icons.event_note_rounded,
+                  label: 'Date Sheet',
+                  color: AppColors.datesheet,
+                  delayMs: 570,
+                  onTap: () => Get.to(() => DateSheetScreen()),
+                ),
+              ),
+              const Expanded(child: SizedBox()),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _quickAccessItem({
+    required IconData icon,
+    required String label,
+    required Color color,
+    required int delayMs,
+    required VoidCallback onTap,
+  }) {
+    return FadeSlideIn(
+      delay: Duration(milliseconds: delayMs),
+      child: PressScale(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              GradientIconTile(icon: icon, color: color),
+              const SizedBox(height: 8),
+              Text(
+                label,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: AppColors.textPrimary,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  height: 1.15,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  // Every teacher tool described in one glass card, so the
+  // old card subtitles live on as helpful rows.
+  Widget _toolkitCard() {
+    return GlassCard(
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+      child: Column(
+        children: [
+          _toolkitRow(
+            icon: Icons.groups_rounded,
+            title: 'Classes',
+            subtitle: 'Manage classes',
+            color: AppColors.classes,
+            onTap: () => Get.to(() => ClassesScreen()),
+          ),
+          _toolkitDivider(),
+          _toolkitRow(
+            icon: Icons.assignment_rounded,
+            title: 'Homework',
+            subtitle: 'Assignments',
+            color: AppColors.homework,
+            onTap: () => Get.to(() => HomeworkClasses()),
+          ),
+          _toolkitDivider(),
+          _toolkitRow(
+            icon: Icons.calendar_month_rounded,
+            title: 'Calendar',
+            subtitle: 'School events',
+            color: AppColors.calendar,
+            onTap: () => Get.to(() => CalendarScreen()),
+          ),
+          _toolkitDivider(),
+          _toolkitRow(
+            icon: Icons.schedule_rounded,
+            title: 'Timetable',
+            subtitle: 'Daily schedule',
+            color: AppColors.timetable,
+            onTap: () => Get.to(() => TimetableScreen()),
+          ),
+          _toolkitDivider(),
+          _toolkitRow(
+            icon: Icons.event_note_rounded,
+            title: 'Date Sheet',
+            subtitle: 'Examination schedule',
+            color: AppColors.datesheet,
+            onTap: () => Get.to(() => DateSheetScreen()),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _toolkitDivider() {
+    return const Divider(height: 1, color: AppColors.border);
+  }
+
+  Widget _toolkitRow({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required Color color,
+    required VoidCallback onTap,
+  }) {
+    return PressScale(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        child: Row(
+          children: [
+            GradientIconTile(icon: icon, color: color, size: 44),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: AppColors.textPrimary,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const Icon(
+              Icons.chevron_right_rounded,
+              color: AppColors.textSecondary,
+              size: 20,
+            ),
+          ],
         ),
       ),
     );

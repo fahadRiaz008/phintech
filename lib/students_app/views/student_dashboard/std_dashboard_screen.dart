@@ -4,6 +4,7 @@ import 'package:phintech/students_app/Controllers/auth_controller.dart';
 import 'package:phintech/students_app/Controllers/std_dashboard_controller.dart.dart';
 import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
 import 'package:phintech/widgets/account_drawer.dart';
+import 'package:phintech/widgets/app_design.dart';
 import 'package:phintech/widgets/animated_widgets.dart';
 import 'package:phintech/widgets/web_layout.dart';
 
@@ -58,7 +59,8 @@ class StdDashboardScreen extends StatelessWidget {
         children: [
           if (wide) WebSidebar(roleLabel: 'Student', navItems: navItems),
           Expanded(
-            child: Stack(
+            child: wide
+                ? Stack(
         children: [
           // Ambient Radial Glow Background
           Positioned(
@@ -96,13 +98,35 @@ class StdDashboardScreen extends StatelessWidget {
             ),
           ),
 
-          SafeArea(
+          _buildScrollContent(controller, wide),
+        ],
+      )
+                : LiquidBackground(child: _buildScrollContent(controller, wide))),
+        ],
+      ),
+    );
+  }
+
+  // Scrollable dashboard content, shared by web (inside the old
+  // glow stack) and mobile (on the Liquid Glass backdrop).
+  // Mobile-only extras are gated on !wide inside the slivers.
+  Widget _buildScrollContent(StdDashboardController controller, bool wide) {
+    return SafeArea(
             child: Center(
               child: ConstrainedBox(
                 constraints: BoxConstraints(maxWidth: wide ? 1120 : 860),
                 child: CustomScrollView(
               physics: const BouncingScrollPhysics(),
-              slivers: [
+              slivers: _dashboardSlivers(controller, wide),
+            ),
+            ),
+          ),
+          );
+  }
+
+  List<Widget> _dashboardSlivers(
+      StdDashboardController controller, bool wide) {
+    return [
                 // Top Custom Header
                 SliverToBoxAdapter(
                   child: Padding(
@@ -124,13 +148,28 @@ class StdDashboardScreen extends StatelessWidget {
 
                 const SliverToBoxAdapter(child: SizedBox(height: 20)),
 
+                // Liquid Glass (mobile only): one big Quick
+                // Access glass icon card, mirroring Admin/Teacher.
+                if (!wide) ...[
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                      child: FadeSlideIn(
+                        delay: const Duration(milliseconds: 180),
+                        child: _quickAccessCard(controller),
+                      ),
+                    ),
+                  ),
+                  const SliverToBoxAdapter(child: SizedBox(height: 20)),
+                ],
+
                 // Bento Matrix 2x2: Core Stats & Fee Snapshot
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 20.0),
                     child: FadeSlideIn(
                       delay: const Duration(milliseconds: 220),
-                      child: _buildBentoStatsGrid(controller),
+                      child: _buildBentoStatsGrid(controller, mobile: !wide),
                     ),
                   ),
                 ),
@@ -145,6 +184,7 @@ class StdDashboardScreen extends StatelessWidget {
                       title: "Today's Schedule",
                       actionLabel: "Full Week",
                       onTap: controller.openTimetable,
+                      mobile: !wide,
                     ),
                   ),
                 ),
@@ -163,6 +203,7 @@ class StdDashboardScreen extends StatelessWidget {
                       title: "Tasks & Homework",
                       actionLabel: "View All",
                       onTap: controller.openHomework,
+                      mobile: !wide,
                     ),
                   ),
                 ),
@@ -185,14 +226,98 @@ class StdDashboardScreen extends StatelessWidget {
                 ),
 
                 const SliverToBoxAdapter(child: SizedBox(height: 35)),
-              ],
-            ),
-            ),
-          ),
+    ];
+  }
+
+  // Liquid Glass Quick Access (mobile only): all four student
+  // tools in one glass card, headings underneath, staggered in.
+  Widget _quickAccessCard(StdDashboardController controller) {
+    return GlassCard(
+      padding: const EdgeInsets.fromLTRB(18, 18, 18, 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SectionTitle(title: 'Quick Access'),
+          const SizedBox(height: 18),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: _quickAccessItem(
+                  icon: Icons.assignment_rounded,
+                  label: 'Homework',
+                  color: AppColors.homework,
+                  delayMs: 210,
+                  onTap: controller.openHomework,
+                ),
+              ),
+              Expanded(
+                child: _quickAccessItem(
+                  icon: Icons.schedule_rounded,
+                  label: 'Timetable',
+                  color: AppColors.timetable,
+                  delayMs: 300,
+                  onTap: controller.openTimetable,
+                ),
+              ),
+              Expanded(
+                child: _quickAccessItem(
+                  icon: Icons.event_note_rounded,
+                  label: 'Date Sheet',
+                  color: AppColors.datesheet,
+                  delayMs: 390,
+                  onTap: controller.openDateSheet,
+                ),
+              ),
+              Expanded(
+                child: _quickAccessItem(
+                  icon: Icons.account_balance_wallet_rounded,
+                  label: 'Fees',
+                  color: AppColors.fees,
+                  delayMs: 480,
+                  onTap: controller.openFeeScreen,
+                ),
+              ),
+            ],
           ),
         ],
-      )),
-        ],
+      ),
+    );
+  }
+
+  Widget _quickAccessItem({
+    required IconData icon,
+    required String label,
+    required Color color,
+    required int delayMs,
+    required VoidCallback onTap,
+  }) {
+    return FadeSlideIn(
+      delay: Duration(milliseconds: delayMs),
+      child: PressScale(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              GradientIconTile(icon: icon, color: color),
+              const SizedBox(height: 8),
+              Text(
+                label,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: AppColors.textPrimary,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  height: 1.15,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -501,7 +626,8 @@ class StdDashboardScreen extends StatelessWidget {
   }
 
   // Bento Box Matrix (Fee status banner & Metrics in modern asymmetric layout)
-  Widget _buildBentoStatsGrid(StdDashboardController controller) {
+  Widget _buildBentoStatsGrid(StdDashboardController controller,
+      {bool mobile = false}) {
     return Column(
       children: [
         // 1. Fee Dynamic FinTech Bar
@@ -607,7 +733,8 @@ class StdDashboardScreen extends StatelessWidget {
             Expanded(
               child: _bentoTile(
                 title: "Today's Lectures",
-                count: "${controller.todayPeriodsCount}",
+                count: controller.todayPeriodsCount,
+                mobile: mobile,
                 caption: "Periods on roster",
                 icon: Icons.access_time_filled_rounded,
                 accentColor: primaryPurple,
@@ -619,7 +746,8 @@ class StdDashboardScreen extends StatelessWidget {
             Expanded(
               child: _bentoTile(
                 title: "Homework Due",
-                count: "${controller.pendingHomeworkCount}",
+                count: controller.pendingHomeworkCount,
+                mobile: mobile,
                 caption: "Tasks pending",
                 icon: Icons.drive_file_rename_outline_rounded,
                 accentColor: const Color(0xFFF97316),
@@ -635,7 +763,8 @@ class StdDashboardScreen extends StatelessWidget {
 
   Widget _bentoTile({
     required String title,
-    required String count,
+    required int count,
+    bool mobile = false,
     required String caption,
     required IconData icon,
     required Color accentColor,
@@ -673,14 +802,25 @@ class StdDashboardScreen extends StatelessWidget {
                   ),
                   child: Icon(icon, color: accentColor, size: 20),
                 ),
-                Text(
-                  count,
-                  style: TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.w900,
-                    color: textDark,
+                // Mobile counts up (Liquid Glass); web unchanged.
+                if (mobile)
+                  AnimatedCounter(
+                    value: count,
+                    style: const TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w900,
+                      color: textDark,
+                    ),
+                  )
+                else
+                  Text(
+                    '$count',
+                    style: const TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w900,
+                      color: textDark,
+                    ),
                   ),
-                ),
               ],
             ),
             const SizedBox(height: 14),
@@ -704,7 +844,16 @@ class StdDashboardScreen extends StatelessWidget {
     required String title,
     required String actionLabel,
     required VoidCallback onTap,
+    bool mobile = false,
   }) {
+    // Mobile uses the shared Liquid Glass SectionTitle.
+    if (mobile) {
+      return SectionTitle(
+        title: title,
+        actionLabel: actionLabel,
+        onAction: onTap,
+      );
+    }
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [

@@ -38,6 +38,15 @@ class AdminController extends GetxController {
   final events = <Map<String, String>>[].obs;
   final exams = <Map<String, String>>[].obs;
 
+  // ---------------------------------------------------------------------------
+  // Fees (Phase 3 tables — empty until that SQL runs). The admin
+  // generates vouchers; each student sees their own bill.
+  // ---------------------------------------------------------------------------
+  final feeVouchers = <Map<String, dynamic>>[].obs;
+
+  // True once fee_vouchers has loaded successfully (SQL has run).
+  final feesTableReady = false.obs;
+
   RealtimeChannel? _profilesChannel;
 
   @override
@@ -103,6 +112,8 @@ class AdminController extends GetxController {
     }
     // Phase 2 data is optional at this stage.
     _loadEventsAndExams();
+    // Phase 3 fees are optional too.
+    loadFeeVouchers();
   }
 
   Future<void> _loadClasses() async {
@@ -825,4 +836,208 @@ class AdminController extends GetxController {
       _dbError('The exam could not be deleted. Please try again.');
     }
   }
+
+  // ---------------------------------------------------------------------------
+  // Fees: load vouchers, generate bills for a class, record
+  // payments, delete vouchers.
+  // ---------------------------------------------------------------------------
+  Future<void> loadFeeVouchers() async {
+    try {
+      final rows = await _db
+          .from('fee_vouchers')
+          .select(
+            'id, student_id, voucher_no, month, issue_date, due_date, '
+            'tuition_fee, exam_fee, lab_charges, discount, status',
+          )
+          .order('created_at', ascending: false);
+      final byId = <String, Map<String, String>>{
+        for (final s in students) (s['id'] ?? ''): s,
+      };
+      feeVouchers.assignAll([
+        for (final row in rows) _voucherMap(row, byId),
+      ]);
+      feesTableReady.value = true;
+    } catch (_) {
+      // Phase 3 SQL not run yet — the Fees screen explains this.
+      feesTableReady.value = false;
+    }
+  }
+
+  Map<String, dynamic> _voucherMap(
+    Map<String, dynamic> row,
+    Map<String, Map<String, String>> byId,
+  ) {
+    final student = byId[row['student_id']?.toString() ?? ''];
+    final tuition = (row['tuition_fee'] as num?)?.toInt() ?? 0;
+    final exam = (row['exam_fee'] as num?)?.toInt() ?? 0;
+    final lab = (row['lab_charges'] as num?)?.toInt() ?? 0;
+    final discount = (row['discount'] as num?)?.toInt() ?? 0;
+    final dueRaw = row['due_date']?.toString() ?? '';
+    final due = DateTime.tryParse(dueRaw);
+    var status = row['status']?.toString() ?? 'unpaid';
+    if (status == 'unpaid' &&
+        due != null &&
+        due.isBefore(DateTime.now().subtract(const Duration(days: 1)))) {
+      status = 'overdue';
+    }
+    return {
+      'id': row['id']?.toString() ?? '',
+      'studentId': row['student_id']?.toString() ?? '',
+      'studentName': student?['name'] ?? 'Student',
+      'className': student?['className'] ?? '',
+      'roll': student?['roll'] ?? '',
+      'avatarUrl': student?['avatarUrl'] ?? '',
+      'voucherNo': row['voucher_no']?.toString() ?? '',
+      'month': row['month']?.toString() ?? '',
+      'issueDate': row['issue_date']?.toString() ?? '',
+      'dueDate': dueRaw,
+      'tuition': tuition,
+      'exam': exam,
+      'lab': lab,
+      'discount': discount,
+      'total': tuition + exam + lab - discount,
+      'status': status,
+    };
+  }
+
+  // Generates one voucher per student of [className] (or every
+  // student when [className] is 'All Classes') for [month]
+  // ('MMMM yyyy', e.g. 'December 2026'). Students who already
+  // have a voucher for that month are skipped. Each voucher
+  // appears on that student's Fee screen immediately.
+  Future<void> generateFees({
+    required String className,
+    required String month,
+    required DateTime dueDate,
+    required int tuition,
+    required int exam,
+    required int lab,
+    required int discount,
+  }) async {
+    try {
+      final targets = students.where(
+        (s) => className == 'All Classes' || s['className'] == className,
+      );
+      final alreadyIssued = <String>{
+        for (final v in feeVouchers)
+          if (v['month'] == month) v['studentId'] as String,
+      };
+      final monthDate = DateFormat('MMMM yyyy').parse(month);
+      final rows = <Map<String, dynamic>>[];
+      var skipped = 0;
+      for (final s in targets) {
+        final studentId = s['id'] ?? '';
+        if (studentId.isEmpty || alreadyIssued.contains(studentId)) {
+          skipped++;
+          continue;
+        }
+        rows.add({
+          'student_id': studentId,
+          'voucher_no': _voucherNo(monthDate, s),
+          'month': month,
+          'issue_date': _dateOnly(DateTime.now()),
+          'due_date': _dateOnly(dueDate),
+          'tuition_fee': tuition,
+          'exam_fee': exam,
+          'lab_charges': lab,
+          'discount': discount,
+          'status': 'unpaid',
+        });
+      }
+      if (rows.isEmpty) {
+        Get.snackbar(
+          'Fees',
+          skipped > 0
+              ? 'Every student already has a $month voucher.'
+              : 'No students found in $className.',
+          snackPosition: SnackPosition.BOTTOM,
+        );
+        return;
+      }
+      await _db.from('fee_vouchers').insert(rows);
+      await loadFeeVouchers();
+      Get.snackbar(
+        'Fees Generated',
+        '${rows.length} voucher${rows.length == 1 ? '' : 's'} issued '
+            'for $className ($month)'
+            '${skipped > 0 ? ' • $skipped skipped (already issued)' : ''}. '
+            'Students can now see their bill.',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+    } catch (e) {
+      if (e.toString().contains('duplicate')) {
+        _dbError(
+          'Some voucher numbers already exist for this month. '
+          'Refresh and try again.',
+        );
+      } else {
+        _dbError(
+          'Fees could not be generated. Have you run the Phase 3 '
+          'SQL in Supabase?',
+        );
+      }
+    }
+  }
+
+  String _voucherNo(DateTime monthDate, Map<String, String> student) {
+    final className = student['className'] ?? '';
+    String classCode;
+    if (className == 'Nursery') {
+      classCode = 'NUR';
+    } else if (className == 'Prep') {
+      classCode = 'PREP';
+    } else {
+      final n = className.replaceAll(RegExp(r'[^0-9]'), '');
+      classCode = n.isEmpty ? 'GEN' : 'C$n';
+    }
+    final roll = (student['roll'] ?? '').trim();
+    final suffix = roll.isNotEmpty
+        ? 'R$roll'
+        : (student['id'] ?? '')
+            .replaceAll('-', '')
+            .substring(0, 6)
+            .toUpperCase();
+    final mmm = DateFormat('MMM').format(monthDate).toUpperCase();
+    return 'VCH-${monthDate.year}-$mmm-$classCode-$suffix';
+  }
+
+  String _dateOnly(DateTime d) => DateFormat('yyyy-MM-dd').format(d);
+
+  Future<void> markVoucherPaid(Map<String, dynamic> voucher) async {
+    try {
+      await _db.from('fee_payments').insert({
+        'voucher_id': voucher['id'],
+        'paid_date': _dateOnly(DateTime.now()),
+        'amount': voucher['total'],
+        'payment_method': 'Cash',
+      });
+      await _db
+          .from('fee_vouchers')
+          .update({'status': 'paid'}).eq('id', voucher['id']);
+      await loadFeeVouchers();
+      Get.snackbar(
+        'Payment Recorded',
+        '${voucher['studentName']} — Rs ${voucher['total']} '
+            'marked as paid.',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+    } catch (e) {
+      _dbError('The payment could not be recorded. Please try again.');
+    }
+  }
+
+  Future<void> deleteVoucher(Map<String, dynamic> voucher) async {
+    try {
+      await _db.from('fee_vouchers').delete().eq('id', voucher['id']);
+      feeVouchers.removeWhere((v) => v['id'] == voucher['id']);
+      Get.snackbar(
+        'Voucher Deleted',
+        '${voucher['voucherNo']} has been removed.',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+    } catch (e) {
+      _dbError('The voucher could not be deleted. Please try again.');
+    }
+  }
+
 }

@@ -23,7 +23,11 @@ class StdFeeScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Obx(() => _buildCurrentVoucherCard(controller)),
+            Obx(
+              () => controller.currentVoucher['voucherId'] == null
+                  ? _buildEmptyVoucherCard()
+                  : _buildCurrentVoucherCard(controller),
+            ),
             const SizedBox(height: 24),
             const Text(
               'Payment History',
@@ -33,6 +37,34 @@ class StdFeeScreen extends StatelessWidget {
             Obx(() => _buildPaymentHistoryList(controller)),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildEmptyVoucherCard() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.grey.shade200),
+      ),
+      child: const Column(
+        children: [
+          Icon(Icons.receipt_long_outlined, size: 36, color: Colors.grey),
+          SizedBox(height: 12),
+          Text(
+            'No fee voucher issued yet',
+            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+          ),
+          SizedBox(height: 4),
+          Text(
+            'Your fee voucher will appear here once the admin issues it.',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 13, color: Colors.grey),
+          ),
+        ],
       ),
     );
   }

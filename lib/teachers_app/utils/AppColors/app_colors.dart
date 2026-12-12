@@ -18,6 +18,7 @@ class AppColors {
   static const Color datesheet = Color(0xFFE76F9A);
 
   static const Color notification = Color(0xFFFF5364);
+  static const Color fees = Color(0xFF2E9E5B);
 
   static const LinearGradient welcomeGradient = LinearGradient(
     colors: [Color(0xFF5B5FEF), Color(0xFF777AF5)],

@@ -10,6 +10,7 @@ import 'package:phintech/widgets/web_layout.dart';
 
 import '../../controllers/admin_controller.dart';
 import '../assignments/assign_classes_screen.dart';
+import '../fees/manage_fees_screen.dart';
 import '../overview/school_overview_screen.dart';
 import '../students/manage_students_screen.dart';
 import '../students/class_students_screen.dart';
@@ -65,6 +66,12 @@ class AdminDashboard extends StatelessWidget {
               label: 'Assign Classes',
               color: AppColors.timetable,
               onTap: () => Get.to(() => AssignClassesScreen()),
+            ),
+            AccountDrawerItem(
+              icon: Icons.payments_rounded,
+              label: 'Fees',
+              color: AppColors.fees,
+              onTap: () => Get.to(() => ManageFeesScreen()),
             ),
             AccountDrawerItem(
               icon: Icons.event_note_rounded,
@@ -169,16 +176,34 @@ class AdminDashboard extends StatelessWidget {
                           SizedBox(height: gap),
                           SizedBox(
                             height: rowH,
-                            child: CustomDashboardCard(
-                              animationDelay:
-                                  const Duration(milliseconds: 570),
-                              title: 'Events & Exams',
-                              subtitle: 'Schedule events & exams',
-                              icon: Icons.calendar_month_rounded,
-                              color: AppColors.calendar,
-                              wide: true,
-                              onTap: () =>
-                                  Get.to(() => const SchoolOverviewScreen()),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: CustomDashboardCard(
+                                    animationDelay:
+                                        const Duration(milliseconds: 570),
+                                    title: 'Events & Exams',
+                                    subtitle: 'Schedule events & exams',
+                                    icon: Icons.calendar_month_rounded,
+                                    color: AppColors.calendar,
+                                    onTap: () => Get.to(
+                                        () => const SchoolOverviewScreen()),
+                                  ),
+                                ),
+                                SizedBox(width: gap),
+                                Expanded(
+                                  child: CustomDashboardCard(
+                                    animationDelay:
+                                        const Duration(milliseconds: 660),
+                                    title: 'Fees',
+                                    subtitle: 'Generate bills & payments',
+                                    icon: Icons.payments_rounded,
+                                    color: AppColors.fees,
+                                    onTap: () => Get.to(
+                                        () => const ManageFeesScreen()),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                           const Spacer(),
@@ -293,7 +318,14 @@ class AdminDashboard extends StatelessWidget {
                                 onTap: () => Get.to(() => const ManageStudentsScreen()),
                               ),
                             ),
-                            SizedBox(width: gap),
+                          ],
+                        ),
+                      ),
+                      SizedBox(height: gap),
+                      SizedBox(
+                        height: 158,
+                        child: Row(
+                          children: [
                             Expanded(
                               child: CustomDashboardCard(
                                 animationDelay: Duration(milliseconds: 480),
@@ -304,21 +336,29 @@ class AdminDashboard extends StatelessWidget {
                                 onTap: () => Get.to(() => const AssignClassesScreen()),
                               ),
                             ),
+                            SizedBox(width: gap),
+                            Expanded(
+                              child: CustomDashboardCard(
+                                animationDelay: Duration(milliseconds: 570),
+                                title: 'Events & Exams',
+                                subtitle: 'Schedule events & exams',
+                                icon: Icons.calendar_month_rounded,
+                                color: AppColors.calendar,
+                                onTap: () => Get.to(() => const SchoolOverviewScreen()),
+                              ),
+                            ),
+                            SizedBox(width: gap),
+                            Expanded(
+                              child: CustomDashboardCard(
+                                animationDelay: Duration(milliseconds: 660),
+                                title: 'Fees',
+                                subtitle: 'Generate bills & payments',
+                                icon: Icons.payments_rounded,
+                                color: AppColors.fees,
+                                onTap: () => Get.to(() => const ManageFeesScreen()),
+                              ),
+                            ),
                           ],
-                        ),
-                      ),
-                      SizedBox(height: gap),
-                      SizedBox(
-                        height: 112,
-                        child: CustomDashboardCard(
-                          animationDelay: const Duration(milliseconds: 570),
-                          title: 'Events & Exams',
-                          subtitle: 'Schedule events & exams',
-                          icon: Icons.calendar_month_rounded,
-                          color: AppColors.calendar,
-                          wide: true,
-                          onTap: () =>
-                              Get.to(() => const SchoolOverviewScreen()),
                         ),
                       ),
                       const SizedBox(height: 24),

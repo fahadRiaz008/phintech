@@ -507,6 +507,9 @@ class StdDashboardScreen extends StatelessWidget {
         // 1. Fee Dynamic FinTech Bar
         Obx(() {
           final isPending = controller.feeController.hasPendingDues;
+          final hasVoucher =
+              controller.feeController.currentVoucher['voucherId'] !=
+                  null;
           return InkWell(
             onTap: controller.openFeeScreen,
             borderRadius: BorderRadius.circular(18),
@@ -548,7 +551,11 @@ class StdDashboardScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          isPending ? 'October Voucher Unpaid' : 'Tuition Dues Cleared',
+                          !hasVoucher
+                              ? 'No Fee Voucher Yet'
+                              : isPending
+                                  ? '${controller.feeController.currentVoucher['month']} Voucher Unpaid'
+                                  : 'Tuition Dues Cleared',
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w800,
@@ -557,9 +564,11 @@ class StdDashboardScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          isPending
-                              ? 'Pay Rs. ${controller.feeController.totalPayable} before ${controller.feeController.currentVoucher['dueDate']}'
-                              : 'All accounts up-to-date',
+                          !hasVoucher
+                              ? 'Your voucher will appear here once issued'
+                              : isPending
+                                  ? 'Pay Rs. ${controller.feeController.totalPayable} before ${controller.feeController.currentVoucher['dueDate']}'
+                                  : 'All accounts up-to-date',
                           style: TextStyle(fontSize: 11, color: textSubtle),
                         ),
                       ],
@@ -572,7 +581,11 @@ class StdDashboardScreen extends StatelessWidget {
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Text(
-                      isPending ? 'Pay Now' : 'Receipt',
+                      !hasVoucher
+                          ? 'View'
+                          : isPending
+                              ? 'Pay Now'
+                              : 'Receipt',
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 11,

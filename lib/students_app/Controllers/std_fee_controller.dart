@@ -1,9 +1,24 @@
 import 'package:get/get.dart';
+import 'package:intl/intl.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 enum StdFeeStatus { paid, unpaid, overdue }
 
+/// Student fees, backed by the Phase 3 tables `fee_vouchers` and
+/// `fee_payments`. The admin issues vouchers; a student sees only
+/// their own. The map shapes are kept identical to the old hardcoded
+/// version, so StdFeeScreen and the dashboard fee banner need no
+/// changes beyond an empty-voucher guard.
+///
+/// Until `supabase/phase3_fees.sql` has been run, the queries fail
+/// and the demo voucher/history below stay on screen, so nothing
+/// looks broken in the meantime. Once the tables are live and the
+/// admin has issued a voucher, the real data replaces the demo.
 class StdFeeController extends GetxController {
-  final currentVoucher = <String, dynamic>{
+  SupabaseClient get _db => Supabase.instance.client;
+  String? get _userId => _db.auth.currentUser?.id;
+
+  static const _demoVoucher = <String, dynamic>{
     'voucherId': 'VCH-2026-1004',
     'month': 'October 2026',
     'issueDate': '01 Oct 2026',
@@ -13,9 +28,9 @@ class StdFeeController extends GetxController {
     'labCharges': 300,
     'discount': 0,
     'status': StdFeeStatus.unpaid,
-  }.obs;
+  };
 
-  final paymentHistory = <Map<String, dynamic>>[
+  static const _demoHistory = <Map<String, dynamic>>[
     {
       'voucherId': 'VCH-2026-0902',
       'month': 'September 2026',
@@ -32,7 +47,123 @@ class StdFeeController extends GetxController {
       'paymentMethod': 'EasyPaisa',
       'status': StdFeeStatus.paid,
     },
-  ].obs;
+  ];
+
+  final currentVoucher = Map<String, dynamic>.from(_demoVoucher).obs;
+  final paymentHistory =
+      <Map<String, dynamic>>[..._demoHistory].obs;
+  final isLoading = false.obs;
+
+  /// True once a real voucher row has been loaded. False while the
+  /// demo data is showing and when no voucher has been issued yet.
+  bool get hasRealVoucher => currentVoucher['id'] != null;
+
+  @override
+  void onInit() {
+    super.onInit();
+    _load();
+  }
+
+  Future<void> refresh() => _load();
+
+  Future<void> _load() async {
+    try {
+      final userId = _userId;
+      if (userId == null) return;
+      isLoading.value = true;
+
+      final rows = await _db
+          .from('fee_vouchers')
+          .select(
+            'id, voucher_no, month, issue_date, due_date, '
+            'tuition_fee, exam_fee, lab_charges, discount, status',
+          )
+          .eq('student_id', userId)
+          .order('due_date', ascending: false);
+
+      if (rows.isEmpty) {
+        // Tables are live but no voucher issued yet — show the
+        // empty state instead of the demo voucher.
+        currentVoucher.clear();
+        paymentHistory.clear();
+        return;
+      }
+
+      // Current voucher: the latest unpaid/overdue one, otherwise
+      // the latest voucher overall.
+      var current = rows.first;
+      for (final row in rows) {
+        if (row['status'] != 'paid') {
+          current = row;
+          break;
+        }
+      }
+      currentVoucher.assignAll(_voucherMap(current));
+
+      final voucherIds = [
+        for (final row in rows) row['id'] as String,
+      ];
+      final payments = await _db
+          .from('fee_payments')
+          .select(
+            'voucher_id, paid_date, amount, payment_method, '
+            'fee_vouchers(voucher_no, month)',
+          )
+          .inFilter('voucher_id', voucherIds)
+          .order('paid_date', ascending: false);
+      paymentHistory.assignAll([
+        for (final row in payments)
+          {
+            'voucherId': row['fee_vouchers'] is Map
+                ? (row['fee_vouchers']['voucher_no'] ?? '')
+                : '',
+            'month': row['fee_vouchers'] is Map
+                ? (row['fee_vouchers']['month'] ?? '')
+                : '',
+            'paidDate': _formatDate(row['paid_date']),
+            'amount': (row['amount'] as num?)?.toInt() ?? 0,
+            'paymentMethod': row['payment_method'] ?? '',
+            'status': StdFeeStatus.paid,
+          },
+      ]);
+    } catch (_) {
+      // Tables not live yet — keep the demo voucher/history.
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  Map<String, dynamic> _voucherMap(Map<String, dynamic> row) {
+    return {
+      'id': row['id'],
+      'voucherId': row['voucher_no'] ?? '',
+      'month': row['month'] ?? '',
+      'issueDate': _formatDate(row['issue_date']),
+      'dueDate': _formatDate(row['due_date']),
+      'tuitionFee': (row['tuition_fee'] as num?)?.toInt() ?? 0,
+      'examFee': (row['exam_fee'] as num?)?.toInt() ?? 0,
+      'labCharges': (row['lab_charges'] as num?)?.toInt() ?? 0,
+      'discount': (row['discount'] as num?)?.toInt() ?? 0,
+      'status': _status(row['status']),
+    };
+  }
+
+  StdFeeStatus _status(dynamic value) {
+    switch (value) {
+      case 'paid':
+        return StdFeeStatus.paid;
+      case 'overdue':
+        return StdFeeStatus.overdue;
+      default:
+        return StdFeeStatus.unpaid;
+    }
+  }
+
+  String _formatDate(dynamic value) {
+    if (value == null || value.toString().isEmpty) return '';
+    return DateFormat('dd MMM yyyy')
+        .format(DateTime.parse(value.toString()));
+  }
 
   int get totalPayable {
     final tuition = currentVoucher['tuitionFee'] as int? ?? 0;
@@ -46,25 +177,55 @@ class StdFeeController extends GetxController {
       currentVoucher['status'] == StdFeeStatus.unpaid ||
       currentVoucher['status'] == StdFeeStatus.overdue;
 
-  void payVoucherOnline() {
-    currentVoucher['status'] = StdFeeStatus.paid;
-    paymentHistory.insert(0, {
-      'voucherId': currentVoucher['voucherId'],
-      'month': currentVoucher['month'],
-      'paidDate': '03 Oct 2026',
-      'amount': totalPayable,
-      'paymentMethod': 'Online (Card/Wallet)',
-      'status': StdFeeStatus.paid,
-    });
-    currentVoucher.refresh();
-    Get.snackbar(
-      'Payment Successful',
-      'Fee for ${currentVoucher['month']} has been successfully paid.',
-      snackPosition: SnackPosition.BOTTOM,
-    );
+  Future<void> payVoucherOnline() async {
+    final voucherId = currentVoucher['id'] as String?;
+    if (voucherId == null) {
+      // Demo data (Phase 3 tables not live yet) — local only.
+      currentVoucher['status'] = StdFeeStatus.paid;
+      paymentHistory.insert(0, {
+        'voucherId': currentVoucher['voucherId'],
+        'month': currentVoucher['month'],
+        'paidDate': DateFormat('dd MMM yyyy').format(DateTime.now()),
+        'amount': totalPayable,
+        'paymentMethod': 'Online (Card/Wallet)',
+        'status': StdFeeStatus.paid,
+      });
+      currentVoucher.refresh();
+      Get.snackbar(
+        'Payment Successful',
+        'Fee for ${currentVoucher['month']} has been successfully paid.',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+      return;
+    }
+
+    try {
+      await _db.from('fee_payments').insert({
+        'voucher_id': voucherId,
+        'amount': totalPayable,
+        'payment_method': 'Online (Card/Wallet)',
+      });
+      await _db
+          .from('fee_vouchers')
+          .update({'status': 'paid'})
+          .eq('id', voucherId);
+      await _load();
+      Get.snackbar(
+        'Payment Successful',
+        'Fee for ${currentVoucher['month']} has been successfully paid.',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+    } catch (_) {
+      Get.snackbar(
+        'Payment Failed',
+        'Could not record the payment. Please try again.',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+    }
   }
 
   void downloadVoucher() {
+    if (!hasRealVoucher && currentVoucher['voucherId'] == null) return;
     Get.snackbar(
       'Voucher Downloaded',
       'Voucher #${currentVoucher['voucherId']} saved to storage.',

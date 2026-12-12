@@ -90,154 +90,250 @@ class AdminDashboard extends StatelessWidget {
             : AccountDrawer(roleLabel: 'Admin', navItems: navItems),
         body: wide
             ? _buildWebBody(controller, navItems, gap)
-            : SafeArea(
-          child: Padding(
+            : _buildMobileBody(controller, gap, hPad, mq),
+      ),
+    );
+  }
+
+
+
+  // Mobile layout: header, welcome banner, then ONE big premium
+  // Quick Access card holding all six manage icons with headings
+  // underneath. Scrolls only if the screen is too short, so
+  // nothing overflows; web keeps its card grid.
+  Widget _buildMobileBody(
+    AdminController controller,
+    double gap,
+    double hPad,
+    MediaQueryData mq,
+  ) {
+    final bannerH = (mq.size.height * 0.24).clamp(160.0, 210.0);
+    return SafeArea(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          return SingleChildScrollView(
             padding: EdgeInsets.fromLTRB(hPad, gap, hPad, gap),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _buildHeader(),
-                SizedBox(height: gap * 1.2),
-                Expanded(
-                  flex: 3,
-                  child: FadeSlideIn(child: _buildWelcomeBanner(controller)),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                minHeight: constraints.maxHeight - gap * 2,
+              ),
+              child: IntrinsicHeight(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildHeader(),
+                    SizedBox(height: gap * 1.2),
+                    SizedBox(
+                      height: bannerH,
+                      child: FadeSlideIn(
+                        child: _buildWelcomeBanner(controller),
+                      ),
+                    ),
+                    SizedBox(height: gap * 1.4),
+                    FadeSlideIn(
+                      delay: const Duration(milliseconds: 140),
+                      child: _quickAccessCard(),
+                    ),
+                    const Spacer(),
+                    const SizedBox(height: 14),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        ClipOval(
+                          child: Image.asset(
+                            'assets/images/phintech_logo.jpeg',
+                            height: 16,
+                            width: 16,
+                            fit: BoxFit.cover,
+                            errorBuilder: (context, error, stackTrace) =>
+                                const SizedBox.shrink(),
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        const Text(
+                          'Phintech • School LMS',
+                          style: TextStyle(
+                            color: AppColors.textSecondary,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: 0.4,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
-                SizedBox(height: gap * 1.2),
-                _sectionLabel('Quick Access'),
-                SizedBox(height: gap * 0.9),
-                Expanded(
-                  flex: 7,
-                  child: LayoutBuilder(
-                    builder: (context, gridC) {
-                      // Compact, near-square cards: the row height is
-                      // capped so the blocks never stretch into long
-                      // shapes on tall screens.
-                      final rowH = ((gridC.maxHeight - gap * 2 - 30) / 3)
-                          .clamp(92.0, 132.0);
-                      return Column(
-                        children: [
-                          SizedBox(
-                            height: rowH,
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: CustomDashboardCard(
-                                    animationDelay: Duration(milliseconds: 210),
-                                    title: 'Teachers',
-                                    subtitle: 'Manage teachers',
-                                    icon: Icons.person_rounded,
-                                    color: AppColors.classes,
-                                    onTap: () => Get.to(() => const ManageTeachersScreen()),
-                                  ),
-                                ),
-                                SizedBox(width: gap),
-                                Expanded(
-                                  child: CustomDashboardCard(
-                                    animationDelay: Duration(milliseconds: 300),
-                                    title: 'Students',
-                                    subtitle: 'View class students',
-                                    icon: Icons.school_rounded,
-                                    color: AppColors.homework,
-                                    onTap: () => Get.to(() => const ClassStudentsScreen()),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          SizedBox(height: gap),
-                          SizedBox(
-                            height: rowH,
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: CustomDashboardCard(
-                                    animationDelay: Duration(milliseconds: 390),
-                                    title: 'Admissions',
-                                    subtitle: 'Admit & manage students',
-                                    icon: Icons.person_add_rounded,
-                                    color: AppColors.datesheet,
-                                    onTap: () => Get.to(() => const ManageStudentsScreen()),
-                                  ),
-                                ),
-                                SizedBox(width: gap),
-                                Expanded(
-                                  child: CustomDashboardCard(
-                                    animationDelay: Duration(milliseconds: 480),
-                                    title: 'Assign Classes',
-                                    subtitle: 'Assign to teachers',
-                                    icon: Icons.assignment_ind_rounded,
-                                    color: AppColors.primary,
-                                    onTap: () => Get.to(() => const AssignClassesScreen()),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          SizedBox(height: gap),
-                          SizedBox(
-                            height: rowH,
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: CustomDashboardCard(
-                                    animationDelay:
-                                        const Duration(milliseconds: 570),
-                                    title: 'Events & Exams',
-                                    subtitle: 'Schedule events & exams',
-                                    icon: Icons.calendar_month_rounded,
-                                    color: AppColors.calendar,
-                                    onTap: () => Get.to(
-                                        () => const SchoolOverviewScreen()),
-                                  ),
-                                ),
-                                SizedBox(width: gap),
-                                Expanded(
-                                  child: CustomDashboardCard(
-                                    animationDelay:
-                                        const Duration(milliseconds: 660),
-                                    title: 'Fees',
-                                    subtitle: 'Generate bills & payments',
-                                    icon: Icons.payments_rounded,
-                                    color: AppColors.fees,
-                                    onTap: () => Get.to(
-                                        () => const ManageFeesScreen()),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const Spacer(),
-                          // Small footer so the capped grid still
-                          // feels finished on tall screens.
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              ClipOval(
-                                child: Image.asset(
-                                  'assets/images/phintech_logo.jpeg',
-                                  height: 16,
-                                  width: 16,
-                                  fit: BoxFit.cover,
-                                  errorBuilder:
-                                      (context, error, stackTrace) =>
-                                          const SizedBox.shrink(),
-                                ),
-                              ),
-                              const SizedBox(width: 6),
-                              const Text(
-                                'Phintech • School LMS',
-                                style: TextStyle(
-                                  color: AppColors.textSecondary,
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w600,
-                                  letterSpacing: 0.4,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      );
-                    },
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  // The one big Quick Access card: all six manage icons inside,
+  // each with its heading underneath.
+  Widget _quickAccessCard() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(18, 18, 18, 20),
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(28),
+        border: Border.all(color: AppColors.border),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.primary.withOpacity(0.07),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                height: 18,
+                width: 4,
+                decoration: BoxDecoration(
+                  gradient: AppColors.welcomeGradient,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+              ),
+              const SizedBox(width: 8),
+              const Text(
+                'Quick Access',
+                style: TextStyle(
+                  color: AppColors.textPrimary,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 18),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: _quickAccessItem(
+                  icon: Icons.person_rounded,
+                  label: 'Teachers',
+                  color: AppColors.classes,
+                  delayMs: 210,
+                  onTap: () => Get.to(() => const ManageTeachersScreen()),
+                ),
+              ),
+              Expanded(
+                child: _quickAccessItem(
+                  icon: Icons.school_rounded,
+                  label: 'Students',
+                  color: AppColors.homework,
+                  delayMs: 300,
+                  onTap: () => Get.to(() => const ClassStudentsScreen()),
+                ),
+              ),
+              Expanded(
+                child: _quickAccessItem(
+                  icon: Icons.person_add_rounded,
+                  label: 'Admissions',
+                  color: AppColors.datesheet,
+                  delayMs: 390,
+                  onTap: () => Get.to(() => const ManageStudentsScreen()),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: _quickAccessItem(
+                  icon: Icons.assignment_ind_rounded,
+                  label: 'Assign Classes',
+                  color: AppColors.primary,
+                  delayMs: 480,
+                  onTap: () => Get.to(() => const AssignClassesScreen()),
+                ),
+              ),
+              Expanded(
+                child: _quickAccessItem(
+                  icon: Icons.calendar_month_rounded,
+                  label: 'Events & Exams',
+                  color: AppColors.calendar,
+                  delayMs: 570,
+                  onTap: () => Get.to(() => const SchoolOverviewScreen()),
+                ),
+              ),
+              Expanded(
+                child: _quickAccessItem(
+                  icon: Icons.payments_rounded,
+                  label: 'Fees',
+                  color: AppColors.fees,
+                  delayMs: 660,
+                  onTap: () => Get.to(() => const ManageFeesScreen()),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _quickAccessItem({
+    required IconData icon,
+    required String label,
+    required Color color,
+    required int delayMs,
+    required VoidCallback onTap,
+  }) {
+    return FadeSlideIn(
+      delay: Duration(milliseconds: delayMs),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(18),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  height: 58,
+                  width: 58,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [color, color.withOpacity(0.72)],
+                    ),
+                    borderRadius: BorderRadius.circular(18),
+                    boxShadow: [
+                      BoxShadow(
+                        color: color.withOpacity(0.32),
+                        blurRadius: 12,
+                        offset: const Offset(0, 5),
+                      ),
+                    ],
+                  ),
+                  child: Icon(icon, color: Colors.white, size: 26),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    height: 1.15,
                   ),
                 ),
               ],
@@ -248,11 +344,10 @@ class AdminDashboard extends StatelessWidget {
     );
   }
 
-
   // Web layout (wide screens): fixed sidebar on the left and a
-  // wide content column — banner on top, the four blocks in one
-  // row, Events & Exams as a wide card below. Scrolls if the
-  // window is short, so nothing overflows.
+  // wide content column — banner on top, the six blocks in two
+  // rows of three. Scrolls if the window is short, so nothing
+  // overflows. (Mobile uses one big Quick Access icon card.)
   Widget _buildWebBody(
     AdminController controller,
     List<AccountDrawerItem> navItems,

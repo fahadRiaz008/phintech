@@ -93,6 +93,23 @@ Deno.serve(async (req: Request) => {
     }
     const newId = created.user.id;
 
+    // Set the profile role directly with the service role. The
+    // signup trigger defaults public signups to "student" and
+    // only trusts Admin-created accounts; writing the role here
+    // as well makes the result certain either way.
+    const { error: profileError } = await admin.from("profiles").upsert(
+      {
+        id: newId,
+        full_name: full_name ?? "",
+        email,
+        role,
+      },
+      { onConflict: "id" },
+    );
+    if (profileError) {
+      return json({ error: profileError.message }, 400);
+    }
+
     // Attach the role record (teachers / students row).
     if (role === "teacher") {
       const { error } = await admin.from("teachers").upsert(

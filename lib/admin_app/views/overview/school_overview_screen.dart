@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
+import 'package:phintech/widgets/glass_polish.dart';
 import 'package:phintech/widgets/web_layout.dart';
 
 import '../../controllers/admin_controller.dart';
@@ -43,6 +44,33 @@ class SchoolOverviewScreen extends StatelessWidget {
         () => ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
+            GlassSummaryBand(
+              title: 'Events & Exams',
+              subtitle: 'Everything coming up at school',
+              icon: Icons.event_rounded,
+              gradientColors: const [
+                AppColors.calendar,
+                AppColors.datesheet,
+              ],
+              stats: [
+                GlassStat(
+                  icon: Icons.event_rounded,
+                  label: 'Events',
+                  value: controller.events.length,
+                ),
+                GlassStat(
+                  icon: Icons.description_rounded,
+                  label: 'Exams',
+                  value: controller.exams.length,
+                ),
+                GlassStat(
+                  icon: Icons.upcoming_rounded,
+                  label: 'Total Upcoming',
+                  value: controller.events.length + controller.exams.length,
+                ),
+              ],
+            ),
+            const SizedBox(height: 18),
             Row(
               children: [
                 Expanded(child: _sectionLabel('Upcoming Events')),
@@ -56,12 +84,17 @@ class SchoolOverviewScreen extends StatelessWidget {
             ),
             const SizedBox(height: 10),
             if (controller.events.isEmpty)
-              const Text(
-                'No events scheduled',
-                style: TextStyle(color: AppColors.textSecondary),
+              const GlassEmptyState(
+                icon: Icons.event_rounded,
+                title: 'No events scheduled',
+                subtitle: 'Tap Add Event to schedule the first one.',
+                color: AppColors.calendar,
               ),
-            ...controller.events
-                .map((event) => _eventCard(context, controller, event)),
+            for (var i = 0; i < controller.events.length; i++)
+              StaggeredItem(
+                index: i,
+                child: _eventCard(context, controller, controller.events[i]),
+              ),
             const SizedBox(height: 20),
             Row(
               children: [
@@ -76,12 +109,17 @@ class SchoolOverviewScreen extends StatelessWidget {
             ),
             const SizedBox(height: 10),
             if (controller.exams.isEmpty)
-              const Text(
-                'No exams scheduled',
-                style: TextStyle(color: AppColors.textSecondary),
+              const GlassEmptyState(
+                icon: Icons.description_rounded,
+                title: 'No exams scheduled',
+                subtitle: 'Tap Add Exam to publish a date sheet.',
+                color: AppColors.datesheet,
               ),
-            ...controller.exams
-                .map((exam) => _examCard(context, controller, exam)),
+            for (var i = 0; i < controller.exams.length; i++)
+              StaggeredItem(
+                index: i,
+                child: _examCard(context, controller, controller.exams[i]),
+              ),
           ],
         ),
       ),
@@ -96,15 +134,22 @@ class SchoolOverviewScreen extends StatelessWidget {
     Color color,
     VoidCallback onTap,
   ) {
-    return ElevatedButton.icon(
-      style: ElevatedButton.styleFrom(
-        backgroundColor: color,
-        foregroundColor: AppColors.white,
-        visualDensity: VisualDensity.compact,
+    return PressScale(
+      child: ElevatedButton.icon(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: color,
+          foregroundColor: AppColors.white,
+          visualDensity: VisualDensity.compact,
+          elevation: 2,
+          shadowColor: color.withOpacity(0.35),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+        onPressed: onTap,
+        icon: Icon(icon, size: 16),
+        label: Text(label, style: const TextStyle(fontSize: 12)),
       ),
-      onPressed: onTap,
-      icon: Icon(icon, size: 16),
-      label: Text(label, style: const TextStyle(fontSize: 12)),
     );
   }
 

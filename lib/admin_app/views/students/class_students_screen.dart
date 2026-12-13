@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
+import 'package:phintech/widgets/glass_polish.dart';
 import 'package:phintech/widgets/web_layout.dart';
 
 import '../../controllers/admin_controller.dart';
@@ -81,11 +82,11 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
         final classes = controller.classes.toList();
 
         if (classes.isEmpty) {
-          return const Center(
-            child: Text(
-              'No classes yet',
-              style: TextStyle(color: AppColors.textSecondary),
-            ),
+          return const GlassEmptyState(
+            icon: Icons.meeting_room_rounded,
+            title: 'No classes yet',
+            subtitle: 'Classes will appear here once they are set up.',
+            color: AppColors.calendar,
           );
         }
 
@@ -116,6 +117,35 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+              child: GlassSummaryBand(
+                title: 'Students',
+                subtitle: 'Students of the class, in roll number order',
+                icon: Icons.groups_rounded,
+                gradientColors: const [
+                  AppColors.calendar,
+                  AppColors.primary,
+                ],
+                stats: [
+                  GlassStat(
+                    icon: Icons.groups_rounded,
+                    label: 'Total Students',
+                    value: controller.students.length,
+                  ),
+                  GlassStat(
+                    icon: Icons.meeting_room_rounded,
+                    label: 'Classes',
+                    value: classes.length,
+                  ),
+                  GlassStat(
+                    icon: Icons.filter_list_rounded,
+                    label: selected == 'All' ? 'Showing All' : selected,
+                    value: students.length,
+                  ),
+                ],
+              ),
+            ),
             // Class selector chips
             SizedBox(
               height: 48,
@@ -166,13 +196,15 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
             ),
             Expanded(
               child: students.isEmpty
-                  ? Center(
-                      child: Text(
-                        selected == 'All'
-                            ? 'No student has been admitted yet'
-                            : 'No student has been admitted to this class yet',
-                        style: const TextStyle(color: AppColors.textSecondary),
-                      ),
+                  ? GlassEmptyState(
+                      icon: Icons.school_rounded,
+                      title: selected == 'All'
+                          ? 'No student has been admitted yet'
+                          : 'No student in this class yet',
+                      subtitle:
+                          'Admitted students will appear here in roll '
+                          'number order.',
+                      color: AppColors.calendar,
                     )
                   : RefreshIndicator(
                       onRefresh: controller.refreshLists,
@@ -181,7 +213,10 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
                         itemCount: students.length,
                         itemBuilder: (context, index) {
                           final student = students[index];
-                          return _studentCard(student);
+                          return StaggeredItem(
+                            index: index,
+                            child: _studentCard(student),
+                          );
                         },
                       ),
                     ),

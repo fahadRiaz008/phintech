@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
+import 'package:phintech/widgets/glass_polish.dart';
 import 'package:phintech/widgets/web_layout.dart';
 
 import '../../controllers/admin_controller.dart';
@@ -62,11 +63,12 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
           ),
           child: Obx(() {
         if (controller.teachers.isEmpty) {
-          return const Center(
-            child: Text(
-              'No teachers yet. Add a teacher first.',
-              style: TextStyle(color: AppColors.textSecondary),
-            ),
+          return const GlassEmptyState(
+            icon: Icons.assignment_ind_rounded,
+            title: 'No teachers yet',
+            subtitle:
+                'Add a teacher first, then assign classes to them here.',
+            color: AppColors.timetable,
           );
         }
 
@@ -99,13 +101,47 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
     final subject = teacher['subject']?.toString() ?? '';
     final avatarUrl = teacher['avatarUrl']?.toString() ?? '';
 
+    final totalAssignments = controller.teachers.fold<int>(
+      0,
+      (sum, t) => sum + (((t['assignedClasses'] as List?)?.length) ?? 0),
+    );
+
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          GlassSummaryBand(
+            title: 'Assign Classes',
+            subtitle: 'Each teacher, their own classes',
+            icon: Icons.assignment_ind_rounded,
+            gradientColors: const [
+              AppColors.timetable,
+              AppColors.datesheet,
+            ],
+            stats: [
+              GlassStat(
+                icon: Icons.people_rounded,
+                label: 'Teachers',
+                value: controller.teachers.length,
+              ),
+              GlassStat(
+                icon: Icons.assignment_turned_in_rounded,
+                label: 'Assignments',
+                value: totalAssignments,
+              ),
+              GlassStat(
+                icon: Icons.meeting_room_rounded,
+                label: 'Classes',
+                value: controller.classes.length,
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
           // Teacher selector card
-          Container(
+          StaggeredItem(
+            index: 1,
+            child: Container(
             padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
             decoration: BoxDecoration(
               color: AppColors.white,
@@ -177,10 +213,13 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
               ],
             ),
           ),
+          ),
           const SizedBox(height: 18),
 
           // Assignment card with the gradient band
-          Container(
+          StaggeredItem(
+            index: 2,
+            child: Container(
             decoration: BoxDecoration(
               color: AppColors.white,
               borderRadius: BorderRadius.circular(24),
@@ -430,6 +469,7 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
                 ],
               ),
             ),
+          ),
           ),
         ],
       ),

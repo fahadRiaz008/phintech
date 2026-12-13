@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
+import 'package:phintech/widgets/glass_polish.dart';
 import 'package:phintech/widgets/web_layout.dart';
 
 import '../../controllers/admin_controller.dart';
@@ -79,6 +80,41 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+            child: Obx(
+              () => GlassSummaryBand(
+                title: 'Admissions',
+                subtitle: 'Every student record, all in one place',
+                icon: Icons.school_rounded,
+                gradientColors: const [
+                  AppColors.homework,
+                  AppColors.calendar,
+                ],
+                stats: [
+                  GlassStat(
+                    icon: Icons.groups_rounded,
+                    label: 'Students',
+                    value: controller.students.length,
+                  ),
+                  GlassStat(
+                    icon: Icons.meeting_room_rounded,
+                    label: 'Classes',
+                    value: controller.classes.length,
+                  ),
+                  GlassStat(
+                    icon: Icons.person_add_rounded,
+                    label: 'In Selected Class',
+                    value: _selectedClass == 'All Classes'
+                        ? controller.students.length
+                        : controller.students
+                            .where((st) => st['className'] == _selectedClass)
+                            .length,
+                  ),
+                ],
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
             child: Obx(() {
               final items = <String>['All Classes', ...controller.classes];
               if (!items.contains(_selectedClass)) {
@@ -129,11 +165,13 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
                       .toList();
 
               if (filtered.isEmpty) {
-                return const Center(
-                  child: Text(
-                    'No students found',
-                    style: TextStyle(color: AppColors.textSecondary),
-                  ),
+                return const GlassEmptyState(
+                  icon: Icons.school_rounded,
+                  title: 'No students found',
+                  subtitle:
+                      'Admit a student with the button below, or pick '
+                      'another class.',
+                  color: AppColors.homework,
                 );
               }
               return RefreshIndicator(
@@ -152,7 +190,9 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
                     final email = student['email'] ?? '';
                     final admissionNo = student['admissionNo'] ?? '';
 
-                    return Container(
+                    return StaggeredItem(
+                      index: index,
+                      child: Container(
                       margin: const EdgeInsets.only(bottom: 16),
                       decoration: BoxDecoration(
                         color: AppColors.white,
@@ -374,6 +414,7 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
                           ),
                         ),
                       ),
+                    ),
                     );
                   },
                 ),

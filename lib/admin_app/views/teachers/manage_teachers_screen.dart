@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
+import 'package:phintech/widgets/glass_polish.dart';
 import 'package:phintech/widgets/web_layout.dart';
 
 import '../../controllers/admin_controller.dart';
@@ -64,20 +65,56 @@ class ManageTeachersScreen extends StatelessWidget {
           ),
           child: Obx(() {
         if (controller.teachers.isEmpty) {
-          return const Center(
-            child: Text(
-              'No teachers yet',
-              style: TextStyle(color: AppColors.textSecondary),
-            ),
+          return const GlassEmptyState(
+            icon: Icons.person_rounded,
+            title: 'No teachers yet',
+            subtitle: 'Tap the + button to add your first teacher.',
           );
         }
         return RefreshIndicator(
           onRefresh: controller.refreshLists,
           child: ListView.builder(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 88),
-            itemCount: controller.teachers.length,
+            itemCount: controller.teachers.length + 1,
             itemBuilder: (context, index) {
-              final teacher = controller.teachers[index];
+              if (index == 0) {
+                final assignedCount = controller.teachers.fold<int>(
+                  0,
+                  (sum, t) =>
+                      sum +
+                      (((t['assignedClasses'] as List?)?.length) ?? 0),
+                );
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 16),
+                  child: GlassSummaryBand(
+                    title: 'Teaching Staff',
+                    subtitle: 'Our teachers — the pride of our school',
+                    icon: Icons.person_rounded,
+                    gradientColors: const [
+                      AppColors.primary,
+                      Color(0xFF777AF5),
+                    ],
+                    stats: [
+                      GlassStat(
+                        icon: Icons.people_rounded,
+                        label: 'Teachers',
+                        value: controller.teachers.length,
+                      ),
+                      GlassStat(
+                        icon: Icons.meeting_room_rounded,
+                        label: 'Class Assignments',
+                        value: assignedCount,
+                      ),
+                      GlassStat(
+                        icon: Icons.school_rounded,
+                        label: 'Classes',
+                        value: controller.classes.length,
+                      ),
+                    ],
+                  ),
+                );
+              }
+              final teacher = controller.teachers[index - 1];
               final assigned =
                   (teacher['assignedClasses'] as List?)?.cast<String>() ??
                       <String>[];
@@ -91,7 +128,9 @@ class ManageTeachersScreen extends StatelessWidget {
                   teacher['experience']?.toString() ?? '';
               final email = teacher['email']?.toString() ?? '';
 
-              return Container(
+              return StaggeredItem(
+                index: index,
+                child: Container(
                 margin: const EdgeInsets.only(bottom: 16),
                 decoration: BoxDecoration(
                   color: AppColors.white,
@@ -313,6 +352,7 @@ class ManageTeachersScreen extends StatelessWidget {
                     ),
                   ),
                 ),
+              ),
               );
             },
           ),

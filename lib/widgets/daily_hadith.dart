@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -239,8 +241,8 @@ class _HadithBannerCardState extends State<HadithBannerCard>
     super.initState();
     _flow = AnimationController(
       vsync: this,
-      duration: const Duration(seconds: 7),
-    )..repeat(reverse: true);
+      duration: const Duration(seconds: 14),
+    )..repeat();
   }
 
   @override
@@ -272,7 +274,7 @@ class _HadithBannerCardState extends State<HadithBannerCard>
         child: AnimatedBuilder(
           animation: _flow,
           builder: (context, child) {
-            final t = Curves.easeInOut.transform(_flow.value);
+            final t = 0.5 + 0.5 * math.sin(_flow.value * 2 * math.pi);
             // Liquid gradient: deep indigo flowing into violet
             // with a hint of teal, slowly breathing back and forth.
             final topLeft = Color.lerp(
@@ -317,7 +319,9 @@ class _HadithBannerCardState extends State<HadithBannerCard>
               // Embedded side designs so wide (web) cards never
               // look empty at the edges: drifting calligraphy
               // watermarks, rings and star dots.
-              const Positioned.fill(child: _BannerSideDesigns()),
+              const Positioned.fill(
+                child: RepaintBoundary(child: _BannerSideDesigns()),
+              ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
                 child: Column(
@@ -381,12 +385,38 @@ class _HadithBannerCardState extends State<HadithBannerCard>
                                 child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(
-                                Icons.auto_awesome_rounded,
-                                color: _gold,
-                                size: 15,
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 12, vertical: 4),
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withOpacity(0.14),
+                                  borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(
+                                    color: _gold.withOpacity(0.45),
+                                  ),
+                                ),
+                                child: const Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      Icons.auto_awesome_rounded,
+                                      color: _gold,
+                                      size: 12,
+                                    ),
+                                    SizedBox(width: 6),
+                                    Text(
+                                      'Lesson of the Day',
+                                      style: TextStyle(
+                                        color: _gold,
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w700,
+                                        letterSpacing: 1.2,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
-                              const SizedBox(height: 5),
+                              const SizedBox(height: 8),
                               ShaderMask(
                                 shaderCallback: (bounds) =>
                                     const LinearGradient(
@@ -515,8 +545,8 @@ class _BannerSideDesignsState extends State<_BannerSideDesigns>
     super.initState();
     _drift = AnimationController(
       vsync: this,
-      duration: const Duration(seconds: 9),
-    )..repeat(reverse: true);
+      duration: const Duration(seconds: 16),
+    )..repeat();
   }
 
   @override
@@ -533,7 +563,7 @@ class _BannerSideDesignsState extends State<_BannerSideDesigns>
         return AnimatedBuilder(
           animation: _drift,
           builder: (context, child) {
-            final t = Curves.easeInOut.transform(_drift.value);
+            final t = 0.5 + 0.5 * math.sin(_drift.value * 2 * math.pi);
             return Stack(
               children: [
                 // Left calligraphy watermark: "ilm" (knowledge)
@@ -658,5 +688,87 @@ class _BannerSideDesignsState extends State<_BannerSideDesigns>
       (dx: 80.0, dy: 30.0, size: 8.0, fromRight: true),
       (dx: 270.0, dy: 170.0, size: 9.0, fromRight: true),
     ];
+  }
+}
+
+/// Today's date like "Sun, 13 Dec 2026" for banner pills.
+String todayDateLabel([DateTime? date]) {
+  final now = date ?? DateTime.now();
+  const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const months = [
+    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+  ];
+  return '${days[now.weekday - 1]}, ${now.day} '
+      '${months[now.month - 1]} ${now.year}';
+}
+
+/// Modern gradient role icon for dashboard headers: a rounded
+/// indigo-to-teal tile with a soft glow, a gold accent dot and
+/// a gentle float — replaces the plain logo box in the header
+/// (the logo itself stays in the banner corner and drawer).
+class ModernRoleIcon extends StatelessWidget {
+  final IconData icon;
+
+  const ModernRoleIcon({super.key, required this.icon});
+
+  @override
+  Widget build(BuildContext context) {
+    return GentleFloat(
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Container(
+            height: 50,
+            width: 50,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(16),
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0xFF5B5FEF), Color(0xFF168AAD)],
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFF5B5FEF).withOpacity(0.38),
+                  blurRadius: 16,
+                  offset: const Offset(0, 7),
+                ),
+              ],
+            ),
+            child: Stack(
+              children: [
+                Positioned(
+                  top: -14,
+                  right: -10,
+                  child: Container(
+                    height: 34,
+                    width: 34,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Colors.white.withOpacity(0.16),
+                    ),
+                  ),
+                ),
+                Center(child: Icon(icon, color: Colors.white, size: 25)),
+              ],
+            ),
+          ),
+          Positioned(
+            right: -2,
+            top: -2,
+            child: Container(
+              height: 11,
+              width: 11,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: const Color(0xFFF5C15D),
+                border: Border.all(color: Colors.white, width: 2),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }

@@ -420,34 +420,7 @@ class AdminDashboard extends StatelessWidget {
           const SizedBox(width: 8),
         ],
 
-        // School logo (the profile photo lives in the drawer only)
-        Container(
-          height: 48,
-          width: 48,
-          decoration: BoxDecoration(
-            color: AppColors.white,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.border),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.primary.withOpacity(0.08),
-                blurRadius: 10,
-                offset: const Offset(0, 3),
-              ),
-            ],
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(14),
-            child: Image.asset(
-              'assets/images/phintech_logo.jpeg',
-              fit: BoxFit.cover,
-              errorBuilder: (context, error, stackTrace) => const Icon(
-                Icons.admin_panel_settings_rounded,
-                color: AppColors.primary,
-              ),
-            ),
-          ),
-        ),
+        const ModernRoleIcon(icon: Icons.admin_panel_settings_rounded),
         const SizedBox(width: 12),
 
         // Greeting + name
@@ -552,8 +525,8 @@ class AdminDashboard extends StatelessWidget {
               Icons.people_rounded, '${controller.totalTeachers} Teachers'),
           BannerStat(
               Icons.school_rounded, '${controller.totalStudents} Students'),
-          BannerStat(Icons.meeting_room_rounded,
-              '${controller.totalClasses} Classes'),
+          BannerStat(
+              Icons.calendar_month_rounded, todayDateLabel()),
         ],
       ),
     );

@@ -389,33 +389,7 @@ class StdDashboardScreen extends StatelessWidget {
           ),
           const SizedBox(width: 8),
         ],
-        Container(
-          height: 48,
-          width: 48,
-          decoration: BoxDecoration(
-            color: AppColors.white,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.border),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.primary.withOpacity(0.08),
-                blurRadius: 10,
-                offset: const Offset(0, 3),
-              ),
-            ],
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(14),
-            child: Image.asset(
-              'assets/images/phintech_logo.jpeg',
-              fit: BoxFit.cover,
-              errorBuilder: (context, error, stackTrace) => const Icon(
-                Icons.school_rounded,
-                color: AppColors.primary,
-              ),
-            ),
-          ),
-        ),
+        const ModernRoleIcon(icon: Icons.backpack_rounded),
         const SizedBox(width: 12),
         Expanded(
           child: Column(

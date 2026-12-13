@@ -33,4 +33,14 @@ void main() {
     await pumpAt(tester, const Size(390, 760), const LoginView());
     expect(find.text('Welcome Back!'), findsOneWidget);
   });
+
+  for (final size in [const Size(390, 700), const Size(390, 640), const Size(320, 640)]) {
+    testWidgets('login mobile $size no overflow, admin note kept',
+        (tester) async {
+      await pumpAt(tester, size, const LoginView());
+      expect(find.textContaining('Accounts are created by the school admin'),
+          findsOneWidget);
+      expect(find.text('Sign Up'), findsNothing);
+    });
+  }
 }

@@ -387,10 +387,11 @@ class GlassEmptyState extends StatelessWidget {
 }
 
 /// Attractive modern dashboard header shared by Admin, Teacher
-/// and Student: a gradient-bordered glass card with soft pattern
-/// circles, the gradient role icon, greeting + name with a role
-/// pill, and tinted round action buttons.
-class ModernDashboardHeader extends StatelessWidget {
+/// and Student: a gradient-bordered glass card with a slow
+/// sheen sweep, aurora glow blobs, the gradient role icon with
+/// layered glow and a floating sparkle, greeting + name with an
+/// icon role pill, and tinted action buttons with hover lift.
+class ModernDashboardHeader extends StatefulWidget {
   final String greeting;
   final Widget name;
   final String roleLabel;
@@ -411,6 +412,30 @@ class ModernDashboardHeader extends StatelessWidget {
   });
 
   @override
+  State<ModernDashboardHeader> createState() =>
+      _ModernDashboardHeaderState();
+}
+
+class _ModernDashboardHeaderState extends State<ModernDashboardHeader>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _sheen;
+
+  @override
+  void initState() {
+    super.initState();
+    _sheen = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 5),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _sheen.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return FadeSlideIn(
       child: Container(
@@ -422,43 +447,93 @@ class ModernDashboardHeader extends StatelessWidget {
             end: Alignment.bottomRight,
             colors: [
               Color(0xFF5B5FEF),
+              Color(0xFF7C5CFC),
               Color(0xFF168AAD),
               Color(0xFFF5C15D),
             ],
           ),
           boxShadow: [
             BoxShadow(
-              color: AppColors.primary.withOpacity(0.16),
-              blurRadius: 20,
-              offset: const Offset(0, 8),
+              color: AppColors.primary.withOpacity(0.20),
+              blurRadius: 24,
+              offset: const Offset(0, 10),
+            ),
+            BoxShadow(
+              color: const Color(0xFF168AAD).withOpacity(0.10),
+              blurRadius: 30,
+              offset: const Offset(10, 14),
             ),
           ],
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(23),
           child: Container(
-            color: AppColors.white,
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Colors.white, Color(0xFFF4F5FF)],
+              ),
+            ),
             child: Stack(
               children: [
-                // Soft pattern circles on the right
+                // Aurora glow blobs
                 Positioned(
-                  top: -34,
-                  right: 64,
-                  child: _patternCircle(84, 0.05),
+                  top: -46,
+                  right: 52,
+                  child: _glowBlob(110, const Color(0xFF5B5FEF), 0.10),
                 ),
                 Positioned(
-                  bottom: -40,
-                  right: -18,
-                  child: _patternCircle(96, 0.06),
+                  bottom: -52,
+                  right: -24,
+                  child: _glowBlob(120, const Color(0xFF168AAD), 0.10),
+                ),
+                Positioned(
+                  bottom: -58,
+                  left: 90,
+                  child: _glowBlob(100, const Color(0xFFF5C15D), 0.08),
+                ),
+                // Slow sheen sweep across the card
+                Positioned.fill(
+                  child: AnimatedBuilder(
+                    animation: _sheen,
+                    builder: (context, child) {
+                      final t = _sheen.value;
+                      // Sweep in the first 35% of the cycle, rest.
+                      final x = -1.4 + (t / 0.35).clamp(0.0, 1.0) * 2.8;
+                      return Transform.translate(
+                        offset: Offset(
+                            x * MediaQuery.of(context).size.width * 0.35,
+                            0),
+                        child: child,
+                      );
+                    },
+                    child: IgnorePointer(
+                      child: Container(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.centerLeft,
+                            end: Alignment.centerRight,
+                            colors: [
+                              Colors.white.withOpacity(0.0),
+                              Colors.white.withOpacity(0.35),
+                              Colors.white.withOpacity(0.0),
+                            ],
+                            stops: const [0.42, 0.5, 0.58],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
                 Padding(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                   child: Row(
                     children: [
-                      if (showMenu) ...[
+                      if (widget.showMenu) ...[
                         Builder(
-                          builder: (headerContext) => _actionButton(
+                          builder: (headerContext) => _HeaderActionButton(
                             icon: Icons.menu_rounded,
                             tint: AppColors.primary,
                             onTap: () =>
@@ -475,17 +550,17 @@ class ModernDashboardHeader extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
-                              greeting,
+                              widget.greeting.toUpperCase(),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
                                 color: AppColors.textSecondary,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                                letterSpacing: 0.2,
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 1.1,
                               ),
                             ),
-                            const SizedBox(height: 2),
+                            const SizedBox(height: 3),
                             Row(
                               children: [
                                 Expanded(
@@ -494,10 +569,11 @@ class ModernDashboardHeader extends StatelessWidget {
                                       color: AppColors.textPrimary,
                                       fontSize: 20,
                                       fontWeight: FontWeight.w800,
+                                      letterSpacing: -0.3,
                                     ),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    child: name,
+                                    child: widget.name,
                                   ),
                                 ),
                                 if (MediaQuery.of(context).size.width >
@@ -505,25 +581,41 @@ class ModernDashboardHeader extends StatelessWidget {
                                   const SizedBox(width: 8),
                                   Container(
                                     padding: const EdgeInsets.symmetric(
-                                        horizontal: 8, vertical: 2.5),
-                                  decoration: BoxDecoration(
-                                    gradient: const LinearGradient(
-                                      colors: [
-                                        Color(0xFF5B5FEF),
-                                        Color(0xFF777AF5),
+                                        horizontal: 9, vertical: 3.5),
+                                    decoration: BoxDecoration(
+                                      gradient: const LinearGradient(
+                                        colors: [
+                                          Color(0xFF5B5FEF),
+                                          Color(0xFF7C5CFC),
+                                        ],
+                                      ),
+                                      borderRadius: BorderRadius.circular(20),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: AppColors.primary
+                                              .withOpacity(0.35),
+                                          blurRadius: 8,
+                                          offset: const Offset(0, 3),
+                                        ),
                                       ],
                                     ),
-                                    borderRadius: BorderRadius.circular(20),
-                                  ),
-                                  child: Text(
-                                    roleLabel,
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 9.5,
-                                      fontWeight: FontWeight.w800,
-                                      letterSpacing: 0.8,
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(widget.roleIcon,
+                                            color: Colors.white, size: 10),
+                                        const SizedBox(width: 4),
+                                        Text(
+                                          widget.roleLabel,
+                                          style: const TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 9.5,
+                                            fontWeight: FontWeight.w800,
+                                            letterSpacing: 0.8,
+                                          ),
+                                        ),
+                                      ],
                                     ),
-                                  ),
                                   ),
                                 ],
                               ],
@@ -532,19 +624,19 @@ class ModernDashboardHeader extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      _actionButton(
+                      _HeaderActionButton(
                         icon: Icons.lock_rounded,
                         tint: const Color(0xFF168AAD),
-                        onTap: onChangePassword,
+                        onTap: widget.onChangePassword,
                       ),
                       const SizedBox(width: 8),
                       Stack(
                         clipBehavior: Clip.none,
                         children: [
-                          _actionButton(
+                          _HeaderActionButton(
                             icon: Icons.notifications_rounded,
                             tint: const Color(0xFFE8A33D),
-                            onTap: onNotifications,
+                            onTap: widget.onNotifications,
                           ),
                           Positioned(
                             right: 8,
@@ -555,8 +647,8 @@ class ModernDashboardHeader extends StatelessWidget {
                               decoration: BoxDecoration(
                                 color: AppColors.notification,
                                 shape: BoxShape.circle,
-                                border:
-                                    Border.all(color: Colors.white, width: 1.6),
+                                border: Border.all(
+                                    color: Colors.white, width: 1.6),
                               ),
                             ),
                           ),
@@ -573,15 +665,15 @@ class ModernDashboardHeader extends StatelessWidget {
     );
   }
 
-  Widget _patternCircle(double size, double opacity) {
+  Widget _glowBlob(double size, Color color, double opacity) {
     return Container(
       height: size,
       width: size,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: AppColors.primary.withOpacity(opacity),
-        border:
-            Border.all(color: AppColors.primary.withOpacity(opacity + 0.04)),
+        gradient: RadialGradient(
+          colors: [color.withOpacity(opacity), color.withOpacity(0.0)],
+        ),
       ),
     );
   }
@@ -599,13 +691,22 @@ class ModernDashboardHeader extends StatelessWidget {
               gradient: const LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [Color(0xFF5B5FEF), Color(0xFF168AAD)],
+                colors: [
+                  Color(0xFF5B5FEF),
+                  Color(0xFF7C5CFC),
+                  Color(0xFF168AAD),
+                ],
               ),
               boxShadow: [
                 BoxShadow(
-                  color: AppColors.primary.withOpacity(0.38),
-                  blurRadius: 16,
-                  offset: const Offset(0, 7),
+                  color: AppColors.primary.withOpacity(0.42),
+                  blurRadius: 18,
+                  offset: const Offset(0, 8),
+                ),
+                BoxShadow(
+                  color: const Color(0xFF168AAD).withOpacity(0.25),
+                  blurRadius: 24,
+                  offset: const Offset(6, 12),
                 ),
               ],
             ),
@@ -623,19 +724,44 @@ class ModernDashboardHeader extends StatelessWidget {
                     ),
                   ),
                 ),
-                Center(child: Icon(roleIcon, color: Colors.white, size: 27)),
+                Positioned(
+                  bottom: -18,
+                  left: -12,
+                  child: Container(
+                    height: 32,
+                    width: 32,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Colors.white.withOpacity(0.10),
+                    ),
+                  ),
+                ),
+                Center(
+                    child: Icon(widget.roleIcon,
+                        color: Colors.white, size: 27)),
               ],
+            ),
+          ),
+          const Positioned(
+            right: -5,
+            top: -6,
+            child: GentleFloat(
+              child: Icon(
+                Icons.auto_awesome_rounded,
+                color: Color(0xFFF5C15D),
+                size: 15,
+              ),
             ),
           ),
           Positioned(
             right: -2,
-            top: -2,
+            bottom: -2,
             child: Container(
               height: 11,
               width: 11,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: const Color(0xFFF5C15D),
+                color: const Color(0xFF2E9E5B),
                 border: Border.all(color: Colors.white, width: 2),
               ),
             ),
@@ -644,23 +770,69 @@ class ModernDashboardHeader extends StatelessWidget {
       ),
     );
   }
+}
 
-  Widget _actionButton({
-    required IconData icon,
-    required Color tint,
-    required VoidCallback onTap,
-  }) {
-    return PressScale(
-      onTap: onTap,
-      child: Container(
-        height: 42,
-        width: 42,
-        decoration: BoxDecoration(
-          color: tint.withOpacity(0.10),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: tint.withOpacity(0.16)),
+/// Tinted header action button with hover lift (web) and
+/// press feedback (mobile).
+class _HeaderActionButton extends StatefulWidget {
+  final IconData icon;
+  final Color tint;
+  final VoidCallback onTap;
+
+  const _HeaderActionButton({
+    required this.icon,
+    required this.tint,
+    required this.onTap,
+  });
+
+  @override
+  State<_HeaderActionButton> createState() => _HeaderActionButtonState();
+}
+
+class _HeaderActionButtonState extends State<_HeaderActionButton> {
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: AnimatedScale(
+        scale: _hovered ? 1.07 : 1.0,
+        duration: const Duration(milliseconds: 160),
+        curve: Curves.easeOut,
+        child: PressScale(
+          onTap: widget.onTap,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 160),
+            height: 42,
+            width: 42,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  widget.tint.withOpacity(_hovered ? 0.20 : 0.10),
+                  widget.tint.withOpacity(_hovered ? 0.12 : 0.05),
+                ],
+              ),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: widget.tint.withOpacity(_hovered ? 0.35 : 0.16),
+              ),
+              boxShadow: _hovered
+                  ? [
+                      BoxShadow(
+                        color: widget.tint.withOpacity(0.25),
+                        blurRadius: 12,
+                        offset: const Offset(0, 5),
+                      ),
+                    ]
+                  : const [],
+            ),
+            child: Icon(widget.icon, color: widget.tint, size: 20),
+          ),
         ),
-        child: Icon(icon, color: tint, size: 20),
       ),
     );
   }

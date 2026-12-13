@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:phintech/students_app/Controllers/auth_controller.dart';
@@ -25,21 +27,30 @@ class LoginView extends StatelessWidget {
       backgroundColor: bg,
       body: Stack(
         children: [
-          // Premium decorative background (one bubble gently floats)
+          // Aurora background: soft gradient glows gently drifting
           Positioned(
-            top: -100,
+            top: -120,
             right: -90,
-            child: GentleFloat(child: _bubble(280, const Color(0xFFEDEFFF))),
+            child: GentleFloat(
+                child: _aurora(320, const Color(0xFF5B5FEF), 0.20)),
           ),
           Positioned(
-            top: 250,
-            left: -100,
-            child: GentleFloat(child: _bubble(190, const Color(0xFFEDEFFF))),
+            top: 240,
+            left: -120,
+            child: GentleFloat(
+                child: _aurora(260, const Color(0xFF168AAD), 0.16)),
           ),
           Positioned(
-            bottom: -100,
+            bottom: -120,
             right: -70,
-            child: GentleFloat(child: _bubble(240, const Color(0xFFEDEFFF))),
+            child: GentleFloat(
+                child: _aurora(300, const Color(0xFF7C5CFC), 0.16)),
+          ),
+          Positioned(
+            bottom: 180,
+            left: -60,
+            child: GentleFloat(
+                child: _aurora(170, const Color(0xFFF5C15D), 0.12)),
           ),
 
           // Full-screen layout — everything fits without scrolling,
@@ -67,29 +78,46 @@ class LoginView extends StatelessWidget {
                     FadeSlideIn(
                     child: Row(
                       children: [
-                        Container(
-                          height: 48,
-                          width: 48,
-                          padding: const EdgeInsets.all(7),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(15),
-                            boxShadow: [
-                              BoxShadow(
-                                color: violet.withAlpha(40),
-                                blurRadius: 15,
-                                offset: const Offset(0, 6),
+                        GentleFloat(
+                          child: Container(
+                            padding: const EdgeInsets.all(2),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(17),
+                              gradient: const LinearGradient(
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                                colors: [
+                                  Color(0xFF5B5FEF),
+                                  Color(0xFF168AAD),
+                                  Color(0xFFF5C15D),
+                                ],
                               ),
-                            ],
-                          ),
-                          child: Image.asset(
-                            'assets/images/phintech_logo.jpeg',
-                            fit: BoxFit.contain,
-                            errorBuilder: (context, error, stackTrace) =>
-                                const Icon(
-                              Icons.school_rounded,
-                              color: purple,
-                              size: 26,
+                              boxShadow: [
+                                BoxShadow(
+                                  color: violet.withAlpha(70),
+                                  blurRadius: 18,
+                                  offset: const Offset(0, 7),
+                                ),
+                              ],
+                            ),
+                            child: Container(
+                              height: 48,
+                              width: 48,
+                              padding: const EdgeInsets.all(7),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(15),
+                              ),
+                              child: Image.asset(
+                                'assets/images/phintech_logo.jpeg',
+                                fit: BoxFit.contain,
+                                errorBuilder: (context, error, stackTrace) =>
+                                    const Icon(
+                                  Icons.school_rounded,
+                                  color: purple,
+                                  size: 26,
+                                ),
+                              ),
                             ),
                           ),
                         ),
@@ -156,7 +184,15 @@ class LoginView extends StatelessWidget {
                       width: double.infinity,
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        gradient: AppColors.welcomeGradient,
+                        gradient: const LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [
+                            Color(0xFF5B5FEF),
+                            Color(0xFF7C5CFC),
+                            Color(0xFF168AAD),
+                          ],
+                        ),
                         borderRadius: BorderRadius.circular(28),
                         boxShadow: [
                           BoxShadow(
@@ -175,6 +211,28 @@ class LoginView extends StatelessWidget {
                               Icons.auto_awesome_rounded,
                               size: 90,
                               color: Colors.white.withAlpha(20),
+                            ),
+                          ),
+                          const Positioned(
+                            right: 64,
+                            bottom: 12,
+                            child: GentleFloat(
+                              child: Icon(
+                                Icons.auto_awesome_rounded,
+                                size: 16,
+                                color: Color(0xFFF5C15D),
+                              ),
+                            ),
+                          ),
+                          Positioned(
+                            right: 26,
+                            bottom: 34,
+                            child: GentleFloat(
+                              child: Icon(
+                                Icons.star_rounded,
+                                size: 12,
+                                color: Colors.white.withAlpha(160),
+                              ),
                             ),
                           ),
                           Column(
@@ -234,141 +292,34 @@ class LoginView extends StatelessWidget {
                   // Login form (card on mobile, plain on web)
                   FadeSlideIn(
                     delay: const Duration(milliseconds: 240),
-                    child: Container(
-                      padding: web ? EdgeInsets.zero : const EdgeInsets.all(16),
-                      decoration: web
-                          ? null
-                          : BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(26),
-                              border: Border.all(
-                                color: AppColors.border,
-                              ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: AppColors.textPrimary.withAlpha(15),
-                                  blurRadius: 30,
-                                  offset: const Offset(0, 10),
+                    child: web
+                        ? _formColumn(auth)
+                        : ClipRRect(
+                            borderRadius: BorderRadius.circular(26),
+                            child: BackdropFilter(
+                              filter:
+                                  ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+                              child: Container(
+                                padding: const EdgeInsets.all(16),
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withOpacity(0.78),
+                                  borderRadius: BorderRadius.circular(26),
+                                  border: Border.all(
+                                    color: Colors.white.withOpacity(0.65),
+                                  ),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: AppColors.primary.withAlpha(28),
+                                      blurRadius: 34,
+                                      offset: const Offset(0, 14),
+                                    ),
+                                  ],
                                 ),
-                              ],
-                            ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text(
-                            'Sign in to your account',
-                            style: TextStyle(
-                              color: dark,
-                              fontSize: 20,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          const Text(
-                            'Choose your role to continue.',
-                            style: TextStyle(
-                              color: muted,
-                              fontSize: 13,
-                            ),
-                          ),
-
-                          const SizedBox(height: 14),
-
-                          // Student / Teacher / Admin selector
-                          Obx(
-                            () => Container(
-                              padding: const EdgeInsets.all(5),
-                              decoration: BoxDecoration(
-                                color: bg,
-                                borderRadius: BorderRadius.circular(16),
-                              ),
-                              child: Row(
-                                children: [
-                                  _role(
-                                    'Student',
-                                    Icons.school_rounded,
-                                    auth.selectedRole.value ==
-                                        UserRole.student,
-                                    () => auth.changeRole(UserRole.student),
-                                  ),
-                                  _role(
-                                    'Teacher',
-                                    Icons.cast_for_education_rounded,
-                                    auth.selectedRole.value ==
-                                        UserRole.teacher,
-                                    () => auth.changeRole(UserRole.teacher),
-                                  ),
-                                  _role(
-                                    'Admin',
-                                    Icons.admin_panel_settings_rounded,
-                                    auth.selectedRole.value == UserRole.admin,
-                                    () => auth.changeRole(UserRole.admin),
-                                  ),
-                                ],
+                                child: _formColumn(auth),
                               ),
                             ),
                           ),
-
-                          const SizedBox(height: 16),
-
-                          CustomInputField(
-                            label: 'Email Address',
-                            hint: 'Enter your email',
-                            controller: auth.emailController,
-                            icon: Icons.alternate_email_rounded,
-                            keyboardType: TextInputType.emailAddress,
-                          ),
-
-                          const SizedBox(height: 12),
-
-                          CustomInputField(
-                            label: 'Password',
-                            hint: 'Enter your password',
-                            controller: auth.passwordController,
-                            icon: Icons.lock_outline_rounded,
-                            isPassword: true,
-                          ),
-
-                          const SizedBox(height: 14),
-
-                          SizedBox(
-                            width: double.infinity,
-                            child: Obx(
-                              () => CustomButton(
-                                text: '${auth.roleName} Login',
-                                icon: Icons.arrow_forward_rounded,
-                                isLoading: auth.isLoading.value,
-                                onPressed: auth.login,
-                              ),
-                            ),
-                          ),
-
-                          const SizedBox(height: 16),
-
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(
-                                Icons.admin_panel_settings_rounded,
-                                size: 15,
-                                color: muted,
-                              ),
-                              const SizedBox(width: 6),
-                              const Flexible(
-                                child: Text(
-                                  'Accounts are created by the school admin. '
-                                  'Please contact the school office.',
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(color: muted, fontSize: 12),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
                   ),
-
                   if (!web) const Spacer(),
 
                   if (!web)
@@ -398,13 +349,133 @@ class LoginView extends StatelessWidget {
     );
   }
 
-  static Widget _bubble(double size, Color color) {
+
+  Widget _formColumn(AuthController auth) {
+    return Column(
+  crossAxisAlignment: CrossAxisAlignment.start,
+  children: [
+    const Text(
+      'Sign in to your account',
+      style: TextStyle(
+        color: dark,
+        fontSize: 20,
+        fontWeight: FontWeight.w800,
+      ),
+    ),
+    const SizedBox(height: 6),
+    const Text(
+      'Choose your role to continue.',
+      style: TextStyle(
+        color: muted,
+        fontSize: 13,
+      ),
+    ),
+
+    const SizedBox(height: 14),
+
+    // Student / Teacher / Admin selector
+    Obx(
+      () => Container(
+        padding: const EdgeInsets.all(5),
+        decoration: BoxDecoration(
+          color: bg,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Row(
+          children: [
+            _role(
+              'Student',
+              Icons.school_rounded,
+              auth.selectedRole.value ==
+                  UserRole.student,
+              () => auth.changeRole(UserRole.student),
+            ),
+            _role(
+              'Teacher',
+              Icons.cast_for_education_rounded,
+              auth.selectedRole.value ==
+                  UserRole.teacher,
+              () => auth.changeRole(UserRole.teacher),
+            ),
+            _role(
+              'Admin',
+              Icons.admin_panel_settings_rounded,
+              auth.selectedRole.value == UserRole.admin,
+              () => auth.changeRole(UserRole.admin),
+            ),
+          ],
+        ),
+      ),
+    ),
+
+    const SizedBox(height: 16),
+
+    CustomInputField(
+      label: 'Email Address',
+      hint: 'Enter your email',
+      controller: auth.emailController,
+      icon: Icons.alternate_email_rounded,
+      keyboardType: TextInputType.emailAddress,
+    ),
+
+    const SizedBox(height: 12),
+
+    CustomInputField(
+      label: 'Password',
+      hint: 'Enter your password',
+      controller: auth.passwordController,
+      icon: Icons.lock_outline_rounded,
+      isPassword: true,
+    ),
+
+    const SizedBox(height: 14),
+
+    SizedBox(
+      width: double.infinity,
+      child: Obx(
+        () => CustomButton(
+          text: '${auth.roleName} Login',
+          icon: Icons.arrow_forward_rounded,
+          isLoading: auth.isLoading.value,
+          onPressed: auth.login,
+        ),
+      ),
+    ),
+
+    const SizedBox(height: 16),
+
+    Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Icon(
+          Icons.admin_panel_settings_rounded,
+          size: 15,
+          color: muted,
+        ),
+        const SizedBox(width: 6),
+        const Flexible(
+          child: Text(
+            'Accounts are created by the school admin. '
+            'Please contact the school office.',
+            textAlign: TextAlign.center,
+            style: TextStyle(color: muted, fontSize: 12),
+          ),
+        ),
+      ],
+    ),
+  ],
+);
+  }
+
+  static Widget _aurora(double size, Color color, double opacity) {
     return Container(
       height: size,
       width: size,
       decoration: BoxDecoration(
-        color: color.withAlpha(100),
         shape: BoxShape.circle,
+        gradient: RadialGradient(
+          colors: [color.withOpacity(opacity), color.withOpacity(0.0)],
+        ),
       ),
     );
   }

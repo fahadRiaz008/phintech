@@ -6,6 +6,11 @@ import 'package:phintech/widgets/web_layout.dart';
 
 import '../../controllers/admin_controller.dart';
 
+/// Assign Classes palette: violet into the datesheet pink —
+/// replaces the old orange, which clashed with the rest of
+/// the admin panel.
+const Color _assignViolet = Color(0xFF7C5CFC);
+
 class AssignClassesScreen extends StatefulWidget {
   const AssignClassesScreen({super.key});
 
@@ -42,7 +47,7 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
                     title: 'Assign Classes',
                     subtitle: 'Each teacher, their own classes ✦',
                     icon: Icons.assignment_ind_rounded,
-                    gradientColors: [AppColors.timetable, AppColors.datesheet],
+                    gradientColors: [_assignViolet, AppColors.datesheet],
                     onBack: _goBack,
                   ),
                 ),
@@ -55,7 +60,7 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
                         subtitle:
                             'Add a teacher first, then assign classes to '
                             'them here.',
-                        color: AppColors.timetable,
+                        color: _assignViolet,
                       );
                     }
 
@@ -110,7 +115,7 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
             title: 'Assign Classes',
             subtitle: 'Each teacher, their own classes',
             icon: Icons.assignment_ind_rounded,
-            gradientColors: const [AppColors.timetable, AppColors.datesheet],
+            gradientColors: const [_assignViolet, AppColors.datesheet],
             stats: [
               GlassStat(
                 icon: Icons.people_rounded,
@@ -530,14 +535,14 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
           end: Alignment.bottomRight,
           colors: [
             AppColors.white,
-            AppColors.timetable.withValues(alpha: 0.05),
+            _assignViolet.withValues(alpha: 0.05),
           ],
         ),
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: AppColors.timetable.withValues(alpha: 0.18)),
+        border: Border.all(color: _assignViolet.withValues(alpha: 0.18)),
         boxShadow: [
           BoxShadow(
-            color: AppColors.timetable.withValues(alpha: 0.10),
+            color: _assignViolet.withValues(alpha: 0.10),
             blurRadius: 18,
             offset: const Offset(0, 7),
           ),
@@ -555,12 +560,12 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
                   gradient: const LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
-                    colors: [AppColors.timetable, AppColors.datesheet],
+                    colors: [_assignViolet, AppColors.datesheet],
                   ),
                   borderRadius: BorderRadius.circular(13),
                   boxShadow: [
                     BoxShadow(
-                      color: AppColors.timetable.withValues(alpha: 0.35),
+                      color: _assignViolet.withValues(alpha: 0.35),
                       blurRadius: 10,
                       offset: const Offset(0, 4),
                     ),
@@ -603,7 +608,7 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
               Text(
                 '${(fraction * 100).round()}%',
                 style: const TextStyle(
-                  color: AppColors.timetable,
+                  color: _assignViolet,
                   fontSize: 17,
                   fontWeight: FontWeight.w900,
                 ),
@@ -616,9 +621,9 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
             child: LinearProgressIndicator(
               value: fraction,
               minHeight: 10,
-              backgroundColor: AppColors.timetable.withValues(alpha: 0.14),
+              backgroundColor: _assignViolet.withValues(alpha: 0.14),
               valueColor: const AlwaysStoppedAnimation<Color>(
-                AppColors.timetable,
+                _assignViolet,
               ),
             ),
           ),
@@ -627,7 +632,7 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
             _infoRow(
               Icons.info_rounded,
               'No classes assigned to this teacher yet.',
-              color: AppColors.timetable,
+              color: _assignViolet,
             )
           else
             Wrap(

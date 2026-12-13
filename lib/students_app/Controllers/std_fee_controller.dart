@@ -234,15 +234,24 @@ class StdFeeController extends GetxController {
                 : 'UNPAID',
       );
 
-      await Printing.sharePdf(
+      final shared = await Printing.sharePdf(
         bytes: bytes,
         filename: 'Phintech-Fee-Bill-${currentVoucher['voucherId']}.pdf',
       );
-    } catch (_) {
+      if (!shared) {
+        // Share sheet unavailable (some devices/browsers) — open
+        // the print preview instead, where "Save as PDF" works.
+        await Printing.layoutPdf(
+          onLayout: (_) async => bytes,
+          name: 'Phintech-Fee-Bill-${currentVoucher['voucherId']}',
+        );
+      }
+    } catch (e) {
       Get.snackbar(
         'Download Failed',
-        'Could not prepare the bill. Please try again.',
+        'Could not prepare the bill: $e',
         snackPosition: SnackPosition.BOTTOM,
+        duration: const Duration(seconds: 6),
       );
     } finally {
       isDownloading.value = false;

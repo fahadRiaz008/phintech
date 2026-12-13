@@ -4,6 +4,7 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:intl/intl.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
+import 'package:printing/printing.dart';
 
 /// Builds the student fee bill as a PDF on the school letterhead:
 /// logo + PHINTECH header band, student details, fee breakdown
@@ -100,9 +101,24 @@ Future<Uint8List> buildFeeBillPdf({
     );
   }
 
+  // Embed Poppins so the bill matches the app and names with
+  // non-English characters render correctly (the built-in
+  // Helvetica has no Unicode support). Falls back to Helvetica
+  // if the font cannot be fetched.
+  pw.ThemeData? theme;
+  try {
+    theme = pw.ThemeData.withFont(
+      base: await PdfGoogleFonts.poppinsRegular(),
+      bold: await PdfGoogleFonts.poppinsBold(),
+    );
+  } catch (_) {
+    theme = null;
+  }
+
   final doc = pw.Document();
   doc.addPage(
     pw.Page(
+      theme: theme,
       pageFormat: PdfPageFormat.a4,
       margin: const pw.EdgeInsets.all(36),
       build: (context) {

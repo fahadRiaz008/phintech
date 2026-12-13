@@ -48,9 +48,12 @@ class SignupView extends StatelessWidget {
                       BoxConstraints(minHeight: constraints.maxHeight),
                   child: IntrinsicHeight(
                     child: Padding(
-                      padding: const EdgeInsets.fromLTRB(22, 12, 22, 16),
+                      padding: web
+                          ? EdgeInsets.zero
+                          : const EdgeInsets.fromLTRB(22, 12, 22, 16),
                     child: AuthWebShell(
                       child: Column(
+                mainAxisSize: web ? MainAxisSize.min : MainAxisSize.max,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // Back button and branding (on web the shell's
@@ -111,10 +114,51 @@ class SignupView extends StatelessWidget {
                     ),
                   ),
 
-                  const SizedBox(height: 16),
+                  if (!web) const SizedBox(height: 16),
 
-                  // Heading
-                  FadeSlideIn(
+                  // Heading (gradient card on mobile; clean heading
+                  // on web, with a back button since the mobile
+                  // header row is hidden there)
+                  if (web)
+                    FadeSlideIn(
+                      delay: const Duration(milliseconds: 200),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          IconButton(
+                            onPressed: Get.back,
+                            style: IconButton.styleFrom(
+                              backgroundColor: bg,
+                              foregroundColor: purple,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(14),
+                              ),
+                            ),
+                            icon: const Icon(Icons.arrow_back_rounded),
+                          ),
+                          const SizedBox(height: 18),
+                          Obx(
+                            () => Text(
+                              'Create ${auth.roleName} Account',
+                              style: const TextStyle(
+                                fontSize: 30,
+                                height: 1.12,
+                                fontWeight: FontWeight.w900,
+                                color: dark,
+                                letterSpacing: -.7,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          const Text(
+                            'Your journey towards success begins here.',
+                            style: TextStyle(color: muted, fontSize: 13.5),
+                          ),
+                        ],
+                      ),
+                    )
+                  else
+                    FadeSlideIn(
                     delay: const Duration(milliseconds: 120),
                     child: Container(
                       width: double.infinity,
@@ -177,27 +221,29 @@ class SignupView extends StatelessWidget {
                     ),
                   ),
 
-                  const SizedBox(height: 14),
+                  SizedBox(height: web ? 26 : 14),
 
-                  // Form
+                  // Form (card on mobile, plain on web)
                   FadeSlideIn(
                     delay: const Duration(milliseconds: 240),
                     child: Container(
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(25),
-                        border: Border.all(
-                          color: AppColors.border,
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: purple.withAlpha(14),
-                            blurRadius: 25,
-                            offset: const Offset(0, 8),
-                          ),
-                        ],
-                      ),
+                      padding: web ? EdgeInsets.zero : const EdgeInsets.all(16),
+                      decoration: web
+                          ? null
+                          : BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(25),
+                              border: Border.all(
+                                color: AppColors.border,
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: purple.withAlpha(14),
+                                  blurRadius: 25,
+                                  offset: const Offset(0, 8),
+                                ),
+                              ],
+                            ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -308,7 +354,7 @@ class SignupView extends StatelessWidget {
                     ),
                   ),
 
-                  const Spacer(),
+                  if (!web) const Spacer(),
 
                   if (!web)
                     const FadeSlideIn(

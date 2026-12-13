@@ -4,6 +4,7 @@ import 'package:phintech/students_app/Controllers/auth_controller.dart';
 import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
 
 import 'account_drawer.dart';
+import 'animated_widgets.dart';
 
 // Width at which the app switches from the mobile layout to the
 // web layout (sidebar navigation, wide grids, two-panel auth).
@@ -298,39 +299,72 @@ class AuthWebShell extends StatelessWidget {
     final mq = MediaQuery.of(context);
     if (mq.size.width < kWebBreakpoint) return child;
 
-    final cardHeight = (mq.size.height - 48).clamp(640.0, 780.0);
+    final cardHeight = (mq.size.height - 64).clamp(620.0, 760.0);
 
-    return Center(
-      child: Container(
-        width: 940,
-        height: cardHeight,
-        decoration: BoxDecoration(
-          color: AppColors.white,
-          borderRadius: BorderRadius.circular(28),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.primary.withOpacity(0.18),
-              blurRadius: 40,
-              offset: const Offset(0, 18),
-            ),
-          ],
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: Row(
-          children: [
-            Expanded(child: _brandingPanel()),
-            Container(
-              width: 470,
-              color: AppColors.background,
-              child: SingleChildScrollView(
-                physics: const BouncingScrollPhysics(),
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(minHeight: cardHeight),
-                  child: IntrinsicHeight(child: child),
+    // The whole card rises and settles in when the page opens.
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 700),
+      curve: Curves.easeOutCubic,
+      builder: (context, t, card) {
+        return Opacity(
+          opacity: t,
+          child: Transform.translate(
+            offset: Offset(0, 28 * (1 - t)),
+            child: Transform.scale(scale: 0.985 + 0.015 * t, child: card),
+          ),
+        );
+      },
+      child: Center(
+        child: Container(
+          width: 980,
+          height: cardHeight,
+          decoration: BoxDecoration(
+            color: AppColors.white,
+            borderRadius: BorderRadius.circular(30),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.primary.withOpacity(0.20),
+                blurRadius: 48,
+                offset: const Offset(0, 22),
+              ),
+            ],
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(child: _brandingPanel()),
+              // Form side: clean white, content centred both ways
+              // with even padding — no nested cards, no dead space
+              // stuck at the top or bottom.
+              SizedBox(
+                width: 500,
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    return SingleChildScrollView(
+                      physics: const BouncingScrollPhysics(),
+                      child: ConstrainedBox(
+                        constraints:
+                            BoxConstraints(minHeight: constraints.maxHeight),
+                        child: Center(
+                          child: Padding(
+                            padding:
+                                const EdgeInsets.fromLTRB(48, 36, 48, 36),
+                            child: ConstrainedBox(
+                              constraints:
+                                  const BoxConstraints(maxWidth: 404),
+                              child: child,
+                            ),
+                          ),
+                        ),
+                      ),
+                    );
+                  },
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -341,100 +375,129 @@ class AuthWebShell extends StatelessWidget {
       decoration: const BoxDecoration(gradient: AppColors.welcomeGradient),
       child: Stack(
         children: [
+          // Soft circles drifting gently behind the text
           Positioned(
             top: -70,
             right: -50,
-            child: Container(
-              height: 210,
-              width: 210,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Colors.white.withOpacity(0.10),
-              ),
-            ),
+            child: GentleFloat(child: _circle(210, 0.10)),
           ),
           Positioned(
             bottom: -90,
             left: -40,
-            child: Container(
-              height: 240,
-              width: 240,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Colors.white.withOpacity(0.08),
-              ),
-            ),
+            child: GentleFloat(child: _circle(240, 0.08)),
+          ),
+          Positioned(
+            top: 210,
+            left: -60,
+            child: GentleFloat(child: _circle(130, 0.07)),
           ),
           Padding(
-            padding: const EdgeInsets.all(36),
+            padding: const EdgeInsets.all(40),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  height: 74,
-                  width: 74,
-                  padding: const EdgeInsets.all(6),
-                  decoration: BoxDecoration(
-                    color: AppColors.white,
-                    borderRadius: BorderRadius.circular(20),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.18),
-                        blurRadius: 18,
-                        offset: const Offset(0, 8),
+                FadeSlideIn(
+                  delay: const Duration(milliseconds: 150),
+                  child: GentleFloat(
+                    child: Container(
+                      height: 78,
+                      width: 78,
+                      padding: const EdgeInsets.all(6),
+                      decoration: BoxDecoration(
+                        color: AppColors.white,
+                        borderRadius: BorderRadius.circular(22),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.18),
+                            blurRadius: 18,
+                            offset: const Offset(0, 8),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(14),
-                    child: Image.asset(
-                      'assets/images/phintech_logo.jpeg',
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) =>
-                          const Icon(
-                        Icons.school_rounded,
-                        color: AppColors.primary,
-                        size: 36,
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(16),
+                        child: Image.asset(
+                          'assets/images/phintech_logo.jpeg',
+                          fit: BoxFit.cover,
+                          errorBuilder: (context, error, stackTrace) =>
+                              const Icon(
+                            Icons.school_rounded,
+                            color: AppColors.primary,
+                            size: 38,
+                          ),
+                        ),
                       ),
                     ),
                   ),
                 ),
-                const SizedBox(height: 22),
-                const Text(
-                  'PHINTECH',
-                  style: TextStyle(
-                    color: AppColors.white,
-                    fontSize: 30,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: 1.4,
+                const SizedBox(height: 24),
+                const FadeSlideIn(
+                  delay: Duration(milliseconds: 260),
+                  child: Text(
+                    'PHINTECH',
+                    style: TextStyle(
+                      color: AppColors.white,
+                      fontSize: 32,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: 1.4,
+                    ),
                   ),
                 ),
-                const Text(
-                  'SCHOOL LMS',
-                  style: TextStyle(
-                    color: Colors.white70,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 3.0,
+                const FadeSlideIn(
+                  delay: Duration(milliseconds: 340),
+                  child: Text(
+                    'SCHOOL LMS',
+                    style: TextStyle(
+                      color: Colors.white70,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 3.0,
+                    ),
                   ),
                 ),
-                const SizedBox(height: 16),
-                const Text(
-                  'Manage your whole school from one place — teachers, students, classes, homework, timetable and fees.',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 14,
-                    height: 1.5,
+                const SizedBox(height: 18),
+                const FadeSlideIn(
+                  delay: Duration(milliseconds: 430),
+                  child: Text(
+                    'Manage your whole school from one place — teachers, students, classes, homework, timetable and fees.',
+                    style: TextStyle(
+                      color: AppColors.white,
+                      fontSize: 14,
+                      height: 1.55,
+                    ),
                   ),
                 ),
                 const Spacer(),
-                _featureRow(Icons.groups_rounded, 'Teachers, Students & Classes'),
-                _featureRow(Icons.assignment_rounded, 'Homework, Timetable & DateSheet'),
-                _featureRow(Icons.event_rounded, 'Events, Exams & Notifications'),
+                FadeSlideIn(
+                  delay: const Duration(milliseconds: 560),
+                  child: _featureRow(
+                      Icons.groups_rounded, 'Teachers, Students & Classes'),
+                ),
+                FadeSlideIn(
+                  delay: const Duration(milliseconds: 660),
+                  child: _featureRow(Icons.assignment_rounded,
+                      'Homework, Timetable & DateSheet'),
+                ),
+                FadeSlideIn(
+                  delay: const Duration(milliseconds: 760),
+                  child: _featureRow(Icons.event_rounded,
+                      'Events, Exams & Notifications'),
+                ),
               ],
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _circle(double size, double opacity) {
+    return Container(
+      height: size,
+      width: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: Colors.white.withOpacity(opacity),
       ),
     );
   }
@@ -445,15 +508,15 @@ class AuthWebShell extends StatelessWidget {
       child: Row(
         children: [
           Container(
-            height: 32,
-            width: 32,
+            height: 34,
+            width: 34,
             decoration: BoxDecoration(
               color: Colors.white.withOpacity(0.16),
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(11),
             ),
-            child: Icon(icon, color: AppColors.white, size: 17),
+            child: Icon(icon, color: AppColors.white, size: 18),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 12),
           Expanded(
             child: Text(
               text,

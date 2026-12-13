@@ -35,12 +35,12 @@ class LoginView extends StatelessWidget {
           Positioned(
             top: 250,
             left: -100,
-            child: _bubble(190, const Color(0xFFEDEFFF)),
+            child: GentleFloat(child: _bubble(190, const Color(0xFFEDEFFF))),
           ),
           Positioned(
             bottom: -100,
             right: -70,
-            child: _bubble(240, const Color(0xFFEDEFFF)),
+            child: GentleFloat(child: _bubble(240, const Color(0xFFEDEFFF))),
           ),
 
           // Full-screen layout — everything fits without scrolling,
@@ -54,9 +54,13 @@ class LoginView extends StatelessWidget {
                       BoxConstraints(minHeight: constraints.maxHeight),
                   child: IntrinsicHeight(
                     child: Padding(
-                      padding: const EdgeInsets.fromLTRB(22, 14, 22, 16),
+                      padding: web
+                          ? EdgeInsets.zero
+                          : const EdgeInsets.fromLTRB(22, 14, 22, 16),
                     child: AuthWebShell(
                       child: Column(
+                mainAxisSize: web ? MainAxisSize.min : MainAxisSize.max,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // School branding (on web this lives in the
                   // shell's left panel, so it is hidden here)
@@ -118,10 +122,36 @@ class LoginView extends StatelessWidget {
                     ),
                   ),
 
-                  const SizedBox(height: 12),
+                  if (!web) const SizedBox(height: 12),
 
-                  // Welcome section
-                  FadeSlideIn(
+                  // Welcome section (gradient card on mobile; on web
+                  // a clean heading, the shell panel has the branding)
+                  if (web)
+                    const FadeSlideIn(
+                      delay: Duration(milliseconds: 200),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Welcome Back!',
+                            style: TextStyle(
+                              fontSize: 30,
+                              height: 1.12,
+                              fontWeight: FontWeight.w900,
+                              color: dark,
+                              letterSpacing: -.7,
+                            ),
+                          ),
+                          SizedBox(height: 8),
+                          Text(
+                            'Learn with confidence. Grow with purpose.',
+                            style: TextStyle(color: muted, fontSize: 13.5),
+                          ),
+                        ],
+                      ),
+                    )
+                  else
+                    FadeSlideIn(
                     delay: const Duration(milliseconds: 120),
                     child: Container(
                       width: double.infinity,
@@ -200,27 +230,29 @@ class LoginView extends StatelessWidget {
                     ),
                   ),
 
-                  const SizedBox(height: 12),
+                  SizedBox(height: web ? 26 : 12),
 
-                  // Login form card
+                  // Login form (card on mobile, plain on web)
                   FadeSlideIn(
                     delay: const Duration(milliseconds: 240),
                     child: Container(
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(26),
-                        border: Border.all(
-                          color: AppColors.border,
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: AppColors.textPrimary.withAlpha(15),
-                            blurRadius: 30,
-                            offset: const Offset(0, 10),
-                          ),
-                        ],
-                      ),
+                      padding: web ? EdgeInsets.zero : const EdgeInsets.all(16),
+                      decoration: web
+                          ? null
+                          : BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(26),
+                              border: Border.all(
+                                color: AppColors.border,
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: AppColors.textPrimary.withAlpha(15),
+                                  blurRadius: 30,
+                                  offset: const Offset(0, 10),
+                                ),
+                              ],
+                            ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -346,7 +378,7 @@ class LoginView extends StatelessWidget {
                     ),
                   ),
 
-                  const Spacer(),
+                  if (!web) const Spacer(),
 
                   if (!web)
                     const FadeSlideIn(

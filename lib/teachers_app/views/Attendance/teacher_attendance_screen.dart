@@ -78,8 +78,12 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
     }
     setState(() => _loading = true);
     try {
-      final students = await AttendanceData.classStudents(cls);
-      final marks = await AttendanceData.marksForClassDate(cls.id, _date);
+      final results = await Future.wait<dynamic>([
+        AttendanceData.classStudents(cls),
+        AttendanceData.marksForClassDate(cls.id, _date),
+      ]);
+      final students = results[0] as List<StudentInfo>;
+      final marks = results[1] as Map<String, String>;
       if (!mounted) return;
       setState(() {
         _students = students;

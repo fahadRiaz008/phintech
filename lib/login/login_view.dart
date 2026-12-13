@@ -3,8 +3,6 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:phintech/students_app/Controllers/auth_controller.dart';
-import 'package:phintech/students_app/widgets/custom_button.dart';
-import 'package:phintech/students_app/widgets/custom_input_field.dart';
 import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
 import 'package:phintech/widgets/animated_widgets.dart';
 import 'package:phintech/widgets/web_layout.dart';
@@ -390,10 +388,7 @@ class LoginView extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 26),
-        FadeSlideIn(
-          delay: const Duration(milliseconds: 240),
-          child: _formColumn(auth),
-        ),
+        _formColumn(auth),
       ],
     );
   }
@@ -458,36 +453,42 @@ class LoginView extends StatelessWidget {
 
     const SizedBox(height: 16),
 
-    CustomInputField(
+    _field(
       label: 'Email Address',
       hint: 'Enter your email',
       controller: auth.emailController,
       icon: Icons.alternate_email_rounded,
       keyboardType: TextInputType.emailAddress,
+      autofillHints: const [AutofillHints.email],
     ),
 
     const SizedBox(height: 12),
 
-    CustomInputField(
-      label: 'Password',
-      hint: 'Enter your password',
-      controller: auth.passwordController,
-      icon: Icons.lock_outline_rounded,
-      isPassword: true,
+    Obx(
+      () => _field(
+        label: 'Password',
+        hint: 'Enter your password',
+        controller: auth.passwordController,
+        icon: Icons.lock_outline_rounded,
+        obscureText: auth.hidePassword.value,
+        autofillHints: const [AutofillHints.password],
+        suffix: IconButton(
+          onPressed: auth.changePasswordVisibility,
+          icon: Icon(
+            auth.hidePassword.value
+                ? Icons.visibility_off_outlined
+                : Icons.visibility_outlined,
+            color: muted,
+            size: 21,
+          ),
+        ),
+      ),
     ),
 
     const SizedBox(height: 14),
 
-    SizedBox(
-      width: double.infinity,
-      child: Obx(
-        () => CustomButton(
-          text: '${auth.roleName} Login',
-          icon: Icons.arrow_forward_rounded,
-          isLoading: auth.isLoading.value,
-          onPressed: auth.login,
-        ),
-      ),
+    Obx(
+      () => _loginButton(auth),
     ),
 
     const SizedBox(height: 16),
@@ -513,6 +514,134 @@ class LoginView extends StatelessWidget {
     ),
   ],
 );
+  }
+
+
+  /// Clean filled field: one TextField, clear border, simple icon.
+  /// No shadows, no layered containers, no helper/error area —
+  /// nothing that can render as a stray strip on web.
+  static Widget _field({
+    required String label,
+    required String hint,
+    required TextEditingController controller,
+    required IconData icon,
+    TextInputType keyboardType = TextInputType.text,
+    bool obscureText = false,
+    List<String>? autofillHints,
+    Widget? suffix,
+  }) {
+    OutlineInputBorder border(Color color, [double width = 1]) {
+      return OutlineInputBorder(
+        borderRadius: BorderRadius.circular(16),
+        borderSide: BorderSide(color: color, width: width),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          label,
+          style: const TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 0.2,
+            color: dark,
+          ),
+        ),
+        const SizedBox(height: 8),
+        TextField(
+          controller: controller,
+          keyboardType: keyboardType,
+          obscureText: obscureText,
+          autofillHints: autofillHints,
+          style: const TextStyle(
+            fontSize: 15,
+            fontWeight: FontWeight.w600,
+            color: dark,
+          ),
+          decoration: InputDecoration(
+            hintText: hint,
+            hintStyle: const TextStyle(
+              color: muted,
+              fontWeight: FontWeight.w500,
+            ),
+            prefixIcon: Icon(icon, color: purple, size: 20),
+            suffixIcon: suffix,
+            filled: true,
+            fillColor: bg,
+            isDense: true,
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 17,
+            ),
+            border: border(AppColors.border),
+            enabledBorder: border(AppColors.border),
+            focusedBorder: border(purple, 1.6),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// Clean gradient login button: single container, no gloss,
+  /// no shimmer overlay, no shadow.
+  static Widget _loginButton(AuthController auth) {
+    final loading = auth.isLoading.value;
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: loading ? null : auth.login,
+        borderRadius: BorderRadius.circular(16),
+        child: Ink(
+          height: 54,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            gradient: const LinearGradient(
+              begin: Alignment.centerLeft,
+              end: Alignment.centerRight,
+              colors: [
+                Color(0xFF5B5FEF),
+                Color(0xFF7C5CFC),
+                Color(0xFF168AAD),
+              ],
+            ),
+          ),
+          child: Center(
+            child: loading
+                ? const SizedBox(
+                    height: 22,
+                    width: 22,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2.4,
+                      color: Colors.white,
+                    ),
+                  )
+                : Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        '${auth.roleName} Login',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 0.2,
+                        ),
+                      ),
+                      const SizedBox(width: 9),
+                      const Icon(
+                        Icons.arrow_forward_rounded,
+                        color: Colors.white,
+                        size: 20,
+                      ),
+                    ],
+                  ),
+          ),
+        ),
+      ),
+    );
   }
 
   static Widget _aurora(double size, Color color, double opacity) {
@@ -547,15 +676,6 @@ class LoginView extends StatelessWidget {
                   )
                 : null,
             borderRadius: BorderRadius.circular(12),
-            boxShadow: selected
-                ? [
-                    BoxShadow(
-                      color: violet.withAlpha(40),
-                      blurRadius: 10,
-                      offset: const Offset(0, 4),
-                    ),
-                  ]
-                : null,
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,

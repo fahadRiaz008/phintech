@@ -319,22 +319,37 @@ class AttendanceData {
     ];
   }
 
+  /// Last school summary per date, kept in memory so reopening
+  /// the Admin Attendance tab paints instantly while fresh data
+  /// loads in the background (stale-while-revalidate).
+  static final Map<String, List<ClassDaySummary>> _summaryCache = {};
+
+  /// Cached summary for [date], or null if never loaded.
+  static List<ClassDaySummary>? cachedSchoolSummary(DateTime date) =>
+      _summaryCache[dateKey(date)];
+
   /// Whole-school picture for one date: every class with its
   /// strength and Present/Absent/Leave counts (Admin report).
+  /// The three queries are independent, so they run in parallel.
   static Future<List<ClassDaySummary>> schoolSummary(DateTime date) async {
-    final classes = await allClasses();
+    final results = await Future.wait<dynamic>([
+      allClasses(),
+      _db.from('students').select('class_id'),
+      _db
+          .from('attendance')
+          .select('class_id, status')
+          .eq('date', dateKey(date)),
+    ]);
+    final classes = results[0] as List<ClassInfo>;
+    final studentRows = results[1] as List;
+    final markRows = results[2] as List;
 
-    final studentRows = await _db.from('students').select('class_id');
     final strength = <String, int>{};
     for (final row in studentRows) {
       final classId = row['class_id']?.toString() ?? '';
       strength[classId] = (strength[classId] ?? 0) + 1;
     }
 
-    final markRows = await _db
-        .from('attendance')
-        .select('class_id, status')
-        .eq('date', dateKey(date));
     final counts = <String, Map<String, int>>{};
     for (final row in markRows) {
       final classId = row['class_id']?.toString() ?? '';
@@ -343,7 +358,7 @@ class AttendanceData {
       bucket[status] = (bucket[status] ?? 0) + 1;
     }
 
-    return [
+    final summary = [
       for (final cls in classes)
         ClassDaySummary(
           classInfo: cls,
@@ -353,6 +368,8 @@ class AttendanceData {
           leave: counts[cls.id]?[kStatusLeave] ?? 0,
         ),
     ];
+    _summaryCache[dateKey(date)] = summary;
+    return summary;
   }
 
   // ------------------------------------------------------------------

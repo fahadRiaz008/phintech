@@ -789,39 +789,65 @@ class _ModernDashboardHeaderState extends State<ModernDashboardHeader>
     );
   }
 
-  /// Pretty fallback when no photo is set: gradient disc with a
-  /// graduation cap over a soft person silhouette.
+  /// Pretty fallback when no photo is set: just a graduation
+  /// cap centred on a glowing gradient disc.
   Widget _capAvatarFallback() {
     return Container(
       decoration: const BoxDecoration(
         shape: BoxShape.circle,
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
+        gradient: RadialGradient(
+          center: Alignment(-0.35, -0.45),
+          radius: 1.15,
           colors: [
+            Color(0xFF8B8FF7),
             Color(0xFF5B5FEF),
-            Color(0xFF7C5CFC),
-            Color(0xFF168AAD),
+            Color(0xFF474BC7),
           ],
         ),
       ),
       child: Stack(
         alignment: Alignment.center,
         children: [
-          Positioned(
-            bottom: -7,
+          // Soft glow behind the cap
+          Container(
+            height: 34,
+            width: 34,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: Colors.white.withOpacity(0.16),
+            ),
+          ),
+          const Icon(
+            Icons.school_rounded,
+            size: 30,
+            color: Colors.white,
+          ),
+          // Gold tassel accent + sparkles
+          const Positioned(
+            right: 9,
+            top: 15,
             child: Icon(
-              Icons.person_rounded,
-              size: 34,
-              color: Colors.white.withOpacity(0.38),
+              Icons.circle,
+              size: 5,
+              color: Color(0xFFF5C15D),
             ),
           ),
           const Positioned(
-            top: 7,
+            left: 8,
+            top: 10,
             child: Icon(
-              Icons.school_rounded,
-              size: 24,
-              color: Colors.white,
+              Icons.auto_awesome_rounded,
+              size: 9,
+              color: Color(0xFFFFE3A3),
+            ),
+          ),
+          const Positioned(
+            right: 11,
+            bottom: 9,
+            child: Icon(
+              Icons.auto_awesome_rounded,
+              size: 7,
+              color: Colors.white70,
             ),
           ),
         ],

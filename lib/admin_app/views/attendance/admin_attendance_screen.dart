@@ -42,12 +42,20 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
       _summary = widget.initialSummary!;
       _loading = false;
     } else {
-      _load();
+      // Instant paint from cache on reopen; refresh silently.
+      final cached = AttendanceData.cachedSchoolSummary(_date);
+      if (cached != null) {
+        _summary = cached;
+        _loading = false;
+        _load(silent: true);
+      } else {
+        _load();
+      }
     }
   }
 
-  Future<void> _load() async {
-    setState(() => _loading = true);
+  Future<void> _load({bool silent = false}) async {
+    if (!silent) setState(() => _loading = true);
     try {
       final summary = await AttendanceData.schoolSummary(_date);
       if (!mounted) return;
@@ -58,11 +66,13 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
     } catch (_) {
       if (!mounted) return;
       setState(() => _loading = false);
-      Get.snackbar(
-        'Attendance',
-        'Could not load the attendance report. Please try again.',
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      if (!silent) {
+        Get.snackbar(
+          'Attendance',
+          'Could not load the attendance report. Please try again.',
+          snackPosition: SnackPosition.BOTTOM,
+        );
+      }
     }
   }
 
@@ -86,11 +96,7 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
                   : 980,
             ),
             child: _loading
-                ? const Center(
-                    child: CircularProgressIndicator(
-                      color: AppColors.attendance,
-                    ),
-                  )
+                ? _skeleton()
                 : RefreshIndicator(
                     color: AppColors.attendance,
                     onRefresh: _testMode ? () async {} : _load,
@@ -147,6 +153,60 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
     );
   }
 
+
+  /// Header + placeholder cards shown immediately while the
+  /// first load runs, instead of a bare spinner on empty space.
+  Widget _skeleton() {
+    Widget bar(double height, {double? width}) => Container(
+          height: height,
+          width: width,
+          decoration: BoxDecoration(
+            color: AppColors.attendance.withOpacity(0.08),
+            borderRadius: BorderRadius.circular(16),
+          ),
+        );
+    return ListView(
+      physics: const NeverScrollableScrollPhysics(),
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
+      children: [
+        ModernInnerHeader(
+          title: 'Attendance',
+          subtitle: 'Daily report of the whole school',
+          icon: Icons.fact_check_rounded,
+          gradientColors: const [
+            AppColors.attendance,
+            AppColors.primary,
+          ],
+          onBack: () => Get.back(),
+        ),
+        const SizedBox(height: 16),
+        bar(52),
+        const SizedBox(height: 14),
+        bar(150),
+        const SizedBox(height: 22),
+        bar(20, width: 180),
+        const SizedBox(height: 12),
+        for (var i = 0; i < 4; i++) ...[
+          bar(92),
+          const SizedBox(height: 12),
+        ],
+        const Center(
+          child: Padding(
+            padding: EdgeInsets.only(top: 6),
+            child: SizedBox(
+              height: 22,
+              width: 22,
+              child: CircularProgressIndicator(
+                strokeWidth: 2.4,
+                color: AppColors.attendance,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _dateRow() {
     final marked = _markedClasses;
     final total = _summary.length;
@@ -159,7 +219,15 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
               date: _date,
               onChanged: (date) {
                 setState(() => _date = date);
-                if (!_testMode) _load();
+                if (_testMode) return;
+                final cached =
+                    AttendanceData.cachedSchoolSummary(date);
+                if (cached != null) {
+                  setState(() => _summary = cached);
+                  _load(silent: true);
+                } else {
+                  _load();
+                }
               },
             ),
           ),

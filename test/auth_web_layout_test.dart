@@ -43,4 +43,23 @@ void main() {
       expect(find.text('Sign Up'), findsNothing);
     });
   }
+
+  for (final size in [const Size(1440, 900), const Size(1280, 640)]) {
+    testWidgets('web login form has nothing stray at $size', (tester) async {
+      await pumpAt(tester, size, const LoginView());
+      // Exactly email + password fields, one login button, admin note.
+      expect(find.byType(TextField), findsNWidgets(2));
+      expect(find.textContaining('Login'), findsWidgets);
+      expect(
+          find.textContaining('Accounts are created by the school admin'),
+          findsOneWidget);
+      // Password field sits directly above the button: only the
+      // 14px spacing between them, no stray strip/field.
+      final passwordRect = tester.getRect(find.byType(TextField).last);
+      final buttonRect =
+          tester.getRect(find.textContaining('Login').last);
+      expect(buttonRect.top - passwordRect.bottom, lessThan(60));
+      expect(buttonRect.top, greaterThan(passwordRect.bottom));
+    });
+  }
 }

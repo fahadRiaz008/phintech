@@ -264,7 +264,7 @@ class TeacherDashboard extends StatelessWidget {
                       _buildHeader(showMenu: false),
                       const SizedBox(height: 22),
                       SizedBox(
-                        height: 232,
+                        height: 268,
                         child: FadeSlideIn(child: _buildWelcomeBanner()),
                       ),
                       const SizedBox(height: 22),

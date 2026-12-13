@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:phintech/teachers_app/controllers/class_students_controller/class_students_controller.dart';
 import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
 import 'package:phintech/widgets/attendance_data.dart';
+import 'package:phintech/widgets/glass_polish.dart';
 import 'package:phintech/widgets/student_performance_screen.dart';
 
 class ClassStudentsScreen extends StatelessWidget {
@@ -105,64 +106,34 @@ class ClassStudentsScreen extends StatelessWidget {
 
               const SizedBox(height: 16),
 
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 14,
-                ),
-                decoration: BoxDecoration(
-                  gradient: AppColors.welcomeGradient,
-                  borderRadius: BorderRadius.circular(20),
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppColors.primary.withOpacity(0.16),
-                      blurRadius: 18,
-                      offset: const Offset(0, 7),
-                    ),
+              Obx(
+                () => GlassSummaryBand(
+                  title: 'Attendance • $formattedDate',
+                  subtitle: 'Tap the status button to mark attendance',
+                  icon: Icons.calendar_month_rounded,
+                  gradientColors: const [
+                    AppColors.primary,
+                    Color(0xFF777AF5),
                   ],
-                ),
-                child: Row(
-                  children: [
-                    Container(
-                      height: 42,
-                      width: 42,
-                      decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.16),
-                        borderRadius: BorderRadius.circular(13),
-                      ),
-                      child: const Icon(
-                        Icons.calendar_month_rounded,
-                        color: Colors.white,
-                        size: 21,
-                      ),
+                  stats: [
+                    GlassStat(
+                      icon: Icons.groups_rounded,
+                      label: 'Students',
+                      value: controller.students.length,
                     ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text(
-                            'Attendance Date',
-                            style: TextStyle(
-                              color: Colors.white70,
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          const SizedBox(height: 3),
-                          Text(
-                            formattedDate,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 14,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                        ],
-                      ),
+                    GlassStat(
+                      icon: Icons.check_circle_rounded,
+                      label: 'Present',
+                      value: controller.attendance.values
+                          .where((v) => v == 'Present')
+                          .length,
+                    ),
+                    GlassStat(
+                      icon: Icons.cancel_rounded,
+                      label: 'Absent',
+                      value: controller.attendance.values
+                          .where((v) => v == 'Absent')
+                          .length,
                     ),
                   ],
                 ),
@@ -208,7 +179,14 @@ class ClassStudentsScreen extends StatelessWidget {
 
               Expanded(
                 child: Obx(
-                  () => ListView.separated(
+                  () => controller.students.isEmpty
+                      ? const GlassEmptyState(
+                          icon: Icons.groups_rounded,
+                          title: 'No students in this class yet',
+                          subtitle:
+                              'Students admitted by the admin will appear here.',
+                        )
+                      : ListView.separated(
                   padding: const EdgeInsets.only(bottom: 8),
                   itemCount: controller.students.length,
                   separatorBuilder: (_, __) => const SizedBox(height: 10),
@@ -217,7 +195,9 @@ class ClassStudentsScreen extends StatelessWidget {
                     final name = student['name']!;
                     final email = student['email']!;
 
-                    return Container(
+                    return StaggeredItem(
+                      index: index,
+                      child: Container(
                       height: 80,
                       padding: const EdgeInsets.symmetric(
                         horizontal: 13,
@@ -365,6 +345,7 @@ class ClassStudentsScreen extends StatelessWidget {
                             );
                           }),
                         ],
+                      ),
                       ),
                     );
                   },

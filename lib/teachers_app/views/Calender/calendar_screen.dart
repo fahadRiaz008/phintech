@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 
 import 'package:phintech/teachers_app/controllers/callender_controller/calendar_controller.dart';
 import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
+import 'package:phintech/widgets/glass_polish.dart';
 
 class CalendarScreen extends StatelessWidget {
   CalendarScreen({super.key});
@@ -50,6 +51,39 @@ class CalendarScreen extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        GlassSummaryBand(
+                          title: 'School Calendar',
+                          subtitle: 'Events & activities this month',
+                          icon: Icons.calendar_month_rounded,
+                          gradientColors: const [
+                            Color(0xFF0E7FA8),
+                            AppColors.calendar,
+                          ],
+                          stats: [
+                            GlassStat(
+                              icon: Icons.event_rounded,
+                              label: 'Event Days',
+                              value: controller.events.length,
+                            ),
+                            GlassStat(
+                              icon: Icons.event_note_rounded,
+                              label: 'Events',
+                              value: controller.events.values
+                                  .fold<int>(0, (sum, l) => sum + l.length),
+                            ),
+                            GlassStat(
+                              icon: Icons.today_rounded,
+                              label: 'Selected Day',
+                              value: controller
+                                  .getEventsForDate(
+                                      controller.selectedDate.value)
+                                  .length,
+                            ),
+                          ],
+                        ),
+
+                        const SizedBox(height: 12),
+
                         _buildCalendarCard(),
 
                         const SizedBox(height: 10),
@@ -312,14 +346,37 @@ class CalendarScreen extends StatelessWidget {
                 onTap: () {
                   controller.selectDate(date);
                 },
-                child: Container(
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 260),
+                  curve: Curves.easeOutCubic,
                   decoration: BoxDecoration(
+                    gradient: isSelected
+                        ? const LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [Color(0xFF0E7FA8), AppColors.calendar],
+                          )
+                        : null,
                     color: isSelected
-                        ? AppColors.calendar
+                        ? null
                         : isToday
-                        ? AppColors.calendar.withOpacity(0.08)
+                        ? AppColors.calendar.withOpacity(0.10)
                         : Colors.transparent,
-                    borderRadius: BorderRadius.circular(9),
+                    borderRadius: BorderRadius.circular(12),
+                    border: isToday && !isSelected
+                        ? Border.all(
+                            color: AppColors.calendar.withOpacity(0.35),
+                          )
+                        : null,
+                    boxShadow: isSelected
+                        ? [
+                            BoxShadow(
+                              color: AppColors.calendar.withOpacity(0.38),
+                              blurRadius: 10,
+                              offset: const Offset(0, 4),
+                            ),
+                          ]
+                        : null,
                   ),
                   child: Stack(
                     alignment: Alignment.center,
@@ -456,36 +513,13 @@ class CalendarScreen extends StatelessWidget {
     final events = controller.getEventsForDate(date);
 
     if (events.isEmpty) {
-      return Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(vertical: 22),
-        decoration: BoxDecoration(
-          color: AppColors.white,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: AppColors.border),
-        ),
-        child: const Column(
-          children: [
-            Icon(
-              Icons.event_available_rounded,
-              color: AppColors.textSecondary,
-              size: 28,
-            ),
-            SizedBox(height: 6),
-            Text(
-              'No events for this date',
-              style: TextStyle(
-                color: AppColors.textPrimary,
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            SizedBox(height: 2),
-            Text(
-              'Your schedule is clear.',
-              style: TextStyle(color: AppColors.textSecondary, fontSize: 9),
-            ),
-          ],
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 10),
+        child: GlassEmptyState(
+          icon: Icons.event_available_rounded,
+          title: 'No events for this date',
+          subtitle: 'Your schedule is clear.',
+          color: AppColors.calendar,
         ),
       );
     }
@@ -494,7 +528,9 @@ class CalendarScreen extends StatelessWidget {
       children: List.generate(events.length, (index) {
         final event = events[index];
 
-        return Container(
+        return StaggeredItem(
+          index: index,
+          child: Container(
           width: double.infinity,
           margin: const EdgeInsets.only(bottom: 8),
           padding: const EdgeInsets.all(11),
@@ -622,6 +658,7 @@ class CalendarScreen extends StatelessWidget {
                 ),
               ),
             ],
+          ),
           ),
         );
       }),

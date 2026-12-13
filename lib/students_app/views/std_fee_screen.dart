@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:phintech/students_app/Controllers/std_fee_controller.dart';
 import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
+import 'package:phintech/widgets/animated_widgets.dart';
+import 'package:phintech/widgets/glass_polish.dart';
 
 
 class StdFeeScreen extends StatelessWidget {
@@ -13,58 +15,66 @@ class StdFeeScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: const Text('Fee & Payments', style: TextStyle(fontWeight: FontWeight.bold)),
-        backgroundColor: AppColors.primary,
-        elevation: 0,
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Obx(
-              () => controller.currentVoucher['voucherId'] == null
-                  ? _buildEmptyVoucherCard()
-                  : _buildCurrentVoucherCard(controller),
-            ),
-            const SizedBox(height: 24),
-            const Text(
-              'Payment History',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 12),
-            Obx(() => _buildPaymentHistoryList(controller)),
-          ],
+      body: SafeArea(
+        child: SingleChildScrollView(
+          physics: const BouncingScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(20, 14, 20, 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ModernInnerHeader(
+                title: 'Fee & Payments',
+                subtitle: 'Your fee voucher and payment history',
+                icon: Icons.payments_rounded,
+                gradientColors: const [Color(0xFF1F7A45), AppColors.fees],
+                onBack: () => Get.back(),
+              ),
+              const SizedBox(height: 16),
+              FadeSlideIn(
+                delay: const Duration(milliseconds: 120),
+                child: Obx(
+                  () => controller.currentVoucher['voucherId'] == null
+                      ? _buildEmptyVoucherCard()
+                      : _buildCurrentVoucherCard(controller),
+                ),
+              ),
+              const SizedBox(height: 24),
+              const Text(
+                'Payment History',
+                style: TextStyle(
+                  color: AppColors.textPrimary,
+                  fontSize: 17,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 4),
+              const Text(
+                'Your previous fee payments',
+                style: TextStyle(
+                  color: AppColors.textSecondary,
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              const SizedBox(height: 14),
+              Obx(() => _buildPaymentHistoryList(controller)),
+            ],
+          ),
         ),
       ),
     );
   }
 
   Widget _buildEmptyVoucherCard() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey.shade200),
-      ),
-      child: const Column(
-        children: [
-          Icon(Icons.receipt_long_outlined, size: 36, color: Colors.grey),
-          SizedBox(height: 12),
-          Text(
-            'No fee voucher issued yet',
-            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
-          ),
-          SizedBox(height: 4),
-          Text(
+    return const SoftCard(
+      tint: AppColors.fees,
+      padding: EdgeInsets.symmetric(vertical: 8),
+      child: GlassEmptyState(
+        icon: Icons.receipt_long_rounded,
+        title: 'No fee voucher issued yet',
+        subtitle:
             'Your fee voucher will appear here once the admin issues it.',
-            textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 13, color: Colors.grey),
-          ),
-        ],
+        color: AppColors.fees,
       ),
     );
   }
@@ -76,13 +86,14 @@ class StdFeeScreen extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: isPaid ? Colors.green.shade200 : Colors.red.shade200),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: AppColors.border),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.04),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
+            color: (isPaid ? AppColors.fees : AppColors.notification)
+                .withOpacity(0.12),
+            blurRadius: 18,
+            offset: const Offset(0, 8),
           ),
         ],
       ),
@@ -91,21 +102,33 @@ class StdFeeScreen extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: BoxDecoration(
-              color: isPaid ? Colors.green.shade50 : Colors.red.shade50,
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: isPaid
+                    ? const [Color(0xFF1F7A45), AppColors.fees]
+                    : const [Color(0xFFE63950), AppColors.notification],
+              ),
+              borderRadius:
+                  const BorderRadius.vertical(top: Radius.circular(24)),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
                   'Voucher #${voucher['voucherId']}',
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 13,
+                  ),
                 ),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
-                    color: isPaid ? Colors.green : Colors.red,
+                    color: Colors.white.withOpacity(0.22),
                     borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: Colors.white.withOpacity(0.35)),
                   ),
                   child: Text(
                     isPaid ? 'PAID' : 'UNPAID',
@@ -134,7 +157,7 @@ class StdFeeScreen extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
-                        color: isPaid ? Colors.green : AppColors.primary,
+                        color: isPaid ? AppColors.fees : AppColors.notification,
                       ),
                     ),
                   ],
@@ -175,11 +198,11 @@ class StdFeeScreen extends StatelessWidget {
                         ),
                       ),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
+                        backgroundColor: AppColors.fees,
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(16),
                         ),
                       ),
                     ),
@@ -205,11 +228,15 @@ class StdFeeScreen extends StatelessWidget {
 
   Widget _buildPaymentHistoryList(StdFeeController controller) {
     if (controller.paymentHistory.isEmpty) {
-      return Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
-        child: const Center(child: Text('No previous transactions found.')),
+      return const SoftCard(
+        tint: AppColors.fees,
+        padding: EdgeInsets.symmetric(vertical: 4),
+        child: GlassEmptyState(
+          icon: Icons.receipt_long_outlined,
+          title: 'No previous transactions',
+          subtitle: 'Paid fee vouchers will be listed here.',
+          color: AppColors.fees,
+        ),
       );
     }
 
@@ -220,18 +247,22 @@ class StdFeeScreen extends StatelessWidget {
       separatorBuilder: (_, __) => const SizedBox(height: 8),
       itemBuilder: (context, index) {
         final item = controller.paymentHistory[index];
-        return Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: Colors.grey.shade200),
-          ),
-          child: ListTile(
+        return StaggeredItem(
+          index: index,
+          child: SoftCard(
+            tint: AppColors.fees,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+            child: ListTile(
             contentPadding: EdgeInsets.zero,
-            leading: CircleAvatar(
-              backgroundColor: Colors.green.shade50,
-              child: const Icon(Icons.check_circle_outline, color: Colors.green, size: 22),
+            leading: Container(
+              height: 42,
+              width: 42,
+              decoration: BoxDecoration(
+                color: AppColors.fees.withOpacity(0.10),
+                borderRadius: BorderRadius.circular(13),
+              ),
+              child: const Icon(Icons.check_circle_rounded,
+                  color: AppColors.fees, size: 21),
             ),
             title: Text(item['month'] ?? '', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
             subtitle: Text(
@@ -240,7 +271,12 @@ class StdFeeScreen extends StatelessWidget {
             ),
             trailing: Text(
               'Rs. ${item['amount']}',
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+              style: const TextStyle(
+                color: AppColors.fees,
+                fontWeight: FontWeight.w800,
+                fontSize: 14,
+              ),
+            ),
             ),
           ),
         );

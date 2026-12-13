@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:phintech/teachers_app/controllers/datesheet_controller/datesheet_controller.dart';
 import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
+import 'package:phintech/widgets/glass_polish.dart';
 
 class DateSheetScreen extends StatelessWidget {
   DateSheetScreen({super.key});
@@ -137,72 +138,24 @@ class DateSheetScreen extends StatelessWidget {
   }
 
   Widget _buildExamBanner() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [AppColors.datesheet, AppColors.datesheet.withOpacity(0.75)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
+    final exams = controller.filteredDateSheet;
+    return GlassSummaryBand(
+      title: 'Annual Examination 2026',
+      subtitle: 'View your examination schedule',
+      icon: Icons.assignment_rounded,
+      gradientColors: const [Color(0xFFD94F82), AppColors.datesheet],
+      stats: [
+        GlassStat(
+          icon: Icons.event_note_rounded,
+          label: 'Exams',
+          value: exams.length,
         ),
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.datesheet.withOpacity(0.18),
-            blurRadius: 15,
-            offset: const Offset(0, 5),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          Container(
-            height: 48,
-            width: 48,
-            decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.16),
-              borderRadius: BorderRadius.circular(15),
-            ),
-            child: const Icon(
-              Icons.assignment_rounded,
-              color: AppColors.white,
-              size: 25,
-            ),
-          ),
-
-          const SizedBox(width: 12),
-
-          const Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Annual Examination 2026',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: AppColors.white,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                SizedBox(height: 4),
-                Text(
-                  'View your examination schedule',
-                  style: TextStyle(
-                    color: Colors.white70,
-                    fontSize: 9.5,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          const Icon(Icons.verified_rounded, color: AppColors.white, size: 21),
-        ],
-      ),
+        GlassStat(
+          icon: Icons.book_rounded,
+          label: 'Subjects',
+          value: exams.map((e) => e['subject'] ?? '').toSet().length,
+        ),
+      ],
     );
   }
 
@@ -306,31 +259,13 @@ class DateSheetScreen extends StatelessWidget {
     final exams = controller.filteredDateSheet;
 
     if (exams.isEmpty) {
-      return Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(vertical: 45),
-        decoration: BoxDecoration(
-          color: AppColors.white,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: AppColors.border),
-        ),
-        child: const Column(
-          children: [
-            Icon(
-              Icons.event_busy_rounded,
-              color: AppColors.textSecondary,
-              size: 34,
-            ),
-            SizedBox(height: 8),
-            Text(
-              'No examination schedule',
-              style: TextStyle(
-                color: AppColors.textPrimary,
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ],
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 18),
+        child: GlassEmptyState(
+          icon: Icons.event_busy_rounded,
+          title: 'No examination schedule',
+          subtitle: 'Exams for this class will appear here.',
+          color: AppColors.datesheet,
         ),
       );
     }
@@ -338,11 +273,13 @@ class DateSheetScreen extends StatelessWidget {
     return Column(
       children: List.generate(exams.length, (index) {
         final exam = exams[index];
-        final color = cardColors[index % cardColors.length];
+        final color = SubjectColors.of(exam['subject']);
 
-        return Container(
+        return StaggeredItem(
+          index: index,
+          child: Container(
           width: double.infinity,
-          height: 82,
+          height: 96,
           margin: const EdgeInsets.only(bottom: 9),
           decoration: BoxDecoration(
             color: AppColors.white,
@@ -368,16 +305,27 @@ class DateSheetScreen extends StatelessWidget {
                   height: 52,
                   width: 52,
                   decoration: BoxDecoration(
-                    color: color.withOpacity(0.10),
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [color, color.withOpacity(0.68)],
+                    ),
                     borderRadius: BorderRadius.circular(15),
+                    boxShadow: [
+                      BoxShadow(
+                        color: color.withOpacity(0.30),
+                        blurRadius: 9,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
                   ),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
                         exam['date']!.split(' ')[0],
-                        style: TextStyle(
-                          color: color,
+                        style: const TextStyle(
+                          color: Colors.white,
                           fontSize: 17,
                           fontWeight: FontWeight.w800,
                         ),
@@ -385,7 +333,7 @@ class DateSheetScreen extends StatelessWidget {
                       Text(
                         exam['date']!.split(' ')[1],
                         style: TextStyle(
-                          color: color,
+                          color: Colors.white.withOpacity(0.9),
                           fontSize: 7,
                           fontWeight: FontWeight.w700,
                         ),
@@ -401,15 +349,9 @@ class DateSheetScreen extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        exam['subject'] ?? '',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: AppColors.textPrimary,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w800,
-                        ),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: SubjectPill(subject: exam['subject'] ?? ''),
                       ),
 
                       const SizedBox(height: 4),
@@ -497,6 +439,7 @@ class DateSheetScreen extends StatelessWidget {
                 ),
               ],
             ),
+          ),
           ),
         );
       }),

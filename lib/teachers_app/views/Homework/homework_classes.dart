@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:phintech/teachers_app/controllers/homework_controller/homework_controller.dart';
 import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
+import 'package:phintech/widgets/glass_polish.dart';
 import 'package:phintech/teachers_app/views/Homework/homework_list.dart';
 
 class HomeworkClasses extends StatelessWidget {
@@ -100,7 +101,37 @@ class HomeworkClasses extends StatelessWidget {
                 ),
               ),
 
-              const SizedBox(height: 22),
+              const SizedBox(height: 16),
+
+              Obx(
+                () => GlassSummaryBand(
+                  title: 'Homework by Class',
+                  subtitle: 'Assign and track class homework',
+                  icon: Icons.menu_book_rounded,
+                  gradientColors: const [
+                    AppColors.homework,
+                    Color(0xFF00C2A8),
+                  ],
+                  stats: [
+                    GlassStat(
+                      icon: Icons.meeting_room_rounded,
+                      label: 'Classes',
+                      value: controller.homeworkClasses.length,
+                    ),
+                    GlassStat(
+                      icon: Icons.assignment_rounded,
+                      label: 'Homework',
+                      value: controller.homeworkClasses.fold<int>(
+                        0,
+                        (sum, c) =>
+                            sum + controller.getHomeworkForClass(c).length,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 20),
 
               Row(
                 children: [
@@ -138,12 +169,14 @@ class HomeworkClasses extends StatelessWidget {
                       color: AppColors.homework.withOpacity(0.10),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: Text(
-                      '${controller.homeworkClasses.length} Classes',
-                      style: const TextStyle(
-                        color: AppColors.homework,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w800,
+                    child: Obx(
+                      () => Text(
+                        '${controller.homeworkClasses.length} Classes',
+                        style: const TextStyle(
+                          color: AppColors.homework,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
                     ),
                   ),
@@ -153,7 +186,16 @@ class HomeworkClasses extends StatelessWidget {
               const SizedBox(height: 18),
 
               Expanded(
-                child: ListView.builder(
+                child: Obx(
+                  () => controller.homeworkClasses.isEmpty
+                      ? const GlassEmptyState(
+                          icon: Icons.menu_book_rounded,
+                          title: 'No classes assigned yet',
+                          subtitle:
+                              'Ask the admin to assign classes to you.',
+                          color: AppColors.homework,
+                        )
+                      : ListView.builder(
                   physics: const BouncingScrollPhysics(),
                   itemCount: controller.homeworkClasses.length,
                   itemBuilder: (context, index) {
@@ -161,7 +203,9 @@ class HomeworkClasses extends StatelessWidget {
 
                     final color = cardColors[index % cardColors.length];
 
-                    return Container(
+                    return StaggeredItem(
+                      index: index,
+                      child: Container(
                       height: 76,
                       margin: const EdgeInsets.only(bottom: 12),
                       decoration: BoxDecoration(
@@ -271,8 +315,10 @@ class HomeworkClasses extends StatelessWidget {
                           ),
                         ),
                       ),
+                      ),
                     );
                   },
+                  ),
                 ),
               ),
             ],

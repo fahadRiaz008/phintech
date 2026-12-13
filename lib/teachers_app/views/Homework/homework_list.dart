@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:phintech/teachers_app/controllers/homework_controller/homework_controller.dart';
 import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
+import 'package:phintech/widgets/glass_polish.dart';
 import 'package:phintech/teachers_app/views/Homework/add_homework.dart';
 
 class HomeworkList extends StatelessWidget {
@@ -107,7 +108,35 @@ class HomeworkList extends StatelessWidget {
                 ),
               ),
 
-              const SizedBox(height: 22),
+              const SizedBox(height: 16),
+
+              Obx(() {
+                final items = controller.getHomeworkForClass(className);
+                return GlassSummaryBand(
+                  title: '$className Homework',
+                  subtitle: 'Assigned tasks for this class',
+                  icon: Icons.assignment_rounded,
+                  gradientColors: const [
+                    AppColors.homework,
+                    Color(0xFF00C2A8),
+                  ],
+                  stats: [
+                    GlassStat(
+                      icon: Icons.assignment_rounded,
+                      label: 'Tasks',
+                      value: items.length,
+                    ),
+                    GlassStat(
+                      icon: Icons.book_rounded,
+                      label: 'Subjects',
+                      value:
+                          items.map((e) => e['subject'] ?? '').toSet().length,
+                    ),
+                  ],
+                );
+              }),
+
+              const SizedBox(height: 20),
 
               Row(
                 children: [
@@ -170,42 +199,11 @@ class HomeworkList extends StatelessWidget {
                   final homework = controller.getHomeworkForClass(className);
 
                   if (homework.isEmpty) {
-                    return Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Container(
-                            height: 82,
-                            width: 82,
-                            decoration: BoxDecoration(
-                              color: AppColors.homework.withOpacity(0.10),
-                              shape: BoxShape.circle,
-                            ),
-                            child: const Icon(
-                              Icons.menu_book_rounded,
-                              color: AppColors.homework,
-                              size: 38,
-                            ),
-                          ),
-                          const SizedBox(height: 18),
-                          const Text(
-                            'No Homework Yet',
-                            style: TextStyle(
-                              color: AppColors.textPrimary,
-                              fontSize: 18,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          const Text(
-                            'Add homework for this class',
-                            style: TextStyle(
-                              color: AppColors.textSecondary,
-                              fontSize: 13,
-                            ),
-                          ),
-                        ],
-                      ),
+                    return const GlassEmptyState(
+                      icon: Icons.menu_book_rounded,
+                      title: 'No Homework Yet',
+                      subtitle: 'Tap Add Homework to assign the first task.',
+                      color: AppColors.homework,
                     );
                   }
 
@@ -215,8 +213,12 @@ class HomeworkList extends StatelessWidget {
                     itemCount: homework.length,
                     itemBuilder: (context, index) {
                       final item = homework[index];
+                      final subjectColor =
+                          SubjectColors.of(item['subject']?.toString());
 
-                      return Container(
+                      return StaggeredItem(
+                        index: index,
+                        child: Container(
                         margin: const EdgeInsets.only(bottom: 13),
                         decoration: BoxDecoration(
                           color: AppColors.white,
@@ -235,8 +237,8 @@ class HomeworkList extends StatelessWidget {
                             children: [
                               Container(
                                 width: 4,
-                                decoration: const BoxDecoration(
-                                  color: AppColors.homework,
+                                decoration: BoxDecoration(
+                                  color: subjectColor,
                                   borderRadius: BorderRadius.only(
                                     topLeft: Radius.circular(21),
                                     bottomLeft: Radius.circular(21),
@@ -257,14 +259,30 @@ class HomeworkList extends StatelessWidget {
                                             height: 42,
                                             width: 42,
                                             decoration: BoxDecoration(
-                                              color: AppColors.homework
-                                                  .withOpacity(0.10),
+                                              gradient: LinearGradient(
+                                                begin: Alignment.topLeft,
+                                                end: Alignment.bottomRight,
+                                                colors: [
+                                                  subjectColor,
+                                                  subjectColor
+                                                      .withOpacity(0.68),
+                                                ],
+                                              ),
                                               borderRadius:
                                                   BorderRadius.circular(13),
+                                              boxShadow: [
+                                                BoxShadow(
+                                                  color: subjectColor
+                                                      .withOpacity(0.32),
+                                                  blurRadius: 9,
+                                                  offset: const Offset(0, 4),
+                                                ),
+                                              ],
                                             ),
-                                            child: const Icon(
-                                              Icons.assignment_rounded,
-                                              color: AppColors.homework,
+                                            child: Icon(
+                                              SubjectColors.iconOf(
+                                                  item['subject']?.toString()),
+                                              color: Colors.white,
                                               size: 22,
                                             ),
                                           ),
@@ -276,15 +294,15 @@ class HomeworkList extends StatelessWidget {
                                               crossAxisAlignment:
                                                   CrossAxisAlignment.start,
                                               children: [
-                                                Text(
-                                                  item['subject'] ?? '',
-                                                  style: const TextStyle(
-                                                    color: AppColors.homework,
-                                                    fontSize: 12,
-                                                    fontWeight: FontWeight.w700,
+                                                Align(
+                                                  alignment:
+                                                      Alignment.centerLeft,
+                                                  child: SubjectPill(
+                                                    subject:
+                                                        item['subject'] ?? '',
                                                   ),
                                                 ),
-                                                const SizedBox(height: 3),
+                                                const SizedBox(height: 7),
                                                 Text(
                                                   item['title'] ?? '',
                                                   maxLines: 2,
@@ -379,9 +397,14 @@ class HomeworkList extends StatelessWidget {
                                           vertical: 7,
                                         ),
                                         decoration: BoxDecoration(
-                                          color: AppColors.background,
+                                          color:
+                                              subjectColor.withOpacity(0.09),
                                           borderRadius: BorderRadius.circular(
-                                            10,
+                                            20,
+                                          ),
+                                          border: Border.all(
+                                            color: subjectColor
+                                                .withOpacity(0.18),
                                           ),
                                         ),
                                         child: Row(
@@ -410,6 +433,7 @@ class HomeworkList extends StatelessWidget {
                               ),
                             ],
                           ),
+                        ),
                         ),
                       );
                     },

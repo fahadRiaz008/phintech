@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:phintech/teachers_app/controllers/homework_controller/homework_controller.dart';
 import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
+import 'package:phintech/widgets/animated_widgets.dart';
+import 'package:phintech/widgets/glass_polish.dart';
 
 class AddHomework extends StatefulWidget {
   final String className;
@@ -318,12 +320,14 @@ class _AddHomeworkState extends State<AddHomework> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      const FadeSlideIn(
+                        child: Text(
                         'Homework Details',
                         style: TextStyle(
                           color: AppColors.textPrimary,
                           fontSize: 22,
                           fontWeight: FontWeight.w800,
+                        ),
                         ),
                       ),
 
@@ -351,25 +355,75 @@ class _AddHomeworkState extends State<AddHomework> {
 
                       const SizedBox(height: 8),
 
-                      DropdownButtonFormField<String>(
-                        value: selectedSubject,
-                        decoration: _inputDecoration(
-                          hint: 'Select subject',
-                          icon: Icons.book_rounded,
-                        ),
-                        items: subjects.map((subject) {
-                          return DropdownMenuItem(
-                            value: subject,
-                            child: Text(subject),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: subjects.map((subject) {
+                          final color = SubjectColors.of(subject);
+                          final selected = selectedSubject == subject;
+                          return PressScale(
+                            onTap: () {
+                              setState(() {
+                                selectedSubject = subject;
+                              });
+                            },
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 240),
+                              curve: Curves.easeOutCubic,
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 13, vertical: 9),
+                              decoration: BoxDecoration(
+                                gradient: selected
+                                    ? LinearGradient(
+                                        colors: [
+                                          color,
+                                          color.withOpacity(0.72),
+                                        ],
+                                      )
+                                    : null,
+                                color: selected
+                                    ? null
+                                    : color.withOpacity(0.08),
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(
+                                  color: color.withOpacity(
+                                      selected ? 0.4 : 0.20),
+                                ),
+                                boxShadow: selected
+                                    ? [
+                                        BoxShadow(
+                                          color: color.withOpacity(0.32),
+                                          blurRadius: 10,
+                                          offset: const Offset(0, 4),
+                                        ),
+                                      ]
+                                    : null,
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    SubjectColors.iconOf(subject),
+                                    color:
+                                        selected ? Colors.white : color,
+                                    size: 14,
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Text(
+                                    subject,
+                                    style: TextStyle(
+                                      color:
+                                          selected ? Colors.white : color,
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
                           );
                         }).toList(),
-                        onChanged: (value) {
-                          setState(() {
-                            selectedSubject = value;
-                          });
-                        },
                       ),
-
                       const SizedBox(height: 18),
 
                       const Text(
@@ -468,25 +522,49 @@ class _AddHomeworkState extends State<AddHomework> {
 
                       const SizedBox(height: 28),
 
-                      SizedBox(
-                        width: double.infinity,
-                        height: 56,
-                        child: ElevatedButton(
-                          onPressed: _saveHomework,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.homework,
-                            elevation: 0,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(17),
+                      PressScale(
+                        onTap: _saveHomework,
+                        child: Container(
+                          width: double.infinity,
+                          height: 56,
+                          decoration: BoxDecoration(
+                            gradient: const LinearGradient(
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              colors: [
+                                AppColors.homework,
+                                Color(0xFF00C2A8),
+                              ],
                             ),
+                            borderRadius: BorderRadius.circular(18),
+                            boxShadow: [
+                              BoxShadow(
+                                color: AppColors.homework.withOpacity(0.35),
+                                blurRadius: 16,
+                                offset: const Offset(0, 7),
+                              ),
+                            ],
                           ),
-                          child: Text(
-                            isEditing ? 'Update Homework' : 'Publish Homework',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 15,
-                              fontWeight: FontWeight.w800,
-                            ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const Icon(
+                                Icons.publish_rounded,
+                                color: Colors.white,
+                                size: 19,
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                isEditing
+                                    ? 'Update Homework'
+                                    : 'Publish Homework',
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ),

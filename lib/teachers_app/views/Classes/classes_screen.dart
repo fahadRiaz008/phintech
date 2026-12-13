@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:phintech/teachers_app/controllers/classes_controller/classes_controller.dart';
 import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
+import 'package:phintech/widgets/glass_polish.dart';
 import 'package:phintech/teachers_app/views/students_screen/class_students_screen.dart';
 
 class ClassesScreen extends StatelessWidget {
@@ -118,7 +119,33 @@ class ClassesScreen extends StatelessWidget {
                 ),
               ),
 
-              const SizedBox(height: 24),
+              const SizedBox(height: 16),
+
+              Obx(
+                () => GlassSummaryBand(
+                  title: 'My Classes',
+                  subtitle: 'Tap a class to view its students',
+                  icon: Icons.groups_rounded,
+                  gradientColors: const [
+                    AppColors.primary,
+                    Color(0xFF777AF5),
+                  ],
+                  stats: [
+                    GlassStat(
+                      icon: Icons.meeting_room_rounded,
+                      label: 'Classes',
+                      value: controller.classes.length,
+                    ),
+                    GlassStat(
+                      icon: Icons.school_rounded,
+                      label: 'Assigned',
+                      value: controller.classes.length,
+                    ),
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 20),
 
               Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
@@ -190,7 +217,14 @@ class ClassesScreen extends StatelessWidget {
 
               Expanded(
                 child: Obx(
-                  () => ListView.builder(
+                  () => controller.classes.isEmpty
+                      ? const GlassEmptyState(
+                          icon: Icons.groups_rounded,
+                          title: 'No classes assigned yet',
+                          subtitle:
+                              'Ask the admin to assign classes to you.',
+                        )
+                      : ListView.builder(
                   physics: const BouncingScrollPhysics(),
                   padding: const EdgeInsets.only(bottom: 10),
                   itemCount: controller.classes.length,
@@ -198,7 +232,9 @@ class ClassesScreen extends StatelessWidget {
                     final className = controller.classes[index];
                     final color = colors[index % colors.length];
 
-                    return GestureDetector(
+                    return StaggeredItem(
+                      index: index,
+                      child: PressScale(
                       onTap: () {
                         Get.to(() => ClassStudentsScreen(className: className));
                       },
@@ -323,6 +359,7 @@ class ClassesScreen extends StatelessWidget {
                             ),
                           ],
                         ),
+                      ),
                       ),
                     );
                   },

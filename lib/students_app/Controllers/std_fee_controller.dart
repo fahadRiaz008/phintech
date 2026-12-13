@@ -1,5 +1,7 @@
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
+import 'package:phintech/widgets/fee_bill_pdf.dart';
+import 'package:printing/printing.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 enum StdFeeStatus { paid, unpaid, overdue }
@@ -173,57 +175,77 @@ class StdFeeController extends GetxController {
       currentVoucher['status'] == StdFeeStatus.unpaid ||
       currentVoucher['status'] == StdFeeStatus.overdue;
 
-  Future<void> payVoucherOnline() async {
-    final voucherId = currentVoucher['id'] as String?;
-    if (voucherId == null) {
-      // Demo data (Phase 3 tables not live yet) — local only.
-      currentVoucher['status'] = StdFeeStatus.paid;
-      paymentHistory.insert(0, {
-        'voucherId': currentVoucher['voucherId'],
-        'month': currentVoucher['month'],
-        'paidDate': DateFormat('dd MMM yyyy').format(DateTime.now()),
-        'amount': totalPayable,
-        'paymentMethod': 'Online (Card/Wallet)',
-        'status': StdFeeStatus.paid,
-      });
-      currentVoucher.refresh();
-      Get.snackbar(
-        'Payment Successful',
-        'Fee for ${currentVoucher['month']} has been successfully paid.',
-        snackPosition: SnackPosition.BOTTOM,
-      );
-      return;
-    }
+  final isDownloading = false.obs;
 
+  /// Builds the fee bill PDF on the school letterhead (student
+  /// details + breakdown) and hands it to the system share/save
+  /// sheet, so the student can save it on their phone. On web it
+  /// downloads the file directly.
+  Future<void> downloadVoucher() async {
+    if (currentVoucher['voucherId'] == null || isDownloading.value) return;
+    isDownloading.value = true;
     try {
-      // One RPC does both steps: RLS lets only Admin update
-      // fee_vouchers directly, so a student-side update would
-      // silently do nothing and the bill would stay unpaid.
-      await _db.rpc(
-        'pay_my_fee_voucher',
-        params: {'p_voucher_id': voucherId, 'p_method': 'Online (Card/Wallet)'},
+      var name = '';
+      var fatherName = '';
+      var className = '';
+      var roll = '';
+      var admissionNo = '';
+      final userId = _userId;
+      if (userId != null) {
+        final profile = await _db
+            .from('profiles')
+            .select('full_name')
+            .eq('id', userId)
+            .maybeSingle();
+        name = (profile?['full_name'] ?? '').toString();
+        final me = await _db
+            .from('students')
+            .select('roll_number, admission_no, father_name, classes(name)')
+            .eq('profile_id', userId)
+            .maybeSingle();
+        if (me != null) {
+          roll = (me['roll_number'] ?? '').toString();
+          admissionNo = (me['admission_no'] ?? '').toString();
+          fatherName = (me['father_name'] ?? '').toString();
+          final cls = me['classes'];
+          if (cls is Map) className = (cls['name'] ?? '').toString();
+        }
+      }
+
+      final status = currentVoucher['status'] as StdFeeStatus?;
+      final bytes = await buildFeeBillPdf(
+        studentName: name,
+        fatherName: fatherName,
+        className: className,
+        rollNumber: roll,
+        admissionNo: admissionNo,
+        voucherNo: '${currentVoucher['voucherId']}',
+        month: '${currentVoucher['month'] ?? ''}',
+        issueDate: '${currentVoucher['issueDate'] ?? ''}',
+        dueDate: '${currentVoucher['dueDate'] ?? ''}',
+        tuitionFee: currentVoucher['tuitionFee'] as int? ?? 0,
+        examFee: currentVoucher['examFee'] as int? ?? 0,
+        labCharges: currentVoucher['labCharges'] as int? ?? 0,
+        discount: currentVoucher['discount'] as int? ?? 0,
+        statusLabel: status == StdFeeStatus.paid
+            ? 'PAID'
+            : status == StdFeeStatus.overdue
+                ? 'OVERDUE'
+                : 'UNPAID',
       );
-      await _load();
-      Get.snackbar(
-        'Payment Successful',
-        'Fee for ${currentVoucher['month']} has been successfully paid.',
-        snackPosition: SnackPosition.BOTTOM,
+
+      await Printing.sharePdf(
+        bytes: bytes,
+        filename: 'Phintech-Fee-Bill-${currentVoucher['voucherId']}.pdf',
       );
     } catch (_) {
       Get.snackbar(
-        'Payment Failed',
-        'Could not record the payment. Please try again.',
+        'Download Failed',
+        'Could not prepare the bill. Please try again.',
         snackPosition: SnackPosition.BOTTOM,
       );
+    } finally {
+      isDownloading.value = false;
     }
-  }
-
-  void downloadVoucher() {
-    if (!hasRealVoucher && currentVoucher['voucherId'] == null) return;
-    Get.snackbar(
-      'Voucher Downloaded',
-      'Voucher #${currentVoucher['voucherId']} saved to storage.',
-      snackPosition: SnackPosition.BOTTOM,
-    );
   }
 }

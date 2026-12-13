@@ -122,6 +122,8 @@ class StdFeeScreen extends StatelessWidget {
                 _feeBreakdownRow('Tuition Fee', 'Rs. ${voucher['tuitionFee']}'),
                 _feeBreakdownRow('Examination Fee', 'Rs. ${voucher['examFee']}'),
                 _feeBreakdownRow('Lab Charges', 'Rs. ${voucher['labCharges']}'),
+                if ((voucher['discount'] as int? ?? 0) > 0)
+                  _feeBreakdownRow('Discount', '- Rs. ${voucher['discount']}'),
                 const Divider(height: 20),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -146,38 +148,53 @@ class StdFeeScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 16),
-                Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: controller.downloadVoucher,
-                        icon: const Icon(Icons.download, size: 18),
-                        label: const Text('Download'),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: AppColors.primary,
-                          side: const BorderSide(color: AppColors.primary),
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                SizedBox(
+                  width: double.infinity,
+                  child: Obx(
+                    () => ElevatedButton.icon(
+                      onPressed: controller.isDownloading.value
+                          ? null
+                          : controller.downloadVoucher,
+                      icon: controller.isDownloading.value
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
+                          : const Icon(Icons.download_rounded, size: 19),
+                      label: Text(
+                        controller.isDownloading.value
+                            ? 'Preparing Bill...'
+                            : 'Download Bill (PDF)',
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
                         ),
                       ),
                     ),
-                    if (!isPaid) ...[
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: ElevatedButton.icon(
-                          onPressed: controller.payVoucherOnline,
-                          icon: const Icon(Icons.payment, size: 18),
-                          label: const Text('Pay Now'),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.primary,
-                            padding: const EdgeInsets.symmetric(vertical: 12),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ],
+                  ),
                 ),
+                if (!isPaid) ...[
+                  const SizedBox(height: 10),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      'Please pay the fee by the due date at the school office.',
+                      style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                    ),
+                  ),
+                ],
               ],
             ),
           ),

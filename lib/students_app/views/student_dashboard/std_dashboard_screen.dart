@@ -509,171 +509,27 @@ class StdDashboardScreen extends StatelessWidget {
     );
   }
 
+  // The banner is the daily hadith card: logo in one corner,
+  // class / roll / attendance in the other, hadith centred.
   Widget _buildWelcomeBanner(StdDashboardController controller) {
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        gradient: AppColors.welcomeGradient,
-        borderRadius: BorderRadius.circular(26),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.primary.withOpacity(0.32),
-            blurRadius: 24,
-            spreadRadius: -6,
-            offset: const Offset(0, 12),
+    return Obx(
+      () => HadithBannerCard(
+        stats: [
+          BannerStat(
+            Icons.school_rounded,
+            controller.studentClass.value.isEmpty
+                ? 'Class —'
+                : controller.studentClass.value,
           ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(26),
-        child: Stack(
-          clipBehavior: Clip.hardEdge,
-          children: [
-            Positioned.fill(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      Colors.white.withOpacity(0.14),
-                      Colors.white.withOpacity(0.0),
-                    ],
-                    stops: const [0.0, 0.6],
-                  ),
-                ),
-              ),
-            ),
-            Positioned(
-              top: -45,
-              right: -15,
-              child: Container(
-                height: 130,
-                width: 130,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Colors.white.withOpacity(0.08),
-                ),
-              ),
-            ),
-            Positioned(
-              bottom: -55,
-              left: -25,
-              child: Container(
-                height: 120,
-                width: 120,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Colors.white.withOpacity(0.06),
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Obx(
-                () => Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        const Expanded(
-                          child: Text(
-                            'Your school day,\nall in one place',
-                            style: TextStyle(
-                              color: AppColors.white,
-                              fontSize: 18,
-                              fontWeight: FontWeight.w700,
-                              height: 1.25,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 14),
-                        GentleFloat(
-                          child: Container(
-                            width: 68,
-                            height: 68,
-                            padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                              color: AppColors.white,
-                              borderRadius: BorderRadius.circular(19),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.18),
-                                  blurRadius: 16,
-                                  offset: const Offset(0, 8),
-                                ),
-                              ],
-                            ),
-                            child: Image.asset(
-                              'assets/images/phintech_logo.jpeg',
-                              fit: BoxFit.contain,
-                              errorBuilder: (context, error, stackTrace) =>
-                                  const Icon(
-                                Icons.school_rounded,
-                                color: AppColors.primary,
-                                size: 34,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        _statChip(
-                          Icons.school_rounded,
-                          controller.studentClass.value.isEmpty
-                              ? 'Class —'
-                              : controller.studentClass.value,
-                        ),
-                        _statChip(
-                          Icons.badge_rounded,
-                          controller.rollNumber.value.isEmpty
-                              ? 'Roll —'
-                              : 'Roll ${controller.rollNumber.value}',
-                        ),
-                        _statChip(
-                          Icons.fact_check_rounded,
-                          '${controller.attendancePercentage.value.round()}% Attendance',
-                        ),
-                      ],
-                    ),
-                    const DailyHadithStrip(),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _statChip(IconData icon, String label) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-      decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.18),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white.withOpacity(0.25)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, color: Colors.white, size: 12),
-          const SizedBox(width: 5),
-          Text(
-            label,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
-            ),
+          BannerStat(
+            Icons.badge_rounded,
+            controller.rollNumber.value.isEmpty
+                ? 'Roll —'
+                : 'Roll ${controller.rollNumber.value}',
+          ),
+          BannerStat(
+            Icons.fact_check_rounded,
+            '${controller.attendancePercentage.value.round()}% Attendance',
           ),
         ],
       ),

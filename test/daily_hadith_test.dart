@@ -14,6 +14,36 @@ void main() {
     }
   });
 
+  for (final size in [const Size(390, 300), const Size(1160, 232)]) {
+    testWidgets('hadith banner card renders at $size', (tester) async {
+      tester.view.physicalSize = Size(size.width + 32, size.height + 32);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Padding(
+              padding: const EdgeInsets.all(16),
+              child: SizedBox(
+                width: size.width,
+                height: size.height,
+                child: const HadithBannerCard(
+                  stats: [
+                    BannerStat(Icons.people_rounded, '12 Teachers'),
+                    BannerStat(Icons.school_rounded, '340 Students'),
+                    BannerStat(Icons.meeting_room_rounded, '12 Classes'),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 900));
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   for (final width in [320.0, 1200.0]) {
     testWidgets('hadith strip renders at width $width', (tester) async {
       tester.view.physicalSize = Size(width, 400);

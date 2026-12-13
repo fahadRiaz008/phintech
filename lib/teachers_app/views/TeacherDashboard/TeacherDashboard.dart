@@ -10,6 +10,7 @@ import 'package:phintech/teachers_app/views/Homework/homework_classes.dart';
 import 'package:phintech/teachers_app/views/Timetable/timetable_screen.dart';
 import 'package:phintech/widgets/account_drawer.dart';
 import 'package:phintech/widgets/animated_widgets.dart';
+import 'package:phintech/teachers_app/controllers/classes_controller/classes_controller.dart';
 import 'package:phintech/widgets/daily_hadith.dart';
 import 'package:phintech/widgets/web_layout.dart';
 
@@ -532,221 +533,22 @@ class TeacherDashboard extends StatelessWidget {
     );
   }
 
+  // The banner is the daily hadith card: logo in one corner,
+  // date and assigned-class count in the other, hadith centred.
   Widget _buildWelcomeBanner() {
-    return LayoutBuilder(
-      builder: (context, c) {
-        final h = c.maxHeight;
-        final iconBox = (h * 0.42).clamp(48.0, 68.0);
-        final titleSize = (h * 0.17).clamp(19.0, 24.0);
-        final subSize = (h * 0.095).clamp(12.0, 14.0);
-        final showChip = h >= 120;
-
-        return Container(
-          width: double.infinity,
-          decoration: BoxDecoration(
-            gradient: AppColors.welcomeGradient,
-            borderRadius: BorderRadius.circular(26),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.primary.withOpacity(0.32),
-                blurRadius: 24,
-                spreadRadius: -6,
-                offset: const Offset(0, 12),
-              ),
-            ],
+    final classesController = Get.isRegistered<ClassesController>()
+        ? Get.find<ClassesController>()
+        : Get.put(ClassesController());
+    return Obx(
+      () => HadithBannerCard(
+        stats: [
+          BannerStat(Icons.calendar_today_rounded, _todayLabel()),
+          BannerStat(
+            Icons.meeting_room_rounded,
+            '${classesController.classes.length} Classes',
           ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(26),
-            child: Stack(
-              clipBehavior: Clip.hardEdge,
-              children: [
-                // Soft sheen overlay
-                Positioned.fill(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [
-                          Colors.white.withOpacity(0.14),
-                          Colors.white.withOpacity(0.0),
-                        ],
-                        stops: const [0.0, 0.6],
-                      ),
-                    ),
-                  ),
-                ),
-
-                // Decorative glow
-                Positioned(
-                  bottom: -h * 0.45,
-                  left: -30,
-                  child: Container(
-                    height: 130,
-                    width: 130,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: Colors.white.withOpacity(0.07),
-                    ),
-                  ),
-                ),
-
-                // Concentric rings behind icon
-                Positioned(
-                  right: -h * 0.28,
-                  top: -h * 0.22,
-                  child: Container(
-                    height: h * 1.25,
-                    width: h * 1.25,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: Colors.white.withOpacity(0.10),
-                        width: 1.2,
-                      ),
-                    ),
-                  ),
-                ),
-                Positioned(
-                  right: -h * 0.10,
-                  top: -h * 0.05,
-                  child: Container(
-                    height: h * 0.9,
-                    width: h * 0.9,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: Colors.white.withOpacity(0.12),
-                        width: 1.2,
-                      ),
-                    ),
-                  ),
-                ),
-
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 20,
-                    vertical: 12,
-                  ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            if (showChip) ...[
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                  vertical: 4,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withOpacity(0.18),
-                                  borderRadius: BorderRadius.circular(20),
-                                  border: Border.all(
-                                    color: Colors.white.withOpacity(0.25),
-                                  ),
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    const Icon(
-                                      Icons.calendar_today_rounded,
-                                      color: Colors.white,
-                                      size: 11,
-                                    ),
-                                    const SizedBox(width: 6),
-                                    Text(
-                                      _todayLabel(),
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.w600,
-                                        letterSpacing: 0.2,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(height: 8),
-                            ],
-                            Text(
-                              'Welcome Back!',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: titleSize,
-                                height: 1.15,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: -0.4,
-                              ),
-                            ),
-                            const SizedBox(height: 5),
-                            Text(
-                              'Ready for a productive day?',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                color: Colors.white.withOpacity(0.82),
-                                fontSize: subSize,
-                                height: 1.15,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-
-                      const SizedBox(width: 10),
-
-                      // Glass icon
-                      Container(
-                        height: iconBox,
-                        width: iconBox,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(20),
-                          gradient: LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [
-                              Colors.white.withOpacity(0.30),
-                              Colors.white.withOpacity(0.10),
-                            ],
-                          ),
-                          border: Border.all(
-                            color: Colors.white.withOpacity(0.35),
-                            width: 1,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.10),
-                              blurRadius: 14,
-                              offset: const Offset(0, 6),
-                            ),
-                          ],
-                        ),
-                        child: Icon(
-                          Icons.school_rounded,
-                          color: Colors.white,
-                          size: iconBox * 0.52,
-                        ),
-                      ),
-                      ],
-                      ),
-                      const DailyHadithStrip(),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
+        ],
+      ),
     );
   }
 }

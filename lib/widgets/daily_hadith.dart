@@ -204,3 +204,269 @@ class DailyHadithStrip extends StatelessWidget {
     );
   }
 }
+
+/// One small glass stat pill shown in the banner corner.
+class BannerStat {
+  final IconData icon;
+  final String label;
+
+  const BannerStat(this.icon, this.label);
+}
+
+/// The dashboard welcome banner, rebuilt around the daily hadith:
+/// the whole card is the hadith, centred in gold calligraphy with
+/// the Urdu translation beneath, over a slowly flowing "liquid"
+/// gradient with drifting glass orbs. The school logo sits in
+/// one top corner and live count pills in the other.
+class HadithBannerCard extends StatefulWidget {
+  final List<BannerStat> stats;
+
+  const HadithBannerCard({super.key, required this.stats});
+
+  @override
+  State<HadithBannerCard> createState() => _HadithBannerCardState();
+}
+
+class _HadithBannerCardState extends State<HadithBannerCard>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _flow;
+
+  @override
+  void initState() {
+    super.initState();
+    _flow = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 7),
+    )..repeat(reverse: true);
+  }
+
+  @override
+  void dispose() {
+    _flow.dispose();
+    super.dispose();
+  }
+
+  static const _gold = Color(0xFFFFE3A3);
+
+  @override
+  Widget build(BuildContext context) {
+    final hadith = hadithOfTheDay();
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(26),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF5B5FEF).withOpacity(0.32),
+            blurRadius: 24,
+            spreadRadius: -6,
+            offset: const Offset(0, 12),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(26),
+        child: AnimatedBuilder(
+          animation: _flow,
+          builder: (context, child) {
+            final t = Curves.easeInOut.transform(_flow.value);
+            // Liquid gradient: deep indigo flowing into violet
+            // with a hint of teal, slowly breathing back and forth.
+            final topLeft = Color.lerp(
+              const Color(0xFF474BC7),
+              const Color(0xFF5B5FEF),
+              t,
+            )!;
+            final bottomRight = Color.lerp(
+              const Color(0xFF777AF5),
+              const Color(0xFF168AAD),
+              t,
+            )!;
+            return DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment(-1 + t * 0.8, -1),
+                  end: Alignment(1, 1 - t * 0.8),
+                  colors: [topLeft, bottomRight],
+                ),
+              ),
+              child: child,
+            );
+          },
+          child: Stack(
+            children: [
+              // Drifting glass orbs
+              Positioned(
+                top: -55,
+                right: -25,
+                child: GentleFloat(child: _orb(150, 0.10)),
+              ),
+              Positioned(
+                bottom: -70,
+                left: -35,
+                child: GentleFloat(child: _orb(170, 0.08)),
+              ),
+              Positioned(
+                top: 60,
+                left: -50,
+                child: GentleFloat(child: _orb(110, 0.06)),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+                child: Column(
+                  children: [
+                    // Corners: logo one side, live counts the other
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        GentleFloat(
+                          child: Container(
+                            width: 52,
+                            height: 52,
+                            padding: const EdgeInsets.all(5),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(15),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.18),
+                                  blurRadius: 14,
+                                  offset: const Offset(0, 6),
+                                ),
+                              ],
+                            ),
+                            child: Image.asset(
+                              'assets/images/phintech_logo.jpeg',
+                              fit: BoxFit.contain,
+                              errorBuilder: (context, error, stackTrace) =>
+                                  const Icon(
+                                Icons.school_rounded,
+                                color: Color(0xFF5B5FEF),
+                                size: 28,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Wrap(
+                            alignment: WrapAlignment.end,
+                            spacing: 6,
+                            runSpacing: 6,
+                            children: [
+                              for (final stat in widget.stats)
+                                _statPill(stat),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    // The hadith, centred
+                    Expanded(
+                      child: Center(
+                        child: FadeSlideIn(
+                          delay: const Duration(milliseconds: 250),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(
+                                Icons.auto_awesome_rounded,
+                                color: _gold,
+                                size: 15,
+                              ),
+                              const SizedBox(height: 5),
+                              Text(
+                                hadith.arabic,
+                                textAlign: TextAlign.center,
+                                textDirection: TextDirection.rtl,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: GoogleFonts.amiri(
+                                  color: _gold,
+                                  fontSize: 25,
+                                  height: 1.6,
+                                  fontWeight: FontWeight.w700,
+                                  shadows: [
+                                    Shadow(
+                                      color: Colors.black.withOpacity(0.18),
+                                      blurRadius: 10,
+                                      offset: const Offset(0, 3),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Text(
+                                hadith.urdu,
+                                textAlign: TextAlign.center,
+                                textDirection: TextDirection.rtl,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: GoogleFonts.notoNastaliqUrdu(
+                                  color: Colors.white.withOpacity(0.96),
+                                  fontSize: 13,
+                                  height: 2.0,
+                                ),
+                              ),
+                              Text(
+                                '— ${hadith.source}',
+                                textAlign: TextAlign.center,
+                                textDirection: TextDirection.rtl,
+                                style: GoogleFonts.notoNastaliqUrdu(
+                                  color: _gold.withOpacity(0.85),
+                                  fontSize: 10.5,
+                                  height: 1.8,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _orb(double size, double opacity) {
+    return Container(
+      height: size,
+      width: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: Colors.white.withOpacity(opacity),
+        border: Border.all(color: Colors.white.withOpacity(opacity + 0.05)),
+      ),
+    );
+  }
+
+  Widget _statPill(BannerStat stat) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+      decoration: BoxDecoration(
+        color: Colors.white.withOpacity(0.18),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Colors.white.withOpacity(0.28)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(stat.icon, color: Colors.white, size: 12),
+          const SizedBox(width: 5),
+          Text(
+            stat.label,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

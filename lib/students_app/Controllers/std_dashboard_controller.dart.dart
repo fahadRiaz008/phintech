@@ -9,7 +9,6 @@ import 'std_homework_controller.dart';
 import 'std_datesheet_controller.dart';
 import 'std_fee_controller.dart';
 
-
 class StdDashboardController extends GetxController {
   SupabaseClient get _db => Supabase.instance.client;
   String? get _userId => _db.auth.currentUser?.id;
@@ -68,8 +67,7 @@ class StdDashboardController extends GetxController {
           .select('status')
           .eq('student_id', userId);
       if (marks.isNotEmpty) {
-        final present =
-            marks.where((m) => m['status'] == 'Present').length;
+        final present = marks.where((m) => m['status'] == 'Present').length;
         attendancePercentage.value = present / marks.length * 100;
       }
     } catch (_) {
@@ -77,28 +75,38 @@ class StdDashboardController extends GetxController {
     }
   }
 
+  // The teaching controllers only ever load the student's own
+  // class, so these getters read them directly instead of
+  // re-filtering by class name (which returned nothing while the
+  // profile was still loading).
   List<Map<String, String>> get todayClasses {
     final int currentWeekday = DateTime.now().weekday;
-    final daySchedule = timetableController.getScheduleForDay(currentWeekday);
-    return daySchedule.where((period) => period['class'] == studentClass.value).toList();
+    if (currentWeekday > 5) return const []; // Weekend: no classes.
+    return timetableController.getScheduleForDay(currentWeekday);
   }
 
   List<Map<String, dynamic>> get myHomework {
-    return homeworkController.getHomeworkForClass(studentClass.value);
+    return homeworkController.homeworkList.toList();
   }
 
+  /// The next upcoming exam for the student's class, or null when
+  /// every scheduled exam is already over.
   Map<String, String>? get nextExam {
-    final list = dateSheetController.dateSheet
-        .where((exam) => exam['class'] == studentClass.value)
-        .toList();
-    return list.isNotEmpty ? list.first : null;
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    for (final exam in dateSheetController.dateSheet) {
+      final date = DateTime.tryParse(exam['dateRaw'] ?? '');
+      if (date != null && !date.isBefore(today)) return exam;
+    }
+    return null;
   }
 
   int get pendingHomeworkCount => myHomework.length;
   int get todayPeriodsCount => todayClasses.length;
 
   void openTimetable() => Get.to(() => const StdTimetableScreen());
-  void openHomework() => Get.to(() => StdHomeworkScreen(studentClass: studentClass.value));
+  void openHomework() =>
+      Get.to(() => StdHomeworkScreen(studentClass: studentClass.value));
   void openDateSheet() => Get.to(() => const StdDateSheetScreen());
   void openFeeScreen() => Get.to(() => const StdFeeScreen());
 }

@@ -3,66 +3,167 @@ import 'package:get/get.dart';
 import 'package:phintech/teachers_app/controllers/datesheet_controller/datesheet_controller.dart';
 import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
 import 'package:phintech/widgets/glass_polish.dart';
+import 'package:phintech/widgets/teaching_data.dart';
+import 'package:phintech/widgets/teaching_forms.dart';
 
 class DateSheetScreen extends StatelessWidget {
   DateSheetScreen({super.key});
 
   final DateSheetController controller = Get.put(DateSheetController());
 
-  final List<Color> cardColors = [
-    AppColors.datesheet,
-    AppColors.primary,
-    AppColors.calendar,
-    AppColors.homework,
-    AppColors.timetable,
-  ];
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => _addExam(context),
+        backgroundColor: AppColors.datesheet,
+        foregroundColor: AppColors.white,
+        elevation: 6,
+        icon: const Icon(Icons.add_rounded),
+        label: const Text(
+          'Add Exam',
+          style: TextStyle(fontWeight: FontWeight.w800),
+        ),
+      ),
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
-          child: Column(
-            children: [
-              _buildHeader(),
-
-              const SizedBox(height: 12),
-
-              Expanded(
-                child: Obx(
-                  () => SingleChildScrollView(
-                    physics: const BouncingScrollPhysics(),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _buildExamBanner(),
-
-                        const SizedBox(height: 12),
-
-                        _buildSectionHeader(),
-
-                        const SizedBox(height: 9),
-
-                        _buildClassFilter(),
-
-                        const SizedBox(height: 10),
-
-                        _buildDateSheet(),
-
-                        const SizedBox(height: 8),
-                      ],
-                    ),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final wide = MediaQuery.of(context).size.width >= 1024;
+            final grid = wide && constraints.maxWidth >= 760;
+            return Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 1280),
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    wide ? 28 : 20,
+                    12,
+                    wide ? 28 : 20,
+                    12,
+                  ),
+                  child: Column(
+                    children: [
+                      _buildHeader(),
+                      Obx(
+                        () => controller.isLoading.value
+                            ? const Padding(
+                                padding: EdgeInsets.only(top: 10),
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.all(
+                                    Radius.circular(8),
+                                  ),
+                                  child: LinearProgressIndicator(
+                                    minHeight: 3,
+                                    color: AppColors.datesheet,
+                                    backgroundColor: AppColors.border,
+                                  ),
+                                ),
+                              )
+                            : const SizedBox(height: 12),
+                      ),
+                      Expanded(
+                        child: RefreshIndicator(
+                          color: AppColors.datesheet,
+                          onRefresh: controller.refresh,
+                          child: Obx(
+                            () => SingleChildScrollView(
+                              physics: const AlwaysScrollableScrollPhysics(
+                                parent: BouncingScrollPhysics(),
+                              ),
+                              child: Padding(
+                                padding: const EdgeInsets.only(bottom: 92),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    _buildExamBanner(),
+                                    const SizedBox(height: 12),
+                                    _buildSectionHeader(),
+                                    const SizedBox(height: 9),
+                                    _buildClassFilter(),
+                                    const SizedBox(height: 10),
+                                    _buildDateSheet(context, grid: grid),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
-            ],
-          ),
+            );
+          },
         ),
       ),
     );
   }
+
+  // -------------------------------------------------------------------
+  // CRUD actions
+  // -------------------------------------------------------------------
+
+  Future<void> _addExam(BuildContext context) async {
+    if (controller.assignedClasses.isEmpty && !controller.isLoading.value) {
+      Get.snackbar(
+        'Date Sheet',
+        'No classes are assigned to you yet. Ask the school admin to '
+            'assign a class first.',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+      return;
+    }
+    final exam = await showExamDialog(
+      context,
+      classes: controller.assignedClasses,
+      initialClassId: controller.selectedClassInfo?.id,
+    );
+    if (exam != null) {
+      await controller.saveExam(exam);
+    }
+  }
+
+  Future<void> _editExam(BuildContext context, Map<String, String> item) async {
+    final exam = await showExamDialog(
+      context,
+      classes: controller.assignedClasses,
+      initial: ExamItem(
+        id: item['id'] ?? '',
+        classId: item['classId'] ?? '',
+        className: item['class'] ?? '',
+        subject: item['subject'] ?? '',
+        examDate: DateTime.tryParse(item['dateRaw'] ?? '') ?? DateTime.now(),
+        startTime: item['startTime'] ?? '',
+        endTime: item['endTime'] ?? '',
+        room: item['room'] ?? '',
+        examType: item['type'] ?? 'Written',
+      ),
+    );
+    if (exam != null) {
+      await controller.saveExam(exam);
+    }
+  }
+
+  Future<void> _deleteExam(
+    BuildContext context,
+    Map<String, String> item,
+  ) async {
+    final confirmed = await showTeachingConfirmDialog(
+      context,
+      title: 'Delete Exam?',
+      message:
+          '${item['subject'] ?? 'This exam'} • ${item['class'] ?? ''} '
+          'on ${item['date'] ?? ''} will be removed from the date sheet.',
+    );
+    if (confirmed) {
+      await controller.deleteExam(item['id'] ?? '');
+    }
+  }
+
+  // -------------------------------------------------------------------
+  // Pieces
+  // -------------------------------------------------------------------
 
   Widget _buildHeader() {
     return Container(
@@ -91,7 +192,6 @@ class DateSheetScreen extends StatelessWidget {
               size: 18,
             ),
           ),
-
           const Expanded(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -99,6 +199,8 @@ class DateSheetScreen extends StatelessWidget {
               children: [
                 Text(
                   'Date Sheet',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: AppColors.white,
                     fontSize: 18,
@@ -108,6 +210,8 @@ class DateSheetScreen extends StatelessWidget {
                 SizedBox(height: 2),
                 Text(
                   'Examination schedule',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: Colors.white70,
                     fontSize: 10,
@@ -117,7 +221,27 @@ class DateSheetScreen extends StatelessWidget {
               ],
             ),
           ),
-
+          Tooltip(
+            message: 'Refresh',
+            child: PressScale(
+              onTap: controller.refresh,
+              child: Container(
+                height: 42,
+                width: 42,
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.14),
+                  borderRadius: BorderRadius.circular(13),
+                  border: Border.all(color: Colors.white.withOpacity(0.20)),
+                ),
+                child: const Icon(
+                  Icons.refresh_rounded,
+                  color: AppColors.white,
+                  size: 20,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
           Container(
             height: 42,
             width: 42,
@@ -140,8 +264,10 @@ class DateSheetScreen extends StatelessWidget {
   Widget _buildExamBanner() {
     final exams = controller.filteredDateSheet;
     return GlassSummaryBand(
-      title: 'Annual Examination 2026',
-      subtitle: 'View your examination schedule',
+      title: 'Examination Schedule',
+      subtitle: controller.selectedClass.value == 'All Classes'
+          ? 'Exams for your assigned classes'
+          : 'Exams for ${controller.selectedClass.value}',
       icon: Icons.assignment_rounded,
       gradientColors: const [Color(0xFFD94F82), AppColors.datesheet],
       stats: [
@@ -154,6 +280,11 @@ class DateSheetScreen extends StatelessWidget {
           icon: Icons.book_rounded,
           label: 'Subjects',
           value: exams.map((e) => e['subject'] ?? '').toSet().length,
+        ),
+        GlassStat(
+          icon: Icons.groups_rounded,
+          label: 'Classes',
+          value: controller.assignedClasses.length,
         ),
       ],
     );
@@ -186,7 +317,6 @@ class DateSheetScreen extends StatelessWidget {
             ],
           ),
         ),
-
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
           decoration: BoxDecoration(
@@ -207,6 +337,11 @@ class DateSheetScreen extends StatelessWidget {
   }
 
   Widget _buildClassFilter() {
+    final names = controller.classes;
+    // Keep the dropdown value valid while classes load.
+    final value = names.contains(controller.selectedClass.value)
+        ? controller.selectedClass.value
+        : 'All Classes';
     return Container(
       height: 43,
       width: double.infinity,
@@ -218,7 +353,7 @@ class DateSheetScreen extends StatelessWidget {
       ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<String>(
-          value: controller.selectedClass.value,
+          value: value,
           isExpanded: true,
           icon: const Icon(
             Icons.keyboard_arrow_down_rounded,
@@ -229,7 +364,7 @@ class DateSheetScreen extends StatelessWidget {
             fontSize: 11,
             fontWeight: FontWeight.w600,
           ),
-          items: controller.classes.map((className) {
+          items: names.map((className) {
             return DropdownMenuItem<String>(
               value: className,
               child: Row(
@@ -240,7 +375,13 @@ class DateSheetScreen extends StatelessWidget {
                     size: 17,
                   ),
                   const SizedBox(width: 8),
-                  Text(className),
+                  Flexible(
+                    child: Text(
+                      className,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
                 ],
               ),
             );
@@ -255,194 +396,257 @@ class DateSheetScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildDateSheet() {
+  Widget _buildDateSheet(BuildContext context, {required bool grid}) {
     final exams = controller.filteredDateSheet;
 
-    if (exams.isEmpty) {
+    if (controller.isLoading.value && exams.isEmpty) {
       return const Padding(
-        padding: EdgeInsets.symmetric(vertical: 18),
+        padding: EdgeInsets.symmetric(vertical: 44),
+        child: Center(
+          child: CircularProgressIndicator(color: AppColors.datesheet),
+        ),
+      );
+    }
+
+    if (exams.isEmpty) {
+      final noClasses = controller.assignedClasses.isEmpty;
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 18),
         child: GlassEmptyState(
           icon: Icons.event_busy_rounded,
-          title: 'No examination schedule',
-          subtitle: 'Exams for this class will appear here.',
+          title: noClasses
+              ? 'No classes assigned yet'
+              : 'No examination schedule',
+          subtitle: noClasses
+              ? 'Ask the school admin to assign a class, then add '
+                    'exams here.'
+              : 'Exams for this class will appear here. Tap Add Exam '
+                    'to schedule one.',
           color: AppColors.datesheet,
         ),
       );
     }
 
-    return Column(
-      children: List.generate(exams.length, (index) {
-        final exam = exams[index];
-        final color = SubjectColors.of(exam['subject']);
-
-        return StaggeredItem(
-          index: index,
-          child: Container(
-          width: double.infinity,
-          height: 96,
-          margin: const EdgeInsets.only(bottom: 9),
-          decoration: BoxDecoration(
-            color: AppColors.white,
-            borderRadius: BorderRadius.circular(19),
-            border: Border.all(color: AppColors.border),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.025),
-                blurRadius: 12,
-                offset: const Offset(0, 4),
+    if (!grid) {
+      return Column(
+        children: [
+          for (var i = 0; i < exams.length; i++)
+            StaggeredItem(
+              index: i,
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 9),
+                child: _examCard(context, exams[i]),
               ),
-            ],
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(19),
-            child: Row(
-              children: [
-                Container(width: 4, height: double.infinity, color: color),
+            ),
+        ],
+      );
+    }
 
-                const SizedBox(width: 10),
-
-                Container(
-                  height: 52,
-                  width: 52,
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [color, color.withOpacity(0.68)],
-                    ),
-                    borderRadius: BorderRadius.circular(15),
-                    boxShadow: [
-                      BoxShadow(
-                        color: color.withOpacity(0.30),
-                        blurRadius: 9,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
-                  ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        exam['date']!.split(' ')[0],
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 17,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      Text(
-                        exam['date']!.split(' ')[1],
-                        style: TextStyle(
-                          color: Colors.white.withOpacity(0.9),
-                          fontSize: 7,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
-                  ),
+    // Wide web: two-column card grid.
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final cardWidth = (constraints.maxWidth - 14) / 2;
+        return Wrap(
+          spacing: 14,
+          runSpacing: 14,
+          children: [
+            for (var i = 0; i < exams.length; i++)
+              SizedBox(
+                width: cardWidth,
+                child: StaggeredItem(
+                  index: i,
+                  child: _examCard(context, exams[i]),
                 ),
+              ),
+          ],
+        );
+      },
+    );
+  }
 
-                const SizedBox(width: 10),
+  Widget _examCard(BuildContext context, Map<String, String> exam) {
+    final color = SubjectColors.of(exam['subject']);
+    final dateParts = (exam['date'] ?? '').split(' ');
+    final dayNumber = dateParts.isNotEmpty ? dateParts[0] : '';
+    final monthShort = dateParts.length > 1 ? dateParts[1] : '';
 
-                Expanded(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
+    return Container(
+      width: double.infinity,
+      height: 104,
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(19),
+        border: Border.all(color: AppColors.border),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.025),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(19),
+        child: Row(
+          children: [
+            Container(width: 4, height: double.infinity, color: color),
+            const SizedBox(width: 10),
+            Container(
+              height: 56,
+              width: 52,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [color, color.withOpacity(0.68)],
+                ),
+                borderRadius: BorderRadius.circular(15),
+                boxShadow: [
+                  BoxShadow(
+                    color: color.withOpacity(0.30),
+                    blurRadius: 9,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    dayNumber,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 17,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  Text(
+                    monthShort.toUpperCase(),
+                    style: TextStyle(
+                      color: Colors.white.withOpacity(0.9),
+                      fontSize: 7,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: SubjectPill(subject: exam['subject'] ?? ''),
+                  ),
+                  const SizedBox(height: 5),
+                  Row(
                     children: [
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: SubjectPill(subject: exam['subject'] ?? ''),
+                      const Icon(
+                        Icons.groups_rounded,
+                        color: AppColors.textSecondary,
+                        size: 12,
                       ),
-
-                      const SizedBox(height: 4),
-
-                      Row(
-                        children: [
-                          const Icon(
-                            Icons.groups_rounded,
+                      const SizedBox(width: 4),
+                      Flexible(
+                        child: Text(
+                          exam['class'] ?? '',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
                             color: AppColors.textSecondary,
-                            size: 12,
+                            fontSize: 9,
+                            fontWeight: FontWeight.w500,
                           ),
-                          const SizedBox(width: 4),
-                          Text(
-                            exam['class'] ?? '',
+                        ),
+                      ),
+                      if ((exam['room'] ?? '').isNotEmpty) ...[
+                        const SizedBox(width: 8),
+                        const Icon(
+                          Icons.meeting_room_outlined,
+                          color: AppColors.textSecondary,
+                          size: 12,
+                        ),
+                        const SizedBox(width: 3),
+                        Flexible(
+                          child: Text(
+                            exam['room'] ?? '',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                               color: AppColors.textSecondary,
                               fontSize: 9,
                               fontWeight: FontWeight.w500,
                             ),
                           ),
-                          const SizedBox(width: 8),
-                          const Icon(
-                            Icons.meeting_room_outlined,
-                            color: AppColors.textSecondary,
-                            size: 12,
-                          ),
-                          const SizedBox(width: 3),
-                          Expanded(
-                            child: Text(
-                              exam['room'] ?? '',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: AppColors.textSecondary,
-                                fontSize: 9,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ),
-                        ],
+                        ),
+                      ],
+                    ],
+                  ),
+                  const SizedBox(height: 3),
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.access_time_rounded,
+                        color: AppColors.textSecondary,
+                        size: 12,
                       ),
-
-                      const SizedBox(height: 3),
-
-                      Row(
-                        children: [
-                          const Icon(
-                            Icons.access_time_rounded,
+                      const SizedBox(width: 4),
+                      Flexible(
+                        child: Text(
+                          '${exam['day'] ?? ''} • ${exam['time'] ?? ''}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
                             color: AppColors.textSecondary,
-                            size: 12,
+                            fontSize: 8.5,
+                            fontWeight: FontWeight.w500,
                           ),
-                          const SizedBox(width: 4),
-                          Text(
-                            exam['time'] ?? '',
-                            style: const TextStyle(
-                              color: AppColors.textSecondary,
-                              fontSize: 8.5,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
                     ],
                   ),
-                ),
-
-                Container(
-                  margin: const EdgeInsets.only(right: 9),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 7,
-                    vertical: 5,
+                ],
+              ),
+            ),
+            const SizedBox(width: 6),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(0, 9, 9, 9),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  TeachingCardMenu(
+                    color: color,
+                    onEdit: () => _editExam(context, exam),
+                    onDelete: () => _deleteExam(context, exam),
                   ),
-                  decoration: BoxDecoration(
-                    color: color.withOpacity(0.08),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Text(
-                    exam['type'] ?? '',
-                    style: TextStyle(
-                      color: color,
-                      fontSize: 7.5,
-                      fontWeight: FontWeight.w800,
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 7,
+                      vertical: 5,
+                    ),
+                    decoration: BoxDecoration(
+                      color: color.withOpacity(0.08),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      exam['type'] ?? '',
+                      style: TextStyle(
+                        color: color,
+                        fontSize: 7.5,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-          ),
-        );
-      }),
+          ],
+        ),
+      ),
     );
   }
 }

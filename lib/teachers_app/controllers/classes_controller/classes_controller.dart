@@ -1,55 +1,53 @@
 import 'package:get/get.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:phintech/widgets/attendance_data.dart';
 
+/// The signed-in teacher's assigned classes only (teacher_classes,
+/// managed by the Admin). Starts empty + loading — never a fake
+/// full-school list.
 class ClassesController extends GetxController {
-  // Starts with the full school list; once the signed-in teacher's
-  // assignments load, it is replaced with ONLY their assigned classes
-  // (teacher_classes table, managed by the Admin).
-  final classes = <String>[
-    'Nursery',
-    'Prep',
-    'Class 1',
-    'Class 2',
-    'Class 3',
-    'Class 4',
-    'Class 5',
-    'Class 6',
-    'Class 7',
-    'Class 8',
-    'Class 9',
-    'Class 10',
-  ].obs;
+  /// Assigned class names, in school order.
+  final classes = <String>[].obs;
+
+  /// Assigned classes with ids, same order as [classes].
+  final classInfos = <ClassInfo>[].obs;
+
+  final isLoading = true.obs;
+
+  /// Friendly load failure message; empty when there is none.
+  final loadError = ''.obs;
 
   @override
   void onInit() {
     super.onInit();
-    loadAssignedClasses();
+    refresh();
   }
 
-  Future<void> loadAssignedClasses() async {
+  Future<void> refresh() async {
+    isLoading.value = true;
+    loadError.value = '';
     try {
-      final client = Supabase.instance.client;
-      final user = client.auth.currentUser;
-      if (user == null) return; // Not logged in — keep the default list.
-
-      final rows = await client
-          .from('teacher_classes')
-          .select('classes(name)')
-          .eq('teacher_id', user.id);
-
-      final names = <String>[];
-      for (final row in rows) {
-        final cls = row['classes'];
-        final name = cls is Map ? cls['name'] : null;
-        if (name is String) names.add(name);
-      }
-      // A logged-in teacher sees exactly their assigned classes,
-      // even when that is none yet.
-      classes.assignAll(names);
+      final assigned = await AttendanceData.myAssignedClasses()
+        ..sort((a, b) => compareClassNames(a.name, b.name));
+      classInfos.assignAll(assigned);
+      classes.assignAll([for (final cls in assigned) cls.name]);
     } catch (_) {
-      // Tables not created yet (Phase 1 SQL not run) — keep defaults.
+      if (classes.isEmpty) {
+        loadError.value =
+            'Your classes could not be loaded. Check your connection and try again.';
+      } else {
+        Get.snackbar(
+          'Classes',
+          'Your classes could not be refreshed. Please try again.',
+          snackPosition: SnackPosition.BOTTOM,
+        );
+      }
+    } finally {
+      isLoading.value = false;
     }
   }
+
+  /// Kept for existing callers; same as [refresh].
+  Future<void> loadAssignedClasses() => refresh();
 
   void selectClass(String className) {
     // Class screen navigation later

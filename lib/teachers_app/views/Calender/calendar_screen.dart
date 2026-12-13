@@ -4,6 +4,8 @@ import 'package:get/get.dart';
 import 'package:phintech/teachers_app/controllers/callender_controller/calendar_controller.dart';
 import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
 import 'package:phintech/widgets/glass_polish.dart';
+import 'package:phintech/widgets/teaching_data.dart';
+import 'package:phintech/widgets/teaching_forms.dart';
 
 class CalendarScreen extends StatelessWidget {
   CalendarScreen({super.key});
@@ -35,77 +37,231 @@ class CalendarScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => _addEvent(context),
+        backgroundColor: AppColors.calendar,
+        foregroundColor: AppColors.white,
+        elevation: 6,
+        icon: const Icon(Icons.add_rounded),
+        label: const Text(
+          'Add Event',
+          style: TextStyle(fontWeight: FontWeight.w800),
+        ),
+      ),
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
-          child: Column(
-            children: [
-              _buildHeader(),
-
-              const SizedBox(height: 10),
-
-              Expanded(
-                child: Obx(
-                  () => SingleChildScrollView(
-                    physics: const BouncingScrollPhysics(),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        GlassSummaryBand(
-                          title: 'School Calendar',
-                          subtitle: 'Events & activities this month',
-                          icon: Icons.calendar_month_rounded,
-                          gradientColors: const [
-                            Color(0xFF0E7FA8),
-                            AppColors.calendar,
-                          ],
-                          stats: [
-                            GlassStat(
-                              icon: Icons.event_rounded,
-                              label: 'Event Days',
-                              value: controller.events.length,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final wide = MediaQuery.of(context).size.width >= 1024;
+            final twoColumn = wide && constraints.maxWidth >= 760;
+            return Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 1280),
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    wide ? 28 : 20,
+                    12,
+                    wide ? 28 : 20,
+                    12,
+                  ),
+                  child: Column(
+                    children: [
+                      _buildHeader(),
+                      Obx(
+                        () => controller.isLoading.value
+                            ? const Padding(
+                                padding: EdgeInsets.only(top: 10),
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.all(
+                                    Radius.circular(8),
+                                  ),
+                                  child: LinearProgressIndicator(
+                                    minHeight: 3,
+                                    color: AppColors.calendar,
+                                    backgroundColor: AppColors.border,
+                                  ),
+                                ),
+                              )
+                            : const SizedBox(height: 10),
+                      ),
+                      Expanded(
+                        child: RefreshIndicator(
+                          color: AppColors.calendar,
+                          onRefresh: controller.refresh,
+                          child: Obx(
+                            () => SingleChildScrollView(
+                              physics: const AlwaysScrollableScrollPhysics(
+                                parent: BouncingScrollPhysics(),
+                              ),
+                              child: _buildBody(context, twoColumn: twoColumn),
                             ),
-                            GlassStat(
-                              icon: Icons.event_note_rounded,
-                              label: 'Events',
-                              value: controller.events.values
-                                  .fold<int>(0, (sum, l) => sum + l.length),
-                            ),
-                            GlassStat(
-                              icon: Icons.today_rounded,
-                              label: 'Selected Day',
-                              value: controller
-                                  .getEventsForDate(
-                                      controller.selectedDate.value)
-                                  .length,
-                            ),
-                          ],
+                          ),
                         ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
 
-                        const SizedBox(height: 12),
+  Widget _buildBody(BuildContext context, {required bool twoColumn}) {
+    final summary = GlassSummaryBand(
+      title: 'School Calendar',
+      subtitle: 'Events, holidays & exams in one place',
+      icon: Icons.calendar_month_rounded,
+      gradientColors: const [Color(0xFF0E7FA8), AppColors.calendar],
+      stats: [
+        GlassStat(
+          icon: Icons.event_rounded,
+          label: 'Event Days',
+          value: controller.events.length,
+        ),
+        GlassStat(
+          icon: Icons.event_note_rounded,
+          label: 'Total Items',
+          value: controller.totalItems,
+        ),
+        GlassStat(
+          icon: Icons.today_rounded,
+          label: 'Selected Day',
+          value: controller
+              .getEventsForDate(controller.selectedDate.value)
+              .length,
+        ),
+      ],
+    );
 
-                        _buildCalendarCard(),
+    if (!twoColumn) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 92),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            summary,
+            const SizedBox(height: 12),
+            _buildCalendarCard(),
+            const SizedBox(height: 10),
+            _buildSelectedDateHeader(),
+            const SizedBox(height: 8),
+            _buildEvents(context),
+          ],
+        ),
+      );
+    }
 
-                        const SizedBox(height: 10),
-
-                        _buildSelectedDateHeader(),
-
-                        const SizedBox(height: 8),
-
-                        _buildEvents(),
-
-                        const SizedBox(height: 8),
-                      ],
-                    ),
+    // Wide web: month grid beside the selected-day events panel.
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 92),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          summary,
+          const SizedBox(height: 14),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(flex: 3, child: _buildCalendarCard()),
+              const SizedBox(width: 18),
+              Expanded(
+                flex: 2,
+                child: Container(
+                  padding: const EdgeInsets.all(18),
+                  decoration: BoxDecoration(
+                    color: AppColors.white,
+                    borderRadius: BorderRadius.circular(21),
+                    border: Border.all(color: AppColors.border),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.calendar.withOpacity(0.07),
+                        blurRadius: 16,
+                        offset: const Offset(0, 6),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildSelectedDateHeader(),
+                      const SizedBox(height: 12),
+                      _buildEvents(context),
+                    ],
                   ),
                 ),
               ),
             ],
           ),
-        ),
+        ],
       ),
     );
   }
+
+  // -------------------------------------------------------------------
+  // CRUD actions (own events only; exams are read-only here)
+  // -------------------------------------------------------------------
+
+  Future<void> _addEvent(BuildContext context) async {
+    final event = await showEventDialog(
+      context,
+      classes: controller.assignedClasses,
+      initialDate: controller.selectedDate.value,
+    );
+    if (event != null) {
+      final saved = await controller.saveEvent(event);
+      if (saved) controller.selectDate(event.date);
+    }
+  }
+
+  Future<void> _editEvent(
+    BuildContext context,
+    Map<String, String> item,
+  ) async {
+    final event = await showEventDialog(
+      context,
+      classes: controller.assignedClasses,
+      initial: SchoolEvent(
+        id: item['id'] ?? '',
+        title: item['title'] ?? '',
+        date:
+            DateTime.tryParse(item['date'] ?? '') ??
+            controller.selectedDate.value,
+        startTime: item['startTime'] ?? '',
+        endTime: item['endTime'] ?? '',
+        location: item['location'] ?? '',
+        type: item['type'] ?? 'Other',
+        classId: (item['classId'] ?? '').isEmpty ? null : item['classId'],
+        className: item['class'] ?? '',
+        createdBy: item['createdBy'] ?? '',
+      ),
+    );
+    if (event != null) {
+      final saved = await controller.saveEvent(event);
+      if (saved) controller.selectDate(event.date);
+    }
+  }
+
+  Future<void> _deleteEvent(
+    BuildContext context,
+    Map<String, String> item,
+  ) async {
+    final confirmed = await showTeachingConfirmDialog(
+      context,
+      title: 'Delete Event?',
+      message:
+          '"${item['title'] ?? 'This event'}" will be removed from '
+          'the school calendar.',
+    );
+    if (confirmed) {
+      await controller.deleteEvent(item['id'] ?? '');
+    }
+  }
+
+  // -------------------------------------------------------------------
+  // Pieces
+  // -------------------------------------------------------------------
 
   Widget _buildHeader() {
     return Container(
@@ -134,7 +290,6 @@ class CalendarScreen extends StatelessWidget {
               size: 18,
             ),
           ),
-
           const Expanded(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -142,6 +297,8 @@ class CalendarScreen extends StatelessWidget {
               children: [
                 Text(
                   'Calendar',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: AppColors.white,
                     fontSize: 18,
@@ -151,6 +308,8 @@ class CalendarScreen extends StatelessWidget {
                 SizedBox(height: 2),
                 Text(
                   'School events & activities',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: Colors.white70,
                     fontSize: 10,
@@ -160,7 +319,27 @@ class CalendarScreen extends StatelessWidget {
               ],
             ),
           ),
-
+          Tooltip(
+            message: 'Refresh',
+            child: PressScale(
+              onTap: controller.refresh,
+              child: Container(
+                height: 42,
+                width: 42,
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.14),
+                  borderRadius: BorderRadius.circular(13),
+                  border: Border.all(color: Colors.white.withOpacity(0.20)),
+                ),
+                child: const Icon(
+                  Icons.refresh_rounded,
+                  color: AppColors.white,
+                  size: 20,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
           Container(
             height: 42,
             width: 42,
@@ -185,11 +364,8 @@ class CalendarScreen extends StatelessWidget {
     final selected = controller.selectedDate.value;
 
     final firstDay = DateTime(month.year, month.month, 1);
-
     final daysInMonth = DateTime(month.year, month.month + 1, 0).day;
-
     final startingWeekday = firstDay.weekday;
-
     final totalCells = ((startingWeekday - 1 + daysInMonth) / 7).ceil() * 7;
 
     return Container(
@@ -224,15 +400,15 @@ class CalendarScreen extends StatelessWidget {
                   size: 19,
                 ),
               ),
-
               const SizedBox(width: 10),
-
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       monthName(month.month),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         color: AppColors.textPrimary,
                         fontSize: 16,
@@ -249,47 +425,18 @@ class CalendarScreen extends StatelessWidget {
                   ],
                 ),
               ),
-
-              GestureDetector(
+              _monthNavButton(
+                icon: Icons.chevron_left_rounded,
                 onTap: controller.previousMonth,
-                child: Container(
-                  height: 32,
-                  width: 32,
-                  decoration: BoxDecoration(
-                    color: AppColors.background,
-                    borderRadius: BorderRadius.circular(9),
-                  ),
-                  child: const Icon(
-                    Icons.chevron_left_rounded,
-                    color: AppColors.textPrimary,
-                    size: 20,
-                  ),
-                ),
               ),
-
               const SizedBox(width: 6),
-
-              GestureDetector(
+              _monthNavButton(
+                icon: Icons.chevron_right_rounded,
                 onTap: controller.nextMonth,
-                child: Container(
-                  height: 32,
-                  width: 32,
-                  decoration: BoxDecoration(
-                    color: AppColors.background,
-                    borderRadius: BorderRadius.circular(9),
-                  ),
-                  child: const Icon(
-                    Icons.chevron_right_rounded,
-                    color: AppColors.textPrimary,
-                    size: 20,
-                  ),
-                ),
               ),
             ],
           ),
-
           const SizedBox(height: 10),
-
           Row(
             children: weekdays.map((day) {
               return Expanded(
@@ -306,9 +453,7 @@ class CalendarScreen extends StatelessWidget {
               );
             }).toList(),
           ),
-
           const SizedBox(height: 5),
-
           GridView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
@@ -327,6 +472,13 @@ class CalendarScreen extends StatelessWidget {
               }
 
               final date = DateTime(month.year, month.month, dayNumber);
+              final dayItems = controller.getEventsForDate(date);
+              final hasEventItem = dayItems.any(
+                (item) => item['kind'] == 'event',
+              );
+              final hasExamItem = dayItems.any(
+                (item) => item['kind'] == 'exam',
+              );
 
               final isSelected =
                   selected.year == date.year &&
@@ -334,13 +486,10 @@ class CalendarScreen extends StatelessWidget {
                   selected.day == date.day;
 
               final today = DateTime.now();
-
               final isToday =
                   today.year == date.year &&
                   today.month == date.month &&
                   today.day == date.day;
-
-              final hasEvent = controller.hasEvent(date);
 
               return GestureDetector(
                 onTap: () {
@@ -395,19 +544,27 @@ class CalendarScreen extends StatelessWidget {
                               : FontWeight.w600,
                         ),
                       ),
-
-                      if (hasEvent)
+                      if (hasEventItem || hasExamItem)
                         Positioned(
                           bottom: 3,
-                          child: Container(
-                            height: 3,
-                            width: 3,
-                            decoration: BoxDecoration(
-                              color: isSelected
-                                  ? AppColors.white
-                                  : AppColors.calendar,
-                              shape: BoxShape.circle,
-                            ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (hasEventItem)
+                                _dayDot(
+                                  isSelected
+                                      ? AppColors.white
+                                      : AppColors.calendar,
+                                ),
+                              if (hasEventItem && hasExamItem)
+                                const SizedBox(width: 3),
+                              if (hasExamItem)
+                                _dayDot(
+                                  isSelected
+                                      ? Colors.white70
+                                      : AppColors.datesheet,
+                                ),
+                            ],
                           ),
                         ),
                     ],
@@ -416,41 +573,95 @@ class CalendarScreen extends StatelessWidget {
               );
             },
           ),
-
-          const SizedBox(height: 7),
-
-          GestureDetector(
-            onTap: controller.goToToday,
-            child: Container(
-              height: 27,
-              padding: const EdgeInsets.symmetric(horizontal: 11),
-              decoration: BoxDecoration(
-                color: AppColors.calendar.withOpacity(0.08),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: const Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    Icons.today_rounded,
-                    color: AppColors.calendar,
-                    size: 13,
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              _legendDot(AppColors.calendar, 'Event'),
+              const SizedBox(width: 14),
+              _legendDot(AppColors.datesheet, 'Exam'),
+              const Spacer(),
+              GestureDetector(
+                onTap: controller.goToToday,
+                child: Container(
+                  height: 27,
+                  padding: const EdgeInsets.symmetric(horizontal: 11),
+                  decoration: BoxDecoration(
+                    color: AppColors.calendar.withOpacity(0.08),
+                    borderRadius: BorderRadius.circular(8),
                   ),
-                  SizedBox(width: 5),
-                  Text(
-                    'Today',
-                    style: TextStyle(
-                      color: AppColors.calendar,
-                      fontSize: 9,
-                      fontWeight: FontWeight.w700,
-                    ),
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.today_rounded,
+                        color: AppColors.calendar,
+                        size: 13,
+                      ),
+                      SizedBox(width: 5),
+                      Text(
+                        'Today',
+                        style: TextStyle(
+                          color: AppColors.calendar,
+                          fontSize: 9,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
                   ),
-                ],
+                ),
               ),
-            ),
+            ],
           ),
         ],
       ),
+    );
+  }
+
+  Widget _monthNavButton({
+    required IconData icon,
+    required VoidCallback onTap,
+  }) {
+    return PressScale(
+      onTap: onTap,
+      child: Container(
+        height: 32,
+        width: 32,
+        decoration: BoxDecoration(
+          color: AppColors.background,
+          borderRadius: BorderRadius.circular(9),
+        ),
+        child: Icon(icon, color: AppColors.textPrimary, size: 20),
+      ),
+    );
+  }
+
+  Widget _dayDot(Color color) {
+    return Container(
+      height: 4,
+      width: 4,
+      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+    );
+  }
+
+  Widget _legendDot(Color color, String label) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          height: 7,
+          width: 7,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        ),
+        const SizedBox(width: 5),
+        Text(
+          label,
+          style: const TextStyle(
+            color: AppColors.textSecondary,
+            fontSize: 9.5,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ],
     );
   }
 
@@ -484,7 +695,6 @@ class CalendarScreen extends StatelessWidget {
             ],
           ),
         ),
-
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
           decoration: BoxDecoration(
@@ -494,7 +704,7 @@ class CalendarScreen extends StatelessWidget {
             borderRadius: BorderRadius.circular(8),
           ),
           child: Text(
-            '${events.length} ${events.length == 1 ? 'Event' : 'Events'}',
+            '${events.length} ${events.length == 1 ? 'Item' : 'Items'}',
             style: TextStyle(
               color: events.isEmpty
                   ? AppColors.textSecondary
@@ -508,9 +718,18 @@ class CalendarScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildEvents() {
+  Widget _buildEvents(BuildContext context) {
     final date = controller.selectedDate.value;
     final events = controller.getEventsForDate(date);
+
+    if (controller.isLoading.value && events.isEmpty) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 36),
+        child: Center(
+          child: CircularProgressIndicator(color: AppColors.calendar),
+        ),
+      );
+    }
 
     if (events.isEmpty) {
       return const Padding(
@@ -518,7 +737,9 @@ class CalendarScreen extends StatelessWidget {
         child: GlassEmptyState(
           icon: Icons.event_available_rounded,
           title: 'No events for this date',
-          subtitle: 'Your schedule is clear.',
+          subtitle:
+              'Your schedule is clear. Tap Add Event to plan '
+              'something.',
           color: AppColors.calendar,
         ),
       );
@@ -527,138 +748,158 @@ class CalendarScreen extends StatelessWidget {
     return Column(
       children: List.generate(events.length, (index) {
         final event = events[index];
+        final isExam = event['kind'] == 'exam';
+        final color = isExam ? AppColors.datesheet : AppColors.calendar;
+        final ownEvent = controller.isOwnEvent(event);
+        final scope = (event['class'] ?? '').isNotEmpty
+            ? event['class']!
+            : 'Whole School';
+        final location = (event['location'] ?? '').isNotEmpty
+            ? '${event['location']} • $scope'
+            : scope;
 
         return StaggeredItem(
           index: index,
           child: Container(
-          width: double.infinity,
-          margin: const EdgeInsets.only(bottom: 8),
-          padding: const EdgeInsets.all(11),
-          decoration: BoxDecoration(
-            color: AppColors.white,
-            borderRadius: BorderRadius.circular(17),
-            border: Border.all(color: AppColors.border),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.025),
-                blurRadius: 10,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 4,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: AppColors.calendar,
-                  borderRadius: BorderRadius.circular(8),
+            width: double.infinity,
+            margin: const EdgeInsets.only(bottom: 8),
+            padding: const EdgeInsets.all(11),
+            decoration: BoxDecoration(
+              color: AppColors.white,
+              borderRadius: BorderRadius.circular(17),
+              border: Border.all(color: AppColors.border),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.025),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
                 ),
-              ),
-
-              const SizedBox(width: 10),
-
-              Container(
-                height: 38,
-                width: 38,
-                decoration: BoxDecoration(
-                  color: AppColors.calendar.withOpacity(0.10),
-                  borderRadius: BorderRadius.circular(11),
+              ],
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 4,
+                  height: 52,
+                  decoration: BoxDecoration(
+                    color: color,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
                 ),
-                child: const Icon(
-                  Icons.event_note_rounded,
-                  color: AppColors.calendar,
-                  size: 19,
+                const SizedBox(width: 10),
+                Container(
+                  height: 38,
+                  width: 38,
+                  decoration: BoxDecoration(
+                    color: color.withOpacity(0.10),
+                    borderRadius: BorderRadius.circular(11),
+                  ),
+                  child: Icon(
+                    isExam
+                        ? Icons.assignment_rounded
+                        : Icons.event_note_rounded,
+                    color: color,
+                    size: 19,
+                  ),
                 ),
-              ),
-
-              const SizedBox(width: 10),
-
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      event['title'] ?? '',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: AppColors.textPrimary,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w800,
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        event['title'] ?? '',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: AppColors.textPrimary,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
-                    ),
-
-                    const SizedBox(height: 4),
-
-                    Row(
-                      children: [
-                        const Icon(
-                          Icons.access_time_rounded,
-                          color: AppColors.textSecondary,
-                          size: 12,
-                        ),
-                        const SizedBox(width: 4),
-                        Expanded(
-                          child: Text(
-                            event['time'] ?? '',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: AppColors.textSecondary,
-                              fontSize: 9,
-                              fontWeight: FontWeight.w500,
+                      const SizedBox(height: 4),
+                      Row(
+                        children: [
+                          const Icon(
+                            Icons.access_time_rounded,
+                            color: AppColors.textSecondary,
+                            size: 12,
+                          ),
+                          const SizedBox(width: 4),
+                          Expanded(
+                            child: Text(
+                              event['time'] ?? '',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: AppColors.textSecondary,
+                                fontSize: 9,
+                                fontWeight: FontWeight.w500,
+                              ),
                             ),
                           ),
-                        ),
-                      ],
-                    ),
-
-                    const SizedBox(height: 2),
-
-                    Row(
-                      children: [
-                        const Icon(
-                          Icons.location_on_outlined,
-                          color: AppColors.textSecondary,
-                          size: 12,
-                        ),
-                        const SizedBox(width: 4),
-                        Expanded(
-                          child: Text(
-                            event['location'] ?? '',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: AppColors.textSecondary,
-                              fontSize: 9,
+                        ],
+                      ),
+                      const SizedBox(height: 2),
+                      Row(
+                        children: [
+                          const Icon(
+                            Icons.location_on_outlined,
+                            color: AppColors.textSecondary,
+                            size: 12,
+                          ),
+                          const SizedBox(width: 4),
+                          Expanded(
+                            child: Text(
+                              location,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: AppColors.textSecondary,
+                                fontSize: 9,
+                              ),
                             ),
                           ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    if (ownEvent) ...[
+                      TeachingCardMenu(
+                        color: color,
+                        onEdit: () => _editEvent(context, event),
+                        onDelete: () => _deleteEvent(context, event),
+                      ),
+                      const SizedBox(height: 6),
+                    ],
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 7,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: color.withOpacity(0.08),
+                        borderRadius: BorderRadius.circular(7),
+                      ),
+                      child: Text(
+                        event['type'] ?? '',
+                        style: TextStyle(
+                          color: color,
+                          fontSize: 8,
+                          fontWeight: FontWeight.w800,
                         ),
-                      ],
+                      ),
                     ),
                   ],
                 ),
-              ),
-
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
-                decoration: BoxDecoration(
-                  color: AppColors.calendar.withOpacity(0.08),
-                  borderRadius: BorderRadius.circular(7),
-                ),
-                child: Text(
-                  event['type'] ?? '',
-                  style: const TextStyle(
-                    color: AppColors.calendar,
-                    fontSize: 8,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ),
-            ],
-          ),
+              ],
+            ),
           ),
         );
       }),

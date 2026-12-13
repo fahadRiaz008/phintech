@@ -1,57 +1,82 @@
-import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:phintech/widgets/teaching_data.dart';
 
+/// Student timetable, backed by `timetable_entries` through
+/// [TeachingData] for the student's own class only. Days are
+/// Monday (1) to Friday (5); weekends open on Monday.
 class StdTimetableController extends GetxController {
-  final selectedDay = DateTime.now().weekday.obs;
+  /// Today clamped into the school week: Saturday/Sunday show
+  /// Monday, the next school day.
+  static int get _initialDay {
+    final weekday = DateTime.now().weekday;
+    return weekday > 5 ? 1 : weekday;
+  }
 
-  final Map<int, List<Map<String, String>>> timetable = {
-    1: [
-      {'period': '1', 'time': '08:00 - 08:40', 'subject': 'Mathematics', 'class': 'Class 5', 'room': 'Room 05'},
-      {'period': '2', 'time': '08:40 - 09:20', 'subject': 'Science', 'class': 'Class 7', 'room': 'Room 07'},
-      {'period': '3', 'time': '09:20 - 10:00', 'subject': 'English', 'class': 'Class 3', 'room': 'Room 03'},
-      {'period': '4', 'time': '10:20 - 11:00', 'subject': 'Computer', 'class': 'Class 6', 'room': 'Lab 01'},
-      {'period': '5', 'time': '11:00 - 11:40', 'subject': 'Urdu', 'class': 'Class 4', 'room': 'Room 04'},
-    ],
-    2: [
-      {'period': '1', 'time': '08:00 - 08:40', 'subject': 'English', 'class': 'Class 3', 'room': 'Room 03'},
-      {'period': '2', 'time': '08:40 - 09:20', 'subject': 'Mathematics', 'class': 'Class 5', 'room': 'Room 05'},
-      {'period': '3', 'time': '09:20 - 10:00', 'subject': 'Science', 'class': 'Class 7', 'room': 'Room 07'},
-      {'period': '4', 'time': '10:20 - 11:00', 'subject': 'Islamiyat', 'class': 'Class 4', 'room': 'Room 04'},
-      {'period': '5', 'time': '11:00 - 11:40', 'subject': 'Computer', 'class': 'Class 6', 'room': 'Lab 01'},
-    ],
-    3: [
-      {'period': '1', 'time': '08:00 - 08:40', 'subject': 'Science', 'class': 'Class 7', 'room': 'Room 07'},
-      {'period': '2', 'time': '08:40 - 09:20', 'subject': 'English', 'class': 'Class 3', 'room': 'Room 03'},
-      {'period': '3', 'time': '09:20 - 10:00', 'subject': 'Mathematics', 'class': 'Class 5', 'room': 'Room 05'},
-      {'period': '4', 'time': '10:20 - 11:00', 'subject': 'Urdu', 'class': 'Class 4', 'room': 'Room 04'},
-      {'period': '5', 'time': '11:00 - 11:40', 'subject': 'Computer', 'class': 'Class 6', 'room': 'Lab 01'},
-    ],
-    4: [
-      {'period': '1', 'time': '08:00 - 08:40', 'subject': 'Mathematics', 'class': 'Class 5', 'room': 'Room 05'},
-      {'period': '2', 'time': '08:40 - 09:20', 'subject': 'Urdu', 'class': 'Class 4', 'room': 'Room 04'},
-      {'period': '3', 'time': '09:20 - 10:00', 'subject': 'Science', 'class': 'Class 7', 'room': 'Room 07'},
-      {'period': '4', 'time': '10:20 - 11:00', 'subject': 'English', 'class': 'Class 3', 'room': 'Room 03'},
-      {'period': '5', 'time': '11:00 - 11:40', 'subject': 'Islamiyat', 'class': 'Class 6', 'room': 'Room 06'},
-    ],
-    5: [
-      {'period': '1', 'time': '08:00 - 08:40', 'subject': 'English', 'class': 'Class 3', 'room': 'Room 03'},
-      {'period': '2', 'time': '08:40 - 09:20', 'subject': 'Mathematics', 'class': 'Class 5', 'room': 'Room 05'},
-      {'period': '3', 'time': '09:20 - 10:00', 'subject': 'Computer', 'class': 'Class 6', 'room': 'Lab 01'},
-      {'period': '4', 'time': '10:20 - 11:00', 'subject': 'Science', 'class': 'Class 7', 'room': 'Room 07'},
-      {'period': '5', 'time': '11:00 - 11:40', 'subject': 'Urdu', 'class': 'Class 4', 'room': 'Room 04'},
-    ],
-  };
+  final selectedDay = _initialDay.obs;
+
+  /// dayOfWeek (1-5) -> display maps (see
+  /// [TimetableEntry.toDisplayMap]), sorted by period.
+  final timetable = <int, List<Map<String, String>>>{}.obs;
+
+  final isLoading = true.obs;
+
+  /// Friendly message when a load fails; empty when all is well.
+  final errorMessage = ''.obs;
+
+  /// The student's own class name ('' until loaded / not admitted).
+  final className = ''.obs;
+
+  /// False when the student has not been admitted into a class yet.
+  final hasClass = false.obs;
+
+  @override
+  void onInit() {
+    super.onInit();
+    refresh();
+  }
+
+  /// Reloads the timetable for the student's own class. Safe to
+  /// call from pull-to-refresh: existing rows stay on screen while
+  /// the fresh copy loads.
+  Future<void> refresh() async {
+    if (timetable.isEmpty) isLoading.value = true;
+    try {
+      final myClass = await TeachingData.myClass();
+      hasClass.value = myClass != null;
+      className.value = myClass?.name ?? '';
+      if (myClass == null) {
+        timetable.clear();
+        errorMessage.value = '';
+        return;
+      }
+      final entries = await TeachingData.timetableForClasses([myClass.id]);
+      final grouped = groupTimetableByDay(entries);
+      timetable.assignAll({
+        for (final day in grouped.entries)
+          day.key: [for (final entry in day.value) entry.toDisplayMap()],
+      });
+      errorMessage.value = '';
+    } catch (_) {
+      errorMessage.value =
+          "Couldn't load your timetable. Check your connection and try again.";
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  /// Total periods across the whole week.
+  int get totalPeriods =>
+      timetable.values.fold(0, (sum, day) => sum + day.length);
 
   void selectDay(int day) {
-    selectedDay.value = day;
+    selectedDay.value = day.clamp(1, 5);
   }
 
   List<Map<String, String>> getScheduleForDay(int day) {
-    return timetable[day] ?? [];
+    return timetable[day.clamp(1, 5)] ?? [];
   }
 
   String dayName(int day) {
-    const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-    return days[day - 1];
+    return kWeekDays[day.clamp(1, 5) - 1];
   }
 }

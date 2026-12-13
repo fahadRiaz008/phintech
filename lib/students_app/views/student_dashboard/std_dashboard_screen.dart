@@ -6,6 +6,7 @@ import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
 import 'package:phintech/teachers_app/utils/CustomWidgets/custom_dashboard_card.dart';
 import 'package:phintech/widgets/account_drawer.dart';
 import 'package:phintech/widgets/animated_widgets.dart';
+import 'package:phintech/widgets/daily_hadith.dart';
 import 'package:phintech/widgets/web_layout.dart';
 
 /// Student dashboard in the same design as the Admin and Teacher
@@ -78,7 +79,7 @@ class StdDashboardScreen extends StatelessWidget {
                       _buildHeader(controller),
                       SizedBox(height: gap * 1.2),
                       Expanded(
-                        flex: 3,
+                        flex: 4,
                         child: FadeSlideIn(
                           child: _buildWelcomeBanner(controller),
                         ),
@@ -87,7 +88,7 @@ class StdDashboardScreen extends StatelessWidget {
                       _sectionLabel('Quick Access'),
                       SizedBox(height: gap * 0.9),
                       Expanded(
-                        flex: 7,
+                        flex: 6,
                         child: LayoutBuilder(
                           builder: (context, gridC) {
                             final rowH =
@@ -248,7 +249,7 @@ class StdDashboardScreen extends StatelessWidget {
                       _buildHeader(controller, showMenu: false),
                       const SizedBox(height: 22),
                       SizedBox(
-                        height: 170,
+                        height: 232,
                         child: FadeSlideIn(
                           child: _buildWelcomeBanner(controller),
                         ),
@@ -642,6 +643,7 @@ class StdDashboardScreen extends StatelessWidget {
                         ),
                       ],
                     ),
+                    const DailyHadithStrip(),
                   ],
                 ),
               ),

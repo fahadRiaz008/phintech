@@ -6,6 +6,7 @@ import 'package:phintech/teachers_app/utils/CustomWidgets/custom_dashboard_card.
 
 import 'package:phintech/widgets/account_drawer.dart';
 import 'package:phintech/widgets/animated_widgets.dart';
+import 'package:phintech/widgets/daily_hadith.dart';
 import 'package:phintech/widgets/web_layout.dart';
 
 import '../../controllers/admin_controller.dart';
@@ -99,14 +100,14 @@ class AdminDashboard extends StatelessWidget {
                 _buildHeader(),
                 SizedBox(height: gap * 1.2),
                 Expanded(
-                  flex: 3,
+                  flex: 4,
                   child: FadeSlideIn(child: _buildWelcomeBanner(controller)),
                 ),
                 SizedBox(height: gap * 1.2),
                 _sectionLabel('Quick Access'),
                 SizedBox(height: gap * 0.9),
                 Expanded(
-                  flex: 7,
+                  flex: 6,
                   child: LayoutBuilder(
                     builder: (context, gridC) {
                       // Compact, near-square cards: the row height is
@@ -274,7 +275,7 @@ class AdminDashboard extends StatelessWidget {
                       _buildHeader(showMenu: false),
                       const SizedBox(height: 22),
                       SizedBox(
-                        height: 170,
+                        height: 232,
                         child: FadeSlideIn(
                           child: _buildWelcomeBanner(controller),
                         ),
@@ -677,6 +678,7 @@ class AdminDashboard extends StatelessWidget {
                         ),
                       ],
                     ),
+                    const DailyHadithStrip(),
                   ],
                 ),
               ),

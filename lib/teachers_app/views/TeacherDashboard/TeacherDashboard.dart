@@ -10,6 +10,7 @@ import 'package:phintech/teachers_app/views/Homework/homework_classes.dart';
 import 'package:phintech/teachers_app/views/Timetable/timetable_screen.dart';
 import 'package:phintech/widgets/account_drawer.dart';
 import 'package:phintech/widgets/animated_widgets.dart';
+import 'package:phintech/widgets/daily_hadith.dart';
 import 'package:phintech/widgets/web_layout.dart';
 
 class TeacherDashboard extends StatelessWidget {
@@ -110,7 +111,7 @@ class TeacherDashboard extends StatelessWidget {
                 SizedBox(height: gap * 1.2),
 
                 Expanded(
-                  flex: 3,
+                  flex: 4,
                   child: FadeSlideIn(child: _buildWelcomeBanner()),
                 ),
 
@@ -121,7 +122,7 @@ class TeacherDashboard extends StatelessWidget {
                 SizedBox(height: gap * 0.9),
 
                 Expanded(
-                  flex: 7,
+                  flex: 6,
                   child: Column(
                     children: [
                       Expanded(
@@ -262,7 +263,7 @@ class TeacherDashboard extends StatelessWidget {
                       _buildHeader(showMenu: false),
                       const SizedBox(height: 22),
                       SizedBox(
-                        height: 170,
+                        height: 232,
                         child: FadeSlideIn(child: _buildWelcomeBanner()),
                       ),
                       const SizedBox(height: 22),
@@ -627,7 +628,10 @@ class TeacherDashboard extends StatelessWidget {
                     horizontal: 20,
                     vertical: 12,
                   ),
-                  child: Row(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Row(
                     children: [
                       Expanded(
                         child: Column(
@@ -732,6 +736,9 @@ class TeacherDashboard extends StatelessWidget {
                           size: iconBox * 0.52,
                         ),
                       ),
+                      ],
+                      ),
+                      const DailyHadithStrip(),
                     ],
                   ),
                 ),

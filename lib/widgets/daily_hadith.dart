@@ -375,14 +375,26 @@ class _HadithBannerCardState extends State<HadithBannerCard>
                                 size: 15,
                               ),
                               const SizedBox(height: 5),
-                              Text(
-                                hadith.arabic,
-                                textAlign: TextAlign.center,
-                                textDirection: TextDirection.rtl,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: GoogleFonts.amiri(
-                                  color: _gold,
+                              ShaderMask(
+                                shaderCallback: (bounds) =>
+                                    const LinearGradient(
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                  colors: [
+                                    Color(0xFFFFF6D8),
+                                    Color(0xFFFFE3A3),
+                                    Color(0xFFF5C15D),
+                                    Color(0xFFE8A33D),
+                                  ],
+                                ).createShader(bounds),
+                                child: Text(
+                                  hadith.arabic,
+                                  textAlign: TextAlign.center,
+                                  textDirection: TextDirection.rtl,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: GoogleFonts.amiri(
+                                    color: Colors.white,
                                   fontSize: 25,
                                   height: 1.6,
                                   fontWeight: FontWeight.w700,
@@ -392,7 +404,8 @@ class _HadithBannerCardState extends State<HadithBannerCard>
                                       blurRadius: 10,
                                       offset: const Offset(0, 3),
                                     ),
-                                  ],
+                                    ],
+                                  ),
                                 ),
                               ),
                               Text(

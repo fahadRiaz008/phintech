@@ -50,8 +50,7 @@ class StdFeeController extends GetxController {
   ];
 
   final currentVoucher = Map<String, dynamic>.from(_demoVoucher).obs;
-  final paymentHistory =
-      <Map<String, dynamic>>[..._demoHistory].obs;
+  final paymentHistory = <Map<String, dynamic>>[..._demoHistory].obs;
   final isLoading = false.obs;
 
   /// True once a real voucher row has been loaded. False while the
@@ -100,9 +99,7 @@ class StdFeeController extends GetxController {
       }
       currentVoucher.assignAll(_voucherMap(current));
 
-      final voucherIds = [
-        for (final row in rows) row['id'] as String,
-      ];
+      final voucherIds = [for (final row in rows) row['id'] as String];
       final payments = await _db
           .from('fee_payments')
           .select(
@@ -161,8 +158,7 @@ class StdFeeController extends GetxController {
 
   String _formatDate(dynamic value) {
     if (value == null || value.toString().isEmpty) return '';
-    return DateFormat('dd MMM yyyy')
-        .format(DateTime.parse(value.toString()));
+    return DateFormat('dd MMM yyyy').format(DateTime.parse(value.toString()));
   }
 
   int get totalPayable {
@@ -200,15 +196,13 @@ class StdFeeController extends GetxController {
     }
 
     try {
-      await _db.from('fee_payments').insert({
-        'voucher_id': voucherId,
-        'amount': totalPayable,
-        'payment_method': 'Online (Card/Wallet)',
-      });
-      await _db
-          .from('fee_vouchers')
-          .update({'status': 'paid'})
-          .eq('id', voucherId);
+      // One RPC does both steps: RLS lets only Admin update
+      // fee_vouchers directly, so a student-side update would
+      // silently do nothing and the bill would stay unpaid.
+      await _db.rpc(
+        'pay_my_fee_voucher',
+        params: {'p_voucher_id': voucherId, 'p_method': 'Online (Card/Wallet)'},
+      );
       await _load();
       Get.snackbar(
         'Payment Successful',

@@ -151,3 +151,52 @@ grant execute on function public.is_teacher_of_student(uuid) to authenticated;
 -- the Fee screen reads the student's real vouchers and history,
 -- and add an admin screen to issue vouchers.
 -- ============================================================
+
+-- ------------------------------------------------------------
+-- Student online payment (added 2026-12-12, before first run)
+-- RLS above lets only Admin UPDATE fee_vouchers, so a student
+-- tapping "Pay Now" could insert the payment row but the
+-- voucher status update was silently filtered out — the bill
+-- stayed "unpaid" and could be paid twice. This security
+-- definer function does both steps atomically for the
+-- student's own unpaid voucher only; amounts come from the
+-- voucher itself, never from the caller.
+-- ------------------------------------------------------------
+create or replace function public.pay_my_fee_voucher(
+  p_voucher_id uuid,
+  p_method text default 'Online (Card/Wallet)'
+)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_total int;
+begin
+  select tuition_fee + exam_fee + lab_charges - discount
+    into v_total
+  from public.fee_vouchers
+  where id = p_voucher_id
+    and student_id = auth.uid()
+    and status <> 'paid'
+  for update;
+
+  if not found then
+    raise exception 'Voucher not found or already paid';
+  end if;
+
+  if v_total <= 0 then
+    raise exception 'Voucher total is not payable';
+  end if;
+
+  insert into public.fee_payments (voucher_id, amount, payment_method)
+  values (p_voucher_id, v_total, coalesce(nullif(p_method, ''), 'Online (Card/Wallet)'));
+
+  update public.fee_vouchers
+  set status = 'paid'
+  where id = p_voucher_id;
+end;
+$$;
+
+grant execute on function public.pay_my_fee_voucher(uuid, text) to authenticated;

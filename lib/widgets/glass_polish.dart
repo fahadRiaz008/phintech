@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
 import 'package:phintech/widgets/animated_widgets.dart';
 
@@ -397,6 +398,10 @@ class ModernDashboardHeader extends StatefulWidget {
   final String roleLabel;
   final IconData roleIcon;
   final bool showMenu;
+
+  /// User profile photo URL (reactive); empty shows the
+  /// graduation-cap avatar instead.
+  final RxString? avatarUrl;
   final VoidCallback onChangePassword;
   final VoidCallback onNotifications;
 
@@ -407,6 +412,7 @@ class ModernDashboardHeader extends StatefulWidget {
     required this.roleLabel,
     required this.roleIcon,
     required this.showMenu,
+    this.avatarUrl,
     required this.onChangePassword,
     required this.onNotifications,
   });
@@ -542,7 +548,7 @@ class _ModernDashboardHeaderState extends State<ModernDashboardHeader>
                         ),
                         const SizedBox(width: 10),
                       ],
-                      _roleIcon(),
+                      _profileAvatar(),
                       const SizedBox(width: 13),
                       Expanded(
                         child: Column(
@@ -678,16 +684,33 @@ class _ModernDashboardHeaderState extends State<ModernDashboardHeader>
     );
   }
 
-  Widget _roleIcon() {
+  /// Dribbble-style profile avatar: gradient ring, the user's
+  /// photo when set, otherwise a graduation-cap avatar, with a
+  /// gold cap badge and presence dot.
+  Widget _profileAvatar() {
+    final avatar = widget.avatarUrl;
+    Widget inner(String url) {
+      if (url.isNotEmpty) {
+        return Image.network(
+          url,
+          fit: BoxFit.cover,
+          errorBuilder: (context, error, stackTrace) =>
+              _capAvatarFallback(),
+        );
+      }
+      return _capAvatarFallback();
+    }
+
     return GentleFloat(
       child: Stack(
         clipBehavior: Clip.none,
         children: [
           Container(
-            height: 54,
-            width: 54,
+            height: 56,
+            width: 56,
+            padding: const EdgeInsets.all(2.6),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(17),
+              shape: BoxShape.circle,
               gradient: const LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
@@ -695,67 +718,62 @@ class _ModernDashboardHeaderState extends State<ModernDashboardHeader>
                   Color(0xFF5B5FEF),
                   Color(0xFF7C5CFC),
                   Color(0xFF168AAD),
+                  Color(0xFFF5C15D),
                 ],
               ),
               boxShadow: [
                 BoxShadow(
-                  color: AppColors.primary.withOpacity(0.42),
+                  color: AppColors.primary.withOpacity(0.38),
                   blurRadius: 18,
                   offset: const Offset(0, 8),
                 ),
-                BoxShadow(
-                  color: const Color(0xFF168AAD).withOpacity(0.25),
-                  blurRadius: 24,
-                  offset: const Offset(6, 12),
-                ),
               ],
             ),
-            child: Stack(
-              children: [
-                Positioned(
-                  top: -15,
-                  right: -11,
-                  child: Container(
-                    height: 36,
-                    width: 36,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: Colors.white.withOpacity(0.16),
-                    ),
-                  ),
-                ),
-                Positioned(
-                  bottom: -18,
-                  left: -12,
-                  child: Container(
-                    height: 32,
-                    width: 32,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: Colors.white.withOpacity(0.10),
-                    ),
-                  ),
-                ),
-                Center(
-                    child: Icon(widget.roleIcon,
-                        color: Colors.white, size: 27)),
-              ],
-            ),
-          ),
-          const Positioned(
-            right: -5,
-            top: -6,
-            child: GentleFloat(
-              child: Icon(
-                Icons.auto_awesome_rounded,
-                color: Color(0xFFF5C15D),
-                size: 15,
+            child: Container(
+              padding: const EdgeInsets.all(2),
+              decoration: const BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.white,
+              ),
+              child: ClipOval(
+                child: avatar == null
+                    ? inner('')
+                    : Obx(() => inner(avatar.value)),
               ),
             ),
           ),
           Positioned(
-            right: -2,
-            bottom: -2,
+            right: -3,
+            bottom: -3,
+            child: Container(
+              height: 21,
+              width: 21,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: const LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [Color(0xFFF5C15D), Color(0xFFE8A33D)],
+                ),
+                border: Border.all(color: Colors.white, width: 2),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFFE8A33D).withOpacity(0.45),
+                    blurRadius: 8,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
+              ),
+              child: const Icon(
+                Icons.school_rounded,
+                color: Colors.white,
+                size: 12,
+              ),
+            ),
+          ),
+          Positioned(
+            right: 1,
+            top: 1,
             child: Container(
               height: 11,
               width: 11,
@@ -770,6 +788,47 @@ class _ModernDashboardHeaderState extends State<ModernDashboardHeader>
       ),
     );
   }
+
+  /// Pretty fallback when no photo is set: gradient disc with a
+  /// graduation cap over a soft person silhouette.
+  Widget _capAvatarFallback() {
+    return Container(
+      decoration: const BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Color(0xFF5B5FEF),
+            Color(0xFF7C5CFC),
+            Color(0xFF168AAD),
+          ],
+        ),
+      ),
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Positioned(
+            bottom: -7,
+            child: Icon(
+              Icons.person_rounded,
+              size: 34,
+              color: Colors.white.withOpacity(0.38),
+            ),
+          ),
+          const Positioned(
+            top: 7,
+            child: Icon(
+              Icons.school_rounded,
+              size: 24,
+              color: Colors.white,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
 }
 
 /// Tinted header action button with hover lift (web) and

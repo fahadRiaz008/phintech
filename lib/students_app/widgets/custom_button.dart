@@ -79,9 +79,9 @@ class _CustomButtonState extends State<CustomButton>
               ),
               boxShadow: [
                 BoxShadow(
-                  color: AppColors.primary.withOpacity(0.38),
-                  blurRadius: 20,
-                  offset: const Offset(0, 9),
+                  color: AppColors.primary.withOpacity(0.26),
+                  blurRadius: 14,
+                  offset: const Offset(0, 6),
                 ),
               ],
             ),

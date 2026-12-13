@@ -465,6 +465,7 @@ class StdDashboardScreen extends StatelessWidget {
       roleLabel: 'STUDENT',
       roleIcon: Icons.backpack_rounded,
       showMenu: showMenu,
+      avatarUrl: auth.avatarUrl,
       onChangePassword: auth.showChangePasswordDialog,
       onNotifications: auth.showNotifications,
     );

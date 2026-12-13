@@ -75,13 +75,7 @@ class _CustomInputFieldState extends State<CustomInputField> {
                       offset: const Offset(0, 6),
                     ),
                   ]
-                : [
-                    BoxShadow(
-                      color: AppColors.textPrimary.withOpacity(0.04),
-                      blurRadius: 10,
-                      offset: const Offset(0, 3),
-                    ),
-                  ],
+                : const [],
           ),
           child: widget.isPassword
               ? Obx(

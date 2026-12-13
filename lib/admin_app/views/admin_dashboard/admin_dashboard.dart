@@ -453,6 +453,7 @@ class AdminDashboard extends StatelessWidget {
       roleLabel: 'ADMIN',
       roleIcon: Icons.admin_panel_settings_rounded,
       showMenu: showMenu,
+      avatarUrl: auth.avatarUrl,
       onChangePassword: auth.showChangePasswordDialog,
       onNotifications: auth.showNotifications,
     );

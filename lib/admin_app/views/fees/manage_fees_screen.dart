@@ -5,6 +5,7 @@ import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
 import 'package:phintech/widgets/web_layout.dart';
 
 import '../../controllers/admin_controller.dart';
+import 'fee_analytics_card.dart';
 
 // Admin Fees module: the admin generates fee vouchers for a class
 // (or the whole school) for a month, and each student immediately
@@ -131,6 +132,10 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
                 children: [
                   _summaryBanner(all),
+                  if (all.isNotEmpty) ...[
+                    const SizedBox(height: 14),
+                    FeeAnalyticsCard(vouchers: all),
+                  ],
                   const SizedBox(height: 14),
                   _generateButton(controller),
                   const SizedBox(height: 10),

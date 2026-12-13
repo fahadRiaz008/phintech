@@ -7,6 +7,7 @@ import 'package:phintech/teachers_app/utils/CustomWidgets/custom_dashboard_card.
 import 'package:phintech/widgets/account_drawer.dart';
 import 'package:phintech/widgets/animated_widgets.dart';
 import 'package:phintech/widgets/daily_hadith.dart';
+import 'package:phintech/widgets/glass_polish.dart';
 import 'package:phintech/widgets/web_layout.dart';
 
 import '../../controllers/admin_controller.dart';
@@ -401,117 +402,24 @@ class AdminDashboard extends StatelessWidget {
 
   Widget _buildHeader({bool showMenu = true}) {
     final auth = Get.find<AuthController>();
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        if (showMenu) ...[
-          // Menu button (opens the account drawer)
-          Builder(
-            builder: (headerContext) => IconButton(
-              onPressed: () => Scaffold.of(headerContext).openDrawer(),
-              icon: const Icon(
-                Icons.menu_rounded,
-                color: AppColors.textPrimary,
-              ),
-              padding: EdgeInsets.zero,
-              constraints: const BoxConstraints(),
-            ),
-          ),
-          const SizedBox(width: 8),
-        ],
-
-        const ModernRoleIcon(icon: Icons.admin_panel_settings_rounded),
-        const SizedBox(width: 12),
-
-        // Greeting + name
-        Expanded(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                _greeting(),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: AppColors.textSecondary,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-              const SizedBox(height: 2),
-              const Text(
-                'Admin',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: AppColors.textPrimary,
-                  fontSize: 19,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ],
-          ),
+    return ModernDashboardHeader(
+      greeting: _greeting(),
+      name: const Text(
+        'Admin',
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(
+          color: AppColors.textPrimary,
+          fontSize: 20,
+          fontWeight: FontWeight.w800,
+          letterSpacing: -0.4,
         ),
-        const SizedBox(width: 8),
-
-        // Change password button
-        Container(
-          height: 42,
-          width: 42,
-          decoration: BoxDecoration(
-            color: AppColors.white,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.border),
-          ),
-          child: IconButton(
-            onPressed: () =>
-                Get.find<AuthController>().showChangePasswordDialog(),
-            icon: const Icon(
-              Icons.lock_rounded,
-              color: AppColors.textPrimary,
-              size: 20,
-            ),
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(),
-          ),
-        ),
-        const SizedBox(width: 8),
-
-        // Notification button
-        Stack(
-          clipBehavior: Clip.none,
-          children: [
-            Container(
-              height: 42,
-              width: 42,
-              decoration: BoxDecoration(
-                color: AppColors.white,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: AppColors.border),
-              ),
-              child: IconButton(
-                onPressed: auth.showNotifications,
-                icon: const Icon(
-                  Icons.notifications_none_rounded,
-                  color: AppColors.textPrimary,
-                  size: 20,
-                ),
-                padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(),
-              ),
-            ),
-            const Positioned(
-              right: 9,
-              top: 9,
-              child: CircleAvatar(
-                radius: 4.5,
-                backgroundColor: AppColors.notification,
-              ),
-            ),
-          ],
-        ),
-      ],
+      ),
+      roleLabel: 'ADMIN',
+      roleIcon: Icons.admin_panel_settings_rounded,
+      showMenu: showMenu,
+      onChangePassword: auth.showChangePasswordDialog,
+      onNotifications: auth.showNotifications,
     );
   }
 

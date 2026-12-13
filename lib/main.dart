@@ -13,6 +13,15 @@ Future<void> main() async {
     publishableKey: 'sb_publishable_CG8IbGzNa8BSbKiYPy16lQ_gCW79k5Q',
   );
 
+  // Preload the calligraphy fonts so the daily hadith renders
+  // correctly from the very first frame (no fallback-font flash
+  // or layout jump while Amiri/Nastaliq download).
+  await GoogleFonts.pendingFonts([
+    GoogleFonts.amiri(fontWeight: FontWeight.w700),
+    GoogleFonts.notoNastaliqUrdu(),
+    GoogleFonts.poppins(),
+  ]);
+
   Get.put(AuthController());
 
   runApp(const MyApp());

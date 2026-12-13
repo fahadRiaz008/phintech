@@ -376,7 +376,7 @@ class _HadithBannerCardState extends State<HadithBannerCard>
                     Expanded(
                       child: Center(
                         child: FadeSlideIn(
-                          delay: const Duration(milliseconds: 250),
+                          delay: const Duration(milliseconds: 120),
                           child: LayoutBuilder(
                             builder: (context, constraints) => FittedBox(
                               fit: BoxFit.scaleDown,
@@ -511,12 +511,16 @@ class _HadithBannerCardState extends State<HadithBannerCard>
         children: [
           Icon(stat.icon, color: Colors.white, size: 12),
           const SizedBox(width: 5),
-          Text(
-            stat.label,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
+          Flexible(
+            child: Text(
+              stat.label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
         ],
@@ -526,97 +530,83 @@ class _HadithBannerCardState extends State<HadithBannerCard>
 }
 
 /// Decorative embedded designs for the hadith banner sides:
-/// large translucent Arabic calligraphy words (ilm, noor, kitaab)
-/// slowly drifting, concentric rings, and twinkling star dots.
-/// Richer on wide web cards, subtle on mobile.
-class _BannerSideDesigns extends StatefulWidget {
+/// large translucent Arabic calligraphy words (ilm, noor, kitaab,
+/// hikmah), concentric rings and twinkling star dots. Richer on
+/// wide web cards, subtle on mobile.
+///
+/// Smoothness: each piece is painted ONCE and moved with a
+/// compositor Transform (no relayout/repaint per frame), wrapped
+/// in a RepaintBoundary, drifting on sine paths.
+class _BannerSideDesigns extends StatelessWidget {
   const _BannerSideDesigns();
-
-  @override
-  State<_BannerSideDesigns> createState() => _BannerSideDesignsState();
-}
-
-class _BannerSideDesignsState extends State<_BannerSideDesigns>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _drift;
-
-  @override
-  void initState() {
-    super.initState();
-    _drift = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 16),
-    )..repeat();
-  }
-
-  @override
-  void dispose() {
-    _drift.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
         final wide = constraints.maxWidth > 700;
-        return AnimatedBuilder(
-          animation: _drift,
-          builder: (context, child) {
-            final t = 0.5 + 0.5 * math.sin(_drift.value * 2 * math.pi);
-            return Stack(
-              children: [
-                // Left calligraphy watermark: "ilm" (knowledge)
-                Positioned(
-                  left: wide ? 26 : -18,
-                  bottom: -14 + t * 16,
-                  child: _watermark('عِلْم', wide ? 92 : 64, 0.13),
+        return Stack(
+          children: [
+            Positioned(
+              left: wide ? 26 : -18,
+              bottom: -14,
+              child: _Drift(
+                phase: 0.0,
+                child: _watermark('عِلْم', wide ? 92 : 64, 0.13),
+              ),
+            ),
+            Positioned(
+              right: wide ? 30 : -14,
+              top: 30,
+              child: _Drift(
+                phase: 0.35,
+                child: _watermark('نُور', wide ? 84 : 58, 0.12),
+              ),
+            ),
+            if (wide) ...[
+              Positioned(
+                left: 150,
+                top: 14,
+                child: _Drift(
+                  phase: 0.55,
+                  child: _watermark('كِتَاب', 54, 0.09),
                 ),
-                // Right calligraphy watermark: "noor" (light)
-                Positioned(
-                  right: wide ? 30 : -14,
-                  top: 34 - t * 12,
-                  child: _watermark('نُور', wide ? 84 : 58, 0.12),
+              ),
+              Positioned(
+                right: 158,
+                bottom: 4,
+                child: _Drift(
+                  phase: 0.8,
+                  child: _watermark('حِكْمَة', 50, 0.09),
                 ),
-                if (wide) ...[
-                  // Extra wide-only pieces filling the side space
-                  Positioned(
-                    left: 150,
-                    top: 18 - t * 10,
-                    child: _watermark('كِتَاب', 54, 0.09),
+              ),
+              Positioned(
+                left: 108,
+                bottom: 24,
+                child: _Drift(phase: 0.2, child: _rings(74)),
+              ),
+              Positioned(
+                right: 104,
+                top: 20,
+                child: _Drift(phase: 0.65, child: _rings(64)),
+              ),
+            ],
+            for (final dot in _dots(wide))
+              Positioned(
+                left: dot.fromRight ? null : dot.dx,
+                right: dot.fromRight ? dot.dx : null,
+                top: dot.dy,
+                child: _Drift(
+                  phase: dot.phase,
+                  twinkle: true,
+                  child: Icon(
+                    Icons.star_rounded,
+                    size: dot.size,
+                    color: const Color(0xFFFFE3A3),
                   ),
-                  Positioned(
-                    right: 158,
-                    bottom: 8 + t * 12,
-                    child: _watermark('حِكْمَة', 50, 0.09),
-                  ),
-                  Positioned(
-                    left: 108,
-                    bottom: 26 + t * 8,
-                    child: _rings(74),
-                  ),
-                  Positioned(
-                    right: 104,
-                    top: 22 - t * 8,
-                    child: _rings(64),
-                  ),
-                ],
-                // Twinkling star dots scattered toward the edges
-                for (final dot in _dots(wide))
-                  Positioned(
-                    left: dot.fromRight ? null : dot.dx,
-                    right: dot.fromRight ? dot.dx : null,
-                    top: dot.dy + (dot.dx % 3) * t * 4,
-                    child: Icon(
-                      Icons.star_rounded,
-                      size: dot.size,
-                      color: const Color(0xFFFFE3A3)
-                          .withOpacity(0.25 + 0.35 * t),
-                    ),
-                  ),
-              ],
-            );
-          },
+                ),
+              ),
+          ],
         );
       },
     );
@@ -668,26 +658,91 @@ class _BannerSideDesignsState extends State<_BannerSideDesigns>
     );
   }
 
-  List<({double dx, double dy, double size, bool fromRight})> _dots(
-      bool wide) {
+  List<({double dx, double dy, double size, bool fromRight, double phase})>
+      _dots(bool wide) {
     const base = [
-      (dx: 18.0, dy: 96.0, size: 11.0, fromRight: false),
-      (dx: 22.0, dy: 150.0, size: 8.0, fromRight: true),
-      (dx: 30.0, dy: 200.0, size: 9.0, fromRight: false),
+      (dx: 18.0, dy: 96.0, size: 11.0, fromRight: false, phase: 0.1),
+      (dx: 22.0, dy: 150.0, size: 8.0, fromRight: true, phase: 0.45),
+      (dx: 30.0, dy: 200.0, size: 9.0, fromRight: false, phase: 0.7),
     ];
     if (!wide) return base;
     return const [
-      (dx: 18.0, dy: 96.0, size: 12.0, fromRight: false),
-      (dx: 120.0, dy: 60.0, size: 9.0, fromRight: false),
-      (dx: 210.0, dy: 150.0, size: 10.0, fromRight: false),
-      (dx: 70.0, dy: 210.0, size: 9.0, fromRight: false),
-      (dx: 260.0, dy: 40.0, size: 8.0, fromRight: false),
-      (dx: 18.0, dy: 110.0, size: 11.0, fromRight: true),
-      (dx: 130.0, dy: 190.0, size: 9.0, fromRight: true),
-      (dx: 220.0, dy: 70.0, size: 10.0, fromRight: true),
-      (dx: 80.0, dy: 30.0, size: 8.0, fromRight: true),
-      (dx: 270.0, dy: 170.0, size: 9.0, fromRight: true),
+      (dx: 18.0, dy: 96.0, size: 12.0, fromRight: false, phase: 0.05),
+      (dx: 120.0, dy: 60.0, size: 9.0, fromRight: false, phase: 0.3),
+      (dx: 210.0, dy: 150.0, size: 10.0, fromRight: false, phase: 0.55),
+      (dx: 70.0, dy: 210.0, size: 9.0, fromRight: false, phase: 0.8),
+      (dx: 260.0, dy: 40.0, size: 8.0, fromRight: false, phase: 0.15),
+      (dx: 18.0, dy: 110.0, size: 11.0, fromRight: true, phase: 0.4),
+      (dx: 130.0, dy: 190.0, size: 9.0, fromRight: true, phase: 0.65),
+      (dx: 220.0, dy: 70.0, size: 10.0, fromRight: true, phase: 0.9),
+      (dx: 80.0, dy: 30.0, size: 8.0, fromRight: true, phase: 0.25),
+      (dx: 270.0, dy: 170.0, size: 9.0, fromRight: true, phase: 0.5),
     ];
+  }
+}
+
+/// Moves a pre-painted child on a slow sine path using only a
+/// compositor Transform — the child itself never rebuilds or
+/// repaints, so the drift stays perfectly smooth.
+class _Drift extends StatefulWidget {
+  final Widget child;
+  final double phase;
+  final bool twinkle;
+
+  const _Drift({
+    required this.child,
+    required this.phase,
+    this.twinkle = false,
+  });
+
+  @override
+  State<_Drift> createState() => _DriftState();
+}
+
+class _DriftState extends State<_Drift>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 12),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return RepaintBoundary(
+      child: AnimatedBuilder(
+        animation: _controller,
+        child: widget.child,
+        builder: (context, child) {
+          final angle =
+              (_controller.value + widget.phase) * 2 * math.pi;
+          final dx = math.sin(angle) * 7;
+          final dy = math.cos(angle) * 9;
+          Widget result = Transform.translate(
+            offset: Offset(dx, dy),
+            child: child,
+          );
+          if (widget.twinkle) {
+            result = Opacity(
+              opacity: 0.30 + 0.35 * (0.5 + 0.5 * math.sin(angle * 2)),
+              child: result,
+            );
+          }
+          return result;
+        },
+      ),
+    );
   }
 }
 
@@ -701,74 +756,4 @@ String todayDateLabel([DateTime? date]) {
   ];
   return '${days[now.weekday - 1]}, ${now.day} '
       '${months[now.month - 1]} ${now.year}';
-}
-
-/// Modern gradient role icon for dashboard headers: a rounded
-/// indigo-to-teal tile with a soft glow, a gold accent dot and
-/// a gentle float — replaces the plain logo box in the header
-/// (the logo itself stays in the banner corner and drawer).
-class ModernRoleIcon extends StatelessWidget {
-  final IconData icon;
-
-  const ModernRoleIcon({super.key, required this.icon});
-
-  @override
-  Widget build(BuildContext context) {
-    return GentleFloat(
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Container(
-            height: 50,
-            width: 50,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
-              gradient: const LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [Color(0xFF5B5FEF), Color(0xFF168AAD)],
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: const Color(0xFF5B5FEF).withOpacity(0.38),
-                  blurRadius: 16,
-                  offset: const Offset(0, 7),
-                ),
-              ],
-            ),
-            child: Stack(
-              children: [
-                Positioned(
-                  top: -14,
-                  right: -10,
-                  child: Container(
-                    height: 34,
-                    width: 34,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: Colors.white.withOpacity(0.16),
-                    ),
-                  ),
-                ),
-                Center(child: Icon(icon, color: Colors.white, size: 25)),
-              ],
-            ),
-          ),
-          Positioned(
-            right: -2,
-            top: -2,
-            child: Container(
-              height: 11,
-              width: 11,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: const Color(0xFFF5C15D),
-                border: Border.all(color: Colors.white, width: 2),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }

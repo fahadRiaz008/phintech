@@ -385,3 +385,283 @@ class GlassEmptyState extends StatelessWidget {
     );
   }
 }
+
+/// Attractive modern dashboard header shared by Admin, Teacher
+/// and Student: a gradient-bordered glass card with soft pattern
+/// circles, the gradient role icon, greeting + name with a role
+/// pill, and tinted round action buttons.
+class ModernDashboardHeader extends StatelessWidget {
+  final String greeting;
+  final Widget name;
+  final String roleLabel;
+  final IconData roleIcon;
+  final bool showMenu;
+  final VoidCallback onChangePassword;
+  final VoidCallback onNotifications;
+
+  const ModernDashboardHeader({
+    super.key,
+    required this.greeting,
+    required this.name,
+    required this.roleLabel,
+    required this.roleIcon,
+    required this.showMenu,
+    required this.onChangePassword,
+    required this.onNotifications,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return FadeSlideIn(
+      child: Container(
+        padding: const EdgeInsets.all(1.4),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(24),
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              Color(0xFF5B5FEF),
+              Color(0xFF168AAD),
+              Color(0xFFF5C15D),
+            ],
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.primary.withOpacity(0.16),
+              blurRadius: 20,
+              offset: const Offset(0, 8),
+            ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(23),
+          child: Container(
+            color: AppColors.white,
+            child: Stack(
+              children: [
+                // Soft pattern circles on the right
+                Positioned(
+                  top: -34,
+                  right: 64,
+                  child: _patternCircle(84, 0.05),
+                ),
+                Positioned(
+                  bottom: -40,
+                  right: -18,
+                  child: _patternCircle(96, 0.06),
+                ),
+                Padding(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  child: Row(
+                    children: [
+                      if (showMenu) ...[
+                        Builder(
+                          builder: (headerContext) => _actionButton(
+                            icon: Icons.menu_rounded,
+                            tint: AppColors.primary,
+                            onTap: () =>
+                                Scaffold.of(headerContext).openDrawer(),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                      ],
+                      _roleIcon(),
+                      const SizedBox(width: 13),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              greeting,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: AppColors.textSecondary,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                letterSpacing: 0.2,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: DefaultTextStyle(
+                                    style: const TextStyle(
+                                      color: AppColors.textPrimary,
+                                      fontSize: 20,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    child: name,
+                                  ),
+                                ),
+                                if (MediaQuery.of(context).size.width >
+                                    400) ...[
+                                  const SizedBox(width: 8),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 8, vertical: 2.5),
+                                  decoration: BoxDecoration(
+                                    gradient: const LinearGradient(
+                                      colors: [
+                                        Color(0xFF5B5FEF),
+                                        Color(0xFF777AF5),
+                                      ],
+                                    ),
+                                    borderRadius: BorderRadius.circular(20),
+                                  ),
+                                  child: Text(
+                                    roleLabel,
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 9.5,
+                                      fontWeight: FontWeight.w800,
+                                      letterSpacing: 0.8,
+                                    ),
+                                  ),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      _actionButton(
+                        icon: Icons.lock_rounded,
+                        tint: const Color(0xFF168AAD),
+                        onTap: onChangePassword,
+                      ),
+                      const SizedBox(width: 8),
+                      Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          _actionButton(
+                            icon: Icons.notifications_rounded,
+                            tint: const Color(0xFFE8A33D),
+                            onTap: onNotifications,
+                          ),
+                          Positioned(
+                            right: 8,
+                            top: 8,
+                            child: Container(
+                              height: 9,
+                              width: 9,
+                              decoration: BoxDecoration(
+                                color: AppColors.notification,
+                                shape: BoxShape.circle,
+                                border:
+                                    Border.all(color: Colors.white, width: 1.6),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _patternCircle(double size, double opacity) {
+    return Container(
+      height: size,
+      width: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: AppColors.primary.withOpacity(opacity),
+        border:
+            Border.all(color: AppColors.primary.withOpacity(opacity + 0.04)),
+      ),
+    );
+  }
+
+  Widget _roleIcon() {
+    return GentleFloat(
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Container(
+            height: 54,
+            width: 54,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(17),
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0xFF5B5FEF), Color(0xFF168AAD)],
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.primary.withOpacity(0.38),
+                  blurRadius: 16,
+                  offset: const Offset(0, 7),
+                ),
+              ],
+            ),
+            child: Stack(
+              children: [
+                Positioned(
+                  top: -15,
+                  right: -11,
+                  child: Container(
+                    height: 36,
+                    width: 36,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Colors.white.withOpacity(0.16),
+                    ),
+                  ),
+                ),
+                Center(child: Icon(roleIcon, color: Colors.white, size: 27)),
+              ],
+            ),
+          ),
+          Positioned(
+            right: -2,
+            top: -2,
+            child: Container(
+              height: 11,
+              width: 11,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: const Color(0xFFF5C15D),
+                border: Border.all(color: Colors.white, width: 2),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _actionButton({
+    required IconData icon,
+    required Color tint,
+    required VoidCallback onTap,
+  }) {
+    return PressScale(
+      onTap: onTap,
+      child: Container(
+        height: 42,
+        width: 42,
+        decoration: BoxDecoration(
+          color: tint.withOpacity(0.10),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: tint.withOpacity(0.16)),
+        ),
+        child: Icon(icon, color: tint, size: 20),
+      ),
+    );
+  }
+}

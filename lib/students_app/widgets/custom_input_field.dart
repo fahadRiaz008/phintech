@@ -62,33 +62,17 @@ class _CustomInputFieldState extends State<CustomInputField> {
           ),
         ),
         const SizedBox(height: 8),
-        AnimatedContainer(
-          duration: const Duration(milliseconds: 220),
-          curve: Curves.easeOut,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            boxShadow: _focused
-                ? [
-                    BoxShadow(
-                      color: AppColors.primary.withOpacity(0.22),
-                      blurRadius: 18,
-                      offset: const Offset(0, 6),
-                    ),
-                  ]
-                : const [],
-          ),
-          child: widget.isPassword
-              ? Obx(
-                  () => _textField(
-                    authController: authController,
-                    obscureText: authController.hidePassword.value,
-                  ),
-                )
-              : _textField(
+        widget.isPassword
+            ? Obx(
+                () => _textField(
                   authController: authController,
-                  obscureText: false,
+                  obscureText: authController.hidePassword.value,
                 ),
-        ),
+              )
+            : _textField(
+                authController: authController,
+                obscureText: false,
+              ),
       ],
     );
   }

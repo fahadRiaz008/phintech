@@ -221,7 +221,10 @@ class BannerStat {
 class HadithBannerCard extends StatefulWidget {
   final List<BannerStat> stats;
 
-  const HadithBannerCard({super.key, required this.stats});
+  /// Overrides today's hadith (used by tests).
+  final Hadith? hadith;
+
+  const HadithBannerCard({super.key, required this.stats, this.hadith});
 
   @override
   State<HadithBannerCard> createState() => _HadithBannerCardState();
@@ -250,7 +253,7 @@ class _HadithBannerCardState extends State<HadithBannerCard>
 
   @override
   Widget build(BuildContext context) {
-    final hadith = hadithOfTheDay();
+    final hadith = widget.hadith ?? hadithOfTheDay();
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
@@ -311,6 +314,10 @@ class _HadithBannerCardState extends State<HadithBannerCard>
                 left: -50,
                 child: GentleFloat(child: _orb(110, 0.06)),
               ),
+              // Embedded side designs so wide (web) cards never
+              // look empty at the edges: drifting calligraphy
+              // watermarks, rings and star dots.
+              const Positioned.fill(child: _BannerSideDesigns()),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
                 child: Column(
@@ -366,7 +373,12 @@ class _HadithBannerCardState extends State<HadithBannerCard>
                       child: Center(
                         child: FadeSlideIn(
                           delay: const Duration(milliseconds: 250),
-                          child: Column(
+                          child: LayoutBuilder(
+                            builder: (context, constraints) => FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: SizedBox(
+                                width: constraints.maxWidth,
+                                child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               const Icon(
@@ -391,8 +403,6 @@ class _HadithBannerCardState extends State<HadithBannerCard>
                                   hadith.arabic,
                                   textAlign: TextAlign.center,
                                   textDirection: TextDirection.rtl,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
                                   style: GoogleFonts.amiri(
                                     color: Colors.white,
                                   fontSize: 25,
@@ -412,8 +422,6 @@ class _HadithBannerCardState extends State<HadithBannerCard>
                                 hadith.urdu,
                                 textAlign: TextAlign.center,
                                 textDirection: TextDirection.rtl,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
                                 style: GoogleFonts.notoNastaliqUrdu(
                                   color: Colors.white.withOpacity(0.96),
                                   fontSize: 13,
@@ -430,7 +438,10 @@ class _HadithBannerCardState extends State<HadithBannerCard>
                                   height: 1.8,
                                 ),
                               ),
-                            ],
+                                ],
+                                ),
+                              ),
+                            ),
                           ),
                         ),
                       ),
@@ -481,5 +492,171 @@ class _HadithBannerCardState extends State<HadithBannerCard>
         ],
       ),
     );
+  }
+}
+
+/// Decorative embedded designs for the hadith banner sides:
+/// large translucent Arabic calligraphy words (ilm, noor, kitaab)
+/// slowly drifting, concentric rings, and twinkling star dots.
+/// Richer on wide web cards, subtle on mobile.
+class _BannerSideDesigns extends StatefulWidget {
+  const _BannerSideDesigns();
+
+  @override
+  State<_BannerSideDesigns> createState() => _BannerSideDesignsState();
+}
+
+class _BannerSideDesignsState extends State<_BannerSideDesigns>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _drift;
+
+  @override
+  void initState() {
+    super.initState();
+    _drift = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 9),
+    )..repeat(reverse: true);
+  }
+
+  @override
+  void dispose() {
+    _drift.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final wide = constraints.maxWidth > 700;
+        return AnimatedBuilder(
+          animation: _drift,
+          builder: (context, child) {
+            final t = Curves.easeInOut.transform(_drift.value);
+            return Stack(
+              children: [
+                // Left calligraphy watermark: "ilm" (knowledge)
+                Positioned(
+                  left: wide ? 26 : -18,
+                  bottom: -14 + t * 16,
+                  child: _watermark('عِلْم', wide ? 92 : 64, 0.13),
+                ),
+                // Right calligraphy watermark: "noor" (light)
+                Positioned(
+                  right: wide ? 30 : -14,
+                  top: 34 - t * 12,
+                  child: _watermark('نُور', wide ? 84 : 58, 0.12),
+                ),
+                if (wide) ...[
+                  // Extra wide-only pieces filling the side space
+                  Positioned(
+                    left: 150,
+                    top: 18 - t * 10,
+                    child: _watermark('كِتَاب', 54, 0.09),
+                  ),
+                  Positioned(
+                    right: 158,
+                    bottom: 8 + t * 12,
+                    child: _watermark('حِكْمَة', 50, 0.09),
+                  ),
+                  Positioned(
+                    left: 108,
+                    bottom: 26 + t * 8,
+                    child: _rings(74),
+                  ),
+                  Positioned(
+                    right: 104,
+                    top: 22 - t * 8,
+                    child: _rings(64),
+                  ),
+                ],
+                // Twinkling star dots scattered toward the edges
+                for (final dot in _dots(wide))
+                  Positioned(
+                    left: dot.fromRight ? null : dot.dx,
+                    right: dot.fromRight ? dot.dx : null,
+                    top: dot.dy + (dot.dx % 3) * t * 4,
+                    child: Icon(
+                      Icons.star_rounded,
+                      size: dot.size,
+                      color: const Color(0xFFFFE3A3)
+                          .withOpacity(0.25 + 0.35 * t),
+                    ),
+                  ),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Widget _watermark(String word, double size, double opacity) {
+    return Text(
+      word,
+      textDirection: TextDirection.rtl,
+      style: GoogleFonts.amiri(
+        color: Colors.white.withOpacity(opacity),
+        fontSize: size,
+        height: 1.2,
+        fontWeight: FontWeight.w700,
+      ),
+    );
+  }
+
+  Widget _rings(double size) {
+    return Container(
+      height: size,
+      width: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(color: Colors.white.withOpacity(0.14)),
+      ),
+      child: Center(
+        child: Container(
+          height: size * 0.62,
+          width: size * 0.62,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(
+              color: const Color(0xFFFFE3A3).withOpacity(0.18),
+            ),
+          ),
+          child: Center(
+            child: Container(
+              height: size * 0.28,
+              width: size * 0.28,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.white.withOpacity(0.08),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  List<({double dx, double dy, double size, bool fromRight})> _dots(
+      bool wide) {
+    const base = [
+      (dx: 18.0, dy: 96.0, size: 11.0, fromRight: false),
+      (dx: 22.0, dy: 150.0, size: 8.0, fromRight: true),
+      (dx: 30.0, dy: 200.0, size: 9.0, fromRight: false),
+    ];
+    if (!wide) return base;
+    return const [
+      (dx: 18.0, dy: 96.0, size: 12.0, fromRight: false),
+      (dx: 120.0, dy: 60.0, size: 9.0, fromRight: false),
+      (dx: 210.0, dy: 150.0, size: 10.0, fromRight: false),
+      (dx: 70.0, dy: 210.0, size: 9.0, fromRight: false),
+      (dx: 260.0, dy: 40.0, size: 8.0, fromRight: false),
+      (dx: 18.0, dy: 110.0, size: 11.0, fromRight: true),
+      (dx: 130.0, dy: 190.0, size: 9.0, fromRight: true),
+      (dx: 220.0, dy: 70.0, size: 10.0, fromRight: true),
+      (dx: 80.0, dy: 30.0, size: 8.0, fromRight: true),
+      (dx: 270.0, dy: 170.0, size: 9.0, fromRight: true),
+    ];
   }
 }

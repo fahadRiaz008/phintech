@@ -64,4 +64,41 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  for (final size in [const Size(358, 300), const Size(1160, 268)]) {
+    testWidgets('all 30 ahadith fit in full at $size', (tester) async {
+      tester.view.physicalSize = Size(size.width + 32, size.height + 32);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      for (final hadith in kDailyAhadith) {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: Padding(
+                padding: const EdgeInsets.all(16),
+                child: SizedBox(
+                  width: size.width,
+                  height: size.height,
+                  child: HadithBannerCard(
+                    hadith: hadith,
+                    stats: const [
+                      BannerStat(Icons.people_rounded, '12 Teachers'),
+                      BannerStat(Icons.school_rounded, '340 Students'),
+                      BannerStat(Icons.meeting_room_rounded, '12 Classes'),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 900));
+        expect(tester.takeException(), isNull,
+            reason: 'overflow for: ${hadith.source}');
+        // Arabic and Urdu render in full (no ellipsis truncation).
+        expect(find.text(hadith.arabic), findsOneWidget);
+        expect(find.text(hadith.urdu), findsOneWidget);
+      }
+    });
+  }
 }

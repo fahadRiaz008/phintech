@@ -53,8 +53,18 @@ class LoginView extends StatelessWidget {
                 child: _aurora(170, const Color(0xFFF5C15D), 0.12)),
           ),
 
-          // Full-screen layout — everything fits without scrolling,
-          // sections animate in one after another.
+          // Web: the two-panel shell centred on the aurora
+          // background — no scroll/intrinsic wrappers around it,
+          // so no stray card edge peeks out below the form.
+          if (web)
+            SafeArea(
+              child: AuthWebShell(
+                child: _webForm(auth),
+              ),
+            )
+          else
+          // Mobile full-screen layout — everything fits without
+          // scrolling, sections animate in one after another.
           SafeArea(
             child: LayoutBuilder(
               builder: (context, constraints) => SingleChildScrollView(
@@ -349,6 +359,44 @@ class LoginView extends StatelessWidget {
     );
   }
 
+
+  /// Web form column: heading + plain form, sized to content.
+  Widget _webForm(AuthController auth) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const FadeSlideIn(
+          delay: Duration(milliseconds: 200),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Welcome Back!',
+                style: TextStyle(
+                  fontSize: 30,
+                  height: 1.12,
+                  fontWeight: FontWeight.w900,
+                  color: dark,
+                  letterSpacing: -.7,
+                ),
+              ),
+              SizedBox(height: 8),
+              Text(
+                'Learn with confidence. Grow with purpose.',
+                style: TextStyle(color: muted, fontSize: 13.5),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 26),
+        FadeSlideIn(
+          delay: const Duration(milliseconds: 240),
+          child: _formColumn(auth),
+        ),
+      ],
+    );
+  }
 
   Widget _formColumn(AuthController auth) {
     return Column(

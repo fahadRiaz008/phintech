@@ -299,7 +299,7 @@ class AuthWebShell extends StatelessWidget {
     final mq = MediaQuery.of(context);
     if (mq.size.width < kWebBreakpoint) return child;
 
-    final cardHeight = (mq.size.height - 64).clamp(620.0, 760.0);
+    final cardHeight = (mq.size.height - 64).clamp(560.0, 700.0);
 
     // The whole card rises and settles in when the page opens.
     return TweenAnimationBuilder<double>(

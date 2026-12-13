@@ -30,6 +30,7 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
     Future.microtask(() async {
       await _controller.refreshLists();
       await _controller.loadFeeVouchers();
+      await _controller.loadFeeStructures();
     });
   }
 
@@ -88,6 +89,7 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                 onRefresh: () async {
                   await controller.refreshLists();
                   await controller.loadFeeVouchers();
+                  await controller.loadFeeStructures();
                 },
                 child: ListView(
                   padding: const EdgeInsets.all(24),
@@ -123,6 +125,7 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
               onRefresh: () async {
                 await controller.refreshLists();
                 await controller.loadFeeVouchers();
+                await controller.loadFeeStructures();
               },
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
@@ -130,6 +133,8 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                   _summaryBanner(all),
                   const SizedBox(height: 14),
                   _generateButton(controller),
+                  const SizedBox(height: 10),
+                  _feesToolsRow(controller),
                   const SizedBox(height: 14),
                   _filterChips(),
                   const SizedBox(height: 12),
@@ -712,7 +717,16 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                     ],
                     onChanged: (value) {
                       if (value != null) {
-                        setDialogState(() => selectedClass = value);
+                        setDialogState(() {
+                          selectedClass = value;
+                          // Pre-fill the class's saved fee structure.
+                          final structure = controller.feeStructures[value];
+                          if (structure != null) {
+                            tuitionCtrl.text = '${structure['tuition']}';
+                            examCtrl.text = '${structure['exam']}';
+                            labCtrl.text = '${structure['lab']}';
+                          }
+                        });
                       }
                     },
                   ),
@@ -743,6 +757,20 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                       }
                     },
                   ),
+                  if (selectedClass == 'All Classes' &&
+                      controller.feeStructuresReady.value) ...[
+                    const SizedBox(height: 10),
+                    const Text(
+                      'Each class will be billed at its own saved fee '
+                      'structure. The amounts below are only a fallback '
+                      'for classes without one.',
+                      style: TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 12,
+                        height: 1.4,
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 14),
                   Row(
                     children: [
@@ -840,6 +868,316 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
             ],
           );
         },
+      ),
+    );
+  }
+  // Fee Structure + Defaulters report buttons.
+  Widget _feesToolsRow(AdminController controller) {
+    Widget toolButton(
+      IconData icon,
+      String label,
+      Color color,
+      VoidCallback onTap,
+    ) {
+      return Expanded(
+        child: OutlinedButton.icon(
+          onPressed: onTap,
+          icon: Icon(icon, size: 18, color: color),
+          label: Text(
+            label,
+            style: TextStyle(
+              color: color,
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          style: OutlinedButton.styleFrom(
+            backgroundColor: AppColors.white,
+            side: BorderSide(color: color.withOpacity(0.45)),
+            padding: const EdgeInsets.symmetric(vertical: 13),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Row(
+      children: [
+        toolButton(
+          Icons.tune_rounded,
+          'Fee Structure',
+          AppColors.primary,
+          () => _showFeeStructureDialog(controller),
+        ),
+        const SizedBox(width: 10),
+        toolButton(
+          Icons.assignment_late_rounded,
+          'Defaulters',
+          AppColors.notification,
+          () => _showDefaultersDialog(controller),
+        ),
+      ],
+    );
+  }
+
+  // Set each class's tuition / exam / lab amounts once; Generate
+  // Fees then bills every class at its own structure.
+  void _showFeeStructureDialog(AdminController controller) {
+    if (!controller.feeStructuresReady.value) {
+      Get.snackbar(
+        'Fee Structure',
+        'Run supabase/phase3b_fee_structures.sql in the Supabase '
+            'SQL Editor first, then pull down to refresh.',
+        snackPosition: SnackPosition.BOTTOM,
+        duration: const Duration(seconds: 5),
+      );
+      return;
+    }
+
+    final fields = <String, List<TextEditingController>>{};
+    for (final className in controller.classes) {
+      final structure = controller.feeStructures[className];
+      fields[className] = [
+        TextEditingController(text: '${structure?['tuition'] ?? 4500}'),
+        TextEditingController(text: '${structure?['exam'] ?? 500}'),
+        TextEditingController(text: '${structure?['lab'] ?? 300}'),
+      ];
+    }
+
+    Widget smallField(String label, TextEditingController c) {
+      return Expanded(
+        child: TextField(
+          controller: c,
+          keyboardType: TextInputType.number,
+          decoration: InputDecoration(
+            labelText: label,
+            isDense: true,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
+          ),
+        ),
+      );
+    }
+
+    Get.dialog(
+      AlertDialog(
+        backgroundColor: AppColors.white,
+        title: const Text('Class-wise Fee Structure'),
+        content: SizedBox(
+          width: 560,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Set the monthly amounts for each class. Generate '
+                  'Fees will bill every class at its own structure.',
+                  style: TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 12.5,
+                    height: 1.4,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                for (final className in controller.classes) ...[
+                  Text(
+                    className,
+                    style: const TextStyle(
+                      color: AppColors.textPrimary,
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Row(
+                    children: [
+                      smallField('Tuition', fields[className]![0]),
+                      const SizedBox(width: 8),
+                      smallField('Exam', fields[className]![1]),
+                      const SizedBox(width: 8),
+                      smallField('Lab', fields[className]![2]),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                ],
+              ],
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Get.back(),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () async {
+              int amount(TextEditingController c) =>
+                  int.tryParse(c.text.trim()) ?? 0;
+              final structures = <String, Map<String, int>>{
+                for (final entry in fields.entries)
+                  entry.key: {
+                    'tuition': amount(entry.value[0]),
+                    'exam': amount(entry.value[1]),
+                    'lab': amount(entry.value[2]),
+                  },
+              };
+              final saved = await controller.saveFeeStructures(structures);
+              if (saved) Get.back();
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.fees,
+              foregroundColor: Colors.white,
+              elevation: 0,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+            child: const Text('Save Structure'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // Who has not paid: totals per class, then every defaulter
+  // with a Mark Paid shortcut.
+  void _showDefaultersDialog(AdminController controller) {
+    Get.dialog(
+      AlertDialog(
+        backgroundColor: AppColors.white,
+        title: const Text('Defaulters Report'),
+        content: SizedBox(
+          width: 560,
+          child: Obx(() {
+            final byClass = controller.defaultersByClass;
+            final list = controller.defaulters;
+            if (list.isEmpty) {
+              return const Padding(
+                padding: EdgeInsets.symmetric(vertical: 24),
+                child: Text(
+                  'No defaulters — every issued bill is paid. 🎉',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: AppColors.textSecondary),
+                ),
+              );
+            }
+            return SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: AppColors.notification.withOpacity(0.08),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Total outstanding: '
+                          '${_money(controller.totalOutstanding)}',
+                          style: const TextStyle(
+                            color: AppColors.textPrimary,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        for (final row in byClass)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 3),
+                            child: Row(
+                              mainAxisAlignment:
+                                  MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  '${row['className']} • '
+                                  '${row['count']} student'
+                                  '${row['count'] == 1 ? '' : 's'}',
+                                  style: const TextStyle(
+                                    color: AppColors.textSecondary,
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                Text(
+                                  _money(row['amount'] as int),
+                                  style: const TextStyle(
+                                    color: AppColors.textPrimary,
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  for (final v in list)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  '${v['studentName']}',
+                                  style: const TextStyle(
+                                    color: AppColors.textPrimary,
+                                    fontSize: 13.5,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                Text(
+                                  '${v['className']} • Roll ${v['roll']} • '
+                                  '${v['month']} • '
+                                  '${v['status'] == 'overdue' ? 'Overdue' : 'Unpaid'}',
+                                  style: const TextStyle(
+                                    color: AppColors.textSecondary,
+                                    fontSize: 11.5,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Text(
+                            _money(v['total'] as int),
+                            style: const TextStyle(
+                              color: AppColors.textPrimary,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          TextButton(
+                            onPressed: () => controller.markVoucherPaid(v),
+                            child: const Text('Mark Paid'),
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+            );
+          }),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Get.back(),
+            child: const Text('Close'),
+          ),
+        ],
       ),
     );
   }

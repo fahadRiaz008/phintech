@@ -47,6 +47,11 @@ class AdminController extends GetxController {
   // True once fee_vouchers has loaded successfully (SQL has run).
   final feesTableReady = false.obs;
 
+  // Class-wise fee structure (Phase 3b): class name ->
+  // {tuition, exam, lab}. Empty until that SQL runs.
+  final feeStructures = <String, Map<String, int>>{}.obs;
+  final feeStructuresReady = false.obs;
+
   RealtimeChannel? _profilesChannel;
 
   @override
@@ -931,15 +936,21 @@ class AdminController extends GetxController {
           skipped++;
           continue;
         }
+        // Whole-school generation bills each class at its own
+        // fee structure (Phase 3b) when one is saved; the amounts
+        // passed in are the fallback.
+        final structure = className == 'All Classes'
+            ? feeStructures[s['className']]
+            : null;
         rows.add({
           'student_id': studentId,
           'voucher_no': _voucherNo(monthDate, s),
           'month': month,
           'issue_date': _dateOnly(DateTime.now()),
           'due_date': _dateOnly(dueDate),
-          'tuition_fee': tuition,
-          'exam_fee': exam,
-          'lab_charges': lab,
+          'tuition_fee': structure?['tuition'] ?? tuition,
+          'exam_fee': structure?['exam'] ?? exam,
+          'lab_charges': structure?['lab'] ?? lab,
           'discount': discount,
           'status': 'unpaid',
         });
@@ -1040,4 +1051,109 @@ class AdminController extends GetxController {
     }
   }
 
+  // ---------------------------------------------------------------------------
+  // Class-wise fee structures (Phase 3b) + defaulters report.
+  // ---------------------------------------------------------------------------
+  Future<void> loadFeeStructures() async {
+    try {
+      final rows = await _db
+          .from('fee_structures')
+          .select('tuition_fee, exam_fee, lab_charges, classes(name)');
+      final map = <String, Map<String, int>>{};
+      for (final row in rows) {
+        final cls = row['classes'];
+        final name = cls is Map ? (cls['name'] ?? '').toString() : '';
+        if (name.isEmpty) continue;
+        map[name] = {
+          'tuition': (row['tuition_fee'] as num?)?.toInt() ?? 0,
+          'exam': (row['exam_fee'] as num?)?.toInt() ?? 0,
+          'lab': (row['lab_charges'] as num?)?.toInt() ?? 0,
+        };
+      }
+      feeStructures.assignAll(map);
+      feeStructuresReady.value = true;
+    } catch (_) {
+      // Phase 3b SQL not run yet.
+      feeStructuresReady.value = false;
+    }
+  }
+
+  Future<bool> saveFeeStructures(
+    Map<String, Map<String, int>> structures,
+  ) async {
+    try {
+      final rows = <Map<String, dynamic>>[];
+      for (final entry in structures.entries) {
+        final classId = _classIds[entry.key];
+        if (classId == null) continue;
+        rows.add({
+          'class_id': classId,
+          'tuition_fee': entry.value['tuition'] ?? 0,
+          'exam_fee': entry.value['exam'] ?? 0,
+          'lab_charges': entry.value['lab'] ?? 0,
+          'updated_at': DateTime.now().toUtc().toIso8601String(),
+        });
+      }
+      if (rows.isEmpty) return false;
+      await _db
+          .from('fee_structures')
+          .upsert(rows, onConflict: 'class_id');
+      feeStructures.assignAll(structures);
+      feeStructuresReady.value = true;
+      Get.snackbar(
+        'Fee Structure Saved',
+        'Each class will now be billed at its own amounts.',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+      return true;
+    } catch (e) {
+      _dbError(
+        'Fee structure could not be saved. Have you run '
+        'supabase/phase3b_fee_structures.sql in Supabase?',
+      );
+      return false;
+    }
+  }
+
+  /// Students with unpaid/overdue vouchers, class order then roll.
+  List<Map<String, dynamic>> get defaulters {
+    final list = feeVouchers
+        .where((v) => v['status'] == 'unpaid' || v['status'] == 'overdue')
+        .toList();
+    list.sort((a, b) {
+      final byClass = _classOrder(
+        (a['className'] ?? '').toString(),
+        (b['className'] ?? '').toString(),
+      );
+      if (byClass != 0) return byClass;
+      final rollA = int.tryParse((a['roll'] ?? '').toString()) ?? 999;
+      final rollB = int.tryParse((b['roll'] ?? '').toString()) ?? 999;
+      return rollA.compareTo(rollB);
+    });
+    return list;
+  }
+
+  /// Outstanding totals per class for the defaulters report:
+  /// [{className, count, amount}] in school class order.
+  List<Map<String, dynamic>> get defaultersByClass {
+    final totals = <String, Map<String, dynamic>>{};
+    for (final v in defaulters) {
+      final className = (v['className'] ?? '').toString();
+      final row = totals.putIfAbsent(
+        className,
+        () => {'className': className, 'count': 0, 'amount': 0},
+      );
+      row['count'] = (row['count'] as int) + 1;
+      row['amount'] = (row['amount'] as int) + (v['total'] as int? ?? 0);
+    }
+    final list = totals.values.toList();
+    list.sort((a, b) => _classOrder(
+          (a['className'] ?? '').toString(),
+          (b['className'] ?? '').toString(),
+        ));
+    return list;
+  }
+
+  int get totalOutstanding =>
+      defaulters.fold(0, (sum, v) => sum + (v['total'] as int? ?? 0));
 }

@@ -2,11 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
+import 'package:phintech/widgets/animated_widgets.dart';
+import 'package:phintech/widgets/attendance_widgets.dart';
 import 'package:phintech/widgets/glass_polish.dart';
 import 'package:phintech/widgets/web_layout.dart';
 
 import '../../controllers/admin_controller.dart';
 
+/// Events & Exams (Admin): modern gradient header, KPI tiles with
+/// count-ups and share bars, then colour-coded timeline cards —
+/// events in calendar teal, exams in datesheet pink with subject
+/// colour-coding. On web the two lists sit side by side so the
+/// wide screen is fully used; mobile stays a single rich column.
 class SchoolOverviewScreen extends StatelessWidget {
   const SchoolOverviewScreen({super.key});
 
@@ -20,258 +27,455 @@ class SchoolOverviewScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.background,
-        elevation: 0,
-        surfaceTintColor: Colors.transparent,
-        iconTheme: const IconThemeData(color: AppColors.textPrimary),
-        title: const Text(
-          'Events & Exams',
-          style: TextStyle(
-            color: AppColors.textPrimary,
-            fontWeight: FontWeight.w700,
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: MediaQuery.of(context).size.width >= kWebBreakpoint
+                  ? 1280
+                  : 980,
+            ),
+            child: Obx(
+              () => LayoutBuilder(
+                builder: (context, constraints) {
+                  final isWide = constraints.maxWidth >= 1024;
+                  return ListView(
+                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
+                    children: [
+                      ModernInnerHeader(
+                        title: 'Events & Exams',
+                        subtitle: 'Everything coming up at school',
+                        icon: Icons.event_rounded,
+                        gradientColors: const [
+                          AppColors.calendar,
+                          AppColors.datesheet,
+                        ],
+                        onBack: () => Get.back(),
+                      ),
+                      const SizedBox(height: 16),
+                      _kpiRow(controller),
+                      const SizedBox(height: 22),
+                      if (isWide)
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(child: _eventsSection(context, controller)),
+                            const SizedBox(width: 22),
+                            Expanded(child: _examsSection(context, controller)),
+                          ],
+                        )
+                      else ...[
+                        _eventsSection(context, controller),
+                        const SizedBox(height: 24),
+                        _examsSection(context, controller),
+                      ],
+                    ],
+                  );
+                },
+              ),
+            ),
           ),
-        ),
-      ),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            maxWidth: MediaQuery.of(context).size.width >= kWebBreakpoint
-                ? double.infinity
-                : 980,
-          ),
-          child: Obx(
-        () => ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-          children: [
-            GlassSummaryBand(
-              title: 'Events & Exams',
-              subtitle: 'Everything coming up at school',
-              icon: Icons.event_rounded,
-              gradientColors: const [
-                AppColors.calendar,
-                AppColors.datesheet,
-              ],
-              stats: [
-                GlassStat(
-                  icon: Icons.event_rounded,
-                  label: 'Events',
-                  value: controller.events.length,
-                ),
-                GlassStat(
-                  icon: Icons.description_rounded,
-                  label: 'Exams',
-                  value: controller.exams.length,
-                ),
-                GlassStat(
-                  icon: Icons.upcoming_rounded,
-                  label: 'Total Upcoming',
-                  value: controller.events.length + controller.exams.length,
-                ),
-              ],
-            ),
-            const SizedBox(height: 18),
-            Row(
-              children: [
-                Expanded(child: _sectionLabel('Upcoming Events')),
-                _addButton(
-                  'Add Event',
-                  Icons.event_rounded,
-                  AppColors.calendar,
-                  () => _showEventForm(context, controller),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            if (controller.events.isEmpty)
-              const GlassEmptyState(
-                icon: Icons.event_rounded,
-                title: 'No events scheduled',
-                subtitle: 'Tap Add Event to schedule the first one.',
-                color: AppColors.calendar,
-              ),
-            for (var i = 0; i < controller.events.length; i++)
-              StaggeredItem(
-                index: i,
-                child: _eventCard(context, controller, controller.events[i]),
-              ),
-            const SizedBox(height: 20),
-            Row(
-              children: [
-                Expanded(child: _sectionLabel('Exams / Date Sheet')),
-                _addButton(
-                  'Add Exam',
-                  Icons.description_rounded,
-                  AppColors.datesheet,
-                  () => _showExamForm(context, controller),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            if (controller.exams.isEmpty)
-              const GlassEmptyState(
-                icon: Icons.description_rounded,
-                title: 'No exams scheduled',
-                subtitle: 'Tap Add Exam to publish a date sheet.',
-                color: AppColors.datesheet,
-              ),
-            for (var i = 0; i < controller.exams.length; i++)
-              StaggeredItem(
-                index: i,
-                child: _examCard(context, controller, controller.exams[i]),
-              ),
-          ],
-        ),
-      ),
         ),
       ),
     );
   }
 
-  Widget _addButton(
-    String label,
-    IconData icon,
-    Color color,
-    VoidCallback onTap,
-  ) {
-    return PressScale(
-      child: ElevatedButton.icon(
-        style: ElevatedButton.styleFrom(
-          backgroundColor: color,
-          foregroundColor: AppColors.white,
-          visualDensity: VisualDensity.compact,
-          elevation: 2,
-          shadowColor: color.withOpacity(0.35),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-        ),
-        onPressed: onTap,
-        icon: Icon(icon, size: 16),
-        label: Text(label, style: const TextStyle(fontSize: 12)),
-      ),
-    );
-  }
-
-  Widget _sectionLabel(String text) {
+  // ---------------------------------------------------------------------------
+  // KPI tiles: count-up numbers + animated share bars
+  // ---------------------------------------------------------------------------
+  Widget _kpiRow(AdminController controller) {
+    final events = controller.events.length;
+    final exams = controller.exams.length;
+    final total = events + exams;
+    double share(int v) => total == 0 ? 0 : v / total * 100;
     return Row(
       children: [
-        Container(
-          width: 4,
-          height: 18,
-          decoration: BoxDecoration(
-            gradient: AppColors.welcomeGradient,
-            borderRadius: BorderRadius.circular(4),
+        Expanded(
+          child: _KpiTile(
+            icon: Icons.event_rounded,
+            label: 'Events',
+            value: events,
+            percent: share(events),
+            color: AppColors.calendar,
+            delay: 0,
           ),
         ),
-        const SizedBox(width: 8),
-        Text(
-          text,
-          style: const TextStyle(
-            color: AppColors.textPrimary,
-            fontSize: 16,
-            fontWeight: FontWeight.w700,
+        const SizedBox(width: 10),
+        Expanded(
+          child: _KpiTile(
+            icon: Icons.description_rounded,
+            label: 'Exams',
+            value: exams,
+            percent: share(exams),
+            color: AppColors.datesheet,
+            delay: 1,
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: _KpiTile(
+            icon: Icons.upcoming_rounded,
+            label: 'Total Upcoming',
+            value: total,
+            percent: total == 0 ? 0 : 100,
+            color: AppColors.primary,
+            delay: 2,
           ),
         ),
       ],
     );
   }
 
+  // ---------------------------------------------------------------------------
+  // Sections
+  // ---------------------------------------------------------------------------
+  Widget _eventsSection(BuildContext context, AdminController controller) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _sectionHeader(
+          title: 'Upcoming Events',
+          count: controller.events.length,
+          color: AppColors.calendar,
+          addLabel: 'Add Event',
+          addIcon: Icons.event_rounded,
+          onAdd: () => _showEventForm(context, controller),
+        ),
+        const SizedBox(height: 12),
+        if (controller.events.isEmpty)
+          const SoftCard(
+            tint: AppColors.calendar,
+            child: GlassEmptyState(
+              icon: Icons.event_rounded,
+              title: 'No events scheduled',
+              subtitle: 'Tap Add Event to schedule the first one.',
+              color: AppColors.calendar,
+            ),
+          ),
+        for (var i = 0; i < controller.events.length; i++)
+          StaggeredItem(
+            index: i,
+            child: _timelineRow(
+              dateRaw: controller.events[i]['dateRaw'] ?? '',
+              color: AppColors.calendar,
+              isLast: i == controller.events.length - 1,
+              child: _eventCard(context, controller, controller.events[i]),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _examsSection(BuildContext context, AdminController controller) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _sectionHeader(
+          title: 'Exams / Date Sheet',
+          count: controller.exams.length,
+          color: AppColors.datesheet,
+          addLabel: 'Add Exam',
+          addIcon: Icons.description_rounded,
+          onAdd: () => _showExamForm(context, controller),
+        ),
+        const SizedBox(height: 12),
+        if (controller.exams.isEmpty)
+          const SoftCard(
+            tint: AppColors.datesheet,
+            child: GlassEmptyState(
+              icon: Icons.description_rounded,
+              title: 'No exams scheduled',
+              subtitle: 'Tap Add Exam to publish a date sheet.',
+              color: AppColors.datesheet,
+            ),
+          ),
+        for (var i = 0; i < controller.exams.length; i++)
+          StaggeredItem(
+            index: i,
+            child: _timelineRow(
+              dateRaw: controller.exams[i]['dateRaw'] ?? '',
+              color: SubjectColors.of(controller.exams[i]['subject']),
+              isLast: i == controller.exams.length - 1,
+              child: _examCard(context, controller, controller.exams[i]),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _sectionHeader({
+    required String title,
+    required int count,
+    required Color color,
+    required String addLabel,
+    required IconData addIcon,
+    required VoidCallback onAdd,
+  }) {
+    return Row(
+      children: [
+        Container(
+          width: 4,
+          height: 20,
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [color, color.withOpacity(0.45)],
+            ),
+            borderRadius: BorderRadius.circular(4),
+          ),
+        ),
+        const SizedBox(width: 9),
+        Flexible(
+          child: Text(
+            title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              color: AppColors.textPrimary,
+              fontSize: 16,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.2,
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [color.withOpacity(0.16), color.withOpacity(0.08)],
+            ),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: color.withOpacity(0.22)),
+          ),
+          child: Text(
+            '$count',
+            style: TextStyle(
+              color: color,
+              fontSize: 11,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ),
+        const Spacer(),
+        PressScale(
+          onTap: onAdd,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [color, color.withOpacity(0.72)],
+              ),
+              borderRadius: BorderRadius.circular(14),
+              boxShadow: [
+                BoxShadow(
+                  color: color.withOpacity(0.34),
+                  blurRadius: 12,
+                  offset: const Offset(0, 5),
+                ),
+              ],
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(addIcon, color: Colors.white, size: 16),
+                const SizedBox(width: 6),
+                Text(
+                  addLabel,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// Timeline rail: gradient date badge, glowing node and a
+  /// fading connector line running into the next card.
+  Widget _timelineRow({
+    required String dateRaw,
+    required Color color,
+    required bool isLast,
+    required Widget child,
+  }) {
+    final date = DateTime.tryParse(dateRaw);
+    final isToday =
+        date != null && DateUtils.isSameDay(date, DateTime.now());
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(
+            width: 52,
+            child: Column(
+              children: [
+                Container(
+                  width: 48,
+                  padding: const EdgeInsets.symmetric(vertical: 7),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: isToday
+                          ? [color, color.withOpacity(0.7)]
+                          : [
+                              color.withOpacity(0.14),
+                              color.withOpacity(0.06),
+                            ],
+                    ),
+                    borderRadius: BorderRadius.circular(15),
+                    border: Border.all(
+                      color: color.withOpacity(isToday ? 0.4 : 0.2),
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: color.withOpacity(isToday ? 0.35 : 0.12),
+                        blurRadius: 10,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        date == null ? '—' : '${date.day}',
+                        style: TextStyle(
+                          color: isToday ? Colors.white : color,
+                          fontSize: 17,
+                          fontWeight: FontWeight.w900,
+                          height: 1.05,
+                        ),
+                      ),
+                      Text(
+                        date == null
+                            ? ''
+                            : DateFormat('MMM').format(date).toUpperCase(),
+                        style: TextStyle(
+                          color: isToday
+                              ? Colors.white.withOpacity(0.9)
+                              : color.withOpacity(0.8),
+                          fontSize: 9,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 0.8,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (!isLast)
+                  Expanded(
+                    child: Container(
+                      width: 2.5,
+                      margin: const EdgeInsets.symmetric(vertical: 5),
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [color.withOpacity(0.4), AppColors.border],
+                        ),
+                        borderRadius: BorderRadius.circular(3),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Padding(
+              padding: EdgeInsets.only(bottom: isLast ? 0 : 12),
+              child: child,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // Cards
+  // ---------------------------------------------------------------------------
   Widget _eventCard(
     BuildContext context,
     AdminController controller,
     Map<String, String> event,
   ) {
     final className = event['className'] ?? '';
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.border),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.04),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
+    final type = event['type'] ?? '';
+    final color = _eventTypeColor(type);
+    return SoftCard(
+      tint: color,
+      padding: const EdgeInsets.fromLTRB(14, 13, 10, 13),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: AppColors.calendar.withOpacity(0.12),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: const Icon(
-              Icons.event_rounded,
-              color: AppColors.calendar,
-              size: 22,
-            ),
-          ),
+          _gradientIconTile(_eventTypeIcon(type), color),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  event['title'] ?? '',
-                  style: const TextStyle(
-                    color: AppColors.textPrimary,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                  ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        event['title'] ?? '',
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: AppColors.textPrimary,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w800,
+                          height: 1.2,
+                        ),
+                      ),
+                    ),
+                    if (type.isNotEmpty) ...[
+                      const SizedBox(width: 8),
+                      _elevatedPill(type, color),
+                    ],
+                  ],
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  '${event['date'] ?? ''}  •  ${event['time'] ?? ''}',
-                  style: const TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 13,
-                  ),
+                const SizedBox(height: 7),
+                _metaRow(
+                  Icons.calendar_month_rounded,
+                  [
+                    event['date'] ?? '',
+                    if ((event['time'] ?? '').isNotEmpty) event['time']!,
+                  ].join('  •  '),
+                  color,
                 ),
-                Text(
-                  event['location'] ?? '',
-                  style: const TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 13,
+                if ((event['location'] ?? '').isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  _metaRow(
+                    Icons.location_on_rounded,
+                    event['location']!,
+                    AppColors.timetable,
                   ),
-                ),
-                Text(
+                ],
+                const SizedBox(height: 8),
+                _elevatedPill(
                   className.isEmpty ? 'Whole School' : className,
-                  style: const TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 12,
-                  ),
+                  AppColors.primary,
+                  icon: Icons.groups_rounded,
                 ),
               ],
             ),
           ),
-          Chip(
-            label: Text(
-              event['type'] ?? '',
-              style: const TextStyle(fontSize: 11, color: AppColors.calendar),
-            ),
-            backgroundColor: AppColors.calendar.withOpacity(0.08),
-            side: BorderSide.none,
-            visualDensity: VisualDensity.compact,
-          ),
-          IconButton(
-            icon: const Icon(Icons.edit_rounded,
-                color: AppColors.primary, size: 20),
-            visualDensity: VisualDensity.compact,
-            onPressed: () =>
+          _cardActions(
+            onEdit: () =>
                 _showEventForm(context, controller, existing: event),
-          ),
-          IconButton(
-            icon: const Icon(Icons.delete_rounded,
-                color: AppColors.notification, size: 20),
-            visualDensity: VisualDensity.compact,
-            onPressed: () => _confirmDelete(
+            onDelete: () => _confirmDelete(
               'Delete Event',
               event['title'] ?? '',
               () => controller.deleteEvent(event),
@@ -287,88 +491,74 @@ class SchoolOverviewScreen extends StatelessWidget {
     AdminController controller,
     Map<String, String> exam,
   ) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.border),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.04),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
+    final subject = exam['subject'] ?? '';
+    final color = SubjectColors.of(subject);
+    final type = exam['type'] ?? '';
+    return SoftCard(
+      tint: color,
+      padding: const EdgeInsets.fromLTRB(14, 13, 10, 13),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: AppColors.datesheet.withOpacity(0.12),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: const Icon(
-              Icons.description_rounded,
-              color: AppColors.datesheet,
-              size: 22,
-            ),
-          ),
+          _gradientIconTile(SubjectColors.iconOf(subject), color),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  exam['subject'] ?? '',
-                  style: const TextStyle(
-                    color: AppColors.textPrimary,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                  ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        subject,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: AppColors.textPrimary,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                    if (type.isNotEmpty) ...[
+                      const SizedBox(width: 8),
+                      _elevatedPill(
+                        type,
+                        AppColors.datesheet,
+                        icon: type == 'Practical'
+                            ? Icons.science_rounded
+                            : Icons.edit_note_rounded,
+                      ),
+                    ],
+                  ],
+                ),
+                const SizedBox(height: 7),
+                _metaRow(
+                  Icons.calendar_month_rounded,
+                  [
+                    exam['date'] ?? '',
+                    if ((exam['day'] ?? '').isNotEmpty) exam['day']!,
+                    if ((exam['time'] ?? '').isNotEmpty) exam['time']!,
+                  ].join('  •  '),
+                  color,
                 ),
                 const SizedBox(height: 4),
-                Text(
-                  '${exam['date'] ?? ''} (${exam['day'] ?? ''})  •  ${exam['class'] ?? ''}',
-                  style: const TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 13,
-                  ),
+                _metaRow(
+                  Icons.meeting_room_rounded,
+                  [
+                    if ((exam['class'] ?? '').isNotEmpty) exam['class']!,
+                    if ((exam['room'] ?? '').isNotEmpty) exam['room']!,
+                  ].join('  •  '),
+                  AppColors.calendar,
                 ),
-                Text(
-                  '${exam['time'] ?? ''}  •  ${exam['room'] ?? ''}',
-                  style: const TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 13,
-                  ),
-                ),
+                const SizedBox(height: 8),
+                SubjectPill(subject: subject),
               ],
             ),
           ),
-          Chip(
-            label: Text(
-              exam['type'] ?? '',
-              style: const TextStyle(fontSize: 11, color: AppColors.datesheet),
-            ),
-            backgroundColor: AppColors.datesheet.withOpacity(0.08),
-            side: BorderSide.none,
-            visualDensity: VisualDensity.compact,
-          ),
-          IconButton(
-            icon: const Icon(Icons.edit_rounded,
-                color: AppColors.primary, size: 20),
-            visualDensity: VisualDensity.compact,
-            onPressed: () =>
-                _showExamForm(context, controller, existing: exam),
-          ),
-          IconButton(
-            icon: const Icon(Icons.delete_rounded,
-                color: AppColors.notification, size: 20),
-            visualDensity: VisualDensity.compact,
-            onPressed: () => _confirmDelete(
+          _cardActions(
+            onEdit: () => _showExamForm(context, controller, existing: exam),
+            onDelete: () => _confirmDelete(
               'Delete Exam',
               exam['subject'] ?? '',
               () => controller.deleteExam(exam),
@@ -376,6 +566,154 @@ class SchoolOverviewScreen extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+
+  Color _eventTypeColor(String type) {
+    switch (type) {
+      case 'Holiday':
+        return AppColors.fees;
+      case 'Exam':
+        return AppColors.datesheet;
+      case 'Meeting':
+        return AppColors.calendar;
+      default:
+        return AppColors.timetable;
+    }
+  }
+
+  IconData _eventTypeIcon(String type) {
+    switch (type) {
+      case 'Holiday':
+        return Icons.celebration_rounded;
+      case 'Exam':
+        return Icons.description_rounded;
+      case 'Meeting':
+        return Icons.groups_rounded;
+      default:
+        return Icons.event_rounded;
+    }
+  }
+
+  Widget _gradientIconTile(IconData icon, Color color) {
+    return Container(
+      height: 46,
+      width: 46,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [color, color.withOpacity(0.68)],
+        ),
+        borderRadius: BorderRadius.circular(15),
+        boxShadow: [
+          BoxShadow(
+            color: color.withOpacity(0.34),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Icon(icon, color: Colors.white, size: 22),
+    );
+  }
+
+  Widget _metaRow(IconData icon, String text, Color color) {
+    if (text.isEmpty) return const SizedBox.shrink();
+    return Row(
+      children: [
+        Icon(icon, size: 14, color: color),
+        const SizedBox(width: 6),
+        Expanded(
+          child: Text(
+            text,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _elevatedPill(String label, Color color, {IconData? icon}) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [color.withOpacity(0.16), color.withOpacity(0.08)],
+        ),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: color.withOpacity(0.24)),
+        boxShadow: [
+          BoxShadow(
+            color: color.withOpacity(0.14),
+            blurRadius: 8,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) ...[
+            Icon(icon, size: 12, color: color),
+            const SizedBox(width: 4),
+          ] else ...[
+            Container(
+              height: 6,
+              width: 6,
+              decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+            ),
+            const SizedBox(width: 5),
+          ],
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: color,
+                fontSize: 10.5,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _cardActions({
+    required VoidCallback onEdit,
+    required VoidCallback onDelete,
+  }) {
+    Widget tile(IconData icon, Color color, VoidCallback onTap) {
+      return PressScale(
+        onTap: onTap,
+        child: Container(
+          height: 34,
+          width: 34,
+          decoration: BoxDecoration(
+            color: color.withOpacity(0.10),
+            borderRadius: BorderRadius.circular(11),
+            border: Border.all(color: color.withOpacity(0.16)),
+          ),
+          child: Icon(icon, color: color, size: 17),
+        ),
+      );
+    }
+
+    return Column(
+      children: [
+        tile(Icons.edit_rounded, AppColors.primary, onEdit),
+        const SizedBox(height: 7),
+        tile(Icons.delete_rounded, AppColors.notification, onDelete),
+      ],
     );
   }
 
@@ -733,6 +1071,108 @@ class SchoolOverviewScreen extends StatelessWidget {
             child: const Text('Save'),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// KPI metric tile: tinted gradient icon, count-up value and an
+/// animated share bar — the Dribbble dashboard stat-card look.
+class _KpiTile extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final int value;
+  final double percent;
+  final Color color;
+  final int delay;
+
+  const _KpiTile({
+    required this.icon,
+    required this.label,
+    required this.value,
+    required this.percent,
+    required this.color,
+    required this.delay,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return FadeSlideIn(
+      delay: Duration(milliseconds: 90 + delay * 90),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(13, 13, 13, 12),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Colors.white, color.withOpacity(0.07)],
+          ),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: color.withOpacity(0.16)),
+          boxShadow: [
+            BoxShadow(
+              color: color.withOpacity(0.12),
+              blurRadius: 16,
+              offset: const Offset(0, 7),
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  height: 34,
+                  width: 34,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [color, color.withOpacity(0.68)],
+                    ),
+                    borderRadius: BorderRadius.circular(11),
+                    boxShadow: [
+                      BoxShadow(
+                        color: color.withOpacity(0.32),
+                        blurRadius: 8,
+                        offset: const Offset(0, 3),
+                      ),
+                    ],
+                  ),
+                  child: Icon(icon, color: Colors.white, size: 17),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    label,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w700,
+                      height: 1.15,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 9),
+            CountUpText(
+              value: value,
+              style: const TextStyle(
+                color: AppColors.textPrimary,
+                fontSize: 24,
+                fontWeight: FontWeight.w900,
+                letterSpacing: -0.5,
+                height: 1,
+              ),
+            ),
+            const SizedBox(height: 9),
+            AnimatedPercentBar(percent: percent, color: color, height: 6),
+          ],
+        ),
       ),
     );
   }

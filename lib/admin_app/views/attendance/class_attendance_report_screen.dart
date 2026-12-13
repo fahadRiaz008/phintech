@@ -1,14 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
+import 'package:phintech/widgets/animated_widgets.dart';
 import 'package:phintech/widgets/attendance_data.dart';
 import 'package:phintech/widgets/attendance_widgets.dart';
 import 'package:phintech/widgets/glass_polish.dart';
 import 'package:phintech/widgets/student_performance_screen.dart';
+import 'package:phintech/widgets/web_layout.dart';
 
-/// One class's attendance report for one day (Admin): every
-/// student with their status pill. Tapping a student opens their
-/// full performance screen.
+/// One class's attendance report for one day (Admin): gradient
+/// header, present-% ring with Present/Absent/Leave KPI tiles and
+/// a status distribution bar, then every student as a
+/// colour-coded card with an elevated status pill. Tapping a
+/// student opens their full performance screen. On web the
+/// student cards flow into a multi-column grid.
 ///
 /// [initialStudents]/[initialMarks] exist for widget tests.
 class ClassAttendanceReportScreen extends StatefulWidget {
@@ -76,88 +81,366 @@ class _ClassAttendanceReportScreenState
   int _count(String status) =>
       _marks.values.where((s) => s == status).length;
 
+  int get _unmarked => _students.length - _marks.length < 0
+      ? 0
+      : _students.length - _marks.length;
+
   @override
   Widget build(BuildContext context) {
-    return AttendanceScaffold(
-      title: '${widget.classInfo.name} Attendance',
-      subtitle: '${prettyDate(widget.date)} ✦',
-      body: _loading
-          ? const Center(
-              child: CircularProgressIndicator(
-                color: AppColors.attendance,
-              ),
-            )
-          : ListView(
-              padding: const EdgeInsets.fromLTRB(16, 10, 16, 28),
-              children: [
-                GlassSummaryBand(
-                  title: widget.classInfo.name,
-                  subtitle: prettyDate(widget.date),
-                  icon: Icons.fact_check_rounded,
-                  gradientColors: const [
-                    AppColors.attendance,
-                    AppColors.primary,
-                  ],
-                  stats: [
-                    GlassStat(
-                      icon: Icons.check_circle_rounded,
-                      label: 'Present',
-                      value: _count(kStatusPresent),
-                    ),
-                    GlassStat(
-                      icon: Icons.cancel_rounded,
-                      label: 'Absent',
-                      value: _count(kStatusAbsent),
-                    ),
-                    GlassStat(
-                      icon: Icons.schedule_rounded,
-                      label: 'Leave',
-                      value: _count(kStatusLeave),
-                    ),
-                    GlassStat(
-                      icon: Icons.groups_rounded,
-                      label: 'Students',
-                      value: _students.length,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                if (_students.isEmpty)
-                  const SectionCard(
-                    child: GlassEmptyState(
-                      icon: Icons.school_rounded,
-                      title: 'No students in this class yet',
-                      subtitle:
-                          'Students admitted into this class will '
-                          'appear here.',
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: MediaQuery.of(context).size.width >= kWebBreakpoint
+                  ? 1280
+                  : 980,
+            ),
+            child: _loading
+                ? const Center(
+                    child: CircularProgressIndicator(
                       color: AppColors.attendance,
                     ),
                   )
-                else
-                  for (var i = 0; i < _students.length; i++)
-                    StaggeredItem(
-                      index: i,
-                      child: Padding(
-                        padding: const EdgeInsets.only(bottom: 10),
-                        child: _studentRow(_students[i]),
-                      ),
-                    ),
+                : LayoutBuilder(
+                    builder: (context, constraints) {
+                      final width = constraints.maxWidth;
+                      final columns = width >= 1180
+                          ? 3
+                          : width >= 760
+                              ? 2
+                              : 1;
+                      return ListView(
+                        padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
+                        children: [
+                          ModernInnerHeader(
+                            title: '${widget.classInfo.name} Attendance',
+                            subtitle: prettyDate(widget.date),
+                            icon: Icons.fact_check_rounded,
+                            gradientColors: const [
+                              AppColors.attendance,
+                              AppColors.primary,
+                            ],
+                            onBack: () => Get.back(),
+                          ),
+                          const SizedBox(height: 16),
+                          _summaryCard(width),
+                          const SizedBox(height: 22),
+                          _sectionHeader(),
+                          const SizedBox(height: 12),
+                          if (_students.isEmpty)
+                            const SoftCard(
+                              tint: AppColors.attendance,
+                              child: GlassEmptyState(
+                                icon: Icons.school_rounded,
+                                title: 'No students in this class yet',
+                                subtitle:
+                                    'Students admitted into this class will '
+                                    'appear here.',
+                                color: AppColors.attendance,
+                              ),
+                            )
+                          else
+                            _studentGrid(width, columns),
+                        ],
+                      );
+                    },
+                  ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Ring + status KPI tiles + animated distribution bar.
+  Widget _summaryCard(double width) {
+    final total = _students.length;
+    final present = _count(kStatusPresent);
+    final percent = total == 0 ? 0.0 : present / total * 100;
+    double share(int v) => total == 0 ? 0 : v / total * 100;
+
+    return FadeSlideIn(
+      delay: const Duration(milliseconds: 100),
+      child: SoftCard(
+        tint: AppColors.attendance,
+        padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: SectionTitle(
+                    text: '${widget.classInfo.name} • ${prettyDate(widget.date)}',
+                  ),
+                ),
+                _elevatedPill(
+                  '$total students',
+                  AppColors.primary,
+                  icon: Icons.groups_rounded,
+                ),
               ],
             ),
+            const SizedBox(height: 16),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                PercentRing(
+                  percent: percent,
+                  size: width >= 760 ? 132 : 108,
+                  caption: 'Present',
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    children: [
+                      _StatusKpiTile(
+                        status: kStatusPresent,
+                        value: present,
+                        percent: share(present),
+                      ),
+                      const SizedBox(height: 9),
+                      _StatusKpiTile(
+                        status: kStatusAbsent,
+                        value: _count(kStatusAbsent),
+                        percent: share(_count(kStatusAbsent)),
+                      ),
+                      const SizedBox(height: 9),
+                      _StatusKpiTile(
+                        status: kStatusLeave,
+                        value: _count(kStatusLeave),
+                        percent: share(_count(kStatusLeave)),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            _distributionBar(),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Stacked Present/Absent/Leave/Unmarked bar with legend.
+  Widget _distributionBar() {
+    final segments = <(String, int, Color)>[
+      (kStatusPresent, _count(kStatusPresent), statusColor(kStatusPresent)),
+      (kStatusAbsent, _count(kStatusAbsent), statusColor(kStatusAbsent)),
+      (kStatusLeave, _count(kStatusLeave), statusColor(kStatusLeave)),
+      ('Unmarked', _unmarked, AppColors.border),
+    ];
+    final total = _students.length;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [
+            AppColors.attendance.withOpacity(0.08),
+            AppColors.primary.withOpacity(0.04),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.attendance.withOpacity(0.15)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: SizedBox(
+              height: 12,
+              child: total == 0
+                  ? Container(color: AppColors.border.withOpacity(0.6))
+                  : TweenAnimationBuilder<double>(
+                      tween: Tween(begin: 0, end: 1),
+                      duration: const Duration(milliseconds: 900),
+                      curve: Curves.easeOutCubic,
+                      builder: (context, t, _) {
+                        return Row(
+                          children: [
+                            for (final (_, count, color) in segments)
+                              if (count > 0)
+                                Expanded(
+                                  flex: (count * 1000 * t).round().clamp(1, 1 << 30),
+                                  child: Container(
+                                    decoration: BoxDecoration(
+                                      gradient: LinearGradient(
+                                        colors: [
+                                          Color.lerp(color, Colors.white, 0.22)!,
+                                          color,
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                            if (t < 1)
+                              Expanded(
+                                flex: ((1 - t) * 1000).round().clamp(1, 1 << 30),
+                                child: Container(
+                                  color: AppColors.border.withOpacity(0.5),
+                                ),
+                              ),
+                          ],
+                        );
+                      },
+                    ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 14,
+            runSpacing: 6,
+            children: [
+              for (final (label, count, color) in segments)
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      height: 9,
+                      width: 9,
+                      decoration: BoxDecoration(
+                        color: color,
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: color.withOpacity(0.4),
+                            blurRadius: 5,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      '$label $count',
+                      style: const TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _sectionHeader() {
+    return Row(
+      children: [
+        Container(
+          width: 4,
+          height: 20,
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [AppColors.attendance, AppColors.primary],
+            ),
+            borderRadius: BorderRadius.circular(4),
+          ),
+        ),
+        const SizedBox(width: 9),
+        const Expanded(
+          child: Text(
+            'Students',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: AppColors.textPrimary,
+              fontSize: 16,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.2,
+            ),
+          ),
+        ),
+        if (_unmarked > 0) ...[
+          _elevatedPill(
+            '$_unmarked unmarked',
+            const Color(0xFFF59E0B),
+            icon: Icons.schedule_rounded,
+          ),
+          const SizedBox(width: 8),
+        ],
+        _elevatedPill(
+          '${_students.length} total',
+          AppColors.attendance,
+          icon: Icons.groups_rounded,
+        ),
+      ],
+    );
+  }
+
+  Widget _studentGrid(double width, int columns) {
+    const gap = 14.0;
+    final inner = width - 32;
+    final cardWidth =
+        columns == 1 ? inner : (inner - gap * (columns - 1)) / columns;
+    return Wrap(
+      spacing: gap,
+      runSpacing: 0,
+      children: [
+        for (var i = 0; i < _students.length; i++)
+          SizedBox(
+            width: cardWidth,
+            child: StaggeredItem(
+              index: i,
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: _studentRow(_students[i]),
+              ),
+            ),
+          ),
+      ],
     );
   }
 
   Widget _studentRow(StudentInfo student) {
     final status = _marks[student.id];
+    final color =
+        status == null ? AppColors.textSecondary : statusColor(status);
     return PressScale(
       onTap: () => Get.to(
         () => StudentPerformanceScreen(student: student),
       ),
-      child: SectionCard(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      child: SoftCard(
+        tint: color,
+        padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
         child: Row(
           children: [
-            StudentAvatar(student: student, size: 46),
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                StudentAvatar(student: student, size: 48, color: color),
+                Positioned(
+                  right: -1,
+                  bottom: -1,
+                  child: Container(
+                    height: 14,
+                    width: 14,
+                    decoration: BoxDecoration(
+                      color: color,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.white, width: 2.2),
+                      boxShadow: [
+                        BoxShadow(
+                          color: color.withOpacity(0.45),
+                          blurRadius: 6,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -170,36 +453,232 @@ class _ClassAttendanceReportScreenState
                     style: const TextStyle(
                       color: AppColors.textPrimary,
                       fontSize: 14.5,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w800,
                     ),
                   ),
-                  Text(
-                    student.roll.isEmpty
-                        ? student.className
-                        : 'Roll ${student.roll} • ${student.className}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: AppColors.textSecondary,
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w500,
-                    ),
+                  const SizedBox(height: 3),
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.badge_rounded,
+                        size: 13,
+                        color: color.withOpacity(0.85),
+                      ),
+                      const SizedBox(width: 5),
+                      Expanded(
+                        child: Text(
+                          student.roll.isEmpty
+                              ? student.className
+                              : 'Roll ${student.roll} • ${student.className}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: AppColors.textSecondary,
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
             ),
             const SizedBox(width: 8),
-            if (status != null)
-              StatusPill(status: status)
-            else
-              const StatusPill(status: 'Not Marked'),
-            const Icon(
-              Icons.chevron_right_rounded,
-              color: AppColors.textSecondary,
-              size: 20,
+            _elevatedStatusPill(status),
+            const SizedBox(width: 4),
+            Container(
+              height: 30,
+              width: 30,
+              decoration: BoxDecoration(
+                color: color.withOpacity(0.09),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: color.withOpacity(0.14)),
+              ),
+              child: Icon(
+                Icons.chevron_right_rounded,
+                color: color,
+                size: 18,
+              ),
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  /// Elevated gradient status pill (Present/Absent/Leave, or a
+  /// muted Not Marked).
+  Widget _elevatedStatusPill(String? status) {
+    final label = status ?? 'Not Marked';
+    final color =
+        status == null ? AppColors.textSecondary : statusColor(status);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [color.withOpacity(0.17), color.withOpacity(0.08)],
+        ),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: color.withOpacity(0.26)),
+        boxShadow: [
+          BoxShadow(
+            color: color.withOpacity(0.16),
+            blurRadius: 8,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            status == null
+                ? Icons.help_outline_rounded
+                : statusIcon(status),
+            size: 13,
+            color: color,
+          ),
+          const SizedBox(width: 5),
+          Text(
+            label,
+            style: TextStyle(
+              color: color,
+              fontSize: 11,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _elevatedPill(String label, Color color, {IconData? icon}) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [color.withOpacity(0.15), color.withOpacity(0.07)],
+        ),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: color.withOpacity(0.24)),
+        boxShadow: [
+          BoxShadow(
+            color: color.withOpacity(0.14),
+            blurRadius: 8,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) ...[
+            Icon(icon, size: 12, color: color),
+            const SizedBox(width: 4),
+          ],
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: color,
+                fontSize: 10.5,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Present/Absent/Leave KPI tile: status icon tile, count-up and
+/// an animated share-of-class mini bar.
+class _StatusKpiTile extends StatelessWidget {
+  final String status;
+  final int value;
+  final double percent;
+
+  const _StatusKpiTile({
+    required this.status,
+    required this.value,
+    required this.percent,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final color = statusColor(status);
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [color.withOpacity(0.10), color.withOpacity(0.04)],
+        ),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: color.withOpacity(0.18)),
+      ),
+      child: Row(
+        children: [
+          Container(
+            height: 34,
+            width: 34,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [color, color.withOpacity(0.7)],
+              ),
+              borderRadius: BorderRadius.circular(11),
+              boxShadow: [
+                BoxShadow(
+                  color: color.withOpacity(0.30),
+                  blurRadius: 8,
+                  offset: const Offset(0, 3),
+                ),
+              ],
+            ),
+            child: Icon(statusIcon(status), color: Colors.white, size: 17),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        status,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    CountUpText(
+                      value: value,
+                      style: TextStyle(
+                        color: color,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 5),
+                AnimatedPercentBar(percent: percent, color: color, height: 5),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

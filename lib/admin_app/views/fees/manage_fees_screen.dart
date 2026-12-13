@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
+import 'package:phintech/widgets/animated_widgets.dart';
+import 'package:phintech/widgets/attendance_widgets.dart';
+import 'package:phintech/widgets/glass_polish.dart';
 import 'package:phintech/widgets/web_layout.dart';
 
 import '../../controllers/admin_controller.dart';
@@ -49,157 +52,353 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.background,
-        elevation: 0,
-        surfaceTintColor: Colors.transparent,
-        iconTheme: const IconThemeData(color: AppColors.textPrimary),
-        title: const Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              'Fees',
-              style: TextStyle(
-                color: AppColors.textPrimary,
-                fontWeight: FontWeight.w700,
-                fontSize: 19,
-              ),
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: MediaQuery.of(context).size.width >= kWebBreakpoint
+                  ? 1280
+                  : 980,
             ),
-            Text(
-              'Generate bills, track payments ✦',
-              style: TextStyle(
-                color: AppColors.textSecondary,
-                fontSize: 11.5,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ],
-        ),
-      ),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            maxWidth: MediaQuery.of(context).size.width >= kWebBreakpoint
-                ? double.infinity
-                : 980,
-          ),
-          child: Obx(() {
-            if (!controller.feesTableReady.value) {
+            child: Obx(() {
+              if (!controller.feesTableReady.value) {
+                return RefreshIndicator(
+                  color: AppColors.fees,
+                  onRefresh: () async {
+                    await controller.refreshLists();
+                    await controller.loadFeeVouchers();
+                    await controller.loadFeeStructures();
+                  },
+                  child: ListView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
+                    children: [
+                      ModernInnerHeader(
+                        title: 'Fees',
+                        subtitle: 'Generate bills, track payments',
+                        icon: Icons.payments_rounded,
+                        gradientColors: const [
+                          Color(0xFF1F7A45),
+                          AppColors.fees,
+                        ],
+                        onBack: () => Get.back(),
+                      ),
+                      const SizedBox(height: 16),
+                      const SoftCard(
+                        tint: AppColors.fees,
+                        child: GlassEmptyState(
+                          icon: Icons.payments_rounded,
+                          title: 'Fee tables are not live yet.',
+                          subtitle:
+                              'Run supabase/phase3_fees.sql in the Supabase '
+                              'SQL Editor, then pull down to refresh.',
+                          color: AppColors.fees,
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              }
+
+              final all = controller.feeVouchers;
+              final filtered = _filter == 'All'
+                  ? all
+                  : all
+                      .where((v) =>
+                          (v['status'] as String) == _filter.toLowerCase())
+                      .toList();
+
               return RefreshIndicator(
+                color: AppColors.fees,
                 onRefresh: () async {
                   await controller.refreshLists();
                   await controller.loadFeeVouchers();
                   await controller.loadFeeStructures();
                 },
-                child: ListView(
-                  padding: const EdgeInsets.all(24),
-                  children: const [
-                    SizedBox(height: 120),
-                    Icon(
-                      Icons.payments_rounded,
-                      size: 44,
-                      color: AppColors.textSecondary,
-                    ),
-                    SizedBox(height: 14),
-                    Text(
-                      'Fee tables are not live yet.\n'
-                      'Run supabase/phase3_fees.sql in the Supabase '
-                      'SQL Editor, then pull down to refresh.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: AppColors.textSecondary),
-                    ),
-                  ],
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final width = constraints.maxWidth;
+                    final isWide = width >= 1024;
+                    final columns = width >= 1180
+                        ? 3
+                        : width >= 760
+                            ? 2
+                            : 1;
+                    return ListView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
+                      children: [
+                        ModernInnerHeader(
+                          title: 'Fees',
+                          subtitle: 'Generate bills, track payments',
+                          icon: Icons.payments_rounded,
+                          gradientColors: const [
+                            Color(0xFF1F7A45),
+                            AppColors.fees,
+                          ],
+                          onBack: () => Get.back(),
+                        ),
+                        const SizedBox(height: 16),
+                        // Web: summary + actions beside the analytics
+                        // card so the wide screen is fully used.
+                        if (isWide && all.isNotEmpty)
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                flex: 5,
+                                child: Column(
+                                  children: [
+                                    _summaryBanner(all),
+                                    const SizedBox(height: 14),
+                                    _generateButton(controller),
+                                    const SizedBox(height: 10),
+                                    _feesToolsRow(controller),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 16),
+                              Expanded(
+                                flex: 6,
+                                child: FeeAnalyticsCard(vouchers: all),
+                              ),
+                            ],
+                          )
+                        else ...[
+                          _summaryBanner(all),
+                          if (all.isNotEmpty) ...[
+                            const SizedBox(height: 14),
+                            FeeAnalyticsCard(vouchers: all),
+                          ],
+                          const SizedBox(height: 14),
+                          if (isWide)
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(
+                                  flex: 2,
+                                  child: _generateButton(controller),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  flex: 3,
+                                  child: _feesToolsRow(controller),
+                                ),
+                              ],
+                            )
+                          else ...[
+                            _generateButton(controller),
+                            const SizedBox(height: 10),
+                            _feesToolsRow(controller),
+                          ],
+                        ],
+                        const SizedBox(height: 18),
+                        _vouchersHeader(filtered.length),
+                        const SizedBox(height: 12),
+                        _filterChips(all),
+                        const SizedBox(height: 14),
+                        if (filtered.isEmpty)
+                          SoftCard(
+                            tint: AppColors.fees,
+                            child: GlassEmptyState(
+                              icon: Icons.receipt_long_rounded,
+                              title: all.isEmpty
+                                  ? 'No fee vouchers yet.'
+                                  : 'No $_filter vouchers.',
+                              subtitle: all.isEmpty
+                                  ? 'Tap Generate Fees to bill a class.'
+                                  : 'Try another filter to see more vouchers.',
+                              color: AppColors.fees,
+                            ),
+                          )
+                        else
+                          _voucherGrid(controller, filtered, width, columns),
+                      ],
+                    );
+                  },
                 ),
               );
-            }
-
-            final all = controller.feeVouchers;
-            final filtered = _filter == 'All'
-                ? all
-                : all
-                    .where((v) =>
-                        (v['status'] as String) == _filter.toLowerCase())
-                    .toList();
-
-            return RefreshIndicator(
-              onRefresh: () async {
-                await controller.refreshLists();
-                await controller.loadFeeVouchers();
-                await controller.loadFeeStructures();
-              },
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                children: [
-                  _summaryBanner(all),
-                  if (all.isNotEmpty) ...[
-                    const SizedBox(height: 14),
-                    FeeAnalyticsCard(vouchers: all),
-                  ],
-                  const SizedBox(height: 14),
-                  _generateButton(controller),
-                  const SizedBox(height: 10),
-                  _feesToolsRow(controller),
-                  const SizedBox(height: 14),
-                  _filterChips(),
-                  const SizedBox(height: 12),
-                  if (filtered.isEmpty)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 48),
-                      child: Text(
-                        all.isEmpty
-                            ? 'No fee vouchers yet.\nTap Generate Fees to bill a class.'
-                            : 'No $_filter vouchers.',
-                        textAlign: TextAlign.center,
-                        style:
-                            const TextStyle(color: AppColors.textSecondary),
-                      ),
-                    )
-                  else
-                    ...filtered.map((v) => _voucherCard(controller, v)),
-                ],
-              ),
-            );
-          }),
+            }),
+          ),
         ),
       ),
     );
   }
 
-  // Gradient summary: outstanding, collected and voucher count.
+  Widget _vouchersHeader(int count) {
+    return Row(
+      children: [
+        Container(
+          width: 4,
+          height: 20,
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [AppColors.fees, AppColors.homework],
+            ),
+            borderRadius: BorderRadius.all(Radius.circular(4)),
+          ),
+        ),
+        const SizedBox(width: 9),
+        const Expanded(
+          child: Text(
+            'Fee Vouchers',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: AppColors.textPrimary,
+              fontSize: 16,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.2,
+            ),
+          ),
+        ),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [
+                AppColors.fees.withOpacity(0.16),
+                AppColors.fees.withOpacity(0.08),
+              ],
+            ),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: AppColors.fees.withOpacity(0.22)),
+          ),
+          child: Text(
+            '$count shown',
+            style: const TextStyle(
+              color: AppColors.fees,
+              fontSize: 11,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _voucherGrid(
+    AdminController controller,
+    List<Map<String, dynamic>> filtered,
+    double width,
+    int columns,
+  ) {
+    const gap = 14.0;
+    final inner = width - 32;
+    final cardWidth =
+        columns == 1 ? inner : (inner - gap * (columns - 1)) / columns;
+    return Wrap(
+      spacing: gap,
+      runSpacing: 0,
+      children: [
+        for (var i = 0; i < filtered.length; i++)
+          SizedBox(
+            width: cardWidth,
+            child: StaggeredItem(
+              index: i,
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 14),
+                child: _voucherCard(controller, filtered[i]),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  // Glass KPI banner: outstanding / collected / vouchers as
+  // frosted pills with count-ups, a collection progress bar and
+  // paid/unpaid/overdue count pills.
   Widget _summaryBanner(List<Map<String, dynamic>> all) {
     var outstanding = 0;
     var collected = 0;
+    var paidCount = 0;
+    var unpaidCount = 0;
+    var overdueCount = 0;
     for (final v in all) {
       final total = (v['total'] as num?)?.toInt() ?? 0;
       if (v['status'] == 'paid') {
         collected += total;
+        paidCount++;
       } else {
         outstanding += total;
+        if (v['status'] == 'overdue') {
+          overdueCount++;
+        } else {
+          unpaidCount++;
+        }
       }
     }
+    final billed = collected + outstanding;
+    final collectionPercent =
+        billed == 0 ? 0.0 : collected / billed * 100;
 
-    Widget stat(String label, String value) {
+    Widget glassStat({
+      required IconData icon,
+      required String label,
+      required Widget value,
+      required int index,
+    }) {
       return Expanded(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              label,
-              style: TextStyle(
-                color: Colors.white.withOpacity(0.85),
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
-              ),
+        child: FadeSlideIn(
+          delay: Duration(milliseconds: 140 + index * 90),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.16),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: Colors.white.withOpacity(0.26)),
             ),
-            const SizedBox(height: 2),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(icon, color: Colors.white, size: 14),
+                    const SizedBox(width: 5),
+                    Expanded(
+                      child: Text(
+                        label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: Colors.white.withOpacity(0.9),
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                value,
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    Widget statusPill(IconData icon, String label, int count) {
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        decoration: BoxDecoration(
+          color: Colors.white.withOpacity(0.16),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: Colors.white.withOpacity(0.26)),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 12, color: Colors.white),
+            const SizedBox(width: 5),
             Text(
-              value,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+              '$label $count',
               style: const TextStyle(
                 color: Colors.white,
-                fontSize: 17,
+                fontSize: 11,
                 fontWeight: FontWeight.w800,
               ),
             ),
@@ -208,100 +407,383 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
       );
     }
 
-    return Container(
-      padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [AppColors.fees, AppColors.homework],
-        ),
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.fees.withOpacity(0.28),
-            blurRadius: 18,
-            offset: const Offset(0, 7),
+    const valueStyle = TextStyle(
+      color: Colors.white,
+      fontSize: 16.5,
+      fontWeight: FontWeight.w900,
+      letterSpacing: -0.3,
+    );
+
+    return FadeSlideIn(
+      delay: const Duration(milliseconds: 70),
+      child: Container(
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [AppColors.fees, AppColors.homework],
           ),
-        ],
-      ),
-      child: Row(
-        children: [
-          stat('Outstanding', _money(outstanding)),
-          stat('Collected', _money(collected)),
-          stat('Vouchers', '${all.length}'),
-        ],
+          borderRadius: BorderRadius.circular(24),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.fees.withOpacity(0.30),
+              blurRadius: 20,
+              offset: const Offset(0, 8),
+            ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(24),
+          child: Stack(
+            children: [
+              Positioned(
+                top: -44,
+                right: -14,
+                child: Container(
+                  width: 124,
+                  height: 124,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Colors.white.withOpacity(0.10),
+                  ),
+                ),
+              ),
+              Positioned(
+                bottom: -54,
+                left: -22,
+                child: Container(
+                  width: 112,
+                  height: 112,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Colors.white.withOpacity(0.08),
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          height: 42,
+                          width: 42,
+                          decoration: BoxDecoration(
+                            color: Colors.white.withOpacity(0.18),
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(
+                              color: Colors.white.withOpacity(0.28),
+                            ),
+                          ),
+                          child: const Icon(
+                            Icons.account_balance_wallet_rounded,
+                            color: Colors.white,
+                            size: 21,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        const Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Fee Collection',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                              Text(
+                                'Bills issued to students',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: Colors.white70,
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 5),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(20),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.12),
+                                blurRadius: 8,
+                                offset: const Offset(0, 3),
+                              ),
+                            ],
+                          ),
+                          child: Text(
+                            '${collectionPercent.round()}% collected',
+                            style: const TextStyle(
+                              color: AppColors.fees,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    Row(
+                      children: [
+                        glassStat(
+                          icon: Icons.schedule_rounded,
+                          label: 'Outstanding',
+                          index: 0,
+                          value: _MoneyCountUp(
+                            amount: outstanding,
+                            style: valueStyle,
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        glassStat(
+                          icon: Icons.check_circle_rounded,
+                          label: 'Collected',
+                          index: 1,
+                          value: _MoneyCountUp(
+                            amount: collected,
+                            style: valueStyle,
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        glassStat(
+                          icon: Icons.receipt_long_rounded,
+                          label: 'Vouchers',
+                          index: 2,
+                          value: CountUpText(
+                            value: all.length,
+                            style: valueStyle,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 13),
+                    AnimatedPercentBar(
+                      percent: collectionPercent,
+                      color: Colors.white,
+                      height: 8,
+                    ),
+                    const SizedBox(height: 12),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        statusPill(
+                            Icons.check_circle_rounded, 'Paid', paidCount),
+                        statusPill(
+                            Icons.schedule_rounded, 'Unpaid', unpaidCount),
+                        statusPill(
+                            Icons.warning_rounded, 'Overdue', overdueCount),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
 
   Widget _generateButton(AdminController controller) {
-    return GestureDetector(
-      onTap: () => _showGenerateDialog(controller),
-      child: Container(
-        height: 52,
-        decoration: BoxDecoration(
-          gradient: AppColors.welcomeGradient,
-          borderRadius: BorderRadius.circular(16),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.primary.withOpacity(0.28),
-              blurRadius: 14,
-              offset: const Offset(0, 5),
-            ),
-          ],
-        ),
-        child: const Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.receipt_long_rounded, color: Colors.white, size: 20),
-            SizedBox(width: 8),
-            Text(
-              'Generate Fees',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 15,
-                fontWeight: FontWeight.w700,
+    return FadeSlideIn(
+      delay: const Duration(milliseconds: 160),
+      child: PressScale(
+        onTap: () => _showGenerateDialog(controller),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+          decoration: BoxDecoration(
+            gradient: AppColors.welcomeGradient,
+            borderRadius: BorderRadius.circular(20),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.primary.withOpacity(0.30),
+                blurRadius: 16,
+                offset: const Offset(0, 6),
               ),
-            ),
-          ],
+            ],
+          ),
+          child: Row(
+            children: [
+              Container(
+                height: 42,
+                width: 42,
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.18),
+                  borderRadius: BorderRadius.circular(14),
+                  border:
+                      Border.all(color: Colors.white.withOpacity(0.26)),
+                ),
+                child: const Icon(
+                  Icons.receipt_long_rounded,
+                  color: Colors.white,
+                  size: 21,
+                ),
+              ),
+              const SizedBox(width: 12),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'Generate Fees',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 15.5,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    Text(
+                      'Bill a class or the whole school',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: Colors.white70,
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Container(
+                height: 34,
+                width: 34,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(
+                  Icons.arrow_forward_rounded,
+                  color: AppColors.primary,
+                  size: 18,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _filterChips() {
-    const filters = ['All', 'Unpaid', 'Paid', 'Overdue'];
-    return SizedBox(
-      height: 40,
-      child: ListView.builder(
-        scrollDirection: Axis.horizontal,
-        itemCount: filters.length,
-        itemBuilder: (context, index) {
-          final f = filters[index];
-          final isSelected = f == _filter;
-          return Padding(
-            padding: const EdgeInsets.only(right: 8),
-            child: ChoiceChip(
-              label: Text(f),
-              selected: isSelected,
-              onSelected: (_) => setState(() => _filter = f),
-              labelStyle: TextStyle(
-                color: isSelected
-                    ? AppColors.white
-                    : AppColors.textPrimary,
-                fontWeight: FontWeight.w600,
-                fontSize: 13,
-              ),
-              backgroundColor: AppColors.white,
-              selectedColor: AppColors.fees,
-              side: BorderSide(
-                color: isSelected ? AppColors.fees : AppColors.border,
-              ),
-              showCheckmark: false,
+  Widget _filterChips(List<Map<String, dynamic>> all) {
+    final counts = <String, int>{
+      'All': all.length,
+      'Unpaid': all.where((v) => v['status'] == 'unpaid').length,
+      'Paid': all.where((v) => v['status'] == 'paid').length,
+      'Overdue': all.where((v) => v['status'] == 'overdue').length,
+    };
+    const meta = <String, (IconData, Color)>{
+      'All': (Icons.receipt_long_rounded, AppColors.primary),
+      'Unpaid': (Icons.schedule_rounded, Color(0xFFF59E0B)),
+      'Paid': (Icons.check_circle_rounded, AppColors.fees),
+      'Overdue': (Icons.warning_rounded, AppColors.notification),
+    };
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: [
+          for (final f in const ['All', 'Unpaid', 'Paid', 'Overdue']) ...[
+            _filterChip(f, meta[f]!.$1, meta[f]!.$2, counts[f] ?? 0),
+            const SizedBox(width: 8),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _filterChip(String label, IconData icon, Color color, int count) {
+    final selected = label == _filter;
+    return PressScale(
+      onTap: () => setState(() => _filter = label),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 260),
+        curve: Curves.easeOutCubic,
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        decoration: BoxDecoration(
+          gradient: selected
+              ? LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [color, color.withOpacity(0.72)],
+                )
+              : LinearGradient(
+                  colors: [Colors.white, color.withOpacity(0.05)],
+                ),
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(
+            color: selected ? color.withOpacity(0.4) : AppColors.border,
+          ),
+          boxShadow: selected
+              ? [
+                  BoxShadow(
+                    color: color.withOpacity(0.34),
+                    blurRadius: 12,
+                    offset: const Offset(0, 5),
+                  ),
+                ]
+              : [
+                  BoxShadow(
+                    color: color.withOpacity(0.06),
+                    blurRadius: 8,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              icon,
+              size: 15,
+              color: selected ? Colors.white : color,
             ),
-          );
-        },
+            const SizedBox(width: 6),
+            Text(
+              label,
+              style: TextStyle(
+                color: selected ? Colors.white : AppColors.textPrimary,
+                fontSize: 13,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            const SizedBox(width: 7),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+              decoration: BoxDecoration(
+                color: selected
+                    ? Colors.white.withOpacity(0.24)
+                    : color.withOpacity(0.12),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Text(
+                '$count',
+                style: TextStyle(
+                  color: selected ? Colors.white : color,
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -318,6 +800,17 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
     final total = (voucher['total'] as num?)?.toInt() ?? 0;
     final isPaid = status == 'paid';
 
+    // Status colour-coding across the whole card.
+    final statusColor = switch (status) {
+      'paid' => AppColors.fees,
+      'overdue' => AppColors.notification,
+      _ => const Color(0xFFF59E0B),
+    };
+    final bandColors = switch (status) {
+      'paid' => const [AppColors.fees, AppColors.homework],
+      'overdue' => const [Color(0xFFE63B4E), AppColors.notification],
+      _ => const [Color(0xFFD97706), Color(0xFFF59E0B)],
+    };
     final statusLabel = switch (status) {
       'paid' => 'Paid',
       'overdue' => 'Overdue',
@@ -345,14 +838,17 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
     ].join('  •  ');
 
     return Container(
-      margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Colors.white, statusColor.withOpacity(0.045)],
+        ),
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: AppColors.fees.withOpacity(0.14)),
+        border: Border.all(color: statusColor.withOpacity(0.20)),
         boxShadow: [
           BoxShadow(
-            color: AppColors.fees.withOpacity(0.10),
+            color: statusColor.withOpacity(0.14),
             blurRadius: 18,
             offset: const Offset(0, 7),
           ),
@@ -363,18 +859,18 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Gradient header band, photo overlaps it
+            // Status-coloured gradient header band, photo overlaps it
             Stack(
               clipBehavior: Clip.none,
               children: [
                 Container(
                   height: 62,
                   width: double.infinity,
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     gradient: LinearGradient(
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
-                      colors: [AppColors.fees, AppColors.homework],
+                      colors: bandColors,
                     ),
                   ),
                   child: Stack(
@@ -403,29 +899,35 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                           ),
                         ),
                       ),
-                      // Status pill on the right side of the band
+                      // Elevated status pill on the band
                       Positioned(
-                        top: 15,
-                        right: 16,
+                        top: 14,
+                        right: 14,
                         child: Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 4),
+                              horizontal: 11, vertical: 5),
                           decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.22),
+                            color: Colors.white,
                             borderRadius: BorderRadius.circular(999),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.16),
+                                blurRadius: 10,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(statusIcon,
-                                  size: 12, color: Colors.white),
-                              const SizedBox(width: 4),
+                              Icon(statusIcon, size: 13, color: statusColor),
+                              const SizedBox(width: 5),
                               Text(
                                 statusLabel,
-                                style: const TextStyle(
-                                  color: Colors.white,
+                                style: TextStyle(
+                                  color: statusColor,
                                   fontSize: 11,
-                                  fontWeight: FontWeight.w700,
+                                  fontWeight: FontWeight.w900,
                                 ),
                               ),
                             ],
@@ -435,34 +937,55 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                     ],
                   ),
                 ),
-                // Overlapping photo
+                // Overlapping photo with status ring
                 Positioned(
                   left: 18,
                   bottom: -26,
                   child: Container(
                     padding: const EdgeInsets.all(3),
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: AppColors.white,
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          Color.lerp(statusColor, Colors.white, 0.3)!,
+                          statusColor,
+                        ],
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: statusColor.withOpacity(0.35),
+                          blurRadius: 12,
+                          offset: const Offset(0, 5),
+                        ),
+                      ],
                     ),
-                    child: CircleAvatar(
-                      radius: 27,
-                      backgroundColor: AppColors.fees.withOpacity(0.12),
-                      backgroundImage: avatarUrl.isNotEmpty
-                          ? NetworkImage(avatarUrl)
-                          : null,
-                      child: avatarUrl.isNotEmpty
-                          ? null
-                          : Text(
-                              name.isNotEmpty
-                                  ? name[0].toUpperCase()
-                                  : '?',
-                              style: const TextStyle(
-                                color: AppColors.fees,
-                                fontSize: 19,
-                                fontWeight: FontWeight.w800,
+                    child: Container(
+                      padding: const EdgeInsets.all(2),
+                      decoration: const BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: AppColors.white,
+                      ),
+                      child: CircleAvatar(
+                        radius: 26,
+                        backgroundColor: statusColor.withOpacity(0.12),
+                        backgroundImage: avatarUrl.isNotEmpty
+                            ? NetworkImage(avatarUrl)
+                            : null,
+                        child: avatarUrl.isNotEmpty
+                            ? null
+                            : Text(
+                                name.isNotEmpty
+                                    ? name[0].toUpperCase()
+                                    : '?',
+                                style: TextStyle(
+                                  color: statusColor,
+                                  fontSize: 19,
+                                  fontWeight: FontWeight.w800,
+                                ),
                               ),
-                            ),
+                      ),
                     ),
                   ),
                 ),
@@ -474,7 +997,7 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
               padding: const EdgeInsets.fromLTRB(18, 0, 16, 0),
               child: Row(
                 children: [
-                  const SizedBox(width: 66),
+                  const SizedBox(width: 68),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -490,14 +1013,27 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                           ),
                         ),
                         if (classLine.isNotEmpty)
-                          Text(
-                            classLine,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: AppColors.textSecondary,
-                              fontSize: 12.5,
-                            ),
+                          Row(
+                            children: [
+                              Icon(
+                                Icons.meeting_room_rounded,
+                                size: 13,
+                                color: statusColor.withOpacity(0.85),
+                              ),
+                              const SizedBox(width: 4),
+                              Expanded(
+                                child: Text(
+                                  classLine,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    color: AppColors.textSecondary,
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                       ],
                     ),
@@ -506,29 +1042,45 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(18, 10, 16, 16),
+              padding: const EdgeInsets.fromLTRB(18, 12, 16, 16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Wrap(
                     spacing: 6,
-                    runSpacing: 4,
+                    runSpacing: 6,
                     children: [
                       _miniChip(
                         voucher['month']?.toString() ?? '',
                         AppColors.fees,
+                        icon: Icons.calendar_month_rounded,
                       ),
                       _miniChip(
                         voucher['voucherNo']?.toString() ?? '',
                         AppColors.calendar,
+                        icon: Icons.receipt_long_rounded,
                       ),
                       _miniChip(
                         _dueLabel(voucher['dueDate']?.toString() ?? ''),
                         status == 'overdue'
                             ? AppColors.notification
                             : AppColors.timetable,
+                        icon: Icons.event_rounded,
                       ),
                     ],
+                  ),
+                  const SizedBox(height: 13),
+                  Container(
+                    height: 1,
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [
+                          statusColor.withOpacity(0.25),
+                          AppColors.border,
+                          AppColors.border.withOpacity(0.4),
+                        ],
+                      ),
+                    ),
                   ),
                   const SizedBox(height: 12),
                   Row(
@@ -543,54 +1095,96 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                               style: TextStyle(
                                 color: AppColors.textSecondary,
                                 fontSize: 11,
-                                fontWeight: FontWeight.w600,
+                                fontWeight: FontWeight.w700,
                               ),
                             ),
+                            const SizedBox(height: 1),
                             Text(
                               _money(total),
-                              style: const TextStyle(
-                                color: AppColors.textPrimary,
-                                fontSize: 20,
-                                fontWeight: FontWeight.w800,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: isPaid
+                                    ? AppColors.fees
+                                    : AppColors.textPrimary,
+                                fontSize: 21,
+                                fontWeight: FontWeight.w900,
+                                letterSpacing: -0.4,
                               ),
                             ),
                             Text(
                               breakdown,
-                              maxLines: 1,
+                              maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
                                 color: AppColors.textSecondary,
                                 fontSize: 11.5,
+                                height: 1.35,
                               ),
                             ),
                           ],
                         ),
                       ),
+                      const SizedBox(width: 10),
                       if (!isPaid)
-                        ElevatedButton.icon(
-                          onPressed: () =>
-                              controller.markVoucherPaid(voucher),
-                          icon: const Icon(Icons.check_rounded, size: 16),
-                          label: const Text('Mark Paid'),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.fees,
-                            foregroundColor: Colors.white,
-                            elevation: 0,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
+                        PressScale(
+                          onTap: () => controller.markVoucherPaid(voucher),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 15, vertical: 11),
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                                colors: [AppColors.fees, AppColors.homework],
+                              ),
+                              borderRadius: BorderRadius.circular(14),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: AppColors.fees.withOpacity(0.34),
+                                  blurRadius: 12,
+                                  offset: const Offset(0, 5),
+                                ),
+                              ],
+                            ),
+                            child: const Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(Icons.check_rounded,
+                                    color: Colors.white, size: 16),
+                                SizedBox(width: 6),
+                                Text(
+                                  'Mark Paid',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ),
-                      const SizedBox(width: 6),
-                      IconButton(
-                        onPressed: () =>
-                            _confirmDelete(controller, voucher),
-                        icon: const Icon(
-                          Icons.delete_rounded,
-                          color: AppColors.notification,
-                          size: 20,
+                      const SizedBox(width: 8),
+                      PressScale(
+                        onTap: () => _confirmDelete(controller, voucher),
+                        child: Container(
+                          height: 40,
+                          width: 40,
+                          decoration: BoxDecoration(
+                            color: AppColors.notification.withOpacity(0.09),
+                            borderRadius: BorderRadius.circular(13),
+                            border: Border.all(
+                              color:
+                                  AppColors.notification.withOpacity(0.16),
+                            ),
+                          ),
+                          child: const Icon(
+                            Icons.delete_rounded,
+                            color: AppColors.notification,
+                            size: 19,
+                          ),
                         ),
-                        tooltip: 'Delete voucher',
                       ),
                     ],
                   ),
@@ -603,20 +1197,44 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
     );
   }
 
-  Widget _miniChip(String label, Color color) {
+  Widget _miniChip(String label, Color color, {IconData? icon}) {
+    if (label.isEmpty) return const SizedBox.shrink();
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.10),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(
-          fontSize: 11,
-          fontWeight: FontWeight.w600,
-          color: color,
+        gradient: LinearGradient(
+          colors: [color.withOpacity(0.14), color.withOpacity(0.07)],
         ),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: color.withOpacity(0.20)),
+        boxShadow: [
+          BoxShadow(
+            color: color.withOpacity(0.10),
+            blurRadius: 7,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) ...[
+            Icon(icon, size: 12, color: color),
+            const SizedBox(width: 4),
+          ],
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                color: color,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -876,32 +1494,97 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
       ),
     );
   }
-  // Fee Structure + Defaulters report buttons.
+  // Fee Structure + Defaulters report tiles.
   Widget _feesToolsRow(AdminController controller) {
-    Widget toolButton(
+    Widget toolTile(
       IconData icon,
       String label,
+      String subtitle,
       Color color,
       VoidCallback onTap,
+      int index,
     ) {
       return Expanded(
-        child: OutlinedButton.icon(
-          onPressed: onTap,
-          icon: Icon(icon, size: 18, color: color),
-          label: Text(
-            label,
-            style: TextStyle(
-              color: color,
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          style: OutlinedButton.styleFrom(
-            backgroundColor: AppColors.white,
-            side: BorderSide(color: color.withOpacity(0.45)),
-            padding: const EdgeInsets.symmetric(vertical: 13),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
+        child: FadeSlideIn(
+          delay: Duration(milliseconds: 200 + index * 80),
+          child: PressScale(
+            onTap: onTap,
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(13, 12, 11, 12),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [Colors.white, color.withOpacity(0.06)],
+                ),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: color.withOpacity(0.18)),
+                boxShadow: [
+                  BoxShadow(
+                    color: color.withOpacity(0.12),
+                    blurRadius: 14,
+                    offset: const Offset(0, 6),
+                  ),
+                ],
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    height: 40,
+                    width: 40,
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [color, color.withOpacity(0.68)],
+                      ),
+                      borderRadius: BorderRadius.circular(13),
+                      boxShadow: [
+                        BoxShadow(
+                          color: color.withOpacity(0.32),
+                          blurRadius: 9,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: Icon(icon, color: Colors.white, size: 19),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: AppColors.textPrimary,
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        Text(
+                          subtitle,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: AppColors.textSecondary,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Icon(
+                    Icons.chevron_right_rounded,
+                    color: color.withOpacity(0.7),
+                    size: 19,
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -909,19 +1592,24 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
     }
 
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        toolButton(
+        toolTile(
           Icons.tune_rounded,
           'Fee Structure',
+          'Class-wise amounts',
           AppColors.primary,
           () => _showFeeStructureDialog(controller),
+          0,
         ),
         const SizedBox(width: 10),
-        toolButton(
+        toolTile(
           Icons.assignment_late_rounded,
           'Defaulters',
+          'Who has not paid',
           AppColors.notification,
           () => _showDefaultersDialog(controller),
+          1,
         ),
       ],
     );
@@ -1183,6 +1871,29 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
             child: const Text('Close'),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Rupee amount that counts up when it appears.
+class _MoneyCountUp extends StatelessWidget {
+  final int amount;
+  final TextStyle style;
+
+  const _MoneyCountUp({required this.amount, required this.style});
+
+  @override
+  Widget build(BuildContext context) {
+    return TweenAnimationBuilder<int>(
+      tween: IntTween(begin: 0, end: amount),
+      duration: const Duration(milliseconds: 900),
+      curve: Curves.easeOutCubic,
+      builder: (context, value, _) => Text(
+        'Rs ${NumberFormat('#,###').format(value)}',
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: style,
       ),
     );
   }

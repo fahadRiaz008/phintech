@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
 import 'package:phintech/widgets/animated_widgets.dart';
@@ -53,8 +54,7 @@ class _StdAttendanceScreenState extends State<StdAttendanceScreen> {
     }
   }
 
-  int _count(String status) =>
-      _history.where((d) => d.status == status).length;
+  int _count(String status) => _history.where((d) => d.status == status).length;
 
   @override
   Widget build(BuildContext context) {
@@ -67,89 +67,88 @@ class _StdAttendanceScreenState extends State<StdAttendanceScreen> {
       leave: leave,
     );
 
-    return AttendanceScaffold(
+    return _ScreenShell(
       title: 'My Attendance',
       subtitle: 'Your presence, day by day ✦',
+      icon: Icons.fact_check_rounded,
+      gradientColors: const [AppColors.attendance, AppColors.primary],
       body: _loading
           ? const Center(
-              child: CircularProgressIndicator(
-                color: AppColors.attendance,
-              ),
+              child: CircularProgressIndicator(color: AppColors.attendance),
             )
           : RefreshIndicator(
               color: AppColors.attendance,
-              onRefresh: widget.initialHistory != null
-                  ? () async {}
-                  : _load,
+              onRefresh: widget.initialHistory != null ? () async {} : _load,
               child: ListView(
                 physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(16, 10, 16, 28),
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
                 children: [
-                  FadeSlideIn(
-                    child: SectionCard(
-                      child: Column(
+                  // Hero summary + insight: side by side on wide
+                  // screens, stacked (and still rich) on mobile.
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final summary = _summaryCard(
+                        present,
+                        absent,
+                        leave,
+                        percent,
+                      );
+                      final insight = _insightCard(present, percent);
+                      if (constraints.maxWidth < 900) {
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            summary,
+                            const SizedBox(height: 12),
+                            insight,
+                          ],
+                        );
+                      }
+                      return Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const SectionTitle(text: 'Attendance Summary'),
-                          const SizedBox(height: 14),
-                          Row(
-                            children: [
-                              PercentRing(
-                                percent: percent,
-                                size: 116,
-                                caption: 'Present',
-                              ),
-                              const SizedBox(width: 18),
-                              Expanded(
-                                child: Column(
-                                  children: [
-                                    _countRow(kStatusPresent, present),
-                                    const SizedBox(height: 10),
-                                    _countRow(kStatusAbsent, absent),
-                                    const SizedBox(height: 10),
-                                    _countRow(kStatusLeave, leave),
-                                    const SizedBox(height: 10),
-                                    Row(
-                                      children: [
-                                        const Icon(
-                                          Icons.calendar_month_rounded,
-                                          size: 16,
-                                          color: AppColors.textSecondary,
-                                        ),
-                                        const SizedBox(width: 8),
-                                        const Expanded(
-                                          child: Text(
-                                            'Marked days',
-                                            style: TextStyle(
-                                              color:
-                                                  AppColors.textSecondary,
-                                              fontSize: 13,
-                                              fontWeight: FontWeight.w600,
-                                            ),
-                                          ),
-                                        ),
-                                        Text(
-                                          '${_history.length}',
-                                          style: const TextStyle(
-                                            color: AppColors.textPrimary,
-                                            fontSize: 15,
-                                            fontWeight: FontWeight.w800,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
+                          Expanded(flex: 3, child: summary),
+                          const SizedBox(width: 14),
+                          Expanded(flex: 2, child: insight),
                         ],
-                      ),
-                    ),
+                      );
+                    },
                   ),
-                  const SizedBox(height: 18),
-                  const SectionTitle(text: 'History'),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 20),
+                  Row(
+                    children: [
+                      const Expanded(child: SectionTitle(text: 'History')),
+                      if (_history.isNotEmpty)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 5,
+                          ),
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: [
+                                AppColors.attendance.withOpacity(0.16),
+                                AppColors.primary.withOpacity(0.10),
+                              ],
+                            ),
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(
+                              color: AppColors.attendance.withOpacity(0.22),
+                            ),
+                          ),
+                          child: Text(
+                            '${_history.length} '
+                            '${_history.length == 1 ? 'day' : 'days'}',
+                            style: const TextStyle(
+                              color: AppColors.attendance,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
                   if (_history.isEmpty)
                     const SectionCard(
                       child: GlassEmptyState(
@@ -162,41 +161,383 @@ class _StdAttendanceScreenState extends State<StdAttendanceScreen> {
                       ),
                     )
                   else
-                    for (var i = 0; i < _history.length; i++)
-                      StaggeredItem(
-                        index: i,
-                        child: Padding(
-                          padding: const EdgeInsets.only(bottom: 8),
-                          child: _historyRow(_history[i]),
-                        ),
-                      ),
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        // Timeline on mobile; card grid on wide.
+                        if (constraints.maxWidth < 900) {
+                          return Column(
+                            children: [
+                              for (var i = 0; i < _history.length; i++)
+                                StaggeredItem(
+                                  index: i,
+                                  child: _timelineRow(
+                                    _history[i],
+                                    isLast: i == _history.length - 1,
+                                  ),
+                                ),
+                            ],
+                          );
+                        }
+                        final cols = constraints.maxWidth >= 1080 ? 3 : 2;
+                        final gap = 12.0;
+                        final width =
+                            (constraints.maxWidth - gap * (cols - 1)) / cols;
+                        return Wrap(
+                          spacing: gap,
+                          runSpacing: gap,
+                          children: [
+                            for (var i = 0; i < _history.length; i++)
+                              SizedBox(
+                                width: width,
+                                child: StaggeredItem(
+                                  index: i,
+                                  child: _historyCard(_history[i]),
+                                ),
+                              ),
+                          ],
+                        );
+                      },
+                    ),
                 ],
               ),
             ),
     );
   }
 
-  Widget _countRow(String status, int value) {
-    final color = statusColor(status);
-    return Row(
-      children: [
-        Icon(statusIcon(status), size: 16, color: color),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Text(
-            status,
+  Widget _summaryCard(int present, int absent, int leave, double percent) {
+    return FadeSlideIn(
+      child: SoftCard(
+        tint: AppColors.attendance,
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const SectionTitle(text: 'Attendance Summary'),
+            const SizedBox(height: 16),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final ring = Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        AppColors.attendance.withOpacity(0.10),
+                        AppColors.primary.withOpacity(0.04),
+                      ],
+                    ),
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: AppColors.attendance.withOpacity(0.14),
+                    ),
+                  ),
+                  child: PercentRing(
+                    percent: percent,
+                    size: constraints.maxWidth < 420 ? 96 : 118,
+                    caption: 'Present',
+                  ),
+                );
+                final tiles = Column(
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _kpiTile(
+                            icon: statusIcon(kStatusPresent),
+                            label: 'Present',
+                            value: present,
+                            color: statusColor(kStatusPresent),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: _kpiTile(
+                            icon: statusIcon(kStatusAbsent),
+                            label: 'Absent',
+                            value: absent,
+                            color: statusColor(kStatusAbsent),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _kpiTile(
+                            icon: statusIcon(kStatusLeave),
+                            label: 'Leave',
+                            value: leave,
+                            color: statusColor(kStatusLeave),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: _kpiTile(
+                            icon: Icons.calendar_month_rounded,
+                            label: 'Marked days',
+                            value: _history.length,
+                            color: AppColors.attendance,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                );
+                if (constraints.maxWidth < 300) {
+                  return Column(
+                    children: [
+                      Center(child: ring),
+                      const SizedBox(height: 14),
+                      tiles,
+                    ],
+                  );
+                }
+                return Row(
+                  children: [
+                    ring,
+                    const SizedBox(width: 14),
+                    Expanded(child: tiles),
+                  ],
+                );
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _kpiTile({
+    required IconData icon,
+    required String label,
+    required int value,
+    required Color color,
+  }) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 11, 12, 11),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [color.withOpacity(0.13), color.withOpacity(0.05)],
+        ),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: color.withOpacity(0.18)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            children: [
+              Icon(icon, size: 15, color: color),
+              const SizedBox(width: 5),
+              Expanded(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: color,
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          CountUpText(
+            value: value,
             style: const TextStyle(
-              color: AppColors.textSecondary,
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
+              color: AppColors.textPrimary,
+              fontSize: 19,
+              fontWeight: FontWeight.w900,
+              letterSpacing: -0.4,
             ),
           ),
+        ],
+      ),
+    );
+  }
+
+  /// Insight card: present streak, last marked days as status
+  /// dots and an encouraging line (display only).
+  Widget _insightCard(int present, double percent) {
+    var streak = 0;
+    for (final day in _history) {
+      if (day.status == kStatusPresent) {
+        streak++;
+      } else {
+        break;
+      }
+    }
+    final recent = _history.take(7).toList().reversed.toList();
+    final message = _history.isEmpty
+        ? 'Your attendance story will start here once your '
+              'teacher marks the first day.'
+        : percent >= 90
+        ? 'Excellent — you are one of the most regular '
+              'students. Keep this rhythm going!'
+        : percent >= 75
+        ? 'Good going! A few more present days will push '
+              'you into the excellent zone.'
+        : percent >= 50
+        ? 'Every present day counts. Aim for a full '
+              'week without an absence.'
+        : 'Let us turn this around — showing up every '
+              'day makes learning so much easier.';
+    return FadeSlideIn(
+      delay: const Duration(milliseconds: 90),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [AppColors.attendance, AppColors.primary],
+          ),
+          borderRadius: BorderRadius.circular(22),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.attendance.withOpacity(0.30),
+              blurRadius: 18,
+              offset: const Offset(0, 8),
+            ),
+          ],
         ),
-        CountUpText(
-          value: value,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(22),
+          child: Stack(
+            children: [
+              Positioned(
+                top: -40,
+                right: -18,
+                child: Container(
+                  height: 110,
+                  width: 110,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Colors.white.withOpacity(0.10),
+                  ),
+                ),
+              ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        height: 40,
+                        width: 40,
+                        decoration: BoxDecoration(
+                          color: Colors.white.withOpacity(0.18),
+                          borderRadius: BorderRadius.circular(13),
+                          border: Border.all(
+                            color: Colors.white.withOpacity(0.24),
+                          ),
+                        ),
+                        child: const Icon(
+                          Icons.local_fire_department_rounded,
+                          color: Colors.white,
+                          size: 21,
+                        ),
+                      ),
+                      const SizedBox(width: 11),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              streak > 0
+                                  ? '$streak-day present streak'
+                                  : 'Start a present streak',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 15,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: -0.2,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              _history.isEmpty
+                                  ? 'No marked days yet'
+                                  : 'Last ${recent.length} marked '
+                                        '${recent.length == 1 ? 'day' : 'days'}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: Colors.white.withOpacity(0.85),
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (recent.isNotEmpty) ...[
+                    const SizedBox(height: 14),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [for (final day in recent) _recentDot(day)],
+                    ),
+                  ],
+                  const SizedBox(height: 13),
+                  Text(
+                    message,
+                    style: TextStyle(
+                      color: Colors.white.withOpacity(0.92),
+                      fontSize: 12.5,
+                      height: 1.45,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _recentDot(AttendanceDay day) {
+    final color = statusColor(day.status);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          height: 30,
+          width: 30,
+          decoration: BoxDecoration(
+            color: Colors.white,
+            shape: BoxShape.circle,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.14),
+                blurRadius: 7,
+                offset: const Offset(0, 3),
+              ),
+            ],
+          ),
+          child: Icon(statusIcon(day.status), color: color, size: 16),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          DateFormat('E').format(day.date).substring(0, 1),
           style: TextStyle(
-            color: color,
-            fontSize: 15,
+            color: Colors.white.withOpacity(0.85),
+            fontSize: 10,
             fontWeight: FontWeight.w800,
           ),
         ),
@@ -204,37 +545,306 @@ class _StdAttendanceScreenState extends State<StdAttendanceScreen> {
     );
   }
 
-  Widget _historyRow(AttendanceDay day) {
+  /// Mobile timeline entry: status node on a rail + day card.
+  Widget _timelineRow(AttendanceDay day, {required bool isLast}) {
     final color = statusColor(day.status);
-    return SectionCard(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(
+            width: 26,
+            child: Column(
+              children: [
+                const SizedBox(height: 16),
+                Container(
+                  height: 15,
+                  width: 15,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [color, color.withOpacity(0.65)],
+                    ),
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Colors.white, width: 2.5),
+                    boxShadow: [
+                      BoxShadow(
+                        color: color.withOpacity(0.45),
+                        blurRadius: 8,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                ),
+                if (!isLast)
+                  Expanded(
+                    child: Container(
+                      width: 2,
+                      margin: const EdgeInsets.symmetric(vertical: 3),
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [color.withOpacity(0.35), AppColors.border],
+                        ),
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Padding(
+              padding: EdgeInsets.only(bottom: isLast ? 0 : 10),
+              child: _historyCard(day),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _historyCard(AttendanceDay day) {
+    final color = statusColor(day.status);
+    return SoftCard(
+      tint: color,
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
       child: Row(
         children: [
           Container(
-            width: 42,
-            height: 42,
+            width: 46,
+            height: 46,
             decoration: BoxDecoration(
-              color: color.withOpacity(0.12),
-              borderRadius: BorderRadius.circular(13),
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [color, color.withOpacity(0.68)],
+              ),
+              borderRadius: BorderRadius.circular(15),
+              boxShadow: [
+                BoxShadow(
+                  color: color.withOpacity(0.32),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
+              ],
             ),
-            child: Icon(statusIcon(day.status), color: color, size: 20),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  DateFormat('d').format(day.date),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w900,
+                    height: 1,
+                  ),
+                ),
+                Text(
+                  DateFormat('MMM').format(day.date).toUpperCase(),
+                  style: TextStyle(
+                    color: Colors.white.withOpacity(0.88),
+                    fontSize: 8.5,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.6,
+                  ),
+                ),
+              ],
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(
-            child: Text(
-              DateFormat('EEEE, d MMM yyyy').format(day.date),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: AppColors.textPrimary,
-                fontSize: 13.5,
-                fontWeight: FontWeight.w700,
-              ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  DateFormat('EEEE').format(day.date),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.2,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  DateFormat('d MMM yyyy').format(day.date),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
             ),
           ),
           const SizedBox(width: 8),
           StatusPill(status: day.status),
         ],
+      ),
+    );
+  }
+}
+
+/// Modern gradient inner-screen shell: gradient header with a
+/// glass back tile, centred max-width content on wide screens.
+/// (Mirrors ModernInnerHeader's look without its infinite
+/// GentleFloat loop, so widget tests can pumpAndSettle.)
+class _ScreenShell extends StatelessWidget {
+  final String title;
+  final String subtitle;
+  final IconData icon;
+  final List<Color> gradientColors;
+  final Widget body;
+
+  const _ScreenShell({
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+    required this.gradientColors,
+    required this.body,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final wide = MediaQuery.of(context).size.width >= 1024;
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: wide ? 1160 : 980),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+                  child: _gradientHeader(),
+                ),
+                Expanded(child: body),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _gradientHeader() {
+    return FadeSlideIn(
+      child: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: gradientColors,
+          ),
+          borderRadius: BorderRadius.circular(24),
+          boxShadow: [
+            BoxShadow(
+              color: gradientColors.first.withOpacity(0.28),
+              blurRadius: 20,
+              offset: const Offset(0, 8),
+            ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(24),
+          child: Stack(
+            children: [
+              Positioned(top: -46, right: -16, child: _circle(124, 0.10)),
+              Positioned(bottom: -56, left: 56, child: _circle(104, 0.07)),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 14, 14, 14),
+                child: Row(
+                  children: [
+                    PressScale(
+                      onTap: () => Get.back(),
+                      child: Container(
+                        height: 44,
+                        width: 44,
+                        decoration: BoxDecoration(
+                          color: Colors.white.withOpacity(0.16),
+                          borderRadius: BorderRadius.circular(15),
+                          border: Border.all(
+                            color: Colors.white.withOpacity(0.22),
+                          ),
+                        ),
+                        child: const Icon(
+                          Icons.arrow_back_rounded,
+                          color: Colors.white,
+                          size: 21,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 19,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: -0.3,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            subtitle,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: Colors.white.withOpacity(0.85),
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Container(
+                      height: 46,
+                      width: 46,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.16),
+                        borderRadius: BorderRadius.circular(15),
+                        border: Border.all(
+                          color: Colors.white.withOpacity(0.22),
+                        ),
+                      ),
+                      child: Icon(icon, color: Colors.white, size: 23),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _circle(double size, double opacity) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: Colors.white.withOpacity(opacity),
       ),
     );
   }

@@ -108,7 +108,11 @@ begin
     coalesce(new.raw_user_meta_data ->> 'full_name', ''),
     new.email,
     case
-      when new.raw_user_meta_data ->> 'role' in ('admin', 'teacher', 'student')
+      -- Role is honoured only for accounts the Admin created
+      -- (create-user Edge Function stamps app_metadata); a public
+      -- signup can never make itself admin/teacher.
+      when new.raw_app_meta_data ->> 'created_by_admin' = 'true'
+       and new.raw_user_meta_data ->> 'role' in ('admin', 'teacher', 'student')
         then new.raw_user_meta_data ->> 'role'
       else 'student'
     end

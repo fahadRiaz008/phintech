@@ -6,7 +6,6 @@ import 'package:phintech/students_app/widgets/custom_input_field.dart';
 import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
 import 'package:phintech/widgets/animated_widgets.dart';
 import 'package:phintech/widgets/web_layout.dart';
-import 'signup_view.dart';
 
 class LoginView extends StatelessWidget {
   const LoginView({super.key});
@@ -349,26 +348,18 @@ class LoginView extends StatelessWidget {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
+                              Icon(
+                                Icons.admin_panel_settings_rounded,
+                                size: 15,
+                                color: muted,
+                              ),
+                              const SizedBox(width: 6),
                               const Flexible(
                                 child: Text(
-                                  "Don't have an account? ",
-                                  style: TextStyle(
-                                    color: muted,
-                                    fontSize: 12,
-                                  ),
-                                ),
-                              ),
-                              GestureDetector(
-                                onTap: () {
-                                  Get.to(() => const SignupView());
-                                },
-                                child: const Text(
-                                  'Sign Up',
-                                  style: TextStyle(
-                                    color: purple,
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w800,
-                                  ),
+                                  'Accounts are created by the school admin. '
+                                  'Please contact the school office.',
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(color: muted, fontSize: 12),
                                 ),
                               ),
                             ],

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:phintech/login/login_view.dart';
-import 'package:phintech/login/signup_view.dart';
 import 'package:phintech/students_app/Controllers/auth_controller.dart';
 
 void main() {
@@ -21,15 +20,13 @@ void main() {
   testWidgets('login web layout has no overflow', (tester) async {
     await pumpAt(tester, const Size(1440, 900), const LoginView());
     expect(find.text('Welcome Back!'), findsOneWidget);
+    // Public signup is gone: no Sign Up link anywhere.
+    expect(find.text('Sign Up'), findsNothing);
   });
 
   testWidgets('login web short window scrolls without overflow',
       (tester) async {
     await pumpAt(tester, const Size(1280, 640), const LoginView());
-  });
-
-  testWidgets('signup web layout has no overflow', (tester) async {
-    await pumpAt(tester, const Size(1440, 900), const SignupView());
   });
 
   testWidgets('login mobile layout unchanged, no overflow', (tester) async {

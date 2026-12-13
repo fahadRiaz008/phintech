@@ -68,6 +68,11 @@ Deno.serve(async (req: Request) => {
         password,
         email_confirm: true,
         user_metadata: { full_name: full_name ?? "", role },
+        // Only the service role can set app_metadata, so the
+        // handle_new_user trigger uses this stamp to tell an
+        // Admin-created account apart from a public signup
+        // (whose requested role is never trusted).
+        app_metadata: { created_by_admin: true },
       });
     if (createError) {
       return json({ error: createError.message }, 400);

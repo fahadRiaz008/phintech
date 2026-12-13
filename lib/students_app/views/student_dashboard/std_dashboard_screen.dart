@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:phintech/students_app/Controllers/auth_controller.dart';
+import 'package:phintech/students_app/views/std_attendance_screen.dart';
+import 'package:phintech/students_app/views/std_results_screen.dart';
 import 'package:phintech/students_app/Controllers/std_dashboard_controller.dart.dart';
 import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
 import 'package:phintech/teachers_app/utils/CustomWidgets/custom_dashboard_card.dart';
@@ -60,6 +62,18 @@ class StdDashboardScreen extends StatelessWidget {
         color: AppColors.fees,
         onTap: controller.openFeeScreen,
       ),
+      AccountDrawerItem(
+        icon: Icons.fact_check_rounded,
+        label: 'Attendance',
+        color: AppColors.attendance,
+        onTap: () => Get.to(() => const StdAttendanceScreen()),
+      ),
+      AccountDrawerItem(
+        icon: Icons.assignment_turned_in_rounded,
+        label: 'Results',
+        color: AppColors.results,
+        onTap: () => Get.to(() => const StdResultsScreen()),
+      ),
     ];
 
     return MediaQuery(
@@ -93,9 +107,10 @@ class StdDashboardScreen extends StatelessWidget {
                         child: LayoutBuilder(
                           builder: (context, gridC) {
                             final rowH =
-                                ((gridC.maxHeight - gap * 2 - 30) / 3)
-                                    .clamp(92.0, 132.0);
-                            return Column(
+                                ((gridC.maxHeight - gap * 3 - 30) / 4)
+                                    .clamp(84.0, 124.0);
+                            return SingleChildScrollView(
+                              child: Column(
                               children: [
                                 SizedBox(
                                   height: rowH,
@@ -162,6 +177,37 @@ class StdDashboardScreen extends StatelessWidget {
                                       Expanded(
                                         child: _card(
                                           4,
+                                          'Attendance',
+                                          'Your attendance history',
+                                          Icons.fact_check_rounded,
+                                          AppColors.attendance,
+                                          () => Get.to(
+                                              () => const StdAttendanceScreen()),
+                                        ),
+                                      ),
+                                      SizedBox(width: gap),
+                                      Expanded(
+                                        child: _card(
+                                          5,
+                                          'Results',
+                                          'Published test results',
+                                          Icons.assignment_turned_in_rounded,
+                                          AppColors.results,
+                                          () => Get.to(
+                                              () => const StdResultsScreen()),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                SizedBox(height: gap),
+                                SizedBox(
+                                  height: rowH,
+                                  child: Row(
+                                    children: [
+                                      Expanded(
+                                        child: _card(
+                                          6,
                                           'Notices',
                                           'Events & announcements',
                                           Icons.notifications_rounded,
@@ -173,7 +219,7 @@ class StdDashboardScreen extends StatelessWidget {
                                       SizedBox(width: gap),
                                       Expanded(
                                         child: _card(
-                                          5,
+                                          7,
                                           'My Profile',
                                           'Your student record',
                                           Icons.person_rounded,
@@ -185,7 +231,7 @@ class StdDashboardScreen extends StatelessWidget {
                                     ],
                                   ),
                                 ),
-                                const Spacer(),
+                                const SizedBox(height: 14),
                                 Row(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
@@ -213,6 +259,7 @@ class StdDashboardScreen extends StatelessWidget {
                                   ],
                                 ),
                               ],
+                              ),
                             );
                           },
                         ),
@@ -294,6 +341,18 @@ class StdDashboardScreen extends StatelessWidget {
                                 controller.openDateSheet,
                               ),
                             ),
+                            SizedBox(width: gap),
+                            Expanded(
+                              child: _card(
+                                3,
+                                'Attendance',
+                                'Your attendance history',
+                                Icons.fact_check_rounded,
+                                AppColors.attendance,
+                                () => Get.to(
+                                    () => const StdAttendanceScreen()),
+                              ),
+                            ),
                           ],
                         ),
                       ),
@@ -304,7 +363,19 @@ class StdDashboardScreen extends StatelessWidget {
                           children: [
                             Expanded(
                               child: _card(
-                                3,
+                                4,
+                                'Results',
+                                'Published test results',
+                                Icons.assignment_turned_in_rounded,
+                                AppColors.results,
+                                () => Get.to(
+                                    () => const StdResultsScreen()),
+                              ),
+                            ),
+                            SizedBox(width: gap),
+                            Expanded(
+                              child: _card(
+                                5,
                                 'Fees',
                                 'View & pay your fees',
                                 Icons.payments_rounded,
@@ -315,7 +386,7 @@ class StdDashboardScreen extends StatelessWidget {
                             SizedBox(width: gap),
                             Expanded(
                               child: _card(
-                                4,
+                                6,
                                 'Notices',
                                 'Events & announcements',
                                 Icons.notifications_rounded,
@@ -327,7 +398,7 @@ class StdDashboardScreen extends StatelessWidget {
                             SizedBox(width: gap),
                             Expanded(
                               child: _card(
-                                5,
+                                7,
                                 'My Profile',
                                 'Your student record',
                                 Icons.person_rounded,

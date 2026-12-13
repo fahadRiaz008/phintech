@@ -12,6 +12,7 @@ import 'package:phintech/widgets/web_layout.dart';
 
 import '../../controllers/admin_controller.dart';
 import '../assignments/assign_classes_screen.dart';
+import '../attendance/admin_attendance_screen.dart';
 import '../fees/manage_fees_screen.dart';
 import '../overview/school_overview_screen.dart';
 import '../students/manage_students_screen.dart';
@@ -70,6 +71,12 @@ class AdminDashboard extends StatelessWidget {
               onTap: () => Get.to(() => AssignClassesScreen()),
             ),
             AccountDrawerItem(
+              icon: Icons.fact_check_rounded,
+              label: 'Attendance',
+              color: AppColors.attendance,
+              onTap: () => Get.to(() => const AdminAttendanceScreen()),
+            ),
+            AccountDrawerItem(
               icon: Icons.payments_rounded,
               label: 'Fees',
               color: AppColors.fees,
@@ -114,9 +121,10 @@ class AdminDashboard extends StatelessWidget {
                       // Compact, near-square cards: the row height is
                       // capped so the blocks never stretch into long
                       // shapes on tall screens.
-                      final rowH = ((gridC.maxHeight - gap * 2 - 30) / 3)
-                          .clamp(92.0, 132.0);
-                      return Column(
+                      final rowH = ((gridC.maxHeight - gap * 3 - 30) / 4)
+                          .clamp(84.0, 124.0);
+                      return SingleChildScrollView(
+                        child: Column(
                         children: [
                           SizedBox(
                             height: rowH,
@@ -184,6 +192,19 @@ class AdminDashboard extends StatelessWidget {
                                   child: CustomDashboardCard(
                                     animationDelay:
                                         const Duration(milliseconds: 570),
+                                    title: 'Attendance',
+                                    subtitle: 'Daily school report',
+                                    icon: Icons.fact_check_rounded,
+                                    color: AppColors.attendance,
+                                    onTap: () => Get.to(
+                                        () => const AdminAttendanceScreen()),
+                                  ),
+                                ),
+                                SizedBox(width: gap),
+                                Expanded(
+                                  child: CustomDashboardCard(
+                                    animationDelay:
+                                        const Duration(milliseconds: 660),
                                     title: 'Events & Exams',
                                     subtitle: 'Schedule events & exams',
                                     icon: Icons.calendar_month_rounded,
@@ -192,23 +213,25 @@ class AdminDashboard extends StatelessWidget {
                                         () => const SchoolOverviewScreen()),
                                   ),
                                 ),
-                                SizedBox(width: gap),
-                                Expanded(
-                                  child: CustomDashboardCard(
-                                    animationDelay:
-                                        const Duration(milliseconds: 660),
-                                    title: 'Fees',
-                                    subtitle: 'Generate bills & payments',
-                                    icon: Icons.payments_rounded,
-                                    color: AppColors.fees,
-                                    onTap: () => Get.to(
-                                        () => const ManageFeesScreen()),
-                                  ),
-                                ),
                               ],
                             ),
                           ),
-                          const Spacer(),
+                          SizedBox(height: gap),
+                          SizedBox(
+                            height: rowH,
+                            child: CustomDashboardCard(
+                              animationDelay:
+                                  const Duration(milliseconds: 750),
+                              title: 'Fees',
+                              subtitle: 'Generate bills & payments',
+                              icon: Icons.payments_rounded,
+                              color: AppColors.fees,
+                              wide: true,
+                              onTap: () =>
+                                  Get.to(() => const ManageFeesScreen()),
+                            ),
+                          ),
+                          const SizedBox(height: 14),
                           // Small footer so the capped grid still
                           // feels finished on tall screens.
                           Row(
@@ -238,6 +261,7 @@ class AdminDashboard extends StatelessWidget {
                             ],
                           ),
                         ],
+                        ),
                       );
                     },
                   ),
@@ -320,6 +344,17 @@ class AdminDashboard extends StatelessWidget {
                                 onTap: () => Get.to(() => const ManageStudentsScreen()),
                               ),
                             ),
+                            SizedBox(width: gap),
+                            Expanded(
+                              child: CustomDashboardCard(
+                                animationDelay: Duration(milliseconds: 570),
+                                title: 'Attendance',
+                                subtitle: 'Daily school report',
+                                icon: Icons.fact_check_rounded,
+                                color: AppColors.attendance,
+                                onTap: () => Get.to(() => const AdminAttendanceScreen()),
+                              ),
+                            ),
                           ],
                         ),
                       ),
@@ -341,7 +376,7 @@ class AdminDashboard extends StatelessWidget {
                             SizedBox(width: gap),
                             Expanded(
                               child: CustomDashboardCard(
-                                animationDelay: Duration(milliseconds: 570),
+                                animationDelay: Duration(milliseconds: 660),
                                 title: 'Events & Exams',
                                 subtitle: 'Schedule events & exams',
                                 icon: Icons.calendar_month_rounded,
@@ -352,7 +387,7 @@ class AdminDashboard extends StatelessWidget {
                             SizedBox(width: gap),
                             Expanded(
                               child: CustomDashboardCard(
-                                animationDelay: Duration(milliseconds: 660),
+                                animationDelay: Duration(milliseconds: 750),
                                 title: 'Fees',
                                 subtitle: 'Generate bills & payments',
                                 icon: Icons.payments_rounded,

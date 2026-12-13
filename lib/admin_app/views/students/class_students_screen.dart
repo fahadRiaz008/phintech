@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
+import 'package:phintech/widgets/attendance_data.dart';
 import 'package:phintech/widgets/glass_polish.dart';
+import 'package:phintech/widgets/student_performance_screen.dart';
 import 'package:phintech/widgets/web_layout.dart';
 
 import '../../controllers/admin_controller.dart';
@@ -537,6 +539,27 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
         ),
         actions: [
           TextButton(onPressed: () => Get.back(), child: const Text('Close')),
+          FilledButton.icon(
+            onPressed: () {
+              Get.back();
+              Get.to(
+                () => StudentPerformanceScreen(
+                  student: StudentInfo(
+                    id: student['id'] ?? '',
+                    name: name,
+                    roll: student['roll'] ?? '',
+                    className: student['className'] ?? '',
+                    avatarUrl: avatarUrl,
+                  ),
+                ),
+              );
+            },
+            icon: const Icon(Icons.insights_rounded, size: 17),
+            label: const Text('Performance'),
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.attendance,
+            ),
+          ),
         ],
       ),
     );

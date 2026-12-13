@@ -3,6 +3,8 @@ import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:phintech/teachers_app/controllers/class_students_controller/class_students_controller.dart';
 import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
+import 'package:phintech/widgets/attendance_data.dart';
+import 'package:phintech/widgets/student_performance_screen.dart';
 
 class ClassStudentsScreen extends StatelessWidget {
   final String className;
@@ -188,12 +190,14 @@ class ClassStudentsScreen extends StatelessWidget {
                       color: AppColors.primary.withOpacity(0.08),
                       borderRadius: BorderRadius.circular(10),
                     ),
-                    child: Text(
-                      '${controller.students.length} Students',
-                      style: const TextStyle(
-                        color: AppColors.primary,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
+                    child: Obx(
+                      () => Text(
+                        '${controller.students.length} Students',
+                        style: const TextStyle(
+                          color: AppColors.primary,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                   ),
@@ -203,7 +207,8 @@ class ClassStudentsScreen extends StatelessWidget {
               const SizedBox(height: 14),
 
               Expanded(
-                child: ListView.separated(
+                child: Obx(
+                  () => ListView.separated(
                   padding: const EdgeInsets.only(bottom: 8),
                   itemCount: controller.students.length,
                   separatorBuilder: (_, __) => const SizedBox(height: 10),
@@ -285,6 +290,41 @@ class ClassStudentsScreen extends StatelessWidget {
 
                           const SizedBox(width: 8),
 
+                          // Full performance: attendance % + history
+                          // and published test results.
+                          GestureDetector(
+                            onTap: () => Get.to(
+                              () => StudentPerformanceScreen(
+                                student: StudentInfo(
+                                  id: student['id'] ?? '',
+                                  name: name,
+                                  roll: student['roll'] ?? '',
+                                  className: className,
+                                ),
+                              ),
+                            ),
+                            child: Container(
+                              height: 44,
+                              width: 44,
+                              decoration: BoxDecoration(
+                                color: AppColors.attendance
+                                    .withOpacity(0.10),
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(
+                                  color: AppColors.attendance
+                                      .withOpacity(0.18),
+                                ),
+                              ),
+                              child: const Icon(
+                                Icons.insights_rounded,
+                                color: AppColors.attendance,
+                                size: 21,
+                              ),
+                            ),
+                          ),
+
+                          const SizedBox(width: 8),
+
                           Obx(() {
                             final status = controller.getAttendance(email);
 
@@ -328,6 +368,7 @@ class ClassStudentsScreen extends StatelessWidget {
                       ),
                     );
                   },
+                  ),
                 ),
               ),
             ],

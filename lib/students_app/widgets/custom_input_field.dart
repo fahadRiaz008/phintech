@@ -69,10 +69,7 @@ class _CustomInputFieldState extends State<CustomInputField> {
                   obscureText: authController.hidePassword.value,
                 ),
               )
-            : _textField(
-                authController: authController,
-                obscureText: false,
-              ),
+            : _textField(authController: authController, obscureText: false),
       ],
     );
   }
@@ -121,8 +118,10 @@ class _CustomInputFieldState extends State<CustomInputField> {
             ),
           ),
         ),
-        prefixIconConstraints:
-            const BoxConstraints(minWidth: 50, minHeight: 36),
+        prefixIconConstraints: const BoxConstraints(
+          minWidth: 50,
+          minHeight: 36,
+        ),
         suffixIcon: widget.isPassword
             ? IconButton(
                 onPressed: authController.changePasswordVisibility,
@@ -136,8 +135,10 @@ class _CustomInputFieldState extends State<CustomInputField> {
             : null,
         filled: true,
         fillColor: _focused
-            ? Colors.white
-            : AppColors.background.withOpacity(0.65),
+            ? AppColors.white
+            : (AppColors.dark
+                  ? AppColors.inputFill
+                  : AppColors.background.withOpacity(0.65)),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 16,
           vertical: 17,
@@ -152,10 +153,7 @@ class _CustomInputFieldState extends State<CustomInputField> {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(18),
-          borderSide: BorderSide(
-            color: AppColors.primary,
-            width: 1.6,
-          ),
+          borderSide: BorderSide(color: AppColors.primary, width: 1.6),
         ),
       ),
     );

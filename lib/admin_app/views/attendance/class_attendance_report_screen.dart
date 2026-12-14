@@ -371,10 +371,10 @@ class _ClassAttendanceReportScreenState
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
-                          AppColors.attendanceDeep,
-                          AppColors.attendance,
-                          AppColors.primary,
-                        ],
+                AppColors.attendanceDeep,
+                AppColors.attendance,
+                AppColors.primary,
+              ],
             ),
             borderRadius: BorderRadius.circular(4),
           ),
@@ -396,7 +396,7 @@ class _ClassAttendanceReportScreenState
         if (_unmarked > 0) ...[
           _elevatedPill(
             '$_unmarked unmarked',
-            const Color(0xFF1D4ED8),
+            AppColors.leave,
             icon: Icons.schedule_rounded,
           ),
           const SizedBox(width: 8),
@@ -467,7 +467,7 @@ class _ClassAttendanceReportScreenState
                     decoration: BoxDecoration(
                       color: color,
                       shape: BoxShape.circle,
-                      border: Border.all(color: Colors.white, width: 2.2),
+                      border: Border.all(color: AppColors.white, width: 2.2),
                       boxShadow: [
                         BoxShadow(
                           color: color.withOpacity(compact ? 0.29 : 0.45),
@@ -674,7 +674,7 @@ class _StatusKpiTile extends StatelessWidget {
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [color, color.withOpacity(0.7)],
+                colors: [bandShade(color), bandShade(color).withOpacity(0.7)],
               ),
               borderRadius: BorderRadius.circular(11),
               boxShadow: [

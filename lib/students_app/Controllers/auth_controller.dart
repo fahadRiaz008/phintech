@@ -258,6 +258,25 @@ class AuthController extends GetxController {
     await service.refresh();
   }
 
+  InputDecoration _dialogFieldDecoration(String label) {
+    OutlineInputBorder border(Color color, [double width = 1]) {
+      return OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: BorderSide(color: color, width: width),
+      );
+    }
+
+    return InputDecoration(
+      labelText: label,
+      labelStyle: TextStyle(color: AppColors.textSecondary),
+      filled: true,
+      fillColor: AppColors.dark ? AppColors.inputFill : AppColors.background,
+      border: border(AppColors.border),
+      enabledBorder: border(AppColors.border),
+      focusedBorder: border(AppColors.primary, 1.6),
+    );
+  }
+
   void showChangePasswordDialog() {
     final newPasswordCtrl = TextEditingController();
     final confirmCtrl = TextEditingController();
@@ -265,6 +284,17 @@ class AuthController extends GetxController {
     Get.dialog(
       AlertDialog(
         backgroundColor: AppColors.white,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: BorderSide(color: AppColors.border),
+        ),
+        titleTextStyle: TextStyle(
+          color: AppColors.textPrimary,
+          fontSize: 18,
+          fontWeight: FontWeight.w700,
+        ),
+        contentTextStyle: TextStyle(color: AppColors.textSecondary),
         title: const Text('Change Password'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -272,22 +302,30 @@ class AuthController extends GetxController {
             TextField(
               controller: newPasswordCtrl,
               obscureText: true,
-              decoration: const InputDecoration(labelText: 'New Password'),
+              style: TextStyle(color: AppColors.textPrimary),
+              decoration: _dialogFieldDecoration('New Password'),
             ),
+            const SizedBox(height: 10),
             TextField(
               controller: confirmCtrl,
               obscureText: true,
-              decoration:
-                  const InputDecoration(labelText: 'Confirm New Password'),
+              style: TextStyle(color: AppColors.textPrimary),
+              decoration: _dialogFieldDecoration('Confirm New Password'),
             ),
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Get.back(), child: const Text('Cancel')),
+          TextButton(
+            onPressed: () => Get.back(),
+            style: TextButton.styleFrom(
+              foregroundColor: AppColors.primary,
+            ),
+            child: const Text('Cancel'),
+          ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.primary,
-              foregroundColor: AppColors.white,
+              foregroundColor: Colors.white,
             ),
             onPressed: () async {
               final newPassword = newPasswordCtrl.text;
@@ -420,6 +458,17 @@ class AuthController extends GetxController {
     Get.dialog(
       AlertDialog(
         backgroundColor: AppColors.white,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: BorderSide(color: AppColors.border),
+        ),
+        titleTextStyle: TextStyle(
+          color: AppColors.textPrimary,
+          fontSize: 18,
+          fontWeight: FontWeight.w700,
+        ),
+        contentTextStyle: TextStyle(color: AppColors.textSecondary),
         title: const Text('My Profile'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -445,7 +494,8 @@ class AuthController extends GetxController {
                       Expanded(
                         child: Text(
                           r[1],
-                          style: const TextStyle(
+                          style: TextStyle(
+                            color: AppColors.textPrimary,
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
                           ),
@@ -458,7 +508,13 @@ class AuthController extends GetxController {
               .toList(),
         ),
         actions: [
-          TextButton(onPressed: () => Get.back(), child: const Text('Close')),
+          TextButton(
+            onPressed: () => Get.back(),
+            style: TextButton.styleFrom(
+              foregroundColor: AppColors.primary,
+            ),
+            child: const Text('Close'),
+          ),
         ],
       ),
     );
@@ -469,6 +525,17 @@ class AuthController extends GetxController {
     Get.dialog(
       AlertDialog(
         backgroundColor: AppColors.white,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: BorderSide(color: AppColors.border),
+        ),
+        titleTextStyle: TextStyle(
+          color: AppColors.textPrimary,
+          fontSize: 18,
+          fontWeight: FontWeight.w700,
+        ),
+        contentTextStyle: TextStyle(color: AppColors.textSecondary),
         title: const Text('About Phintech'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -478,7 +545,7 @@ class AuthController extends GetxController {
               height: 74,
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: AppColors.background,
+                color: AppColors.dark ? Colors.white : AppColors.background,
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Image.asset(
@@ -492,9 +559,13 @@ class AuthController extends GetxController {
               ),
             ),
             const SizedBox(height: 12),
-            const Text(
+            Text(
               'Phintech LMS',
-              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+              style: TextStyle(
+                color: AppColors.textPrimary,
+                fontSize: 17,
+                fontWeight: FontWeight.w800,
+              ),
             ),
             const SizedBox(height: 4),
             Text(
@@ -505,7 +576,13 @@ class AuthController extends GetxController {
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Get.back(), child: const Text('Close')),
+          TextButton(
+            onPressed: () => Get.back(),
+            style: TextButton.styleFrom(
+              foregroundColor: AppColors.primary,
+            ),
+            child: const Text('Close'),
+          ),
         ],
       ),
     );
@@ -516,14 +593,31 @@ class AuthController extends GetxController {
     Get.dialog(
       AlertDialog(
         backgroundColor: AppColors.white,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: BorderSide(color: AppColors.border),
+        ),
+        titleTextStyle: TextStyle(
+          color: AppColors.textPrimary,
+          fontSize: 18,
+          fontWeight: FontWeight.w700,
+        ),
+        contentTextStyle: TextStyle(color: AppColors.textSecondary),
         title: const Text('Logout'),
         content: const Text('Are you sure you want to log out?'),
         actions: [
-          TextButton(onPressed: () => Get.back(), child: const Text('Cancel')),
+          TextButton(
+            onPressed: () => Get.back(),
+            style: TextButton.styleFrom(
+              foregroundColor: AppColors.primary,
+            ),
+            child: const Text('Cancel'),
+          ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.notification,
-              foregroundColor: AppColors.white,
+              foregroundColor: Colors.white,
             ),
             onPressed: () {
               Get.back();

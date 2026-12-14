@@ -11,7 +11,7 @@ class LoginView extends StatelessWidget {
   const LoginView({super.key});
 
   static Color get teal => AppColors.primary;
-  static const tealLight = Color(0xFF0B6E7A); // lighter teal gradient partner
+  static Color get tealLight => AppColors.primaryLight;
   static Color get dark => AppColors.textPrimary;
   static Color get muted => AppColors.textSecondary;
   static Color get bg => AppColors.background;
@@ -30,25 +30,25 @@ class LoginView extends StatelessWidget {
             top: -120,
             right: -90,
             child: GentleFloat(
-                child: _aurora(320, const Color(0xFF0E7C86), 0.20)),
+                child: _aurora(320, const Color(0xFF0E7C86), AppColors.dark ? 0.34 : 0.20)),
           ),
           Positioned(
             top: 240,
             left: -120,
             child: GentleFloat(
-                child: _aurora(260, const Color(0xFF0369A1), 0.16)),
+                child: _aurora(260, const Color(0xFF0369A1), AppColors.dark ? 0.28 : 0.16)),
           ),
           Positioned(
             bottom: -120,
             right: -70,
             child: GentleFloat(
-                child: _aurora(300, const Color(0xFF1D4ED8), 0.16)),
+                child: _aurora(300, const Color(0xFF1D4ED8), AppColors.dark ? 0.28 : 0.16)),
           ),
           Positioned(
             bottom: 180,
             left: -60,
             child: GentleFloat(
-                child: _aurora(170, const Color(0xFFF5C15D), 0.12)),
+                child: _aurora(170, const Color(0xFFF5C15D), AppColors.dark ? 0.18 : 0.12)),
           ),
 
           // Web: the two-panel shell centred on the aurora
@@ -421,7 +421,7 @@ class LoginView extends StatelessWidget {
       () => Container(
         padding: const EdgeInsets.all(5),
         decoration: BoxDecoration(
-          color: bg,
+          color: AppColors.dark ? AppColors.surfaceMuted : bg,
           borderRadius: BorderRadius.circular(16),
         ),
         child: Row(
@@ -570,7 +570,7 @@ class LoginView extends StatelessWidget {
             prefixIcon: Icon(icon, color: teal, size: 20),
             suffixIcon: suffix,
             filled: true,
-            fillColor: bg,
+            fillColor: AppColors.dark ? AppColors.inputFill : bg,
             isDense: true,
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 16,

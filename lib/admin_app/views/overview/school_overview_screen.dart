@@ -88,36 +88,38 @@ class _SchoolOverviewScreenState extends State<SchoolOverviewScreen> {
                         28,
                       ),
                       children: [
-                      ModernInnerHeader(
-                        title: 'Events & Exams',
-                        subtitle: 'Everything coming up at school',
-                        icon: Icons.event_rounded,
-                        gradientColors: [
-                          AppColors.calendar,
-                          AppColors.datesheet,
-                        ],
-                        onBack: () => Get.back(),
-                      ),
-                      SizedBox(height: compact ? 12 : 16),
-                      _kpiRow(compact, controller),
-                      _statusBanner(compact, controller),
-                      SizedBox(height: compact ? 14 : 22),
-                      if (isWide)
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Expanded(
-                              child: _eventsSection(context, controller),
-                            ),
-                            const SizedBox(width: 22),
-                            Expanded(child: _examsSection(context, controller)),
+                        ModernInnerHeader(
+                          title: 'Events & Exams',
+                          subtitle: 'Everything coming up at school',
+                          icon: Icons.event_rounded,
+                          gradientColors: [
+                            AppColors.calendar,
+                            AppColors.datesheet,
                           ],
-                        )
-                      else ...[
-                        _eventsSection(context, controller),
-                        const SizedBox(height: 24),
-                        _examsSection(context, controller),
-                      ],
+                          onBack: () => Get.back(),
+                        ),
+                        SizedBox(height: compact ? 12 : 16),
+                        _kpiRow(compact, controller),
+                        _statusBanner(compact, controller),
+                        SizedBox(height: compact ? 14 : 22),
+                        if (isWide)
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                child: _eventsSection(context, controller),
+                              ),
+                              const SizedBox(width: 22),
+                              Expanded(
+                                child: _examsSection(context, controller),
+                              ),
+                            ],
+                          )
+                        else ...[
+                          _eventsSection(context, controller),
+                          const SizedBox(height: 24),
+                          _examsSection(context, controller),
+                        ],
                       ],
                     ),
                   ),
@@ -207,7 +209,10 @@ class _SchoolOverviewScreenState extends State<SchoolOverviewScreen> {
                 ),
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
-                    colors: [AppColors.calendar, AppColors.primary],
+                    colors: bandGradient([
+                      AppColors.calendar,
+                      AppColors.primary,
+                    ]),
                   ),
                   borderRadius: BorderRadius.circular(12),
                 ),
@@ -424,7 +429,7 @@ class _SchoolOverviewScreenState extends State<SchoolOverviewScreen> {
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [color, color.withOpacity(0.72)],
+                colors: [bandShade(color), bandShade(color).withOpacity(0.72)],
               ),
               borderRadius: BorderRadius.circular(14),
               boxShadow: [
@@ -483,7 +488,10 @@ class _SchoolOverviewScreenState extends State<SchoolOverviewScreen> {
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                       colors: isToday
-                          ? [color, color.withOpacity(0.7)]
+                          ? [
+                              bandShade(color),
+                              bandShade(color).withOpacity(0.7),
+                            ]
                           : [color.withOpacity(0.14), color.withOpacity(0.06)],
                     ),
                     borderRadius: BorderRadius.circular(15),
@@ -770,7 +778,7 @@ class _SchoolOverviewScreenState extends State<SchoolOverviewScreen> {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [color, color.withOpacity(0.68)],
+          colors: [bandShade(color), bandShade(color).withOpacity(0.68)],
         ),
         borderRadius: BorderRadius.circular(15),
         boxShadow: [
@@ -894,12 +902,13 @@ class _SchoolOverviewScreenState extends State<SchoolOverviewScreen> {
 
   void _confirmDelete(String title, String name, VoidCallback onDelete) {
     Get.defaultDialog(
+      backgroundColor: AppColors.surfaceRaised,
       title: title,
       middleText: 'Are you sure you want to delete $name?',
       textCancel: 'Cancel',
       textConfirm: 'Delete',
-      confirmTextColor: AppColors.white,
-      buttonColor: AppColors.notification,
+      confirmTextColor: Colors.white,
+      buttonColor: bandShade(AppColors.notification),
       onConfirm: () {
         onDelete();
         Get.back();
@@ -1018,7 +1027,7 @@ class _SchoolOverviewScreenState extends State<SchoolOverviewScreen> {
 
     Get.dialog(
       AlertDialog(
-        backgroundColor: AppColors.white,
+        backgroundColor: AppColors.surfaceRaised,
         title: Text(existing == null ? 'Add Event' : 'Edit Event'),
         content: SingleChildScrollView(
           child: StatefulBuilder(
@@ -1066,6 +1075,7 @@ class _SchoolOverviewScreenState extends State<SchoolOverviewScreen> {
                   ),
                   const SizedBox(height: 8),
                   DropdownButtonFormField<String>(
+                    dropdownColor: AppColors.surfaceRaised,
                     value: type,
                     decoration: const InputDecoration(labelText: 'Type'),
                     items: const [
@@ -1086,6 +1096,7 @@ class _SchoolOverviewScreenState extends State<SchoolOverviewScreen> {
                   ),
                   const SizedBox(height: 8),
                   DropdownButtonFormField<String>(
+                    dropdownColor: AppColors.surfaceRaised,
                     value: className,
                     decoration: const InputDecoration(
                       labelText: 'Class (empty = whole school)',
@@ -1113,8 +1124,8 @@ class _SchoolOverviewScreenState extends State<SchoolOverviewScreen> {
           TextButton(onPressed: () => Get.back(), child: const Text('Cancel')),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primary,
-              foregroundColor: AppColors.white,
+              backgroundColor: bandShade(AppColors.primary),
+              foregroundColor: Colors.white,
             ),
             onPressed: () async {
               if (titleCtrl.text.trim().isEmpty) {
@@ -1169,7 +1180,7 @@ class _SchoolOverviewScreenState extends State<SchoolOverviewScreen> {
 
     Get.dialog(
       AlertDialog(
-        backgroundColor: AppColors.white,
+        backgroundColor: AppColors.surfaceRaised,
         title: Text(existing == null ? 'Add Exam' : 'Edit Exam'),
         content: SingleChildScrollView(
           child: StatefulBuilder(
@@ -1183,6 +1194,7 @@ class _SchoolOverviewScreenState extends State<SchoolOverviewScreen> {
                   ),
                   const SizedBox(height: 8),
                   DropdownButtonFormField<String>(
+                    dropdownColor: AppColors.surfaceRaised,
                     value: className.isEmpty ? null : className,
                     decoration: const InputDecoration(labelText: 'Class'),
                     items: controller.classes
@@ -1235,6 +1247,7 @@ class _SchoolOverviewScreenState extends State<SchoolOverviewScreen> {
                   ),
                   const SizedBox(height: 8),
                   DropdownButtonFormField<String>(
+                    dropdownColor: AppColors.surfaceRaised,
                     value: type,
                     decoration: const InputDecoration(labelText: 'Type'),
                     items: const [
@@ -1260,8 +1273,8 @@ class _SchoolOverviewScreenState extends State<SchoolOverviewScreen> {
           TextButton(onPressed: () => Get.back(), child: const Text('Cancel')),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primary,
-              foregroundColor: AppColors.white,
+              backgroundColor: bandShade(AppColors.primary),
+              foregroundColor: Colors.white,
             ),
             onPressed: () async {
               if (subjectCtrl.text.trim().isEmpty || className.isEmpty) {
@@ -1329,7 +1342,7 @@ class _KpiTile extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Colors.white, color.withOpacity(0.07)],
+            colors: [AppColors.white, cardTint(color, 0.07)],
           ),
           borderRadius: BorderRadius.circular(compact ? 16 : 20),
           border: Border.all(color: color.withOpacity(0.16)),
@@ -1353,7 +1366,10 @@ class _KpiTile extends StatelessWidget {
                     gradient: LinearGradient(
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
-                      colors: [color, color.withOpacity(0.68)],
+                      colors: [
+                        bandShade(color),
+                        bandShade(color).withOpacity(0.68),
+                      ],
                     ),
                     borderRadius: BorderRadius.circular(11),
                     boxShadow: [

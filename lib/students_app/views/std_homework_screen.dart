@@ -384,10 +384,10 @@ class StdHomeworkScreen extends StatelessWidget {
       color = AppColors.notification;
     } else if (days == 1) {
       label = 'Due tomorrow';
-      color = const Color(0xFF1E40AF);
+      color = AppColors.attendance;
     } else if (days <= 7) {
       label = 'Due in $days days';
-      color = const Color(0xFF1E40AF);
+      color = AppColors.attendance;
     } else {
       label = 'Due $dueDate';
       color = AppColors.homework;

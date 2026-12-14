@@ -45,7 +45,7 @@ class AccountDrawer extends StatelessWidget {
 
     return Drawer(
       width: 302,
-      backgroundColor: AppColors.white,
+      backgroundColor: AppColors.surfaceRaised,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.horizontal(right: Radius.circular(28)),
       ),
@@ -171,14 +171,14 @@ class AccountDrawer extends StatelessWidget {
                       height: 42,
                       padding: const EdgeInsets.all(6),
                       decoration: BoxDecoration(
-                        color: AppColors.white,
+                        // Logo tile stays white in both modes.
+                        color: Colors.white,
                         borderRadius: BorderRadius.circular(13),
                       ),
                       child: Image.asset(
                         'assets/images/phintech_logo.jpeg',
                         fit: BoxFit.contain,
-                        errorBuilder: (context, error, stackTrace) =>
-                            Icon(
+                        errorBuilder: (context, error, stackTrace) => Icon(
                           Icons.school_rounded,
                           color: AppColors.primary,
                           size: 22,
@@ -222,12 +222,10 @@ class AccountDrawer extends StatelessWidget {
                           Obx(
                             () => CircleAvatar(
                               radius: 26,
-                              backgroundColor:
-                                  Colors.white.withOpacity(0.25),
-                              backgroundImage:
-                                  auth.avatarUrl.value.isNotEmpty
-                                      ? NetworkImage(auth.avatarUrl.value)
-                                      : null,
+                              backgroundColor: Colors.white.withOpacity(0.25),
+                              backgroundImage: auth.avatarUrl.value.isNotEmpty
+                                  ? NetworkImage(auth.avatarUrl.value)
+                                  : null,
                               child: auth.avatarUrl.value.isNotEmpty
                                   ? null
                                   : Text(
@@ -246,7 +244,7 @@ class AccountDrawer extends StatelessWidget {
                             child: Container(
                               padding: const EdgeInsets.all(4),
                               decoration: BoxDecoration(
-                                color: AppColors.white,
+                                color: Colors.white,
                                 shape: BoxShape.circle,
                                 border: Border.all(
                                   color: AppColors.primary,

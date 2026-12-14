@@ -10,7 +10,7 @@ class HomeworkClasses extends StatelessWidget {
 
   final HomeworkController controller = Get.put(HomeworkController());
 
-  final List<Color> cardColors = [
+  List<Color> get cardColors => [
     AppColors.homework,
     AppColors.primary,
     AppColors.calendar,
@@ -117,10 +117,7 @@ class HomeworkClasses extends StatelessWidget {
                     title: 'Homework by Class',
                     subtitle: 'Assign and track class homework',
                     icon: Icons.menu_book_rounded,
-                    gradientColors: [
-                      AppColors.homework,
-                      Color(0xFF0F766E),
-                    ],
+                    gradientColors: [AppColors.homework, Color(0xFF0F766E)],
                     stats: [
                       GlassStat(
                         icon: Icons.meeting_room_rounded,
@@ -241,7 +238,7 @@ class HomeworkClasses extends StatelessWidget {
                               border: Border.all(color: AppColors.border),
                               boxShadow: [
                                 BoxShadow(
-                                  color: Colors.black.withOpacity(0.035),
+                                  color: AppColors.shadow.withOpacity(0.035),
                                   blurRadius: compact ? 9 : 14,
                                   offset: Offset(0, compact ? 4 : 6),
                                 ),
@@ -370,7 +367,9 @@ class HomeworkClasses extends StatelessWidget {
                                         height: 38,
                                         width: 38,
                                         decoration: BoxDecoration(
-                                          color: AppColors.background,
+                                          color: AppColors.dark
+                                              ? AppColors.surfaceMuted
+                                              : AppColors.background,
                                           borderRadius: BorderRadius.circular(
                                             12,
                                           ),
@@ -522,7 +521,10 @@ class _LoadErrorState extends StatelessWidget {
             const SizedBox(height: 6),
             FilledButton.icon(
               onPressed: onRetry,
-              style: FilledButton.styleFrom(backgroundColor: color),
+              style: FilledButton.styleFrom(
+                backgroundColor: color,
+                foregroundColor: Colors.white,
+              ),
               icon: const Icon(Icons.refresh_rounded, size: 18),
               label: const Text('Try Again'),
             ),

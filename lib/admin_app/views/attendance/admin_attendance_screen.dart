@@ -166,9 +166,10 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
                                 child: GlassEmptyState(
                                   icon: Icons.search_off_rounded,
                                   title: 'No classes match',
-                                  subtitle:
-                                      'Try a different search or filter.',
-                                  color: AppColors.attendanceDeep,
+                                  subtitle: 'Try a different search or filter.',
+                                  color: (AppColors.dark
+                                      ? AppColors.attendance
+                                      : AppColors.attendanceDeep),
                                 ),
                               )
                             else
@@ -210,10 +211,10 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
           subtitle: 'Daily report of the whole school',
           icon: Icons.fact_check_rounded,
           gradientColors: [
-          AppColors.attendanceDeep,
-          AppColors.attendance,
-          AppColors.primary,
-        ],
+            AppColors.attendanceDeep,
+            AppColors.attendance,
+            AppColors.primary,
+          ],
           onBack: () => Get.back(),
         ),
         SizedBox(height: compact ? 12 : 16),
@@ -285,7 +286,10 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
                 end: Alignment.bottomRight,
                 colors: onTap == null
                     ? [AppColors.border, AppColors.border]
-                    : [AppColors.attendanceDeep, AppColors.attendance],
+                    : [
+                        AppColors.attendanceDeep,
+                        bandShade(AppColors.attendance),
+                      ],
               ),
               borderRadius: BorderRadius.circular(14),
               boxShadow: onTap == null
@@ -321,7 +325,9 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
           Expanded(
             child: DateSelectorButton(
               date: _date,
-              color: AppColors.attendanceDeep,
+              color: (AppColors.dark
+                  ? AppColors.attendance
+                  : AppColors.attendanceDeep),
               onChanged: _changeDate,
             ),
           ),
@@ -339,9 +345,7 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
               onTap: () => _changeDate(DateTime.now()),
               child: Container(
                 height: compact ? 40 : 44,
-                padding: EdgeInsets.symmetric(
-                  horizontal: compact ? 12 : 14,
-                ),
+                padding: EdgeInsets.symmetric(horizontal: compact ? 12 : 14),
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: AppColors.primary.withOpacity(0.10),
@@ -429,7 +433,10 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
                         gradient: LinearGradient(
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
-                          colors: [color, color.withOpacity(0.68)],
+                          colors: [
+                            bandShade(color),
+                            bandShade(color).withOpacity(0.68),
+                          ],
                         ),
                         borderRadius: BorderRadius.circular(10),
                       ),
@@ -502,9 +509,7 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
           card(
             icon: Icons.priority_high_rounded,
             label: 'NEEDS ATTENTION',
-            value: attention == null
-                ? 'All good'
-                : attention.classInfo.name,
+            value: attention == null ? 'All good' : attention.classInfo.name,
             detail: attention == null
                 ? 'Every class is marked and healthy'
                 : attention.isMarked
@@ -552,7 +557,9 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
               color: selected
-                  ? AppColors.attendanceDeep
+                  ? (AppColors.dark
+                        ? AppColors.attendance
+                        : AppColors.attendanceDeep)
                   : AppColors.border,
             ),
             boxShadow: selected
@@ -584,9 +591,7 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
           decoration: BoxDecoration(
             color: AppColors.white,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: AppColors.attendance.withOpacity(0.28),
-            ),
+            border: Border.all(color: AppColors.attendance.withOpacity(0.28)),
             boxShadow: [
               BoxShadow(
                 color: AppColors.attendance.withOpacity(0.07),
@@ -598,7 +603,16 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
           child: TextField(
             controller: _searchCtrl,
             onChanged: (v) => setState(() => _query = v),
+            style: TextStyle(
+              color: AppColors.textPrimary,
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+            ),
             decoration: InputDecoration(
+              filled: true,
+              fillColor: AppColors.dark
+                  ? AppColors.white
+                  : const Color(0xFFF4F7FA),
               hintText: 'Search classes...',
               hintStyle: TextStyle(
                 color: AppColors.textSecondary,
@@ -607,7 +621,9 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
               ),
               prefixIcon: Icon(
                 Icons.search_rounded,
-                color: AppColors.attendanceDeep,
+                color: (AppColors.dark
+                    ? AppColors.attendance
+                    : AppColors.attendanceDeep),
                 size: 20,
               ),
               suffixIcon: _query.isEmpty
@@ -682,7 +698,9 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
           child: Text(
             '${_filteredSummary.length} of ${_summary.length} classes',
             style: TextStyle(
-              color: AppColors.attendanceDeep,
+              color: (AppColors.dark
+                  ? AppColors.attendance
+                  : AppColors.attendanceDeep),
               fontSize: 11,
               fontWeight: FontWeight.w800,
             ),
@@ -739,7 +757,9 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
                 Expanded(
                   child: SectionTitle(
                     text: 'Overall • ${prettyDate(_date)}',
-                    color: AppColors.attendanceDeep,
+                    color: (AppColors.dark
+                        ? AppColors.attendance
+                        : AppColors.attendanceDeep),
                   ),
                 ),
                 _elevatedPill(
@@ -756,7 +776,9 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
                 PercentRing(
                   percent: percent,
                   size: ringSize,
-                  color: AppColors.attendanceDeep,
+                  color: (AppColors.dark
+                      ? AppColors.attendance
+                      : AppColors.attendanceDeep),
                   caption: 'Present',
                 ),
                 SizedBox(width: compact ? 14 : 20),
@@ -855,7 +877,9 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
                       Icon(
                         Icons.fact_check_rounded,
                         size: 16,
-                        color: AppColors.attendanceDeep,
+                        color: (AppColors.dark
+                            ? AppColors.attendance
+                            : AppColors.attendanceDeep),
                       ),
                       const SizedBox(width: 7),
                       Expanded(
@@ -876,7 +900,9 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
                       Text(
                         '${markedPercent.round()}%',
                         style: TextStyle(
-                          color: AppColors.attendanceDeep,
+                          color: (AppColors.dark
+                              ? AppColors.attendance
+                              : AppColors.attendanceDeep),
                           fontSize: compact ? 14 : 15,
                           fontWeight: FontWeight.w900,
                         ),
@@ -886,7 +912,9 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
                   const SizedBox(height: 9),
                   AnimatedPercentBar(
                     percent: markedPercent,
-                    color: AppColors.attendanceDeep,
+                    color: (AppColors.dark
+                        ? AppColors.attendance
+                        : AppColors.attendanceDeep),
                     height: 8,
                   ),
                 ],
@@ -928,7 +956,6 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
       ),
     );
   }
-
 
   Widget _classGrid(double width, int columns) {
     final compact = MediaQuery.sizeOf(context).width < 600;
@@ -1074,7 +1101,9 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
                 else
                   _elevatedPill(
                     'Not marked yet',
-                    AppColors.attendanceDeep,
+                    (AppColors.dark
+                        ? AppColors.attendance
+                        : AppColors.attendanceDeep),
                     icon: Icons.schedule_rounded,
                   ),
                 Icon(
@@ -1231,7 +1260,10 @@ class _StatusKpiTile extends StatelessWidget {
                   gradient: LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
-                    colors: [color, color.withOpacity(0.7)],
+                    colors: [
+                      bandShade(color),
+                      bandShade(color).withOpacity(0.7),
+                    ],
                   ),
                   borderRadius: BorderRadius.circular(10),
                   boxShadow: [

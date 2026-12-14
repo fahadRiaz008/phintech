@@ -200,7 +200,8 @@ class _TeacherResultsScreenState extends State<TeacherResultsScreen> {
         await NotificationsService.instance.notifyClass(
           classId: _selectedClass!.id,
           title: 'Result Published',
-          body: '${test.subject} \u2022 ${test.testName} result is now '
+          body:
+              '${test.subject} \u2022 ${test.testName} result is now '
               'available in your Results.',
           type: 'result',
         );
@@ -293,7 +294,8 @@ class _TeacherResultsScreenState extends State<TeacherResultsScreen> {
         await NotificationsService.instance.notifyClass(
           classId: cls.id,
           title: 'Result Published',
-          body: '$subject \u2022 $testName result is now '
+          body:
+              '$subject \u2022 $testName result is now '
               'available in your Results.',
           type: 'result',
         );
@@ -328,9 +330,7 @@ class _TeacherResultsScreenState extends State<TeacherResultsScreen> {
       icon: Icons.assignment_turned_in_rounded,
       gradientColors: [AppColors.results, AppColors.datesheet],
       body: _loading
-          ? Center(
-              child: CircularProgressIndicator(color: AppColors.results),
-            )
+          ? Center(child: CircularProgressIndicator(color: AppColors.results))
           : !_tableReady
           ? GlassEmptyState(
               icon: Icons.storage_rounded,
@@ -672,6 +672,12 @@ class _TeacherResultsScreenState extends State<TeacherResultsScreen> {
                 Switch(
                   value: test.published,
                   activeThumbColor: AppColors.results,
+                  inactiveThumbColor: AppColors.dark
+                      ? AppColors.textSecondary
+                      : null,
+                  inactiveTrackColor: AppColors.dark
+                      ? AppColors.surfaceMuted
+                      : null,
                   onChanged: (value) => _togglePublished(test, value),
                 ),
                 Container(
@@ -682,7 +688,7 @@ class _TeacherResultsScreenState extends State<TeacherResultsScreen> {
                   decoration: BoxDecoration(
                     color: test.published
                         ? AppColors.results.withOpacity(0.12)
-                        : const Color(0xFF475569).withOpacity(0.13),
+                        : AppColors.draft.withOpacity(0.13),
                     borderRadius: BorderRadius.circular(14),
                   ),
                   child: Text(
@@ -690,7 +696,7 @@ class _TeacherResultsScreenState extends State<TeacherResultsScreen> {
                     style: TextStyle(
                       color: test.published
                           ? AppColors.results
-                          : const Color(0xFF475569),
+                          : AppColors.draft,
                       fontSize: 10,
                       fontWeight: FontWeight.w800,
                     ),
@@ -1132,7 +1138,9 @@ class _TeacherResultsScreenState extends State<TeacherResultsScreen> {
                       fontWeight: FontWeight.w500,
                     ),
                     filled: true,
-                    fillColor: AppColors.white,
+                    fillColor: AppColors.dark
+                        ? AppColors.inputFill
+                        : AppColors.white,
                     contentPadding: const EdgeInsets.symmetric(
                       horizontal: 10,
                       vertical: 11,
@@ -1229,13 +1237,10 @@ class _TeacherResultsScreenState extends State<TeacherResultsScreen> {
           fontSize: 13,
           fontWeight: FontWeight.w600,
         ),
-        hintStyle: TextStyle(
-          color: AppColors.textSecondary,
-          fontSize: 13,
-        ),
+        hintStyle: TextStyle(color: AppColors.textSecondary, fontSize: 13),
         prefixIcon: Icon(icon, size: 19, color: AppColors.results),
         filled: true,
-        fillColor: AppColors.background,
+        fillColor: AppColors.dark ? AppColors.inputFill : AppColors.background,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 14,
           vertical: 13,

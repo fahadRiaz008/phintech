@@ -41,7 +41,7 @@ class CalendarScreen extends StatelessWidget {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _addEvent(context),
         backgroundColor: AppColors.calendar,
-        foregroundColor: AppColors.white,
+        foregroundColor: Colors.white,
         elevation: 6,
         icon: const Icon(Icons.add_rounded),
         label: const Text(
@@ -288,7 +288,7 @@ class CalendarScreen extends StatelessWidget {
             },
             icon: Icon(
               Icons.arrow_back_ios_new_rounded,
-              color: AppColors.white,
+              color: Colors.white,
               size: 18,
             ),
           ),
@@ -302,7 +302,7 @@ class CalendarScreen extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    color: AppColors.white,
+                    color: Colors.white,
                     fontSize: compact ? 16.5 : 18,
                     fontWeight: FontWeight.w800,
                   ),
@@ -335,7 +335,7 @@ class CalendarScreen extends StatelessWidget {
                 ),
                 child: Icon(
                   Icons.refresh_rounded,
-                  color: AppColors.white,
+                  color: Colors.white,
                   size: compact ? 18 : 20,
                 ),
               ),
@@ -352,7 +352,7 @@ class CalendarScreen extends StatelessWidget {
             ),
             child: Icon(
               Icons.calendar_month_rounded,
-              color: AppColors.white,
+              color: Colors.white,
               size: compact ? 20 : 23,
             ),
           ),
@@ -384,7 +384,7 @@ class CalendarScreen extends StatelessWidget {
         border: Border.all(color: AppColors.border),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.03),
+            color: AppColors.shadow.withOpacity(0.03),
             blurRadius: compact ? 9 : 14,
             offset: const Offset(0, 5),
           ),
@@ -545,7 +545,7 @@ class CalendarScreen extends StatelessWidget {
                         '$dayNumber',
                         style: TextStyle(
                           color: isSelected
-                              ? AppColors.white
+                              ? Colors.white
                               : isToday
                               ? AppColors.calendar
                               : AppColors.textPrimary,
@@ -564,7 +564,7 @@ class CalendarScreen extends StatelessWidget {
                               if (hasEventItem)
                                 _dayDot(
                                   isSelected
-                                      ? AppColors.white
+                                      ? Colors.white
                                       : AppColors.calendar,
                                 ),
                               if (hasEventItem && hasExamItem)
@@ -639,7 +639,7 @@ class CalendarScreen extends StatelessWidget {
         height: 32,
         width: 32,
         decoration: BoxDecoration(
-          color: AppColors.background,
+          color: AppColors.dark ? AppColors.surfaceMuted : AppColors.background,
           borderRadius: BorderRadius.circular(9),
         ),
         child: Icon(
@@ -718,7 +718,9 @@ class CalendarScreen extends StatelessWidget {
           ),
           decoration: BoxDecoration(
             color: events.isEmpty
-                ? AppColors.background
+                ? (AppColors.dark
+                      ? AppColors.surfaceMuted
+                      : AppColors.background)
                 : AppColors.calendar.withOpacity(0.10),
             borderRadius: BorderRadius.circular(8),
           ),
@@ -790,7 +792,7 @@ class CalendarScreen extends StatelessWidget {
               border: Border.all(color: AppColors.border),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.025),
+                  color: AppColors.shadow.withOpacity(0.025),
                   blurRadius: 10,
                   offset: const Offset(0, 4),
                 ),

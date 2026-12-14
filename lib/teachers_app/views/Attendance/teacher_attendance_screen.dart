@@ -168,10 +168,10 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
       subtitle: 'Mark your class for the day ✦',
       icon: Icons.fact_check_rounded,
       gradientColors: [
-                                AppColors.attendanceDeep,
-                                AppColors.attendance,
-                                AppColors.primary,
-                              ],
+        AppColors.attendanceDeep,
+        AppColors.attendance,
+        AppColors.primary,
+      ],
       bottomBar: (!_loading && _classes.isNotEmpty) ? _saveBar() : null,
       body: _loading
           ? Center(
@@ -283,10 +283,10 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
                 subtitle: prettyDate(_date),
                 icon: Icons.fact_check_rounded,
                 gradientColors: [
-                                AppColors.attendanceDeep,
-                                AppColors.attendance,
-                                AppColors.primary,
-                              ],
+                  AppColors.attendanceDeep,
+                  AppColors.attendance,
+                  AppColors.primary,
+                ],
                 stats: [
                   GlassStat(
                     icon: Icons.check_circle_rounded,
@@ -498,7 +498,10 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
           height: 10,
           decoration: BoxDecoration(
             gradient: LinearGradient(
-              colors: [Color.lerp(color, Colors.white, 0.22)!, color],
+              colors: [
+                Color.lerp(color, Colors.white, AppColors.dark ? 0.08 : 0.22)!,
+                color,
+              ],
             ),
             borderRadius: BorderRadius.circular(6),
           ),
@@ -581,8 +584,13 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            Colors.white,
-            tint.withOpacity(status == null ? 0.03 : 0.07),
+            AppColors.white,
+            AppColors.dark
+                ? Color.alphaBlend(
+                    tint.withOpacity(status == null ? 0.10 : 0.16),
+                    AppColors.white,
+                  )
+                : tint.withOpacity(status == null ? 0.03 : 0.07),
           ],
         ),
         borderRadius: BorderRadius.circular(compact ? 18 : 22),
@@ -736,7 +744,14 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
               ? LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [Color.lerp(color, Colors.white, 0.18)!, color],
+                  colors: [
+                    Color.lerp(
+                      color,
+                      Colors.white,
+                      AppColors.dark ? 0.06 : 0.18,
+                    )!,
+                    color,
+                  ],
                 )
               : null,
           color: selected ? null : color.withOpacity(0.07),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// In-app notifications data layer (Phase 6).
@@ -99,25 +100,26 @@ class AppNotification {
     }
   }
 
-  /// Deep colour per type. Fixed literals (not AppColors) so
-  /// the type identity stays deep and recognisable in both
-  /// light and dark mode: emerald homework, burgundy result,
-  /// red fee bill due, royal-blue event, deep-green payment
-  /// received, teal general. No pink / purple / orange / pastel.
+  /// Colour per type, via the brightness-aware AppColors
+  /// getters so the icon/tint brighten on dark cards (the deep
+  /// light literals were near-invisible there): emerald
+  /// homework, burgundy result, red fee bill due, royal-blue
+  /// event, deep-green payment received, teal general. Light
+  /// values are identical to the old literals.
   Color get color {
     switch (type) {
       case 'homework':
-        return const Color(0xFF047857); // deep emerald
+        return AppColors.homework;
       case 'result':
-        return const Color(0xFF881337); // burgundy
+        return AppColors.results;
       case 'fees':
-        return const Color(0xFFE5484D); // red — bill due
+        return AppColors.notification;
       case 'event':
-        return const Color(0xFF1D4ED8); // royal blue
+        return AppColors.timetable;
       case 'payment':
-        return const Color(0xFF15803D); // deep green — received
+        return AppColors.fees;
       default:
-        return const Color(0xFF0E7C86); // brand teal
+        return AppColors.primary;
     }
   }
 

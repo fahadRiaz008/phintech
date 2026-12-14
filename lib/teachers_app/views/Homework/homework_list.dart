@@ -125,10 +125,7 @@ class HomeworkList extends StatelessWidget {
                     title: '$className Homework',
                     subtitle: 'Assigned tasks for this class',
                     icon: Icons.assignment_rounded,
-                    gradientColors: [
-                      AppColors.homework,
-                      Color(0xFF0F766E),
-                    ],
+                    gradientColors: [AppColors.homework, Color(0xFF0F766E)],
                     stats: [
                       GlassStat(
                         icon: Icons.assignment_rounded,
@@ -253,7 +250,7 @@ class HomeworkList extends StatelessWidget {
                               border: Border.all(color: AppColors.border),
                               boxShadow: [
                                 BoxShadow(
-                                  color: Colors.black.withOpacity(0.035),
+                                  color: AppColors.shadow.withOpacity(0.035),
                                   blurRadius: compact ? 9 : 14,
                                   offset: Offset(0, compact ? 4 : 6),
                                 ),
@@ -368,6 +365,9 @@ class HomeworkList extends StatelessWidget {
                                               ),
 
                                               PopupMenuButton<String>(
+                                                color: AppColors.surfaceRaised,
+                                                surfaceTintColor:
+                                                    Colors.transparent,
                                                 icon: Icon(
                                                   Icons.more_vert_rounded,
                                                   color:
@@ -401,13 +401,21 @@ class HomeworkList extends StatelessWidget {
                                                         Icon(
                                                           Icons.edit_rounded,
                                                           size: 19,
+                                                          color: AppColors
+                                                              .textPrimary,
                                                         ),
                                                         SizedBox(
                                                           width: compact
                                                               ? 8
                                                               : 10,
                                                         ),
-                                                        Text('Edit'),
+                                                        Text(
+                                                          'Edit',
+                                                          style: TextStyle(
+                                                            color: AppColors
+                                                                .textPrimary,
+                                                          ),
+                                                        ),
                                                       ],
                                                     ),
                                                   ),
@@ -419,14 +427,26 @@ class HomeworkList extends StatelessWidget {
                                                           Icons
                                                               .delete_outline_rounded,
                                                           size: 19,
-                                                          color: Colors.red,
+                                                          color: AppColors.dark
+                                                              ? AppColors
+                                                                    .notification
+                                                              : Colors.red,
                                                         ),
                                                         SizedBox(
                                                           width: compact
                                                               ? 8
                                                               : 10,
                                                         ),
-                                                        Text('Delete'),
+                                                        Text(
+                                                          'Delete',
+                                                          style: TextStyle(
+                                                            color:
+                                                                AppColors.dark
+                                                                ? AppColors
+                                                                      .notification
+                                                                : Colors.red,
+                                                          ),
+                                                        ),
                                                       ],
                                                     ),
                                                   ),
@@ -634,7 +654,10 @@ class _LoadErrorState extends StatelessWidget {
             const SizedBox(height: 6),
             FilledButton.icon(
               onPressed: onRetry,
-              style: FilledButton.styleFrom(backgroundColor: color),
+              style: FilledButton.styleFrom(
+                backgroundColor: color,
+                foregroundColor: Colors.white,
+              ),
               icon: const Icon(Icons.refresh_rounded, size: 18),
               label: const Text('Try Again'),
             ),

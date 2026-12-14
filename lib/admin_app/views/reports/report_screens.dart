@@ -258,7 +258,7 @@ class _AttendanceReportScreenState extends State<AttendanceReportScreen> {
             children: [
               _miniStat('Present', data.totalPresent, AppColors.fees),
               _miniStat('Absent', data.totalAbsent, AppColors.notification),
-              _miniStat('Leave', data.totalLeave, const Color(0xFF1D4ED8)),
+              _miniStat('Leave', data.totalLeave, AppColors.leave),
             ],
           ),
         ],
@@ -390,7 +390,7 @@ class _AttendanceReportScreenState extends State<AttendanceReportScreen> {
     final percentColor = row.percent >= 85
         ? AppColors.fees
         : row.percent >= 65
-        ? const Color(0xFF1D4ED8)
+        ? AppColors.leave
         : AppColors.notification;
     return Container(
       padding: EdgeInsets.symmetric(vertical: compact ? 8 : 10),
@@ -798,7 +798,7 @@ class DefaultersReportScreen extends StatefulWidget {
 }
 
 class _DefaultersReportScreenState extends State<DefaultersReportScreen> {
-  static const _color = Color(0xFFE5484D);
+  static Color get _color => AppColors.notification;
   static const _gradient = [Color(0xFF881337), Color(0xFFE5484D)];
 
   DateTime _month = monthStart(DateTime.now());
@@ -1036,8 +1036,8 @@ class _DefaultersReportScreenState extends State<DefaultersReportScreen> {
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: [
-                  Color.lerp(statusColor, Colors.white, 0.25)!,
-                  statusColor,
+                  bandShade(Color.lerp(statusColor, Colors.white, 0.25)!),
+                  bandShade(statusColor),
                 ],
               ),
               shape: BoxShape.circle,
@@ -1330,10 +1330,7 @@ class _ResultSheetScreenState extends State<ResultSheetScreen> {
           ]),
           SizedBox(height: compact ? 12 : 16),
           if (_loading)
-            ReportLoading(
-              message: 'Loading result sheet...',
-              color: _color,
-            )
+            ReportLoading(message: 'Loading result sheet...', color: _color)
           else if (_error != null)
             ReportError(message: _error!, onRetry: _loadClasses)
           else if (_selectedClass == null)

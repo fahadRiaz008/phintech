@@ -35,6 +35,23 @@ class AppColors {
   /// Card / sheet surface (white in light, deep teal-navy in dark).
   static Color get white => _c(Colors.white, const Color(0xFF16232F));
 
+  /// Slightly raised card surface for layered dark UI.
+  static Color get surfaceRaised =>
+      _c(Colors.white, const Color(0xFF1C2E3E));
+
+  /// Muted wash for chips, input fills and tinted strips.
+  static Color get surfaceMuted =>
+      _c(const Color(0xFFF1F4F8), const Color(0xFF1A2A3A));
+
+  /// Text-field fill.
+  static Color get inputFill =>
+      _c(const Color(0xFFF4F7FA), const Color(0xFF14222F));
+
+  /// Soft shadow colour (near-invisible in dark; borders carry
+  /// the separation there).
+  static Color get shadow =>
+      _c(const Color(0xFF102A43), const Color(0xFF000000));
+
   static Color get textPrimary =>
       _c(const Color(0xFF171A2C), const Color(0xFFE8EEF2));
   static Color get textSecondary =>

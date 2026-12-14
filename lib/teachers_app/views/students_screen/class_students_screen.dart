@@ -83,7 +83,9 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
                           height: compact ? 40 : 44,
                           width: compact ? 40 : 44,
                           decoration: BoxDecoration(
-                            color: AppColors.background,
+                            color: AppColors.dark
+                                ? AppColors.surfaceMuted
+                                : AppColors.background,
                             borderRadius: BorderRadius.circular(15),
                           ),
                           child: Icon(
@@ -142,10 +144,7 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
                     title: 'Attendance • $formattedDate',
                     subtitle: 'Tap the status button to mark attendance',
                     icon: Icons.calendar_month_rounded,
-                    gradientColors: [
-                      AppColors.primary,
-                      Color(0xFF0B6E7A),
-                    ],
+                    gradientColors: [AppColors.primary, Color(0xFF0B6E7A)],
                     stats: [
                       GlassStat(
                         icon: Icons.groups_rounded,
@@ -322,13 +321,13 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
     Color statusColor;
     IconData icon;
     if (status == 'Present') {
-      statusColor = Colors.green;
+      statusColor = AppColors.dark ? AppColors.fees : Colors.green;
       icon = Icons.check_rounded;
     } else if (status == 'Absent') {
-      statusColor = Colors.redAccent;
+      statusColor = AppColors.dark ? AppColors.notification : Colors.redAccent;
       icon = Icons.close_rounded;
     } else if (status == 'Leave') {
-      statusColor = const Color(0xFF1D4ED8);
+      statusColor = AppColors.leave;
       icon = Icons.event_busy_rounded;
     } else {
       statusColor = AppColors.primary;
@@ -477,7 +476,10 @@ class _LoadErrorState extends StatelessWidget {
             const SizedBox(height: 6),
             FilledButton.icon(
               onPressed: onRetry,
-              style: FilledButton.styleFrom(backgroundColor: color),
+              style: FilledButton.styleFrom(
+                backgroundColor: color,
+                foregroundColor: Colors.white,
+              ),
               icon: const Icon(Icons.refresh_rounded, size: 18),
               label: const Text('Try Again'),
             ),

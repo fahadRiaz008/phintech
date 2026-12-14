@@ -102,13 +102,17 @@ class StdDateSheetScreen extends StatelessWidget {
                 return Align(
                   alignment: Alignment.centerRight,
                   child: DropdownButton<String>(
+                    dropdownColor: AppColors.surfaceRaised,
                     value:
                         controller.classes.contains(
                           controller.selectedClass.value,
                         )
                         ? controller.selectedClass.value
                         : null,
-                    hint: const Text('Select class'),
+                    hint: Text(
+                      'Select class',
+                      style: TextStyle(color: AppColors.textSecondary),
+                    ),
                     underline: const SizedBox(),
                     borderRadius: BorderRadius.circular(14),
                     icon: Icon(

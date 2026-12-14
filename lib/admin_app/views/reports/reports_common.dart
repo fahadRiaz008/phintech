@@ -129,6 +129,7 @@ class ReportFilterDropdown<T> extends StatelessWidget {
               Expanded(
                 child: DropdownButtonHideUnderline(
                   child: DropdownButton<T>(
+                    dropdownColor: AppColors.surfaceRaised,
                     value: value,
                     isExpanded: true,
                     icon: Icon(
@@ -191,7 +192,10 @@ class ReportKpiTile extends StatelessWidget {
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [Color.lerp(color, Colors.white, 0.22)!, color],
+                colors: [
+                  bandShade(Color.lerp(color, Colors.white, 0.22)!),
+                  bandShade(color),
+                ],
               ),
               borderRadius: BorderRadius.circular(11),
               boxShadow: [
@@ -241,11 +245,8 @@ class MoneyCountUp extends StatelessWidget {
 
   TextStyle get style => _style ?? kKpiValueStyle;
 
-  const MoneyCountUp({
-    super.key,
-    required this.amount,
-    TextStyle? style,
-  }) : _style = style;
+  const MoneyCountUp({super.key, required this.amount, TextStyle? style})
+    : _style = style;
 
   @override
   Widget build(BuildContext context) {
@@ -295,7 +296,7 @@ class DownloadPdfButton extends StatelessWidget {
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: gradientColors,
+              colors: bandGradient(gradientColors),
             ),
             borderRadius: BorderRadius.circular(17),
             boxShadow: [
@@ -433,7 +434,7 @@ Color voucherStatusColor(String status) {
     case 'paid':
       return AppColors.fees;
     case 'overdue':
-      return const Color(0xFFE5484D);
+      return AppColors.notification;
     default:
       return AppColors.unpaid;
   }

@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'animated_widgets.dart';
+import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
+
 import 'glass_polish.dart' show compactMobile;
 
 /// One hadith: Arabic text, Urdu translation and source.
@@ -318,6 +320,11 @@ class _HadithBannerCardState extends State<HadithBannerCard>
       width: double.infinity,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(26),
+        // Hairline in dark mode so the deep teal card separates
+        // from the page background; light mode unchanged.
+        border: AppColors.dark
+            ? Border.all(color: Colors.white.withOpacity(0.10))
+            : null,
         boxShadow: [
           BoxShadow(
             color: const Color(0xFF0E7C86).withOpacity(0.32),

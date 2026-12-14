@@ -328,13 +328,10 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
               ? LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [AppColors.calendar, AppColors.primary],
+                  colors: bandGradient([AppColors.calendar, AppColors.primary]),
                 )
               : LinearGradient(
-                  colors: [
-                    AppColors.white,
-                    AppColors.calendar.withValues(alpha: 0.05),
-                  ],
+                  colors: [AppColors.white, cardTint(AppColors.calendar, 0.05)],
                 ),
           borderRadius: BorderRadius.circular(999),
           border: Border.all(
@@ -354,7 +351,7 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
                 ]
               : [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.04),
+                    color: AppColors.shadow.withValues(alpha: 0.04),
                     blurRadius: 8,
                     offset: const Offset(0, 3),
                   ),
@@ -547,7 +544,7 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
 
     Get.dialog(
       AlertDialog(
-        backgroundColor: AppColors.white,
+        backgroundColor: AppColors.surfaceRaised,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
@@ -641,7 +638,8 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
             icon: const Icon(Icons.insights_rounded, size: 17),
             label: const Text('Performance'),
             style: FilledButton.styleFrom(
-              backgroundColor: AppColors.attendance,
+              backgroundColor: bandShade(AppColors.attendance),
+              foregroundColor: Colors.white,
               elevation: 0,
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
               shape: RoundedRectangleBorder(

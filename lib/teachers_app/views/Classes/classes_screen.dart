@@ -73,7 +73,7 @@ class ClassesScreen extends StatelessWidget {
                           ),
                           child: Icon(
                             Icons.arrow_back_rounded,
-                            color: AppColors.white,
+                            color: Colors.white,
                             size: compact ? 20 : 23,
                           ),
                         ),
@@ -135,10 +135,7 @@ class ClassesScreen extends StatelessWidget {
                     title: 'My Classes',
                     subtitle: 'Tap a class to view its students',
                     icon: Icons.groups_rounded,
-                    gradientColors: [
-                      AppColors.primary,
-                      Color(0xFF0B6E7A),
-                    ],
+                    gradientColors: [AppColors.primary, Color(0xFF0B6E7A)],
                     stats: [
                       GlassStat(
                         icon: Icons.meeting_room_rounded,
@@ -265,7 +262,7 @@ class ClassesScreen extends StatelessWidget {
                             child: Container(
                               height: compact ? 64 : 76,
                               decoration: BoxDecoration(
-                                color: Colors.white,
+                                color: AppColors.white,
                                 borderRadius: BorderRadius.circular(
                                   compact ? 17 : 21,
                                 ),
@@ -534,7 +531,10 @@ class _LoadErrorState extends StatelessWidget {
             const SizedBox(height: 6),
             FilledButton.icon(
               onPressed: onRetry,
-              style: FilledButton.styleFrom(backgroundColor: color),
+              style: FilledButton.styleFrom(
+                backgroundColor: color,
+                foregroundColor: Colors.white,
+              ),
               icon: const Icon(Icons.refresh_rounded, size: 18),
               label: const Text('Try Again'),
             ),

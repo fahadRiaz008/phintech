@@ -92,10 +92,7 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                         title: 'Fees',
                         subtitle: 'Generate bills, track payments',
                         icon: Icons.payments_rounded,
-                        gradientColors: [
-                          Color(0xFF1F7A45),
-                          AppColors.fees,
-                        ],
+                        gradientColors: [Color(0xFF1F7A45), AppColors.fees],
                         onBack: () => Get.back(),
                       ),
                       SizedBox(height: compact ? 12 : 16),
@@ -160,10 +157,7 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                           title: 'Fees',
                           subtitle: 'Generate bills, track payments',
                           icon: Icons.payments_rounded,
-                          gradientColors: [
-                            Color(0xFF1F7A45),
-                            AppColors.fees,
-                          ],
+                          gradientColors: [Color(0xFF1F7A45), AppColors.fees],
                           onBack: () => Get.back(),
                         ),
                         SizedBox(height: compact ? 12 : 16),
@@ -475,7 +469,7 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [AppColors.fees, AppColors.homework],
+            colors: bandGradient([AppColors.fees, AppColors.homework]),
           ),
           borderRadius: BorderRadius.circular(compact ? 18 : 24),
           boxShadow: [
@@ -803,9 +797,14 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
               ? LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [color, color.withOpacity(0.72)],
+                  colors: [
+                    bandShade(color),
+                    bandShade(color).withOpacity(0.72),
+                  ],
                 )
-              : LinearGradient(colors: [Colors.white, color.withOpacity(0.05)]),
+              : LinearGradient(
+                  colors: [AppColors.white, cardTint(color, 0.05)],
+                ),
           borderRadius: BorderRadius.circular(compact ? 18 : 22),
           border: Border.all(
             color: selected ? color.withOpacity(0.4) : AppColors.border,
@@ -1100,7 +1099,10 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                                 gradient: LinearGradient(
                                   begin: Alignment.topLeft,
                                   end: Alignment.bottomRight,
-                                  colors: [Color(0xFF1F7A45), AppColors.fees],
+                                  colors: bandGradient([
+                                    const Color(0xFF1F7A45),
+                                    AppColors.fees,
+                                  ]),
                                 ),
                                 borderRadius: BorderRadius.circular(12),
                                 boxShadow: [
@@ -1185,7 +1187,7 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
     );
     Get.dialog(
       AlertDialog(
-        backgroundColor: AppColors.white,
+        backgroundColor: AppColors.surfaceRaised,
         title: Text(
           voucher['studentName']?.toString() ?? 'Student',
           style: const TextStyle(fontWeight: FontWeight.w800),
@@ -1243,7 +1245,7 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
   ) {
     Get.dialog(
       AlertDialog(
-        backgroundColor: AppColors.white,
+        backgroundColor: AppColors.surfaceRaised,
         title: const Text('Delete Voucher'),
         content: Text(
           'Delete voucher ${voucher['voucherNo']} for '
@@ -1304,7 +1306,7 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
       StatefulBuilder(
         builder: (context, setDialogState) {
           return AlertDialog(
-            backgroundColor: AppColors.white,
+            backgroundColor: AppColors.surfaceRaised,
             title: const Text('Generate Fees'),
             content: SingleChildScrollView(
               child: Column(
@@ -1320,6 +1322,7 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                     ),
                   ),
                   DropdownButton<String>(
+                    dropdownColor: AppColors.surfaceRaised,
                     value: selectedClass,
                     isExpanded: true,
                     items: [
@@ -1355,6 +1358,7 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                     ),
                   ),
                   DropdownButton<String>(
+                    dropdownColor: AppColors.surfaceRaised,
                     value: selectedMonth,
                     isExpanded: true,
                     items: [
@@ -1471,7 +1475,7 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                   );
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.fees,
+                  backgroundColor: bandShade(AppColors.fees),
                   foregroundColor: Colors.white,
                   elevation: 0,
                   shape: RoundedRectangleBorder(
@@ -1514,7 +1518,7 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [Colors.white, color.withOpacity(0.06)],
+                  colors: [AppColors.white, cardTint(color, 0.06)],
                 ),
                 borderRadius: BorderRadius.circular(compact ? 16 : 20),
                 border: Border.all(color: color.withOpacity(0.18)),
@@ -1535,7 +1539,10 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                       gradient: LinearGradient(
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
-                        colors: [color, color.withOpacity(0.68)],
+                        colors: [
+                          bandShade(color),
+                          bandShade(color).withOpacity(0.68),
+                        ],
                       ),
                       borderRadius: BorderRadius.circular(13),
                       boxShadow: [
@@ -1654,7 +1661,7 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
 
     Get.dialog(
       AlertDialog(
-        backgroundColor: AppColors.white,
+        backgroundColor: AppColors.surfaceRaised,
         title: const Text('Class-wise Fee Structure'),
         content: SizedBox(
           width: 560,
@@ -1716,7 +1723,7 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
               if (saved) Get.back();
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.fees,
+              backgroundColor: bandShade(AppColors.fees),
               foregroundColor: Colors.white,
               elevation: 0,
               shape: RoundedRectangleBorder(
@@ -1735,7 +1742,7 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
   void _showDefaultersDialog(AdminController controller) {
     Get.dialog(
       AlertDialog(
-        backgroundColor: AppColors.white,
+        backgroundColor: AppColors.surfaceRaised,
         title: const Text('Defaulters Report'),
         content: SizedBox(
           width: 560,

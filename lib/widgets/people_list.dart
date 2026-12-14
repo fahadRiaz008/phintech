@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
+import 'package:phintech/widgets/glass_polish.dart' show bandShade;
 
 /// Compact people-list building blocks.
 ///
@@ -106,6 +107,13 @@ class PeopleSearchField extends StatelessWidget {
                       },
                     ),
               border: InputBorder.none,
+              // Keep the theme's light fill exactly; in dark mode
+              // match the search container so no inset rectangle
+              // shows inside the rounded border.
+              filled: true,
+              fillColor: AppColors.dark
+                  ? AppColors.white
+                  : const Color(0xFFF4F7FA),
               isDense: true,
               contentPadding: EdgeInsets.symmetric(
                 horizontal: 6,
@@ -180,7 +188,12 @@ class PersonTile extends StatelessWidget {
         child: Container(
           constraints: BoxConstraints(minHeight: compact ? 64 : 72),
           decoration: BoxDecoration(
-            color: selected ? color.withValues(alpha: 0.06) : AppColors.white,
+            color: selected
+                ? Color.alphaBlend(
+                    color.withValues(alpha: 0.06),
+                    AppColors.white,
+                  )
+                : AppColors.white,
             borderRadius: BorderRadius.circular(radius),
             border: Border.all(
               color: selected
@@ -357,7 +370,10 @@ class _PersonAvatar extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [color, Color.lerp(color, Colors.black, 0.18)!],
+          colors: [
+            bandShade(color),
+            Color.lerp(bandShade(color), Colors.black, 0.18)!,
+          ],
         ),
         border: Border.all(color: color.withValues(alpha: 0.25)),
       ),

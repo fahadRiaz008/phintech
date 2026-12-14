@@ -75,8 +75,7 @@ class WebSidebar extends StatelessWidget {
                     child: Image.asset(
                       'assets/images/phintech_logo.jpeg',
                       fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) =>
-                          Icon(
+                      errorBuilder: (context, error, stackTrace) => Icon(
                         Icons.school_rounded,
                         color: AppColors.primary,
                         size: 24,
@@ -324,6 +323,7 @@ class AuthWebShell extends StatelessWidget {
           decoration: BoxDecoration(
             color: AppColors.white,
             borderRadius: BorderRadius.circular(30),
+            border: AppColors.dark ? Border.all(color: AppColors.border) : null,
             boxShadow: [
               BoxShadow(
                 color: AppColors.primary.withOpacity(0.20),
@@ -347,15 +347,14 @@ class AuthWebShell extends StatelessWidget {
                     return SingleChildScrollView(
                       physics: const BouncingScrollPhysics(),
                       child: ConstrainedBox(
-                        constraints:
-                            BoxConstraints(minHeight: constraints.maxHeight),
+                        constraints: BoxConstraints(
+                          minHeight: constraints.maxHeight,
+                        ),
                         child: Center(
                           child: Padding(
-                            padding:
-                                const EdgeInsets.fromLTRB(48, 36, 48, 36),
+                            padding: const EdgeInsets.fromLTRB(48, 36, 48, 36),
                             child: ConstrainedBox(
-                              constraints:
-                                  const BoxConstraints(maxWidth: 404),
+                              constraints: const BoxConstraints(maxWidth: 404),
                               child: child,
                             ),
                           ),
@@ -406,7 +405,8 @@ class AuthWebShell extends StatelessWidget {
                       width: 78,
                       padding: const EdgeInsets.all(6),
                       decoration: BoxDecoration(
-                        color: AppColors.white,
+                        // Logo tile stays white in both modes.
+                        color: Colors.white,
                         borderRadius: BorderRadius.circular(22),
                         boxShadow: [
                           BoxShadow(
@@ -421,8 +421,7 @@ class AuthWebShell extends StatelessWidget {
                         child: Image.asset(
                           'assets/images/phintech_logo.jpeg',
                           fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) =>
-                              Icon(
+                          errorBuilder: (context, error, stackTrace) => Icon(
                             Icons.school_rounded,
                             color: AppColors.primary,
                             size: 38,
@@ -438,7 +437,7 @@ class AuthWebShell extends StatelessWidget {
                   child: Text(
                     'PHINTECH',
                     style: TextStyle(
-                      color: AppColors.white,
+                      color: Colors.white,
                       fontSize: 32,
                       fontWeight: FontWeight.w900,
                       letterSpacing: 1.4,
@@ -463,7 +462,7 @@ class AuthWebShell extends StatelessWidget {
                   child: Text(
                     'Manage your whole school from one place — teachers, students, classes, homework, timetable and fees.',
                     style: TextStyle(
-                      color: AppColors.white,
+                      color: Colors.white,
                       fontSize: 14,
                       height: 1.55,
                     ),
@@ -473,17 +472,23 @@ class AuthWebShell extends StatelessWidget {
                 FadeSlideIn(
                   delay: const Duration(milliseconds: 560),
                   child: _featureRow(
-                      Icons.groups_rounded, 'Teachers, Students & Classes'),
+                    Icons.groups_rounded,
+                    'Teachers, Students & Classes',
+                  ),
                 ),
                 FadeSlideIn(
                   delay: const Duration(milliseconds: 660),
-                  child: _featureRow(Icons.assignment_rounded,
-                      'Homework, Timetable & DateSheet'),
+                  child: _featureRow(
+                    Icons.assignment_rounded,
+                    'Homework, Timetable & DateSheet',
+                  ),
                 ),
                 FadeSlideIn(
                   delay: const Duration(milliseconds: 760),
-                  child: _featureRow(Icons.event_rounded,
-                      'Events, Exams & Notifications'),
+                  child: _featureRow(
+                    Icons.event_rounded,
+                    'Events, Exams & Notifications',
+                  ),
                 ),
               ],
             ),
@@ -516,14 +521,14 @@ class AuthWebShell extends StatelessWidget {
               color: Colors.white.withOpacity(0.16),
               borderRadius: BorderRadius.circular(11),
             ),
-            child: Icon(icon, color: AppColors.white, size: 18),
+            child: Icon(icon, color: Colors.white, size: 18),
           ),
           const SizedBox(width: 12),
           Expanded(
             child: Text(
               text,
               style: TextStyle(
-                color: AppColors.white,
+                color: Colors.white,
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
               ),

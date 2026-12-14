@@ -19,7 +19,7 @@ class DateSheetScreen extends StatelessWidget {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _addExam(context),
         backgroundColor: AppColors.datesheet,
-        foregroundColor: AppColors.white,
+        foregroundColor: Colors.white,
         elevation: 6,
         icon: const Icon(Icons.add_rounded),
         label: const Text(
@@ -189,7 +189,7 @@ class DateSheetScreen extends StatelessWidget {
             },
             icon: Icon(
               Icons.arrow_back_ios_new_rounded,
-              color: AppColors.white,
+              color: Colors.white,
               size: 18,
             ),
           ),
@@ -203,7 +203,7 @@ class DateSheetScreen extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    color: AppColors.white,
+                    color: Colors.white,
                     fontSize: compact ? 16.5 : 18,
                     fontWeight: FontWeight.w800,
                   ),
@@ -236,7 +236,7 @@ class DateSheetScreen extends StatelessWidget {
                 ),
                 child: Icon(
                   Icons.refresh_rounded,
-                  color: AppColors.white,
+                  color: Colors.white,
                   size: compact ? 18 : 20,
                 ),
               ),
@@ -253,7 +253,7 @@ class DateSheetScreen extends StatelessWidget {
             ),
             child: Icon(
               Icons.event_note_rounded,
-              color: AppColors.white,
+              color: Colors.white,
               size: compact ? 20 : 23,
             ),
           ),
@@ -357,6 +357,7 @@ class DateSheetScreen extends StatelessWidget {
       ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<String>(
+          dropdownColor: AppColors.surfaceRaised,
           value: value,
           isExpanded: true,
           icon: Icon(
@@ -485,7 +486,7 @@ class DateSheetScreen extends StatelessWidget {
         border: Border.all(color: AppColors.border),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.025),
+            color: AppColors.shadow.withOpacity(0.025),
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),

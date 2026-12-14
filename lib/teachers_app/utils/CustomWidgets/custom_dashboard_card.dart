@@ -113,7 +113,7 @@ class _CustomDashboardCardState extends State<CustomDashboardCard>
                 offset: const Offset(0, 10),
               ),
               BoxShadow(
-                color: Colors.black.withOpacity(0.03),
+                color: AppColors.shadow.withOpacity(0.03),
                 blurRadius: 6,
                 offset: const Offset(0, 2),
               ),
@@ -166,7 +166,7 @@ class _CustomDashboardCardState extends State<CustomDashboardCard>
                   height: 30,
                   width: 30,
                   decoration: BoxDecoration(
-                    color: AppColors.white.withOpacity(0.9),
+                    color: AppColors.surfaceRaised.withOpacity(0.9),
                     shape: BoxShape.circle,
                     border: Border.all(color: color.withOpacity(0.22)),
                   ),

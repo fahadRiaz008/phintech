@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
+import 'package:phintech/widgets/glass_polish.dart' show bandShade;
 
 import '../../controllers/admin_controller.dart';
 
@@ -31,8 +32,8 @@ class ManageClassesScreen extends StatelessWidget {
         ),
       ),
       floatingActionButton: FloatingActionButton(
-        backgroundColor: AppColors.primary,
-        foregroundColor: AppColors.white,
+        backgroundColor: bandShade(AppColors.primary),
+        foregroundColor: Colors.white,
         onPressed: () => _showAddClassForm(controller),
         child: const Icon(Icons.add),
       ),
@@ -57,8 +58,7 @@ class ManageClassesScreen extends StatelessWidget {
           itemBuilder: (context, index) {
             final className = controller.classes[index];
             final studentCount = controller.studentsInClass(className);
-            final teacherCount =
-                controller.teachersForClass(className).length;
+            final teacherCount = controller.teachersForClass(className).length;
 
             return Container(
               padding: const EdgeInsets.all(16),
@@ -93,8 +93,7 @@ class ManageClassesScreen extends StatelessWidget {
                           color: AppColors.notification,
                           size: 20,
                         ),
-                        onPressed: () =>
-                            _confirmDelete(controller, className),
+                        onPressed: () => _confirmDelete(controller, className),
                       ),
                     ],
                   ),
@@ -136,7 +135,7 @@ class ManageClassesScreen extends StatelessWidget {
 
     Get.dialog(
       AlertDialog(
-        backgroundColor: AppColors.white,
+        backgroundColor: AppColors.surfaceRaised,
         title: const Text('Add Class'),
         content: TextField(
           controller: nameCtrl,
@@ -149,8 +148,8 @@ class ManageClassesScreen extends StatelessWidget {
           TextButton(onPressed: () => Get.back(), child: const Text('Cancel')),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primary,
-              foregroundColor: AppColors.white,
+              backgroundColor: bandShade(AppColors.primary),
+              foregroundColor: Colors.white,
             ),
             onPressed: () {
               if (nameCtrl.text.trim().isEmpty) {
@@ -173,12 +172,13 @@ class ManageClassesScreen extends StatelessWidget {
 
   void _confirmDelete(AdminController controller, String className) {
     Get.defaultDialog(
+      backgroundColor: AppColors.surfaceRaised,
       title: 'Delete Class',
       middleText: 'Are you sure you want to delete $className?',
       textCancel: 'Cancel',
       textConfirm: 'Delete',
-      confirmTextColor: AppColors.white,
-      buttonColor: AppColors.notification,
+      confirmTextColor: Colors.white,
+      buttonColor: bandShade(AppColors.notification),
       onConfirm: () {
         controller.deleteClass(className);
         Get.back();

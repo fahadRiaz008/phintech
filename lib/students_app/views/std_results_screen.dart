@@ -78,9 +78,7 @@ class _StdResultsScreenState extends State<StdResultsScreen> {
       icon: Icons.assignment_turned_in_rounded,
       gradientColors: [AppColors.results, AppColors.datesheet],
       body: _loading
-          ? Center(
-              child: CircularProgressIndicator(color: AppColors.results),
-            )
+          ? Center(child: CircularProgressIndicator(color: AppColors.results))
           : !_tableReady
           ? GlassEmptyState(
               icon: Icons.assignment_turned_in_rounded,
@@ -235,10 +233,7 @@ class _StdResultsScreenState extends State<StdResultsScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SectionTitle(
-              text: 'Overall Performance',
-              color: AppColors.results,
-            ),
+            SectionTitle(text: 'Overall Performance', color: AppColors.results),
             SizedBox(height: compact ? 12 : 16),
             LayoutBuilder(
               builder: (context, constraints) {
@@ -298,7 +293,7 @@ class _StdResultsScreenState extends State<StdResultsScreen> {
                             valueText: _results.isEmpty
                                 ? '0'
                                 : '$obtained/$total',
-                            color: const Color(0xFF1D4ED8),
+                            color: AppColors.timetable,
                           ),
                         ),
                         SizedBox(width: compact ? 8 : 10),

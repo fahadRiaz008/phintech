@@ -82,7 +82,6 @@ class DarkModeTile extends StatelessWidget {
             ),
             Switch(
               value: controller.isDark.value,
-              activeThumbColor: AppColors.primary,
               onChanged: controller.setDark,
             ),
           ],

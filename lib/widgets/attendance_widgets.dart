@@ -3,7 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
 import 'package:phintech/widgets/attendance_data.dart';
-import 'package:phintech/widgets/glass_polish.dart' show compactMobile;
+import 'package:phintech/widgets/glass_polish.dart'
+    show bandShade, compactMobile;
 import 'package:phintech/widgets/web_layout.dart';
 
 /// Shared building blocks for the Attendance + Results screens:
@@ -19,7 +20,7 @@ Color statusColor(String status) {
     case kStatusAbsent:
       return AppColors.notification;
     case kStatusLeave:
-      return const Color(0xFF1D4ED8);
+      return AppColors.leave;
     default:
       return AppColors.textSecondary;
   }
@@ -200,7 +201,7 @@ class _RingPainter extends CustomPainter {
         startAngle: -math.pi / 2,
         endAngle: math.pi * 1.5,
         colors: [
-          Color.lerp(color, Colors.white, 0.25)!,
+          Color.lerp(color, Colors.white, AppColors.dark ? 0.10 : 0.25)!,
           color,
           Color.lerp(color, Colors.black, 0.18)!,
         ],
@@ -289,7 +290,14 @@ class AnimatedPercentBar extends StatelessWidget {
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(height),
                     gradient: LinearGradient(
-                      colors: [Color.lerp(color, Colors.white, 0.22)!, color],
+                      colors: [
+                        Color.lerp(
+                          color,
+                          Colors.white,
+                          AppColors.dark ? 0.08 : 0.22,
+                        )!,
+                        color,
+                      ],
                     ),
                   ),
                 ),
@@ -328,7 +336,10 @@ class StudentAvatar extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color.lerp(color, Colors.white, 0.25)!, color],
+          colors: [
+            Color.lerp(color, Colors.white, AppColors.dark ? 0.10 : 0.25)!,
+            color,
+          ],
         ),
       ),
       child: ClipOval(
@@ -409,7 +420,10 @@ class ClassChipsRow extends StatelessWidget {
               ? LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [Color.lerp(color, Colors.white, 0.15)!, color],
+                  colors: [
+                    bandShade(Color.lerp(color, Colors.white, 0.15)!),
+                    bandShade(color),
+                  ],
                 )
               : null,
           color: selected ? null : AppColors.white,
@@ -465,9 +479,13 @@ class DateSelectorButton extends StatelessWidget {
           firstDate: DateTime(2024),
           lastDate: DateTime.now(),
           builder: (context, child) => Theme(
-            data: Theme.of(
-              context,
-            ).copyWith(colorScheme: ColorScheme.fromSeed(seedColor: color)),
+            data: Theme.of(context).copyWith(
+              colorScheme: ColorScheme.fromSeed(
+                seedColor: color,
+                brightness: AppColors.dark ? Brightness.dark : Brightness.light,
+                surface: AppColors.white,
+              ),
+            ),
             child: child!,
           ),
         );
@@ -545,7 +563,7 @@ class SectionCard extends StatelessWidget {
         border: Border.all(color: AppColors.border),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(compact ? 0.03 : 0.04),
+            color: AppColors.shadow.withOpacity(compact ? 0.03 : 0.04),
             blurRadius: compact ? 10 : 16,
             offset: Offset(0, compact ? 3 : 6),
           ),
@@ -563,11 +581,8 @@ class SectionTitle extends StatelessWidget {
 
   Color get color => _color ?? AppColors.attendance;
 
-  const SectionTitle({
-    super.key,
-    required this.text,
-    Color? color,
-  }) : _color = color;
+  const SectionTitle({super.key, required this.text, Color? color})
+    : _color = color;
 
   @override
   Widget build(BuildContext context) {

@@ -235,7 +235,7 @@ class _ReportCard extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Colors.white, color.withOpacity(0.05)],
+            colors: [AppColors.white, cardTint(color, 0.05)],
           ),
           borderRadius: BorderRadius.circular(compact ? 18 : 24),
           border: Border.all(color: AppColors.border),

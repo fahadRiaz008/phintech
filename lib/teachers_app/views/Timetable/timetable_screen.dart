@@ -177,7 +177,7 @@ class TimetableScreen extends StatelessWidget {
             },
             icon: Icon(
               Icons.arrow_back_ios_new_rounded,
-              color: AppColors.white,
+              color: Colors.white,
               size: 18,
             ),
           ),
@@ -191,7 +191,7 @@ class TimetableScreen extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    color: AppColors.white,
+                    color: Colors.white,
                     fontSize: compact ? 16.5 : 18,
                     fontWeight: FontWeight.w800,
                   ),
@@ -227,7 +227,7 @@ class TimetableScreen extends StatelessWidget {
             ),
             child: Icon(
               Icons.schedule_rounded,
-              color: AppColors.white,
+              color: Colors.white,
               size: compact ? 20 : 23,
             ),
           ),
@@ -254,7 +254,7 @@ class TimetableScreen extends StatelessWidget {
             borderRadius: BorderRadius.circular(13),
             border: Border.all(color: Colors.white.withOpacity(0.20)),
           ),
-          child: Icon(icon, color: AppColors.white, size: compact ? 18 : 20),
+          child: Icon(icon, color: Colors.white, size: compact ? 18 : 20),
         ),
       ),
     );
@@ -310,15 +310,13 @@ class TimetableScreen extends StatelessWidget {
                   Icon(
                     Icons.groups_rounded,
                     size: 15,
-                    color: selected ? AppColors.white : AppColors.textSecondary,
+                    color: selected ? Colors.white : AppColors.textSecondary,
                   ),
                   const SizedBox(width: 6),
                   Text(
                     name,
                     style: TextStyle(
-                      color: selected
-                          ? AppColors.white
-                          : AppColors.textSecondary,
+                      color: selected ? Colors.white : AppColors.textSecondary,
                       fontSize: 11.5,
                       fontWeight: FontWeight.w800,
                     ),
@@ -607,7 +605,9 @@ class TimetableScreen extends StatelessWidget {
         decoration: BoxDecoration(
           color: selected
               ? AppColors.timetable.withOpacity(0.09)
-              : AppColors.background,
+              : (AppColors.dark
+                    ? AppColors.surfaceMuted
+                    : AppColors.background),
           borderRadius: BorderRadius.circular(15),
           border: Border.all(
             color: selected

@@ -109,6 +109,25 @@ class _AddHomeworkState extends State<AddHomework> {
       initialDate: selectedDate ?? DateTime.now(),
       firstDate: DateTime(2020),
       lastDate: DateTime(2035),
+      // Dark picker surface in dark mode; light keeps the
+      // app theme exactly as before.
+      builder: (context, child) {
+        if (!AppColors.dark) return child!;
+        return Theme(
+          data: Theme.of(context).copyWith(
+            colorScheme: ColorScheme.dark(
+              primary: AppColors.homework,
+              surface: AppColors.white,
+              onSurface: AppColors.textPrimary,
+            ),
+            dialogTheme: DialogThemeData(
+              backgroundColor: AppColors.white,
+              surfaceTintColor: Colors.transparent,
+            ),
+          ),
+          child: child!,
+        );
+      },
     );
 
     if (picked != null) {
@@ -212,7 +231,7 @@ class _AddHomeworkState extends State<AddHomework> {
       hintText: hint,
       prefixIcon: Icon(icon, color: AppColors.homework),
       filled: true,
-      fillColor: AppColors.white,
+      fillColor: AppColors.dark ? AppColors.inputFill : AppColors.white,
       hintStyle: TextStyle(
         color: AppColors.textSecondary,
         fontSize: compact ? 12 : 13,
@@ -463,6 +482,7 @@ class _AddHomeworkState extends State<AddHomework> {
 
                         TextField(
                           controller: titleController,
+                          style: TextStyle(color: AppColors.textPrimary),
                           decoration: _inputDecoration(
                             hint: 'Enter homework title',
                             icon: Icons.title_rounded,
@@ -484,6 +504,7 @@ class _AddHomeworkState extends State<AddHomework> {
 
                         TextField(
                           controller: descriptionController,
+                          style: TextStyle(color: AppColors.textPrimary),
                           maxLines: 5,
                           decoration: _inputDecoration(
                             hint: 'Enter homework instructions',
@@ -513,7 +534,9 @@ class _AddHomeworkState extends State<AddHomework> {
                               horizontal: compact ? 14 : 16,
                             ),
                             decoration: BoxDecoration(
-                              color: AppColors.white,
+                              color: AppColors.dark
+                                  ? AppColors.inputFill
+                                  : AppColors.white,
                               borderRadius: BorderRadius.circular(16),
                               border: Border.all(color: AppColors.border),
                             ),

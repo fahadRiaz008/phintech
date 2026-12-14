@@ -254,8 +254,8 @@ class _AdminTimetableScreenState extends State<AdminTimetableScreen> {
         onPressed: (_loading || _saving || _classes.isEmpty)
             ? null
             : _addPeriod,
-        backgroundColor: AppColors.timetable,
-        foregroundColor: AppColors.white,
+        backgroundColor: bandShade(AppColors.timetable),
+        foregroundColor: Colors.white,
         elevation: 6,
         icon: const Icon(Icons.add_rounded),
         label: const Text(
@@ -426,7 +426,7 @@ class _AdminTimetableScreenState extends State<AdminTimetableScreen> {
             onPressed: () => Get.back(),
             icon: Icon(
               Icons.arrow_back_ios_new_rounded,
-              color: AppColors.white,
+              color: Colors.white,
               size: 18,
             ),
           ),
@@ -440,7 +440,7 @@ class _AdminTimetableScreenState extends State<AdminTimetableScreen> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    color: AppColors.white,
+                    color: Colors.white,
                     fontSize: compact ? 16.5 : 18,
                     fontWeight: FontWeight.w800,
                   ),
@@ -473,7 +473,7 @@ class _AdminTimetableScreenState extends State<AdminTimetableScreen> {
                 ),
                 child: Icon(
                   Icons.refresh_rounded,
-                  color: AppColors.white,
+                  color: Colors.white,
                   size: compact ? 18 : 20,
                 ),
               ),
@@ -490,7 +490,7 @@ class _AdminTimetableScreenState extends State<AdminTimetableScreen> {
             ),
             child: Icon(
               Icons.schedule_rounded,
-              color: AppColors.white,
+              color: Colors.white,
               size: compact ? 20 : 23,
             ),
           ),
@@ -521,7 +521,7 @@ class _AdminTimetableScreenState extends State<AdminTimetableScreen> {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 gradient: selected
-                    ? LinearGradient(colors: _gradient)
+                    ? LinearGradient(colors: bandGradient(_gradient))
                     : null,
                 color: selected ? null : AppColors.white,
                 borderRadius: BorderRadius.circular(compact ? 16 : 20),
@@ -548,15 +548,13 @@ class _AdminTimetableScreenState extends State<AdminTimetableScreen> {
                   Icon(
                     Icons.groups_rounded,
                     size: 15,
-                    color: selected ? AppColors.white : AppColors.textSecondary,
+                    color: selected ? Colors.white : AppColors.textSecondary,
                   ),
                   const SizedBox(width: 6),
                   Text(
                     cls.name,
                     style: TextStyle(
-                      color: selected
-                          ? AppColors.white
-                          : AppColors.textSecondary,
+                      color: selected ? Colors.white : AppColors.textSecondary,
                       fontSize: 11.5,
                       fontWeight: FontWeight.w800,
                     ),

@@ -53,8 +53,8 @@ class _ManageTeachersScreenState extends State<ManageTeachersScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: AppColors.primary,
-        foregroundColor: AppColors.white,
+        backgroundColor: bandShade(AppColors.primary),
+        foregroundColor: Colors.white,
         elevation: 6,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         onPressed: () => _showTeacherForm(context, controller),
@@ -370,7 +370,7 @@ class _ManageTeachersScreenState extends State<ManageTeachersScreen> {
           ? null
           : Icon(suffixIcon, size: 19, color: AppColors.calendar),
       filled: true,
-      fillColor: AppColors.background,
+      fillColor: AppColors.dark ? AppColors.inputFill : AppColors.background,
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
       border: border(AppColors.border),
       enabledBorder: border(AppColors.border),
@@ -394,7 +394,7 @@ class _ManageTeachersScreenState extends State<ManageTeachersScreen> {
 
     Get.dialog(
       AlertDialog(
-        backgroundColor: AppColors.white,
+        backgroundColor: AppColors.surfaceRaised,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
@@ -520,7 +520,7 @@ class _ManageTeachersScreenState extends State<ManageTeachersScreen> {
 
     Get.dialog(
       AlertDialog(
-        backgroundColor: AppColors.white,
+        backgroundColor: AppColors.surfaceRaised,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
@@ -600,6 +600,7 @@ class _ManageTeachersScreenState extends State<ManageTeachersScreen> {
                   ),
                   const SizedBox(height: 8),
                   DropdownButtonFormField<String>(
+                    dropdownColor: AppColors.surfaceRaised,
                     value: gender.isEmpty ? null : gender,
                     decoration: _fieldDecoration('Gender', Icons.wc_rounded),
                     items: const [
@@ -671,8 +672,8 @@ class _ManageTeachersScreenState extends State<ManageTeachersScreen> {
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primary,
-              foregroundColor: AppColors.white,
+              backgroundColor: bandShade(AppColors.primary),
+              foregroundColor: Colors.white,
               elevation: 0,
               padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 13),
               shape: RoundedRectangleBorder(
@@ -734,7 +735,7 @@ class _ManageTeachersScreenState extends State<ManageTeachersScreen> {
   ) {
     Get.defaultDialog(
       radius: 24,
-      backgroundColor: AppColors.white,
+      backgroundColor: AppColors.surfaceRaised,
       titleStyle: TextStyle(
         color: AppColors.textPrimary,
         fontSize: 17,
@@ -751,8 +752,8 @@ class _ManageTeachersScreenState extends State<ManageTeachersScreen> {
           'Are you sure you want to delete ${teacher['name']?.toString() ?? 'this teacher'}?',
       textCancel: 'Cancel',
       textConfirm: 'Delete',
-      confirmTextColor: AppColors.white,
-      buttonColor: AppColors.notification,
+      confirmTextColor: Colors.white,
+      buttonColor: bandShade(AppColors.notification),
       onConfirm: () {
         controller.deleteTeacher(teacher);
         Get.back();

@@ -12,7 +12,8 @@ class StdTimetableScreen extends StatelessWidget {
   const StdTimetableScreen({super.key});
 
   static List<Color> get _gradient => [Color(0xFF1E40AF), AppColors.timetable];
-  static const _deepNavy = Color(0xFF1E3A8A);
+  static Color get _deepNavy =>
+      AppColors.dark ? AppColors.timetable : const Color(0xFF1E3A8A);
 
   @override
   Widget build(BuildContext context) {
@@ -274,7 +275,7 @@ class StdTimetableScreen extends StatelessWidget {
                 schedule.length == 1
                     ? '1 Period'
                     : '${schedule.length} Periods',
-                style: const TextStyle(
+                style: TextStyle(
                   color: _deepNavy,
                   fontSize: 11,
                   fontWeight: FontWeight.w800,
@@ -356,7 +357,7 @@ class StdTimetableScreen extends StatelessWidget {
                 ),
                 child: Text(
                   '${controller.totalPeriods} periods',
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: _deepNavy,
                     fontSize: 11,
                     fontWeight: FontWeight.w800,
@@ -404,7 +405,11 @@ class StdTimetableScreen extends StatelessWidget {
                   ],
                 )
               : null,
-          color: selected ? null : AppColors.background,
+          color: selected
+              ? null
+              : (AppColors.dark
+                    ? AppColors.surfaceMuted
+                    : AppColors.background),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
             color: selected
@@ -426,9 +431,7 @@ class StdTimetableScreen extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            color: selected
-                                ? _deepNavy
-                                : AppColors.textPrimary,
+                            color: selected ? _deepNavy : AppColors.textPrimary,
                             fontSize: compact ? 12.5 : 13.5,
                             fontWeight: FontWeight.w800,
                           ),

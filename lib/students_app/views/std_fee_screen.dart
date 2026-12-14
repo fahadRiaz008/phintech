@@ -179,7 +179,7 @@ class StdFeeScreen extends StatelessWidget {
                     'Discount',
                     '- Rs. ${voucher['discount']}',
                   ),
-                const Divider(height: 16),
+                Divider(height: 16, color: AppColors.border),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -188,6 +188,7 @@ class StdFeeScreen extends StatelessWidget {
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: compact ? 14 : 15,
+                        color: AppColors.textPrimary,
                       ),
                     ),
                     Text(
@@ -205,7 +206,10 @@ class StdFeeScreen extends StatelessWidget {
                   alignment: Alignment.centerLeft,
                   child: Text(
                     'Due Date: ${voucher['dueDate']}',
-                    style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: AppColors.textSecondary,
+                    ),
                   ),
                 ),
                 SizedBox(height: compact ? 12 : 16),
@@ -316,6 +320,7 @@ class StdFeeScreen extends StatelessWidget {
               title: Text(
                 item['month'] ?? '',
                 style: TextStyle(
+                  color: AppColors.textPrimary,
                   fontWeight: FontWeight.bold,
                   fontSize: compact ? 13.5 : 14,
                 ),
@@ -357,6 +362,7 @@ class StdFeeScreen extends StatelessWidget {
             style: TextStyle(
               fontSize: compact ? 12 : 13,
               fontWeight: FontWeight.w600,
+              color: AppColors.textPrimary,
             ),
           ),
         ],

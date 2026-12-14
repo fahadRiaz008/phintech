@@ -118,7 +118,10 @@ Future<bool> showTeachingConfirmDialog(
             child: _GradientButton(
               label: confirmLabel,
               icon: Icons.delete_rounded,
-              gradientColors: [effectiveColor, effectiveColor.withOpacity(0.72)],
+              gradientColors: [
+                effectiveColor,
+                effectiveColor.withOpacity(0.72),
+              ],
               onTap: () => Navigator.of(dialogContext).pop(true),
             ),
           ),
@@ -152,7 +155,7 @@ class TeachingCardMenu extends StatelessWidget {
       padding: EdgeInsets.zero,
       position: PopupMenuPosition.under,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      color: AppColors.white,
+      color: AppColors.surfaceRaised,
       onSelected: (value) {
         if (value == 'edit') onEdit();
         if (value == 'delete') onDelete();
@@ -246,8 +249,9 @@ class _FormShell extends StatelessWidget {
         constraints: BoxConstraints(maxWidth: 560, maxHeight: size.height - 48),
         child: Container(
           decoration: BoxDecoration(
-            color: AppColors.white,
+            color: AppColors.surfaceRaised,
             borderRadius: BorderRadius.circular(26),
+            border: AppColors.dark ? Border.all(color: AppColors.border) : null,
             boxShadow: [
               BoxShadow(
                 color: gradientColors.first.withOpacity(0.28),
@@ -282,7 +286,7 @@ class _FormShell extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: gradientColors,
+          colors: bandGradient(gradientColors),
         ),
       ),
       child: ClipRect(
@@ -397,7 +401,7 @@ InputDecoration _fieldDecoration({
     ),
     prefixIcon: Icon(icon, size: 19, color: color),
     filled: true,
-    fillColor: AppColors.background,
+    fillColor: AppColors.dark ? AppColors.inputFill : AppColors.background,
     contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
     border: border(AppColors.border),
     enabledBorder: border(AppColors.border),
@@ -441,7 +445,7 @@ class _GradientButton extends StatelessWidget {
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: gradientColors,
+              colors: bandGradient(gradientColors),
             ),
             borderRadius: BorderRadius.circular(16),
             boxShadow: [
@@ -490,7 +494,7 @@ class _CancelButton extends StatelessWidget {
         height: 50,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: AppColors.background,
+          color: AppColors.dark ? AppColors.surfaceMuted : AppColors.background,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: AppColors.border),
         ),
@@ -558,7 +562,9 @@ class _PickerField extends StatelessWidget {
             height: 50,
             padding: const EdgeInsets.symmetric(horizontal: 12),
             decoration: BoxDecoration(
-              color: AppColors.background,
+              color: AppColors.dark
+                  ? AppColors.inputFill
+                  : AppColors.background,
               borderRadius: BorderRadius.circular(15),
               border: Border.all(color: AppColors.border),
             ),
@@ -617,9 +623,18 @@ class _ChoiceChips extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
               decoration: BoxDecoration(
                 gradient: option == selected
-                    ? LinearGradient(colors: [color, color.withOpacity(0.72)])
+                    ? LinearGradient(
+                        colors: [
+                          bandShade(color),
+                          bandShade(color).withOpacity(0.72),
+                        ],
+                      )
                     : null,
-                color: option == selected ? null : AppColors.background,
+                color: option == selected
+                    ? null
+                    : (AppColors.dark
+                          ? AppColors.surfaceMuted
+                          : AppColors.background),
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(
                   color: option == selected
@@ -691,11 +706,7 @@ Widget _noClassesNote(String message) {
     ),
     child: Row(
       children: [
-        Icon(
-          Icons.groups_rounded,
-          size: 19,
-          color: AppColors.notification,
-        ),
+        Icon(Icons.groups_rounded, size: 19, color: AppColors.notification),
         const SizedBox(width: 10),
         Expanded(
           child: Text(
@@ -770,6 +781,7 @@ Widget _classDropdown({
   bool includeWholeSchool = false,
 }) {
   return DropdownButtonFormField<String>(
+    dropdownColor: AppColors.surfaceRaised,
     value: value,
     isExpanded: true,
     style: _fieldTextStyle,
@@ -807,6 +819,7 @@ Widget _subjectDropdown({
   required ValueChanged<String?> onChanged,
 }) {
   return DropdownButtonFormField<String>(
+    dropdownColor: AppColors.surfaceRaised,
     value: value,
     isExpanded: true,
     style: _fieldTextStyle,
@@ -920,8 +933,7 @@ class _TimetableEntryFormState extends State<_TimetableEntryForm> {
     _teacherId = (initial?.teacherId.isNotEmpty ?? false)
         ? initial!.teacherId
         : null;
-    if (_teacherId != null &&
-        !widget.teachers.any((t) => t.id == _teacherId)) {
+    if (_teacherId != null && !widget.teachers.any((t) => t.id == _teacherId)) {
       _teacherId = null;
     }
     _day = (initial?.dayOfWeek ?? widget.initialDay ?? 1).clamp(1, 5);
@@ -1025,6 +1037,7 @@ class _TimetableEntryFormState extends State<_TimetableEntryForm> {
                     children: [
                       const _FieldLabel('Day'),
                       DropdownButtonFormField<int>(
+                        dropdownColor: AppColors.surfaceRaised,
                         value: _day,
                         isExpanded: true,
                         style: _fieldTextStyle,
@@ -1142,6 +1155,7 @@ class _TimetableEntryFormState extends State<_TimetableEntryForm> {
               const SizedBox(height: 15),
               const _FieldLabel('Teacher (optional)'),
               DropdownButtonFormField<String>(
+                dropdownColor: AppColors.surfaceRaised,
                 value: _teacherId,
                 isExpanded: true,
                 style: _fieldTextStyle,
@@ -1585,7 +1599,9 @@ class _EventFormState extends State<_EventForm> {
             Container(
               padding: const EdgeInsets.fromLTRB(14, 6, 8, 6),
               decoration: BoxDecoration(
-                color: AppColors.background,
+                color: AppColors.dark
+                    ? AppColors.inputFill
+                    : AppColors.background,
                 borderRadius: BorderRadius.circular(15),
                 border: Border.all(color: AppColors.border),
               ),
@@ -1597,12 +1613,9 @@ class _EventFormState extends State<_EventForm> {
                     color: AppColors.calendar,
                   ),
                   const SizedBox(width: 10),
-                  Expanded(
-                    child: Text('All Day', style: _fieldTextStyle),
-                  ),
+                  Expanded(child: Text('All Day', style: _fieldTextStyle)),
                   Switch(
                     value: _allDay,
-                    activeThumbColor: AppColors.calendar,
                     onChanged: (v) => setState(() {
                       _allDay = v;
                       _timeError = null;

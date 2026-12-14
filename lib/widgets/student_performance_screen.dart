@@ -218,7 +218,7 @@ class _StudentPerformanceScreenState extends State<StudentPerformanceScreen> {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [AppColors.attendance, AppColors.primary],
+            colors: bandGradient([AppColors.attendance, AppColors.primary]),
           ),
           borderRadius: BorderRadius.circular(24),
           boxShadow: [
@@ -682,7 +682,7 @@ class _StudentPerformanceScreenState extends State<StudentPerformanceScreen> {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Colors.white, color.withOpacity(0.05)],
+          colors: [AppColors.white, cardTint(color, 0.05)],
         ),
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: color.withOpacity(0.18)),
@@ -718,16 +718,16 @@ class _StudentPerformanceScreenState extends State<StudentPerformanceScreen> {
                     vertical: 3,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF475569).withOpacity(0.13),
+                    color: AppColors.draft.withOpacity(0.13),
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(
-                      color: const Color(0xFF475569).withOpacity(0.30),
+                      color: AppColors.draft.withOpacity(0.30),
                     ),
                   ),
-                  child: const Text(
+                  child: Text(
                     'Draft',
                     style: TextStyle(
-                      color: Color(0xFF475569),
+                      color: AppColors.draft,
                       fontSize: 10.5,
                       fontWeight: FontWeight.w800,
                     ),
@@ -799,7 +799,12 @@ class _StudentPerformanceScreenState extends State<StudentPerformanceScreen> {
                       colors: [color, color.withOpacity(0.65)],
                     ),
                     shape: BoxShape.circle,
-                    border: Border.all(color: Colors.white, width: 2.5),
+                    border: Border.all(
+                      color: AppColors.dark
+                          ? AppColors.background
+                          : Colors.white,
+                      width: 2.5,
+                    ),
                     boxShadow: [
                       BoxShadow(
                         color: color.withOpacity(0.45),
@@ -853,7 +858,7 @@ class _StudentPerformanceScreenState extends State<StudentPerformanceScreen> {
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [color, color.withOpacity(0.68)],
+                colors: [bandShade(color), bandShade(color).withOpacity(0.68)],
               ),
               borderRadius: BorderRadius.circular(15),
               boxShadow: [
@@ -981,7 +986,7 @@ class _ScreenShell extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: gradientColors,
+            colors: bandGradient(gradientColors),
           ),
           borderRadius: BorderRadius.circular(24),
           boxShadow: [

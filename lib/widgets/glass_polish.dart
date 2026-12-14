@@ -12,6 +12,30 @@ import 'package:phintech/widgets/notifications_data.dart';
 bool compactMobile(BuildContext context) =>
     MediaQuery.sizeOf(context).width < 600;
 
+/// Colour for a filled band / chip / button that carries white
+/// text or icons. Feature colours brighten in dark mode so they
+/// stay readable as text on dark cards, but that same bright
+/// shade behind white text washes out — so in dark mode a bright
+/// fill is deepened back down. Deep fills (burgundy, navy, deep
+/// teal) and everything in light mode pass through unchanged, so
+/// light mode looks exactly as before.
+Color bandShade(Color color) {
+  if (!AppColors.dark || color.computeLuminance() <= 0.18) return color;
+  return Color.lerp(color, Colors.black, 0.30)!;
+}
+
+/// [bandShade] applied to a whole gradient.
+List<Color> bandGradient(List<Color> colors) => [
+  for (final color in colors) bandShade(color),
+];
+
+/// Card-gradient end stop: [color] at [alpha] blended over the
+/// card surface. A plain translucent stop fades toward the page
+/// background instead, which in dark mode leaves half the card
+/// noticeably darker than the rest.
+Color cardTint(Color color, double alpha) =>
+    Color.alphaBlend(color.withValues(alpha: alpha), AppColors.white);
+
 /// Shared polish pieces for the Admin inner screens: a glass
 /// summary band with frosted stat pills and count-up numbers,
 /// staggered list entrances, press feedback and a pretty empty
@@ -58,7 +82,7 @@ class GlassSummaryBand extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: gradientColors,
+            colors: bandGradient(gradientColors),
           ),
           borderRadius: BorderRadius.circular(compact ? 20 : 24),
           boxShadow: [
@@ -460,14 +484,14 @@ class _ModernDashboardHeaderState extends State<ModernDashboardHeader>
         padding: const EdgeInsets.all(1.4),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(24),
-          gradient: const LinearGradient(
+          gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              Color(0xFF0E7C86),
-              Color(0xFF1D4ED8),
-              Color(0xFF0369A1),
-              Color(0xFFF5C15D),
+              AppColors.primary,
+              AppColors.timetable,
+              AppColors.calendar,
+              const Color(0xFFF5C15D),
             ],
           ),
           boxShadow: [
@@ -477,7 +501,7 @@ class _ModernDashboardHeaderState extends State<ModernDashboardHeader>
               offset: const Offset(0, 10),
             ),
             BoxShadow(
-              color: const Color(0xFF0369A1).withOpacity(0.10),
+              color: AppColors.calendar.withOpacity(0.10),
               blurRadius: 30,
               offset: const Offset(10, 14),
             ),
@@ -490,7 +514,12 @@ class _ModernDashboardHeaderState extends State<ModernDashboardHeader>
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [AppColors.white, AppColors.dark ? const Color(0xFF1B2C3D) : const Color(0xFFEAF4F4)],
+                colors: [
+                  AppColors.white,
+                  AppColors.dark
+                      ? const Color(0xFF1B2C3D)
+                      : const Color(0xFFEAF4F4),
+                ],
               ),
             ),
             child: Stack(
@@ -499,12 +528,12 @@ class _ModernDashboardHeaderState extends State<ModernDashboardHeader>
                 Positioned(
                   top: -46,
                   right: 52,
-                  child: _glowBlob(110, const Color(0xFF0E7C86), 0.10),
+                  child: _glowBlob(110, AppColors.primary, 0.10),
                 ),
                 Positioned(
                   bottom: -52,
                   right: -24,
-                  child: _glowBlob(120, const Color(0xFF0369A1), 0.10),
+                  child: _glowBlob(120, AppColors.calendar, 0.10),
                 ),
                 Positioned(
                   bottom: -58,
@@ -535,7 +564,9 @@ class _ModernDashboardHeaderState extends State<ModernDashboardHeader>
                             end: Alignment.centerRight,
                             colors: [
                               Colors.white.withOpacity(0.0),
-                              Colors.white.withOpacity(0.35),
+                              Colors.white.withOpacity(
+                                AppColors.dark ? 0.12 : 0.35,
+                              ),
                               Colors.white.withOpacity(0.0),
                             ],
                             stops: const [0.42, 0.5, 0.58],
@@ -626,8 +657,10 @@ class _ModernDashboardHeaderState extends State<ModernDashboardHeader>
                             right: 2,
                             top: 2,
                             child: Obx(() {
-                              final count =
-                                  NotificationsService.instance.unreadCount.value;
+                              final count = NotificationsService
+                                  .instance
+                                  .unreadCount
+                                  .value;
                               if (count == 0) return const SizedBox.shrink();
                               return Container(
                                 constraints: const BoxConstraints(
@@ -642,7 +675,7 @@ class _ModernDashboardHeaderState extends State<ModernDashboardHeader>
                                   color: AppColors.notification,
                                   borderRadius: BorderRadius.circular(999),
                                   border: Border.all(
-                                    color: Colors.white,
+                                    color: AppColors.white,
                                     width: 1.6,
                                   ),
                                 ),
@@ -672,13 +705,12 @@ class _ModernDashboardHeaderState extends State<ModernDashboardHeader>
     );
   }
 
-
   Widget _rolePill() {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3.5),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF0E7C86), Color(0xFF1D4ED8)],
+        gradient: LinearGradient(
+          colors: bandGradient([AppColors.primary, AppColors.timetable]),
         ),
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
@@ -747,14 +779,14 @@ class _ModernDashboardHeaderState extends State<ModernDashboardHeader>
             padding: const EdgeInsets.all(2.6),
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              gradient: const LinearGradient(
+              gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: [
-                  Color(0xFF0E7C86),
-                  Color(0xFF1D4ED8),
-                  Color(0xFF0369A1),
-                  Color(0xFFF5C15D),
+                  AppColors.primary,
+                  AppColors.timetable,
+                  AppColors.calendar,
+                  const Color(0xFFF5C15D),
                 ],
               ),
               boxShadow: [
@@ -767,9 +799,9 @@ class _ModernDashboardHeaderState extends State<ModernDashboardHeader>
             ),
             child: Container(
               padding: const EdgeInsets.all(2),
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: Colors.white,
+                color: AppColors.white,
               ),
               child: ClipOval(
                 child: avatar == null
@@ -791,7 +823,7 @@ class _ModernDashboardHeaderState extends State<ModernDashboardHeader>
                   end: Alignment.bottomRight,
                   colors: [Color(0xFFF5C15D), Color(0xFFE8A33D)],
                 ),
-                border: Border.all(color: Colors.white, width: 2),
+                border: Border.all(color: AppColors.white, width: 2),
                 boxShadow: [
                   BoxShadow(
                     color: const Color(0xFFE8A33D).withOpacity(0.45),
@@ -815,8 +847,8 @@ class _ModernDashboardHeaderState extends State<ModernDashboardHeader>
               width: 11,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: const Color(0xFF15803D),
-                border: Border.all(color: Colors.white, width: 2),
+                color: AppColors.fees,
+                border: Border.all(color: AppColors.white, width: 2),
               ),
             ),
           ),
@@ -959,24 +991,31 @@ class _HeaderActionButtonState extends State<_HeaderActionButton> {
 /// Consistent soft colour per subject, used everywhere a subject
 /// appears so students/teachers recognise it at a glance.
 class SubjectColors {
-  static const Map<String, Color> _map = {
-    'english': Color(0xFF0E7C86),
-    'mathematics': Color(0xFF0369A1),
-    'maths': Color(0xFF0369A1),
-    'math': Color(0xFF0369A1),
-    'science': Color(0xFF047857),
-    'physics': Color(0xFF1D4ED8),
-    'chemistry': Color(0xFF9F1239),
-    'biology': Color(0xFF15803D),
-    'urdu': Color(0xFF1D4ED8),
-    'computer': Color(0xFF1D4ED8),
-    'islamiyat': Color(0xFF0F766E),
-    'social studies': Color(0xFF0E7490),
-    'art': Color(0xFF881337),
-    'physical education': Color(0xFF1D4ED8),
+  // Brightness-aware getters (not const literals) so subject
+  // colours brighten on dark cards and follow the Dark Mode
+  // toggle instantly; light values are unchanged.
+  static Map<String, Color> get _map => {
+    'english': AppColors.primary,
+    'mathematics': AppColors.calendar,
+    'maths': AppColors.calendar,
+    'math': AppColors.calendar,
+    'science': AppColors.homework,
+    'physics': AppColors.timetable,
+    'chemistry': AppColors.datesheet,
+    'biology': AppColors.fees,
+    'urdu': AppColors.timetable,
+    'computer': AppColors.timetable,
+    'islamiyat': AppColors.dark
+        ? const Color(0xFF34C7A5)
+        : const Color(0xFF0F766E),
+    'social studies': AppColors.dark
+        ? const Color(0xFF38A3D1)
+        : const Color(0xFF0E7490),
+    'art': AppColors.results,
+    'physical education': AppColors.timetable,
   };
 
-  static List<Color> _fallback = [
+  static List<Color> get _fallback => [
     AppColors.primary,
     AppColors.homework,
     AppColors.calendar,
@@ -1113,7 +1152,7 @@ class ModernInnerHeader extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: gradientColors,
+            colors: bandGradient(gradientColors),
           ),
           borderRadius: BorderRadius.circular(compact ? 20 : 24),
           boxShadow: [
@@ -1260,7 +1299,10 @@ class DayChip extends StatelessWidget {
               ? LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [color, color.withOpacity(0.72)],
+                  colors: [
+                    bandShade(color),
+                    bandShade(color).withOpacity(0.72),
+                  ],
                 )
               : null,
           color: selected ? null : AppColors.background,
@@ -1373,7 +1415,12 @@ class TimelineTile extends StatelessWidget {
                       colors: [color, color.withOpacity(0.65)],
                     ),
                     shape: BoxShape.circle,
-                    border: Border.all(color: Colors.white, width: 2.5),
+                    border: Border.all(
+                      color: AppColors.dark
+                          ? AppColors.background
+                          : Colors.white,
+                      width: 2.5,
+                    ),
                     boxShadow: [
                       BoxShadow(
                         color: color.withOpacity(0.45),
@@ -1415,7 +1462,7 @@ class TimelineTile extends StatelessWidget {
                   end: Alignment.bottomRight,
                   colors: highlighted
                       ? [color.withOpacity(0.14), color.withOpacity(0.05)]
-                      : [AppColors.white, color.withOpacity(0.035)],
+                      : [AppColors.white, cardTint(color, 0.035)],
                 ),
                 borderRadius: BorderRadius.circular(compact ? 17 : 20),
                 border: Border.all(
@@ -1444,7 +1491,10 @@ class TimelineTile extends StatelessWidget {
                       gradient: LinearGradient(
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
-                        colors: [color, color.withOpacity(0.68)],
+                        colors: [
+                          bandShade(color),
+                          bandShade(color).withOpacity(0.68),
+                        ],
                       ),
                       borderRadius: BorderRadius.circular(15),
                       boxShadow: [
@@ -1489,7 +1539,7 @@ class TimelineTile extends StatelessWidget {
                                   vertical: 2.5,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: color,
+                                  color: bandShade(color),
                                   borderRadius: BorderRadius.circular(20),
                                 ),
                                 child: const Text(
@@ -1573,7 +1623,7 @@ class SoftCard extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [AppColors.white, color.withOpacity(0.035)],
+          colors: [AppColors.white, cardTint(color, 0.035)],
         ),
         borderRadius: BorderRadius.circular(compact ? 18 : 22),
         border: Border.all(color: AppColors.border),

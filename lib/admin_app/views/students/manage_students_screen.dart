@@ -55,8 +55,8 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: AppColors.primary,
-        foregroundColor: AppColors.white,
+        backgroundColor: bandShade(AppColors.primary),
+        foregroundColor: Colors.white,
         elevation: 6,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         onPressed: () => _showStudentForm(controller),
@@ -298,10 +298,7 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [
-              AppColors.white,
-              AppColors.homework.withValues(alpha: 0.045),
-            ],
+            colors: [AppColors.white, cardTint(AppColors.homework, 0.045)],
           ),
           borderRadius: BorderRadius.circular(compact ? 18 : 22),
           border: Border.all(color: AppColors.homework.withValues(alpha: 0.16)),
@@ -322,7 +319,10 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [AppColors.homework, AppColors.calendar],
+                  colors: bandGradient([
+                    AppColors.homework,
+                    AppColors.calendar,
+                  ]),
                 ),
                 borderRadius: BorderRadius.circular(15),
                 boxShadow: [
@@ -358,6 +358,7 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
                   ),
                   DropdownButtonHideUnderline(
                     child: DropdownButton<String>(
+                      dropdownColor: AppColors.surfaceRaised,
                       value: _selectedClass,
                       isExpanded: true,
                       isDense: true,
@@ -552,7 +553,7 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
           ? null
           : Icon(suffixIcon, size: 19, color: AppColors.calendar),
       filled: true,
-      fillColor: AppColors.background,
+      fillColor: AppColors.dark ? AppColors.inputFill : AppColors.background,
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
       border: border(AppColors.border),
       enabledBorder: border(AppColors.border),
@@ -575,7 +576,7 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
 
     Get.dialog(
       AlertDialog(
-        backgroundColor: AppColors.white,
+        backgroundColor: AppColors.surfaceRaised,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
@@ -698,7 +699,7 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
 
     Get.dialog(
       AlertDialog(
-        backgroundColor: AppColors.white,
+        backgroundColor: AppColors.surfaceRaised,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
@@ -753,6 +754,7 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
                   ),
                   const SizedBox(height: 8),
                   DropdownButtonFormField<String>(
+                    dropdownColor: AppColors.surfaceRaised,
                     value: className,
                     decoration: _fieldDecoration(
                       'Class',
@@ -774,6 +776,7 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
                   ),
                   const SizedBox(height: 8),
                   DropdownButtonFormField<String>(
+                    dropdownColor: AppColors.surfaceRaised,
                     value: gender.isEmpty ? null : gender,
                     decoration: _fieldDecoration('Gender', Icons.wc_rounded),
                     items: const [
@@ -860,8 +863,8 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primary,
-              foregroundColor: AppColors.white,
+              backgroundColor: bandShade(AppColors.primary),
+              foregroundColor: Colors.white,
               elevation: 0,
               padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 13),
               shape: RoundedRectangleBorder(
@@ -918,7 +921,7 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
   void _confirmDelete(AdminController controller, Map<String, String> student) {
     Get.defaultDialog(
       radius: 24,
-      backgroundColor: AppColors.white,
+      backgroundColor: AppColors.surfaceRaised,
       titleStyle: TextStyle(
         color: AppColors.textPrimary,
         fontSize: 17,
@@ -935,8 +938,8 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
           'Are you sure you want to delete ${student['name'] ?? 'this student'}?',
       textCancel: 'Cancel',
       textConfirm: 'Delete',
-      confirmTextColor: AppColors.white,
-      buttonColor: AppColors.notification,
+      confirmTextColor: Colors.white,
+      buttonColor: bandShade(AppColors.notification),
       onConfirm: () {
         controller.deleteStudent(student);
         Get.back();

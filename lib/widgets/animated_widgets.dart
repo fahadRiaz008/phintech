@@ -85,9 +85,10 @@ class _GentleFloatState extends State<GentleFloat>
       vsync: this,
       duration: const Duration(milliseconds: 2400),
     )..repeat(reverse: true);
-    _bob = Tween<double>(begin: -3, end: 3).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
-    );
+    _bob = Tween<double>(
+      begin: -3,
+      end: 3,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
   }
 
   @override
@@ -117,15 +118,12 @@ class CameraBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        // Camera badge stays white on the avatar in both modes.
+        color: Colors.white,
         shape: BoxShape.circle,
         border: Border.all(color: AppColors.primary, width: 1.5),
       ),
-      child: Icon(
-        Icons.camera_alt_rounded,
-        size: 11,
-        color: AppColors.primary,
-      ),
+      child: Icon(Icons.camera_alt_rounded, size: 11, color: AppColors.primary),
     );
   }
 }

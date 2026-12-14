@@ -10,7 +10,9 @@ import '../../controllers/admin_controller.dart';
 /// Assign Classes palette: royal blue into burgundy —
 /// replaces the old orange, which clashed with the rest of
 /// the admin panel.
-const Color _assignBlue = Color(0xFF1D4ED8);
+/// Brightness-aware (was a const literal): brightens on dark
+/// cards, identical royal blue in light mode.
+Color get _assignBlue => AppColors.timetable;
 
 class AssignClassesScreen extends StatefulWidget {
   const AssignClassesScreen({super.key});
@@ -77,7 +79,7 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
                 Expanded(
                   child: Obx(() {
                     if (controller.teachers.isEmpty) {
-                      return const GlassEmptyState(
+                      return GlassEmptyState(
                         icon: Icons.assignment_ind_rounded,
                         title: 'No teachers yet',
                         subtitle:
@@ -270,7 +272,7 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
           ),
           SizedBox(height: compact ? 10 : 12),
           if (filtered.isEmpty)
-            const GlassEmptyState(
+            GlassEmptyState(
               icon: Icons.search_off_rounded,
               title: 'No teachers match your search',
               subtitle: 'Try a different name, subject or class.',
@@ -304,7 +306,7 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
                     onTap: () => setState(() => _selectedTeacher = t),
                     actions: [
                       if (identical(t, teacher))
-                        const Icon(
+                        Icon(
                           Icons.check_circle_rounded,
                           color: _assignBlue,
                           size: 22,
@@ -337,7 +339,7 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [AppColors.white, color.withValues(alpha: 0.035)],
+          colors: [AppColors.white, cardTint(color, 0.035)],
         ),
         borderRadius: BorderRadius.circular(compact ? 20 : 26),
         border: Border.all(color: color.withValues(alpha: 0.16)),
@@ -348,7 +350,7 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
             offset: Offset(0, compact ? 6 : 9),
           ),
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
+            color: AppColors.shadow.withValues(alpha: 0.04),
             blurRadius: 8,
             offset: const Offset(0, 3),
           ),
@@ -501,10 +503,13 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
               ? LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [color, color.withValues(alpha: 0.72)],
+                  colors: [
+                    bandShade(color),
+                    bandShade(color).withValues(alpha: 0.72),
+                  ],
                 )
               : LinearGradient(
-                  colors: [AppColors.white, color.withValues(alpha: 0.05)],
+                  colors: [AppColors.white, cardTint(color, 0.05)],
                 ),
           borderRadius: BorderRadius.circular(999),
           border: Border.all(
@@ -520,7 +525,7 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
                 ]
               : [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.04),
+                    color: AppColors.shadow.withValues(alpha: 0.04),
                     blurRadius: 8,
                     offset: const Offset(0, 3),
                   ),
@@ -575,7 +580,7 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [AppColors.white, _assignBlue.withValues(alpha: 0.05)],
+          colors: [AppColors.white, cardTint(_assignBlue, 0.05)],
         ),
         borderRadius: BorderRadius.circular(compact ? 18 : 22),
         border: Border.all(color: _assignBlue.withValues(alpha: 0.18)),
@@ -599,7 +604,7 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
                   gradient: LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
-                    colors: [_assignBlue, AppColors.datesheet],
+                    colors: bandGradient([_assignBlue, AppColors.datesheet]),
                   ),
                   borderRadius: BorderRadius.circular(13),
                   boxShadow: [
@@ -663,7 +668,7 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
               value: fraction,
               minHeight: 10,
               backgroundColor: _assignBlue.withValues(alpha: 0.14),
-              valueColor: const AlwaysStoppedAnimation<Color>(_assignBlue),
+              valueColor: AlwaysStoppedAnimation<Color>(_assignBlue),
             ),
           ),
           SizedBox(height: compact ? 10 : 13),
@@ -749,11 +754,7 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
     );
   }
 
-  Widget _infoRow(
-    IconData icon,
-    String text, {
-    Color? color,
-  }) {
+  Widget _infoRow(IconData icon, String text, {Color? color}) {
     color ??= AppColors.primary;
     final compact = MediaQuery.sizeOf(context).width < 600;
     return Padding(

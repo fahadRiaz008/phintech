@@ -72,7 +72,7 @@ class FeeAnalyticsCard extends StatelessWidget {
         border: Border.all(color: AppColors.border),
         boxShadow: [
           BoxShadow(
-            color: AppColors.textPrimary.withOpacity(0.05),
+            color: AppColors.shadow.withOpacity(0.05),
             blurRadius: compact ? 12 : 18,
             offset: Offset(0, compact ? 4 : 6),
           ),
@@ -250,10 +250,7 @@ class FeeAnalyticsCard extends StatelessWidget {
               ),
               Text(
                 '$count $countLabel',
-                style: TextStyle(
-                  color: AppColors.textSecondary,
-                  fontSize: 11,
-                ),
+                style: TextStyle(color: AppColors.textSecondary, fontSize: 11),
               ),
             ],
           ),
@@ -490,7 +487,7 @@ class _DonutChart extends StatelessWidget {
             children: [
               CustomPaint(
                 size: Size(compact ? 104 : 128, compact ? 104 : 128),
-                painter: _DonutPainter(t),
+                painter: _DonutPainter(t, dark: AppColors.dark),
               ),
               Column(
                 mainAxisSize: MainAxisSize.min,
@@ -524,7 +521,11 @@ class _DonutChart extends StatelessWidget {
 class _DonutPainter extends CustomPainter {
   final double fraction;
 
-  _DonutPainter(this.fraction);
+  /// Carried only so toggling Dark Mode repaints the arc/track
+  /// colours, which are read from AppColors inside [paint].
+  final bool dark;
+
+  _DonutPainter(this.fraction, {required this.dark});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -557,5 +558,5 @@ class _DonutPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_DonutPainter oldDelegate) =>
-      oldDelegate.fraction != fraction;
+      oldDelegate.fraction != fraction || oldDelegate.dark != dark;
 }

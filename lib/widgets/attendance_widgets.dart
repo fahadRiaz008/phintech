@@ -142,28 +142,40 @@ class PercentRing extends StatelessWidget {
                 size: Size(size, size),
                 painter: _RingPainter(value: value, color: color),
               ),
-              Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    '${(value * 100).round()}%',
-                    style: TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: size * 0.24,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: -0.5,
-                    ),
-                  ),
-                  if (caption != null)
-                    Text(
-                      caption!,
-                      style: TextStyle(
-                        color: AppColors.textSecondary,
-                        fontSize: 10,
-                        fontWeight: FontWeight.w600,
+              // Centre text scales down inside the ring instead
+              // of overflowing it at small sizes / large fonts.
+              SizedBox(
+                width: size * 0.84,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        '${(value * 100).round()}%',
+                        maxLines: 1,
+                        softWrap: false,
+                        style: TextStyle(
+                          color: AppColors.textPrimary,
+                          fontSize: size * 0.24,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: -0.5,
+                        ),
                       ),
-                    ),
-                ],
+                      if (caption != null)
+                        Text(
+                          caption!,
+                          maxLines: 1,
+                          softWrap: false,
+                          style: TextStyle(
+                            color: AppColors.textSecondary,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
               ),
             ],
           ),
@@ -226,29 +238,40 @@ class StatusPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final compact = compactMobile(context);
     final color = statusColor(status);
-    return Container(
-      padding: compact
-          ? const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5)
-          : const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-      decoration: BoxDecoration(
-        color: color.withOpacity(0.12),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: color.withOpacity(0.25)),
+    // Capped + ellipsised so a long status shrinks inside the
+    // pill instead of overflowing its row/column.
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        maxWidth: compact ? MediaQuery.sizeOf(context).width * 0.72 : 360,
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(statusIcon(status), size: 12, color: color),
-          const SizedBox(width: 4),
-          Text(
-            status,
-            style: TextStyle(
-              color: color,
-              fontSize: compact ? 10.5 : 11,
-              fontWeight: FontWeight.w700,
+      child: Container(
+        padding: compact
+            ? const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5)
+            : const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+        decoration: BoxDecoration(
+          color: color.withOpacity(0.12),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: color.withOpacity(0.25)),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(statusIcon(status), size: 12, color: color),
+            const SizedBox(width: 4),
+            Flexible(
+              child: Text(
+                status,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: color,
+                  fontSize: compact ? 10.5 : 11,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -359,12 +382,18 @@ class StudentAvatar extends StatelessWidget {
     return Container(
       color: color.withOpacity(0.14),
       alignment: Alignment.center,
-      child: Text(
-        student.initials,
-        style: TextStyle(
-          color: color,
-          fontSize: size * 0.34,
-          fontWeight: FontWeight.w800,
+      padding: const EdgeInsets.all(3),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          student.initials,
+          maxLines: 1,
+          softWrap: false,
+          style: TextStyle(
+            color: color,
+            fontSize: size * 0.34,
+            fontWeight: FontWeight.w800,
+          ),
         ),
       ),
     );
@@ -439,12 +468,17 @@ class ClassChipsRow extends StatelessWidget {
                 ]
               : null,
         ),
-        child: Text(
-          cls.name,
-          style: TextStyle(
-            color: selected ? Colors.white : AppColors.textPrimary,
-            fontSize: compact ? 12.5 : 13,
-            fontWeight: FontWeight.w700,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 260),
+          child: Text(
+            cls.name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: selected ? Colors.white : AppColors.textPrimary,
+              fontSize: compact ? 12.5 : 13,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ),
       ),

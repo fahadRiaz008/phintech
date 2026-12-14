@@ -84,28 +84,40 @@ class WebSidebar extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 12),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'PHINTECH',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: 1.0,
-                        color: AppColors.textPrimary,
-                      ),
+                // Scales down at large system fonts instead of
+                // overflowing the fixed-width sidebar.
+                Expanded(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'PHINTECH',
+                          maxLines: 1,
+                          softWrap: false,
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: 1.0,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                        Text(
+                          'SCHOOL LMS',
+                          maxLines: 1,
+                          softWrap: false,
+                          style: TextStyle(
+                            fontSize: 9.5,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 2.2,
+                            color: AppColors.primary,
+                          ),
+                        ),
+                      ],
                     ),
-                    Text(
-                      'SCHOOL LMS',
-                      style: TextStyle(
-                        fontSize: 9.5,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 2.2,
-                        color: AppColors.primary,
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ],
             ),
@@ -199,6 +211,8 @@ class WebSidebar extends StatelessWidget {
                       ),
                       Text(
                         roleLabel,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           color: AppColors.textSecondary,
                           fontSize: 11.5,
@@ -265,6 +279,8 @@ class WebSidebar extends StatelessWidget {
             Expanded(
               child: Text(
                 label,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: AppColors.textPrimary,
                   fontSize: 14,
@@ -300,7 +316,15 @@ class AuthWebShell extends StatelessWidget {
     final mq = MediaQuery.of(context);
     if (mq.size.width < kWebBreakpoint) return child;
 
-    final cardHeight = (mq.size.height - 64).clamp(560.0, 700.0);
+    // Never taller than the window: on a short web window the
+    // card shrinks to fit (both panels scroll inside) instead
+    // of being clipped at the top/bottom. Normal heights keep
+    // the original 560–700 sizing.
+    final availableHeight = mq.size.height - 32;
+    var cardHeight = (mq.size.height - 64).clamp(560.0, 700.0);
+    if (cardHeight > availableHeight) {
+      cardHeight = availableHeight.clamp(320.0, 700.0);
+    }
 
     // The whole card rises and settles in when the page opens.
     return TweenAnimationBuilder<double>(
@@ -392,105 +416,124 @@ class AuthWebShell extends StatelessWidget {
             left: -60,
             child: GentleFloat(child: _circle(130, 0.07)),
           ),
-          Padding(
-            padding: const EdgeInsets.all(40),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                FadeSlideIn(
-                  delay: const Duration(milliseconds: 150),
-                  child: GentleFloat(
-                    child: Container(
-                      height: 78,
-                      width: 78,
-                      padding: const EdgeInsets.all(6),
-                      decoration: BoxDecoration(
-                        // Logo tile stays white in both modes.
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(22),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.18),
-                            blurRadius: 18,
-                            offset: const Offset(0, 8),
-                          ),
-                        ],
-                      ),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(16),
-                        child: Image.asset(
-                          'assets/images/phintech_logo.jpeg',
-                          fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) => Icon(
-                            Icons.school_rounded,
-                            color: AppColors.primary,
-                            size: 38,
+          // Scrolls only when the card is too short for the
+          // branding column; at normal heights the ConstrainedBox
+          // + IntrinsicHeight keep the Spacer layout identical.
+          LayoutBuilder(
+            builder: (context, constraints) => SingleChildScrollView(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                child: IntrinsicHeight(
+                  child: Padding(
+                    padding: const EdgeInsets.all(40),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        FadeSlideIn(
+                          delay: const Duration(milliseconds: 150),
+                          child: GentleFloat(
+                            child: Container(
+                              height: 78,
+                              width: 78,
+                              padding: const EdgeInsets.all(6),
+                              decoration: BoxDecoration(
+                                // Logo tile stays white in both modes.
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(22),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withOpacity(0.18),
+                                    blurRadius: 18,
+                                    offset: const Offset(0, 8),
+                                  ),
+                                ],
+                              ),
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(16),
+                                child: Image.asset(
+                                  'assets/images/phintech_logo.jpeg',
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (context, error, stackTrace) =>
+                                      Icon(
+                                        Icons.school_rounded,
+                                        color: AppColors.primary,
+                                        size: 38,
+                                      ),
+                                ),
+                              ),
+                            ),
                           ),
                         ),
-                      ),
+                        const SizedBox(height: 24),
+                        FadeSlideIn(
+                          delay: Duration(milliseconds: 260),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              'PHINTECH',
+                              maxLines: 1,
+                              softWrap: false,
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 32,
+                                fontWeight: FontWeight.w900,
+                                letterSpacing: 1.4,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const FadeSlideIn(
+                          delay: Duration(milliseconds: 340),
+                          child: Text(
+                            'SCHOOL LMS',
+                            style: TextStyle(
+                              color: Colors.white70,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 3.0,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 18),
+                        FadeSlideIn(
+                          delay: Duration(milliseconds: 430),
+                          child: Text(
+                            'Manage your whole school from one place — teachers, students, classes, homework, timetable and fees.',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 14,
+                              height: 1.55,
+                            ),
+                          ),
+                        ),
+                        const Spacer(),
+                        FadeSlideIn(
+                          delay: const Duration(milliseconds: 560),
+                          child: _featureRow(
+                            Icons.groups_rounded,
+                            'Teachers, Students & Classes',
+                          ),
+                        ),
+                        FadeSlideIn(
+                          delay: const Duration(milliseconds: 660),
+                          child: _featureRow(
+                            Icons.assignment_rounded,
+                            'Homework, Timetable & DateSheet',
+                          ),
+                        ),
+                        FadeSlideIn(
+                          delay: const Duration(milliseconds: 760),
+                          child: _featureRow(
+                            Icons.event_rounded,
+                            'Events, Exams & Notifications',
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
-                const SizedBox(height: 24),
-                FadeSlideIn(
-                  delay: Duration(milliseconds: 260),
-                  child: Text(
-                    'PHINTECH',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 32,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: 1.4,
-                    ),
-                  ),
-                ),
-                const FadeSlideIn(
-                  delay: Duration(milliseconds: 340),
-                  child: Text(
-                    'SCHOOL LMS',
-                    style: TextStyle(
-                      color: Colors.white70,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 3.0,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 18),
-                FadeSlideIn(
-                  delay: Duration(milliseconds: 430),
-                  child: Text(
-                    'Manage your whole school from one place — teachers, students, classes, homework, timetable and fees.',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 14,
-                      height: 1.55,
-                    ),
-                  ),
-                ),
-                const Spacer(),
-                FadeSlideIn(
-                  delay: const Duration(milliseconds: 560),
-                  child: _featureRow(
-                    Icons.groups_rounded,
-                    'Teachers, Students & Classes',
-                  ),
-                ),
-                FadeSlideIn(
-                  delay: const Duration(milliseconds: 660),
-                  child: _featureRow(
-                    Icons.assignment_rounded,
-                    'Homework, Timetable & DateSheet',
-                  ),
-                ),
-                FadeSlideIn(
-                  delay: const Duration(milliseconds: 760),
-                  child: _featureRow(
-                    Icons.event_rounded,
-                    'Events, Exams & Notifications',
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
         ],

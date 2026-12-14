@@ -289,7 +289,7 @@ class _StudentPerformanceScreenState extends State<StudentPerformanceScreen> {
                         children: [
                           Text(
                             student.name.isEmpty ? 'Student' : student.name,
-                            maxLines: 1,
+                            maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                               color: Colors.white,
@@ -736,16 +736,19 @@ class _StudentPerformanceScreenState extends State<StudentPerformanceScreen> {
                 const SizedBox(width: 8),
               ],
               Flexible(
-                child: Text(
-                  '${result.obtainedMarks}/${result.totalMarks} '
-                  '• ${result.percent.round()}%',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.right,
-                  style: TextStyle(
-                    color: color,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w900,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerRight,
+                  child: Text(
+                    '${result.obtainedMarks}/${result.totalMarks} '
+                    '• ${result.percent.round()}%',
+                    maxLines: 1,
+                    textAlign: TextAlign.right,
+                    style: TextStyle(
+                      color: color,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w900,
+                    ),
                   ),
                 ),
               ),

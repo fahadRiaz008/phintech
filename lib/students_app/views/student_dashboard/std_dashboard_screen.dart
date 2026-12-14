@@ -106,159 +106,162 @@ class StdDashboardScreen extends StatelessWidget {
                         flex: 6,
                         child: LayoutBuilder(
                           builder: (context, gridC) {
-                            final rowH =
-                                ((gridC.maxHeight - gap * 3 - 30) / 4)
-                                    .clamp(84.0, 124.0);
+                            final rowH = ((gridC.maxHeight - gap * 3 - 30) / 4)
+                                .clamp(84.0, 124.0);
                             return SingleChildScrollView(
                               child: Column(
-                              children: [
-                                SizedBox(
-                                  height: rowH,
-                                  child: Row(
-                                    children: [
-                                      Expanded(
-                                        child: _card(
-                                          0,
-                                          'Homework',
-                                          'View your homework',
-                                          Icons.assignment_rounded,
-                                          AppColors.homework,
-                                          controller.openHomework,
+                                children: [
+                                  SizedBox(
+                                    height: rowH,
+                                    child: Row(
+                                      children: [
+                                        Expanded(
+                                          child: _card(
+                                            0,
+                                            'Homework',
+                                            'View your homework',
+                                            Icons.assignment_rounded,
+                                            AppColors.homework,
+                                            controller.openHomework,
+                                          ),
                                         ),
-                                      ),
-                                      SizedBox(width: gap),
-                                      Expanded(
-                                        child: _card(
-                                          1,
-                                          'Timetable',
-                                          'Daily class schedule',
-                                          Icons.schedule_rounded,
-                                          AppColors.timetable,
-                                          controller.openTimetable,
+                                        SizedBox(width: gap),
+                                        Expanded(
+                                          child: _card(
+                                            1,
+                                            'Timetable',
+                                            'Daily class schedule',
+                                            Icons.schedule_rounded,
+                                            AppColors.timetable,
+                                            controller.openTimetable,
+                                          ),
                                         ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                SizedBox(height: gap),
-                                SizedBox(
-                                  height: rowH,
-                                  child: Row(
-                                    children: [
-                                      Expanded(
-                                        child: _card(
-                                          2,
-                                          'DateSheet',
-                                          'Exam schedule',
-                                          Icons.event_note_rounded,
-                                          AppColors.datesheet,
-                                          controller.openDateSheet,
-                                        ),
-                                      ),
-                                      SizedBox(width: gap),
-                                      Expanded(
-                                        child: _card(
-                                          3,
-                                          'Fees',
-                                          'View & pay your fees',
-                                          Icons.payments_rounded,
-                                          AppColors.fees,
-                                          controller.openFeeScreen,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                SizedBox(height: gap),
-                                SizedBox(
-                                  height: rowH,
-                                  child: Row(
-                                    children: [
-                                      Expanded(
-                                        child: _card(
-                                          4,
-                                          'Attendance',
-                                          'Your attendance history',
-                                          Icons.fact_check_rounded,
-                                          AppColors.attendance,
-                                          () => Get.to(
-                                              () => const StdAttendanceScreen()),
-                                        ),
-                                      ),
-                                      SizedBox(width: gap),
-                                      Expanded(
-                                        child: _card(
-                                          5,
-                                          'Results',
-                                          'Published test results',
-                                          Icons.assignment_turned_in_rounded,
-                                          AppColors.results,
-                                          () => Get.to(
-                                              () => const StdResultsScreen()),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                SizedBox(height: gap),
-                                SizedBox(
-                                  height: rowH,
-                                  child: Row(
-                                    children: [
-                                      Expanded(
-                                        child: _card(
-                                          6,
-                                          'Notices',
-                                          'Events & announcements',
-                                          Icons.notifications_rounded,
-                                          AppColors.calendar,
-                                          () => Get.find<AuthController>()
-                                              .showNotifications(),
-                                        ),
-                                      ),
-                                      SizedBox(width: gap),
-                                      Expanded(
-                                        child: _card(
-                                          7,
-                                          'My Profile',
-                                          'Your student record',
-                                          Icons.person_rounded,
-                                          AppColors.classes,
-                                          () => Get.find<AuthController>()
-                                              .showProfileDialog(),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                const SizedBox(height: 14),
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    ClipOval(
-                                      child: Image.asset(
-                                        'assets/images/phintech_logo.jpeg',
-                                        height: 16,
-                                        width: 16,
-                                        fit: BoxFit.cover,
-                                        errorBuilder:
-                                            (context, error, stackTrace) =>
-                                                const SizedBox.shrink(),
-                                      ),
+                                      ],
                                     ),
-                                    const SizedBox(width: 6),
-                                    Text(
-                                      'Phintech • School LMS',
-                                      style: TextStyle(
-                                        color: AppColors.textSecondary,
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.w600,
-                                        letterSpacing: 0.4,
-                                      ),
+                                  ),
+                                  SizedBox(height: gap),
+                                  SizedBox(
+                                    height: rowH,
+                                    child: Row(
+                                      children: [
+                                        Expanded(
+                                          child: _card(
+                                            2,
+                                            'DateSheet',
+                                            'Exam schedule',
+                                            Icons.event_note_rounded,
+                                            AppColors.datesheet,
+                                            controller.openDateSheet,
+                                          ),
+                                        ),
+                                        SizedBox(width: gap),
+                                        Expanded(
+                                          child: _card(
+                                            3,
+                                            'Fees',
+                                            'View & pay your fees',
+                                            Icons.payments_rounded,
+                                            AppColors.fees,
+                                            controller.openFeeScreen,
+                                          ),
+                                        ),
+                                      ],
                                     ),
-                                  ],
-                                ),
-                              ],
+                                  ),
+                                  SizedBox(height: gap),
+                                  SizedBox(
+                                    height: rowH,
+                                    child: Row(
+                                      children: [
+                                        Expanded(
+                                          child: _card(
+                                            4,
+                                            'Attendance',
+                                            'Your attendance history',
+                                            Icons.fact_check_rounded,
+                                            AppColors.attendance,
+                                            () => Get.to(
+                                              () => const StdAttendanceScreen(),
+                                            ),
+                                          ),
+                                        ),
+                                        SizedBox(width: gap),
+                                        Expanded(
+                                          child: _card(
+                                            5,
+                                            'Results',
+                                            'Published test results',
+                                            Icons.assignment_turned_in_rounded,
+                                            AppColors.results,
+                                            () => Get.to(
+                                              () => const StdResultsScreen(),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  SizedBox(height: gap),
+                                  SizedBox(
+                                    height: rowH,
+                                    child: Row(
+                                      children: [
+                                        Expanded(
+                                          child: _card(
+                                            6,
+                                            'Notices',
+                                            'Events & announcements',
+                                            Icons.notifications_rounded,
+                                            AppColors.calendar,
+                                            () => Get.find<AuthController>()
+                                                .showNotifications(),
+                                          ),
+                                        ),
+                                        SizedBox(width: gap),
+                                        Expanded(
+                                          child: _card(
+                                            7,
+                                            'My Profile',
+                                            'Your student record',
+                                            Icons.person_rounded,
+                                            AppColors.classes,
+                                            () => Get.find<AuthController>()
+                                                .showProfileDialog(),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  const SizedBox(height: 14),
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      ClipOval(
+                                        child: Image.asset(
+                                          'assets/images/phintech_logo.jpeg',
+                                          height: 16,
+                                          width: 16,
+                                          fit: BoxFit.cover,
+                                          errorBuilder:
+                                              (context, error, stackTrace) =>
+                                                  const SizedBox.shrink(),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 6),
+                                      Text(
+                                        'Phintech • School LMS',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          color: AppColors.textSecondary,
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w600,
+                                          letterSpacing: 0.4,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
                               ),
                             );
                           },
@@ -349,8 +352,7 @@ class StdDashboardScreen extends StatelessWidget {
                                 'Your attendance history',
                                 Icons.fact_check_rounded,
                                 AppColors.attendance,
-                                () => Get.to(
-                                    () => const StdAttendanceScreen()),
+                                () => Get.to(() => const StdAttendanceScreen()),
                               ),
                             ),
                           ],
@@ -368,8 +370,7 @@ class StdDashboardScreen extends StatelessWidget {
                                 'Published test results',
                                 Icons.assignment_turned_in_rounded,
                                 AppColors.results,
-                                () => Get.to(
-                                    () => const StdResultsScreen()),
+                                () => Get.to(() => const StdResultsScreen()),
                               ),
                             ),
                             SizedBox(width: gap),
@@ -509,12 +510,16 @@ class StdDashboardScreen extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 8),
-        Text(
-          text,
-          style: TextStyle(
-            color: AppColors.textPrimary,
-            fontSize: 16,
-            fontWeight: FontWeight.w700,
+        Flexible(
+          child: Text(
+            text,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: AppColors.textPrimary,
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ),
       ],

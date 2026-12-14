@@ -100,6 +100,8 @@ class ReportFilterDropdown<T> extends StatelessWidget {
       children: [
         Text(
           label.toUpperCase(),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
           style: TextStyle(
             color: color,
             fontSize: 10,
@@ -326,13 +328,17 @@ class DownloadPdfButton extends StatelessWidget {
                   size: compact ? 19 : 21,
                 ),
               const SizedBox(width: 9),
-              Text(
-                busy ? 'Preparing PDF...' : 'Download PDF',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: compact ? 14 : 15,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 0.2,
+              Flexible(
+                child: Text(
+                  busy ? 'Preparing PDF...' : 'Download PDF',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: compact ? 14 : 15,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.2,
+                  ),
                 ),
               ),
             ],
@@ -382,15 +388,22 @@ class ReportSectionTitle extends StatelessWidget {
             ),
           ),
         ),
-        if (trailing != null)
-          Text(
-            trailing!,
-            style: TextStyle(
-              color: AppColors.textSecondary,
-              fontSize: 11.5,
-              fontWeight: FontWeight.w600,
+        if (trailing != null) ...[
+          const SizedBox(width: 8),
+          Flexible(
+            child: Text(
+              trailing!,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.end,
+              style: TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 11.5,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
+        ],
       ],
     );
   }
@@ -418,6 +431,8 @@ class ReportStatusPill extends StatelessWidget {
       ),
       child: Text(
         label,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
         style: TextStyle(
           color: color,
           fontSize: 10,

@@ -99,41 +99,45 @@ class StdDateSheetScreen extends StatelessWidget {
           Expanded(
             child: Obx(() {
               if (controller.classes.length > 1) {
-                return Align(
-                  alignment: Alignment.centerRight,
-                  child: DropdownButton<String>(
-                    dropdownColor: AppColors.surfaceRaised,
-                    value:
-                        controller.classes.contains(
-                          controller.selectedClass.value,
-                        )
-                        ? controller.selectedClass.value
-                        : null,
-                    hint: Text(
-                      'Select class',
-                      style: TextStyle(color: AppColors.textSecondary),
-                    ),
-                    underline: const SizedBox(),
-                    borderRadius: BorderRadius.circular(14),
-                    icon: Icon(
-                      Icons.keyboard_arrow_down_rounded,
-                      color: AppColors.datesheet,
-                    ),
-                    style: TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: compact ? 12 : 13,
-                      fontWeight: FontWeight.w700,
-                    ),
-                    items: controller.classes
-                        .map(
-                          (cls) =>
-                              DropdownMenuItem(value: cls, child: Text(cls)),
-                        )
-                        .toList(),
-                    onChanged: (val) {
-                      if (val != null) controller.changeClass(val);
-                    },
+                return DropdownButton<String>(
+                  isExpanded: true,
+                  dropdownColor: AppColors.surfaceRaised,
+                  value:
+                      controller.classes.contains(
+                        controller.selectedClass.value,
+                      )
+                      ? controller.selectedClass.value
+                      : null,
+                  hint: Text(
+                    'Select class',
+                    style: TextStyle(color: AppColors.textSecondary),
                   ),
+                  underline: const SizedBox(),
+                  borderRadius: BorderRadius.circular(14),
+                  icon: Icon(
+                    Icons.keyboard_arrow_down_rounded,
+                    color: AppColors.datesheet,
+                  ),
+                  style: TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: compact ? 12 : 13,
+                    fontWeight: FontWeight.w700,
+                  ),
+                  items: controller.classes
+                      .map(
+                        (cls) => DropdownMenuItem(
+                          value: cls,
+                          child: Text(
+                            cls,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: (val) {
+                    if (val != null) controller.changeClass(val);
+                  },
                 );
               }
               final label = controller.selectedClass.value.isNotEmpty

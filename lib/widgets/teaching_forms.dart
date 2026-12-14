@@ -316,7 +316,7 @@ class _FormShell extends StatelessWidget {
                       children: [
                         Text(
                           title,
-                          maxLines: 1,
+                          maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
                             color: Colors.white,
@@ -326,9 +326,13 @@ class _FormShell extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 2),
+                        // Up to 4 lines so a long confirm message
+                        // (subject + class + day) is shown in full
+                        // instead of being ellipsised away; the
+                        // dialog body below scrolls if needed.
                         Text(
                           subtitle,
-                          maxLines: 2,
+                          maxLines: 4,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             color: Colors.white.withOpacity(0.88),
@@ -498,12 +502,20 @@ class _CancelButton extends StatelessWidget {
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: AppColors.border),
         ),
-        child: Text(
-          'Cancel',
-          style: TextStyle(
-            color: AppColors.textSecondary,
-            fontSize: 13.5,
-            fontWeight: FontWeight.w800,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              'Cancel',
+              maxLines: 1,
+              softWrap: false,
+              style: TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 13.5,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
           ),
         ),
       ),
@@ -653,6 +665,9 @@ class _ChoiceChips extends StatelessWidget {
               ),
               child: Text(
                 option,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
                 style: TextStyle(
                   color: option == selected
                       ? Colors.white

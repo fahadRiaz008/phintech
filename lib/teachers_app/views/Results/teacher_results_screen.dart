@@ -620,7 +620,7 @@ class _TeacherResultsScreenState extends State<TeacherResultsScreen> {
                   const SizedBox(height: 7),
                   Text(
                     test.testName,
-                    maxLines: 1,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: AppColors.textPrimary,
@@ -765,33 +765,46 @@ class _TeacherResultsScreenState extends State<TeacherResultsScreen> {
               ),
               const SizedBox(width: 8),
               // Live subject colour preview as the teacher types.
-              ValueListenableBuilder<TextEditingValue>(
-                valueListenable: _subjectController,
-                builder: (context, value, _) {
-                  final subject = value.text.trim();
-                  if (subject.isEmpty) {
-                    return Container(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: compact ? 9 : 10,
-                        vertical: compact ? 4 : 5,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.background,
-                        borderRadius: BorderRadius.circular(compact ? 16 : 20),
-                        border: Border.all(color: AppColors.border),
-                      ),
-                      child: Text(
-                        'Subject',
-                        style: TextStyle(
-                          color: AppColors.textSecondary,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    );
-                  }
-                  return SubjectPill(subject: subject);
-                },
+              // Flexible + scaleDown: a long typed subject must
+              // shrink the pill, never overflow the header row.
+              Flexible(
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerRight,
+                    child: ValueListenableBuilder<TextEditingValue>(
+                      valueListenable: _subjectController,
+                      builder: (context, value, _) {
+                        final subject = value.text.trim();
+                        if (subject.isEmpty) {
+                          return Container(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: compact ? 9 : 10,
+                              vertical: compact ? 4 : 5,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.background,
+                              borderRadius: BorderRadius.circular(
+                                compact ? 16 : 20,
+                              ),
+                              border: Border.all(color: AppColors.border),
+                            ),
+                            child: Text(
+                              'Subject',
+                              style: TextStyle(
+                                color: AppColors.textSecondary,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          );
+                        }
+                        return SubjectPill(subject: subject);
+                      },
+                    ),
+                  ),
+                ),
               ),
             ],
           ),
@@ -1085,7 +1098,7 @@ class _TeacherResultsScreenState extends State<TeacherResultsScreen> {
                   children: [
                     Text(
                       student.name.isEmpty ? 'Student' : student.name,
-                      maxLines: 1,
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: AppColors.textPrimary,
@@ -1107,6 +1120,8 @@ class _TeacherResultsScreenState extends State<TeacherResultsScreen> {
                         ),
                         child: Text(
                           'Roll ${student.roll}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             color: AppColors.results,
                             fontSize: 10.5,

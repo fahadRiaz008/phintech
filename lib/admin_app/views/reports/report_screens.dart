@@ -53,7 +53,10 @@ Widget _filterRow(bool compact, List<Widget> filters) {
 
 List<DropdownMenuItem<DateTime>> _monthItems() => [
   for (final month in recentMonths())
-    DropdownMenuItem(value: month, child: Text(monthLabel(month))),
+    DropdownMenuItem(
+      value: month,
+      child: Text(monthLabel(month), overflow: TextOverflow.ellipsis),
+    ),
 ];
 
 /// Download button right-aligned at a sensible width on web,
@@ -181,7 +184,7 @@ class _AttendanceReportScreenState extends State<AttendanceReportScreen> {
                 for (final cls in _classes)
                   DropdownMenuItem<ClassInfo?>(
                     value: cls,
-                    child: Text(cls.name),
+                    child: Text(cls.name, overflow: TextOverflow.ellipsis),
                   ),
               ],
               onChanged: (value) {
@@ -362,17 +365,22 @@ class _AttendanceReportScreenState extends State<AttendanceReportScreen> {
         ),
         child: Column(
           children: [
-            CountUpText(
-              value: value,
-              style: TextStyle(
-                color: color,
-                fontSize: compact ? 15.5 : 17,
-                fontWeight: FontWeight.w900,
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: CountUpText(
+                value: value,
+                style: TextStyle(
+                  color: color,
+                  fontSize: compact ? 15.5 : 17,
+                  fontWeight: FontWeight.w900,
+                ),
               ),
             ),
             const SizedBox(height: 1),
             Text(
               label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 color: AppColors.textSecondary,
                 fontSize: 10.5,
@@ -742,14 +750,6 @@ class _FeesReportScreenState extends State<FeesReportScreen> {
                   ),
                 ),
               ),
-              Text(
-                '${moneyRs(row.collected)} / ${moneyRs(row.billed)}',
-                style: TextStyle(
-                  color: AppColors.textSecondary,
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
               SizedBox(width: compact ? 8 : 10),
               Text(
                 '${row.collectionPercent.round()}%',
@@ -769,6 +769,7 @@ class _FeesReportScreenState extends State<FeesReportScreen> {
           ),
           const SizedBox(height: 6),
           Text(
+            '${moneyRs(row.collected)} collected of ${moneyRs(row.billed)} • '
             '${row.paidCount} paid • ${row.unpaidCount} unpaid • '
             '${moneyRs(row.outstanding)} outstanding',
             style: TextStyle(
@@ -1297,7 +1298,7 @@ class _ResultSheetScreenState extends State<ResultSheetScreen> {
                 for (final cls in _classes)
                   DropdownMenuItem<ClassInfo>(
                     value: cls,
-                    child: Text(cls.name),
+                    child: Text(cls.name, overflow: TextOverflow.ellipsis),
                   ),
               ],
               onChanged: (value) {

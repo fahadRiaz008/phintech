@@ -14,9 +14,31 @@ import 'package:flutter/material.dart';
 class AppColors {
   /// Global brightness flag, set by ThemeController before the
   /// first frame and whenever the user toggles Dark Mode.
-  static bool dark = false;
+  /// Setting it directly snaps [blend] too (startup / tests);
+  /// a user toggle goes through [beginTransition] so the
+  /// ThemeBlendAnimator can melt the whole UI across.
+  static bool _dark = false;
+  static bool get dark => _dark;
+  static set dark(bool value) {
+    _dark = value;
+    blend = value ? 1 : 0;
+  }
 
-  static Color _c(Color light, Color darkColor) => dark ? darkColor : light;
+  /// 0 = fully light, 1 = fully dark. Animated by
+  /// ThemeBlendAnimator on toggle; every colour below lerps
+  /// with it, so the whole app cross-fades in one go instead
+  /// of only newly opened screens turning dark.
+  static double blend = 0;
+
+  /// Flip the logical brightness without snapping [blend];
+  /// the animator drives [blend] to the new end.
+  static void beginTransition(bool value) => _dark = value;
+
+  static Color _c(Color light, Color darkColor) {
+    if (blend <= 0) return light;
+    if (blend >= 1) return darkColor;
+    return Color.lerp(light, darkColor, blend)!;
+  }
 
   /// Reports teal — the main brand colour (brightened in dark).
   static Color get primary => _c(const Color(0xFF0E7C86), const Color(0xFF1FA8B5));
@@ -90,9 +112,10 @@ class AppColors {
 
   /// Teal → deep teal, exactly the Reports header band gradient.
   static LinearGradient get welcomeGradient => LinearGradient(
-    colors: dark
-        ? const [Color(0xFF0B6E7A), Color(0xFF155E75)]
-        : const [Color(0xFF0E7C86), Color(0xFF155E75)],
+    colors: [
+      _c(const Color(0xFF0E7C86), const Color(0xFF0B6E7A)),
+      const Color(0xFF155E75),
+    ],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );

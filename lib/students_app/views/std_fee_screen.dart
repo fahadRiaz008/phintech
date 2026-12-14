@@ -122,16 +122,20 @@ class StdFeeScreen extends StatelessWidget {
               ),
             ),
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  'Voucher #${voucher['voucherId']}',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w800,
-                    fontSize: compact ? 12 : 13,
+                Expanded(
+                  child: Text(
+                    'Voucher #${voucher['voucherId']}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w800,
+                      fontSize: compact ? 12 : 13,
+                    ),
                   ),
                 ),
+                const SizedBox(width: 8),
                 Container(
                   padding: EdgeInsets.symmetric(
                     horizontal: compact ? 9 : 10,
@@ -181,22 +185,34 @@ class StdFeeScreen extends StatelessWidget {
                   ),
                 Divider(height: 16, color: AppColors.border),
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      'Total Payable',
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: compact ? 14 : 15,
-                        color: AppColors.textPrimary,
+                    Expanded(
+                      child: Text(
+                        'Total Payable',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: compact ? 14 : 15,
+                          color: AppColors.textPrimary,
+                        ),
                       ),
                     ),
-                    Text(
-                      'Rs. ${controller.totalPayable}',
-                      style: TextStyle(
-                        fontSize: compact ? 15.5 : 17,
-                        fontWeight: FontWeight.bold,
-                        color: isPaid ? AppColors.fees : AppColors.unpaid,
+                    const SizedBox(width: 8),
+                    // Amounts must never ellipsise: scale down.
+                    Flexible(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerRight,
+                        child: Text(
+                          'Rs. ${controller.totalPayable}',
+                          maxLines: 1,
+                          style: TextStyle(
+                            fontSize: compact ? 15.5 : 17,
+                            fontWeight: FontWeight.bold,
+                            color: isPaid ? AppColors.fees : AppColors.unpaid,
+                          ),
+                        ),
                       ),
                     ),
                   ],
@@ -319,6 +335,8 @@ class StdFeeScreen extends StatelessWidget {
               ),
               title: Text(
                 item['month'] ?? '',
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: AppColors.textPrimary,
                   fontWeight: FontWeight.bold,
@@ -327,14 +345,24 @@ class StdFeeScreen extends StatelessWidget {
               ),
               subtitle: Text(
                 '${item['paymentMethod']} • Paid: ${item['paidDate']}',
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
               ),
-              trailing: Text(
-                'Rs. ${item['amount']}',
-                style: TextStyle(
-                  color: AppColors.fees,
-                  fontWeight: FontWeight.w800,
-                  fontSize: compact ? 13.5 : 14,
+              trailing: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 110),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerRight,
+                  child: Text(
+                    'Rs. ${item['amount']}',
+                    maxLines: 1,
+                    style: TextStyle(
+                      color: AppColors.fees,
+                      fontWeight: FontWeight.w800,
+                      fontSize: compact ? 13.5 : 14,
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -348,21 +376,32 @@ class StdFeeScreen extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 3.0),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: compact ? 12 : 13,
-              color: AppColors.textSecondary,
+          Expanded(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: compact ? 12 : 13,
+                color: AppColors.textSecondary,
+              ),
             ),
           ),
-          Text(
-            amount,
-            style: TextStyle(
-              fontSize: compact ? 12 : 13,
-              fontWeight: FontWeight.w600,
-              color: AppColors.textPrimary,
+          const SizedBox(width: 8),
+          Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerRight,
+              child: Text(
+                amount,
+                maxLines: 1,
+                style: TextStyle(
+                  fontSize: compact ? 12 : 13,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textPrimary,
+                ),
+              ),
             ),
           ),
         ],

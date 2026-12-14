@@ -278,7 +278,13 @@ class CountUpText extends StatelessWidget {
       tween: IntTween(begin: 0, end: value),
       duration: const Duration(milliseconds: 800),
       curve: Curves.easeOutCubic,
-      builder: (context, v, _) => Text('$v', style: style),
+      // Big numbers scale down to the space they are given
+      // instead of wrapping or pushing past the pill/card edge.
+      builder: (context, v, _) => FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.centerLeft,
+        child: Text('$v', style: style, maxLines: 1, softWrap: false),
+      ),
     );
   }
 }
@@ -354,69 +360,96 @@ class GlassEmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     final compact = compactMobile(context);
     return Center(
-      child: Padding(
-        padding: EdgeInsets.all(compact ? 24 : 28),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            FadeSlideIn(
-              child: GentleFloat(
-                child: Container(
-                  width: compact ? 72 : 84,
-                  height: compact ? 72 : 84,
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        color.withOpacity(0.16),
-                        color.withOpacity(0.07),
-                      ],
+      // In a short area (small phone, split view) the whole
+      // empty state scales down to fit instead of overflowing;
+      // at normal heights it renders exactly as before.
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          // Cap the width at the space actually available so
+          // long titles/subtitles still wrap (FittedBox alone
+          // would lay them out on one line and scale tiny).
+          final available = constraints.hasBoundedWidth
+              ? constraints.maxWidth
+              : MediaQuery.sizeOf(context).width - 32;
+          return FittedBox(
+            fit: BoxFit.scaleDown,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: available.clamp(240.0, 520.0),
+              ),
+              child: Padding(
+                padding: EdgeInsets.all(compact ? 24 : 28),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    FadeSlideIn(
+                      child: GentleFloat(
+                        child: Container(
+                          width: compact ? 72 : 84,
+                          height: compact ? 72 : 84,
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              colors: [
+                                color.withOpacity(0.16),
+                                color.withOpacity(0.07),
+                              ],
+                            ),
+                            borderRadius: BorderRadius.circular(
+                              compact ? 22 : 26,
+                            ),
+                            border: Border.all(color: color.withOpacity(0.20)),
+                            boxShadow: [
+                              BoxShadow(
+                                color: color.withOpacity(compact ? 0.10 : 0.14),
+                                blurRadius: compact ? 14 : 20,
+                                offset: Offset(0, compact ? 5 : 8),
+                              ),
+                            ],
+                          ),
+                          child: Icon(
+                            icon,
+                            color: color,
+                            size: compact ? 32 : 38,
+                          ),
+                        ),
+                      ),
                     ),
-                    borderRadius: BorderRadius.circular(compact ? 22 : 26),
-                    border: Border.all(color: color.withOpacity(0.20)),
-                    boxShadow: [
-                      BoxShadow(
-                        color: color.withOpacity(compact ? 0.10 : 0.14),
-                        blurRadius: compact ? 14 : 20,
-                        offset: Offset(0, compact ? 5 : 8),
+                    SizedBox(height: compact ? 13 : 16),
+                    FadeSlideIn(
+                      delay: const Duration(milliseconds: 140),
+                      child: Text(
+                        title,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: AppColors.textPrimary,
+                          fontSize: compact ? 14 : 15.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    if (subtitle != null) ...[
+                      SizedBox(height: compact ? 5 : 6),
+                      FadeSlideIn(
+                        delay: const Duration(milliseconds: 240),
+                        child: Text(
+                          subtitle!,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: AppColors.textSecondary,
+                            fontSize: compact ? 11.5 : 12.5,
+                            height: 1.45,
+                          ),
+                        ),
                       ),
                     ],
-                  ),
-                  child: Icon(icon, color: color, size: compact ? 32 : 38),
+                  ],
                 ),
               ),
             ),
-            SizedBox(height: compact ? 13 : 16),
-            FadeSlideIn(
-              delay: const Duration(milliseconds: 140),
-              child: Text(
-                title,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: AppColors.textPrimary,
-                  fontSize: compact ? 14 : 15.5,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-            if (subtitle != null) ...[
-              SizedBox(height: compact ? 5 : 6),
-              FadeSlideIn(
-                delay: const Duration(milliseconds: 240),
-                child: Text(
-                  subtitle!,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: compact ? 11.5 : 12.5,
-                    height: 1.45,
-                  ),
-                ),
-              ),
-            ],
-          ],
-        ),
+          );
+        },
       ),
     );
   }
@@ -706,36 +739,46 @@ class _ModernDashboardHeaderState extends State<ModernDashboardHeader>
   }
 
   Widget _rolePill() {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3.5),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: bandGradient([AppColors.primary, AppColors.timetable]),
-        ),
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.primary.withOpacity(0.35),
-            blurRadius: 8,
-            offset: const Offset(0, 3),
+    // Capped + ellipsised: a long role label (or a large system
+    // font) must shrink inside the header instead of pushing
+    // the name column / bell off the card.
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 190),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3.5),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: bandGradient([AppColors.primary, AppColors.timetable]),
           ),
-        ],
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(widget.roleIcon, color: Colors.white, size: 10),
-          const SizedBox(width: 4),
-          Text(
-            widget.roleLabel,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 9.5,
-              fontWeight: FontWeight.w800,
-              letterSpacing: 0.8,
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.primary.withOpacity(0.35),
+              blurRadius: 8,
+              offset: const Offset(0, 3),
             ),
-          ),
-        ],
+          ],
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(widget.roleIcon, color: Colors.white, size: 10),
+            const SizedBox(width: 4),
+            Flexible(
+              child: Text(
+                widget.roleLabel,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 9.5,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 0.8,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -1074,52 +1117,60 @@ class SubjectPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final compact = compactMobile(context);
     final color = SubjectColors.of(subject);
-    return Container(
-      padding: compact
-          ? const EdgeInsets.symmetric(horizontal: 8, vertical: 4)
-          : const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [color.withOpacity(0.16), color.withOpacity(0.08)],
-        ),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: color.withOpacity(0.22)),
-        boxShadow: [
-          BoxShadow(
-            color: color.withOpacity(compact ? 0.10 : 0.14),
-            blurRadius: compact ? 5 : 8,
-            offset: Offset(0, compact ? 2 : 3),
-          ),
-        ],
+    // Capped so a long subject ellipsises inside the pill even
+    // when the pill sits in a Row (which gives it unbounded
+    // width); normal subjects are far below the cap.
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        maxWidth: compact ? MediaQuery.sizeOf(context).width * 0.72 : 360,
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (showIcon) ...[
-            Icon(SubjectColors.iconOf(subject), color: color, size: 12),
-            const SizedBox(width: 5),
-          ] else ...[
-            Container(
-              height: 6,
-              width: 6,
-              decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+      child: Container(
+        padding: compact
+            ? const EdgeInsets.symmetric(horizontal: 8, vertical: 4)
+            : const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: [color.withOpacity(0.16), color.withOpacity(0.08)],
+          ),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: color.withOpacity(0.22)),
+          boxShadow: [
+            BoxShadow(
+              color: color.withOpacity(compact ? 0.10 : 0.14),
+              blurRadius: compact ? 5 : 8,
+              offset: Offset(0, compact ? 2 : 3),
             ),
-            const SizedBox(width: 6),
           ],
-          Flexible(
-            child: Text(
-              subject,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: color,
-                fontSize: compact ? 10.5 : 11,
-                fontWeight: FontWeight.w800,
-                letterSpacing: 0.2,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (showIcon) ...[
+              Icon(SubjectColors.iconOf(subject), color: color, size: 12),
+              const SizedBox(width: 5),
+            ] else ...[
+              Container(
+                height: 6,
+                width: 6,
+                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+              ),
+              const SizedBox(width: 6),
+            ],
+            Flexible(
+              child: Text(
+                subject,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: color,
+                  fontSize: compact ? 10.5 : 11,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 0.2,
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -1323,13 +1374,20 @@ class DayChip extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text(
-              label,
-              style: TextStyle(
-                color: selected ? Colors.white : AppColors.textSecondary,
-                fontSize: 11,
-                fontWeight: FontWeight.w800,
-                letterSpacing: 0.4,
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 3),
+              child: Text(
+                label,
+                maxLines: 1,
+                softWrap: false,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: selected ? Colors.white : AppColors.textSecondary,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 0.4,
+                ),
               ),
             ),
             const SizedBox(height: 4),
@@ -1390,6 +1448,7 @@ class TimelineTile extends StatelessWidget {
                 Text(
                   time,
                   maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: highlighted ? color : AppColors.textSecondary,
@@ -1520,6 +1579,7 @@ class TimelineTile extends StatelessWidget {
                         Row(
                           children: [
                             Flexible(
+                              flex: 4,
                               child: Text(
                                 subject,
                                 maxLines: 1,
@@ -1533,22 +1593,27 @@ class TimelineTile extends StatelessWidget {
                             ),
                             if (highlighted) ...[
                               const SizedBox(width: 7),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 7,
-                                  vertical: 2.5,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: bandShade(color),
-                                  borderRadius: BorderRadius.circular(20),
-                                ),
-                                child: const Text(
-                                  'NEXT',
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 8.5,
-                                    fontWeight: FontWeight.w900,
-                                    letterSpacing: 0.6,
+                              Flexible(
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 7,
+                                    vertical: 2.5,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: bandShade(color),
+                                    borderRadius: BorderRadius.circular(20),
+                                  ),
+                                  child: const Text(
+                                    'NEXT',
+                                    maxLines: 1,
+                                    softWrap: false,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 8.5,
+                                      fontWeight: FontWeight.w900,
+                                      letterSpacing: 0.6,
+                                    ),
                                   ),
                                 ),
                               ),
@@ -1571,23 +1636,34 @@ class TimelineTile extends StatelessWidget {
                   ),
                   if (trailing != null) ...[
                     const SizedBox(width: 8),
-                    trailing!,
+                    // Cap the trailing slot so a wide trailing
+                    // widget ellipsises/wraps inside it instead
+                    // of pushing the card past the screen edge.
+                    ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: compact ? 96 : 160),
+                      child: trailing!,
+                    ),
                   ] else
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 5,
-                      ),
-                      decoration: BoxDecoration(
-                        color: color.withOpacity(0.10),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Text(
-                        periodLabel,
-                        style: TextStyle(
-                          color: color,
-                          fontSize: 10,
-                          fontWeight: FontWeight.w800,
+                    ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: compact ? 72 : 96),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: color.withOpacity(0.10),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Text(
+                          periodLabel,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: color,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w800,
+                          ),
                         ),
                       ),
                     ),

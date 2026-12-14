@@ -357,47 +357,56 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
                   ),
                 ],
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              selected
-                  ? Icons.check_circle_rounded
-                  : Icons.meeting_room_rounded,
-              size: 14,
-              color: selected ? Colors.white : AppColors.calendar,
-            ),
-            const SizedBox(width: 6),
-            Text(
-              label,
-              style: TextStyle(
-                color: selected ? Colors.white : AppColors.textPrimary,
-                fontSize: compact ? 12 : 13,
-                fontWeight: FontWeight.w800,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 230),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                selected
+                    ? Icons.check_circle_rounded
+                    : Icons.meeting_room_rounded,
+                size: 14,
+                color: selected ? Colors.white : AppColors.calendar,
               ),
-            ),
-            const SizedBox(width: 7),
-            Container(
-              padding: EdgeInsets.symmetric(
-                horizontal: compact ? 6 : 7,
-                vertical: 2,
-              ),
-              decoration: BoxDecoration(
-                color: selected
-                    ? Colors.white.withValues(alpha: 0.24)
-                    : AppColors.calendar.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(999),
-              ),
-              child: Text(
-                '$count',
-                style: TextStyle(
-                  color: selected ? Colors.white : AppColors.calendar,
-                  fontSize: 10.5,
-                  fontWeight: FontWeight.w900,
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: selected ? Colors.white : AppColors.textPrimary,
+                    fontSize: compact ? 12 : 13,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
               ),
-            ),
-          ],
+              const SizedBox(width: 7),
+              Container(
+                padding: EdgeInsets.symmetric(
+                  horizontal: compact ? 6 : 7,
+                  vertical: 2,
+                ),
+                decoration: BoxDecoration(
+                  color: selected
+                      ? Colors.white.withValues(alpha: 0.24)
+                      : AppColors.calendar.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Text(
+                  '$count',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: selected ? Colors.white : AppColors.calendar,
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -468,7 +477,8 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
             ),
           ),
           const SizedBox(width: 9),
-          Flexible(
+          Expanded(
+            flex: 3,
             child: Text(
               title,
               maxLines: 1,
@@ -499,6 +509,8 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
             ),
             child: Text(
               '$count',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 color: color,
                 fontSize: 11,
@@ -509,6 +521,7 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
           if (hint != null) ...[
             SizedBox(width: compact ? 8 : 10),
             Expanded(
+              flex: 2,
               child: Text(
                 hint,
                 maxLines: 1,

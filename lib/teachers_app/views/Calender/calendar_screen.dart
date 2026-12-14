@@ -831,7 +831,7 @@ class CalendarScreen extends StatelessWidget {
                     children: [
                       Text(
                         event['title'] ?? '',
-                        maxLines: 1,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           color: AppColors.textPrimary,
@@ -901,6 +901,7 @@ class CalendarScreen extends StatelessWidget {
                       const SizedBox(height: 6),
                     ],
                     Container(
+                      constraints: const BoxConstraints(maxWidth: 96),
                       padding: EdgeInsets.symmetric(
                         horizontal: compact ? 6 : 7,
                         vertical: compact ? 3 : 4,
@@ -911,6 +912,8 @@ class CalendarScreen extends StatelessWidget {
                       ),
                       child: Text(
                         event['type'] ?? '',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           color: color,
                           fontSize: 8,

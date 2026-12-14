@@ -44,7 +44,10 @@ class HomeworkList extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Container(
-                  height: compact ? 60 : 72,
+                  // minHeight, not fixed: a long class name wraps
+                  // to two lines instead of overflowing the band.
+                  constraints: BoxConstraints(minHeight: compact ? 60 : 72),
+                  padding: EdgeInsets.symmetric(vertical: compact ? 8 : 10),
                   decoration: BoxDecoration(
                     gradient: AppColors.welcomeGradient,
                     borderRadius: BorderRadius.circular(compact ? 18 : 22),
@@ -80,6 +83,8 @@ class HomeworkList extends StatelessWidget {
                           children: [
                             Text(
                               className,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 color: Colors.white,
                                 fontSize: compact ? 18.5 : 21,
@@ -89,6 +94,8 @@ class HomeworkList extends StatelessWidget {
                             const SizedBox(height: 2),
                             const Text(
                               'Class homework',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 color: Colors.white70,
                                 fontSize: 12,
@@ -499,13 +506,19 @@ class HomeworkList extends StatelessWidget {
                                                       AppColors.textSecondary,
                                                 ),
                                                 const SizedBox(width: 6),
-                                                Text(
-                                                  'Due ${item['dueDate'] ?? ''}',
-                                                  style: TextStyle(
-                                                    color:
-                                                        AppColors.textSecondary,
-                                                    fontSize: 11,
-                                                    fontWeight: FontWeight.w700,
+                                                Flexible(
+                                                  child: Text(
+                                                    'Due ${item['dueDate'] ?? ''}',
+                                                    maxLines: 1,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                    style: TextStyle(
+                                                      color: AppColors
+                                                          .textSecondary,
+                                                      fontSize: 11,
+                                                      fontWeight:
+                                                          FontWeight.w700,
+                                                    ),
                                                   ),
                                                 ),
                                               ],

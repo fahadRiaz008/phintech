@@ -195,11 +195,12 @@ class FeeAnalyticsCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 8),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: compact ? 12 : 16,
+              runSpacing: 6,
               children: [
                 _LegendDot(color: AppColors.fees, label: 'Collected'),
-                SizedBox(width: compact ? 12 : 16),
                 _LegendDot(color: AppColors.notification, label: 'Outstanding'),
               ],
             ),
@@ -241,6 +242,8 @@ class FeeAnalyticsCard extends StatelessWidget {
                 value: amount,
                 builder: (v) => Text(
                   _money(v),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: AppColors.textPrimary,
                     fontSize: compact ? 15 : 16,
@@ -250,6 +253,8 @@ class FeeAnalyticsCard extends StatelessWidget {
               ),
               Text(
                 '$count $countLabel',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(color: AppColors.textSecondary, fontSize: 11),
               ),
             ],
@@ -273,7 +278,7 @@ class FeeAnalyticsCard extends StatelessWidget {
       child: Row(
         children: [
           SizedBox(
-            width: 76,
+            width: compact ? 96 : 140,
             child: Text(
               className.isEmpty ? '—' : className,
               maxLines: 1,
@@ -318,7 +323,7 @@ class FeeAnalyticsCard extends StatelessWidget {
           ),
           SizedBox(width: compact ? 8 : 10),
           SizedBox(
-            width: 92,
+            width: compact ? 104 : 124,
             child: _CountUp(
               value: percent,
               builder: (v) => Text(
@@ -386,6 +391,9 @@ class FeeAnalyticsCard extends StatelessWidget {
         const SizedBox(height: 6),
         Text(
           label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.center,
           style: TextStyle(
             color: AppColors.textSecondary,
             fontSize: 10.5,
@@ -433,12 +441,16 @@ class _LegendDot extends StatelessWidget {
           decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
         const SizedBox(width: 5),
-        Text(
-          label,
-          style: TextStyle(
-            color: AppColors.textSecondary,
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
+        Flexible(
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ),
       ],

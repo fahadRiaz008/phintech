@@ -48,11 +48,21 @@ class ManageClassesScreen extends StatelessWidget {
         }
         return GridView.builder(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 88),
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
+          // Max-extent delegate: 2 columns on phones, more on web,
+          // and a fixed tile height so a long class name can never
+          // push the counts out of the card.
+          gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+            maxCrossAxisExtent: 240,
             crossAxisSpacing: 12,
             mainAxisSpacing: 12,
-            childAspectRatio: 1.05,
+            // Grow with the system font size so larger text
+            // never overflows the tile.
+            mainAxisExtent:
+                188 *
+                (MediaQuery.textScalerOf(context).scale(10) / 10).clamp(
+                  1.0,
+                  1.6,
+                ),
           ),
           itemCount: controller.classes.length,
           itemBuilder: (context, index) {
@@ -100,6 +110,8 @@ class ManageClassesScreen extends StatelessWidget {
                   const SizedBox(height: 12),
                   Text(
                     className,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: AppColors.textPrimary,
                       fontSize: 16,
@@ -109,6 +121,8 @@ class ManageClassesScreen extends StatelessWidget {
                   const SizedBox(height: 6),
                   Text(
                     '$studentCount Students',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: AppColors.textSecondary,
                       fontSize: 12,
@@ -116,6 +130,8 @@ class ManageClassesScreen extends StatelessWidget {
                   ),
                   Text(
                     '$teacherCount Teachers',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: AppColors.textSecondary,
                       fontSize: 12,

@@ -631,6 +631,7 @@ class DateSheetScreen extends StatelessWidget {
                     onDelete: () => _deleteExam(context, exam),
                   ),
                   Container(
+                    constraints: const BoxConstraints(maxWidth: 96),
                     padding: EdgeInsets.symmetric(
                       horizontal: compact ? 6 : 7,
                       vertical: compact ? 4 : 5,
@@ -641,6 +642,8 @@ class DateSheetScreen extends StatelessWidget {
                     ),
                     child: Text(
                       exam['type'] ?? '',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: color,
                         fontSize: 7.5,

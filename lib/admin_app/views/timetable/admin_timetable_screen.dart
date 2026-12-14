@@ -542,24 +542,33 @@ class _AdminTimetableScreenState extends State<AdminTimetableScreen> {
                       ]
                     : null,
               ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    Icons.groups_rounded,
-                    size: 15,
-                    color: selected ? Colors.white : AppColors.textSecondary,
-                  ),
-                  const SizedBox(width: 6),
-                  Text(
-                    cls.name,
-                    style: TextStyle(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 230),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.groups_rounded,
+                      size: 15,
                       color: selected ? Colors.white : AppColors.textSecondary,
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w800,
                     ),
-                  ),
-                ],
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: Text(
+                        cls.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: selected
+                              ? Colors.white
+                              : AppColors.textSecondary,
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           );
@@ -612,6 +621,8 @@ class _AdminTimetableScreenState extends State<AdminTimetableScreen> {
             children: [
               Text(
                 kWeekDays[_day - 1],
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: AppColors.textPrimary,
                   fontSize: compact ? 15.5 : 17,
@@ -621,6 +632,8 @@ class _AdminTimetableScreenState extends State<AdminTimetableScreen> {
               const SizedBox(height: 2),
               Text(
                 '${_selectedClass?.name ?? ''} periods',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: AppColors.textSecondary,
                   fontSize: 10,
@@ -630,21 +643,25 @@ class _AdminTimetableScreenState extends State<AdminTimetableScreen> {
             ],
           ),
         ),
-        Container(
-          padding: EdgeInsets.symmetric(
-            horizontal: compact ? 9 : 10,
-            vertical: compact ? 5 : 6,
-          ),
-          decoration: BoxDecoration(
-            color: AppColors.timetable.withOpacity(0.10),
-            borderRadius: BorderRadius.circular(9),
-          ),
-          child: Text(
-            '$count Periods',
-            style: TextStyle(
-              color: AppColors.timetable,
-              fontSize: 9,
-              fontWeight: FontWeight.w800,
+        Flexible(
+          child: Container(
+            padding: EdgeInsets.symmetric(
+              horizontal: compact ? 9 : 10,
+              vertical: compact ? 5 : 6,
+            ),
+            decoration: BoxDecoration(
+              color: AppColors.timetable.withOpacity(0.10),
+              borderRadius: BorderRadius.circular(9),
+            ),
+            child: Text(
+              '$count Periods',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: AppColors.timetable,
+                fontSize: 9,
+                fontWeight: FontWeight.w800,
+              ),
             ),
           ),
         ),

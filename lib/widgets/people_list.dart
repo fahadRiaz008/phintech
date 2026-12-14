@@ -128,6 +128,8 @@ class PeopleSearchField extends StatelessWidget {
             padding: const EdgeInsets.only(left: 4),
             child: Text(
               resultText!,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 color: AppColors.textSecondary,
                 fontSize: 11,
@@ -178,8 +180,19 @@ class PersonTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final compact = MediaQuery.sizeOf(context).width < 600;
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final compact = screenWidth < 600;
     final radius = compact ? 17.0 : 20.0;
+    // The pill shrinks (ellipsising its label) before the name
+    // does: on a narrow phone the avatar + pill + action buttons
+    // would otherwise leave the name a few pixels — or overflow
+    // the row outright when there are several actions.
+    final pillMaxWidth = compact
+        ? (screenWidth - 28 - 22 - 52 - 8 - 84 - actions.length * 42).clamp(
+            36.0,
+            104.0,
+          )
+        : (actions.length >= 4 ? 72.0 : 104.0);
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -293,7 +306,7 @@ class PersonTile extends StatelessWidget {
                     if (pillLabel != null && pillLabel!.isNotEmpty) ...[
                       const SizedBox(width: 8),
                       Container(
-                        constraints: const BoxConstraints(maxWidth: 104),
+                        constraints: BoxConstraints(maxWidth: pillMaxWidth),
                         padding: const EdgeInsets.symmetric(
                           horizontal: 8,
                           vertical: 4,
@@ -362,6 +375,24 @@ class _PersonAvatar extends StatelessWidget {
     final initials = name.trim().isEmpty
         ? '?'
         : name.trim().substring(0, 1).toUpperCase();
+    final initialsWidget = Center(
+      child: Padding(
+        padding: const EdgeInsets.all(4),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            initials,
+            maxLines: 1,
+            softWrap: false,
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: size * 0.42,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ),
+      ),
+    );
     return Container(
       height: size,
       width: size,
@@ -378,30 +409,12 @@ class _PersonAvatar extends StatelessWidget {
         border: Border.all(color: color.withValues(alpha: 0.25)),
       ),
       child: avatarUrl.isEmpty
-          ? Center(
-              child: Text(
-                initials,
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: size * 0.42,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            )
+          ? initialsWidget
           : ClipOval(
               child: Image.network(
                 avatarUrl,
                 fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => Center(
-                  child: Text(
-                    initials,
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: size * 0.42,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ),
+                errorBuilder: (_, __, ___) => initialsWidget,
               ),
             ),
     );
@@ -464,7 +477,9 @@ class ResponsivePeopleTiles extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
-        final columns = width >= 1120 ? 3 : (width >= 760 ? 2 : 1);
+        final columns = !width.isFinite
+            ? 1
+            : (width >= 1120 ? 3 : (width >= 760 ? 2 : 1));
         final gap = compact ? 9.0 : 12.0;
         if (columns == 1) {
           return Column(

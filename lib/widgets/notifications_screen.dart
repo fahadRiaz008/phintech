@@ -272,7 +272,7 @@ class _NotificationTile extends StatelessWidget {
                         children: [
                           Text(
                             n.title.isEmpty ? 'Notification' : n.title,
-                            maxLines: 1,
+                            maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               color: AppColors.textPrimary,

@@ -291,27 +291,31 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
             ),
           ),
         ),
-        Container(
-          padding: EdgeInsets.symmetric(
-            horizontal: compact ? 8 : 9,
-            vertical: 3,
-          ),
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [
-                AppColors.fees.withOpacity(0.16),
-                AppColors.fees.withOpacity(0.08),
-              ],
+        Flexible(
+          child: Container(
+            padding: EdgeInsets.symmetric(
+              horizontal: compact ? 8 : 9,
+              vertical: 3,
             ),
-            borderRadius: BorderRadius.circular(compact ? 16 : 20),
-            border: Border.all(color: AppColors.fees.withOpacity(0.22)),
-          ),
-          child: Text(
-            '$count shown',
-            style: TextStyle(
-              color: AppColors.fees,
-              fontSize: 11,
-              fontWeight: FontWeight.w800,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  AppColors.fees.withOpacity(0.16),
+                  AppColors.fees.withOpacity(0.08),
+                ],
+              ),
+              borderRadius: BorderRadius.circular(compact ? 16 : 20),
+              border: Border.all(color: AppColors.fees.withOpacity(0.22)),
+            ),
+            child: Text(
+              '$count shown',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: AppColors.fees,
+                fontSize: 11,
+                fontWeight: FontWeight.w800,
+              ),
             ),
           ),
         ),
@@ -442,12 +446,16 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
           children: [
             Icon(icon, size: 12, color: Colors.white),
             const SizedBox(width: 5),
-            Text(
-              '$label $count',
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 11,
-                fontWeight: FontWeight.w800,
+            Flexible(
+              child: Text(
+                '$label $count',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w800,
+                ),
               ),
             ),
           ],
@@ -1164,22 +1172,31 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
     Widget row(String label, String value, {bool bold = false}) => Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            label,
-            style: TextStyle(
-              color: AppColors.textSecondary,
-              fontSize: 13,
-              fontWeight: bold ? FontWeight.w800 : FontWeight.w500,
+          Expanded(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 13,
+                fontWeight: bold ? FontWeight.w800 : FontWeight.w500,
+              ),
             ),
           ),
-          Text(
-            value,
-            style: TextStyle(
-              color: bold ? statusColor : AppColors.textPrimary,
-              fontSize: bold ? 15 : 13,
-              fontWeight: FontWeight.w800,
+          const SizedBox(width: 12),
+          Flexible(
+            child: Text(
+              value,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.end,
+              style: TextStyle(
+                color: bold ? statusColor : AppColors.textPrimary,
+                fontSize: bold ? 15 : 13,
+                fontWeight: FontWeight.w800,
+              ),
             ),
           ),
         ],
@@ -1331,7 +1348,10 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                         child: Text('All Classes (whole school)'),
                       ),
                       for (final c in controller.classes)
-                        DropdownMenuItem(value: c, child: Text(c)),
+                        DropdownMenuItem(
+                          value: c,
+                          child: Text(c, overflow: TextOverflow.ellipsis),
+                        ),
                     ],
                     onChanged: (value) {
                       if (value != null) {
@@ -1363,7 +1383,10 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                     isExpanded: true,
                     items: [
                       for (final m in months)
-                        DropdownMenuItem(value: m, child: Text(m)),
+                        DropdownMenuItem(
+                          value: m,
+                          child: Text(m, overflow: TextOverflow.ellipsis),
+                        ),
                     ],
                     onChanged: (value) {
                       if (value != null) {
@@ -1533,8 +1556,8 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
               child: Row(
                 children: [
                   Container(
-                    height: 40,
-                    width: 40,
+                    height: compact ? 36 : 40,
+                    width: compact ? 36 : 40,
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
                         begin: Alignment.topLeft,
@@ -1788,24 +1811,33 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                           Padding(
                             padding: const EdgeInsets.only(top: 3),
                             child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Text(
-                                  '${row['className']} • '
-                                  '${row['count']} student'
-                                  '${row['count'] == 1 ? '' : 's'}',
-                                  style: TextStyle(
-                                    color: AppColors.textSecondary,
-                                    fontSize: 12.5,
-                                    fontWeight: FontWeight.w600,
+                                Expanded(
+                                  child: Text(
+                                    '${row['className']} • '
+                                    '${row['count']} student'
+                                    '${row['count'] == 1 ? '' : 's'}',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: AppColors.textSecondary,
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w600,
+                                    ),
                                   ),
                                 ),
-                                Text(
-                                  _money(row['amount'] as int),
-                                  style: TextStyle(
-                                    color: AppColors.textPrimary,
-                                    fontSize: 12.5,
-                                    fontWeight: FontWeight.w700,
+                                const SizedBox(width: 10),
+                                Flexible(
+                                  child: Text(
+                                    _money(row['amount'] as int),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    textAlign: TextAlign.end,
+                                    style: TextStyle(
+                                      color: AppColors.textPrimary,
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w700,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -1818,44 +1850,49 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                   for (final v in list)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 8),
-                      child: Row(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  '${v['studentName']}',
-                                  style: TextStyle(
-                                    color: AppColors.textPrimary,
-                                    fontSize: 13.5,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                                Text(
-                                  '${v['className']} • Roll ${v['roll']} • '
-                                  '${v['month']} • '
-                                  '${v['status'] == 'overdue' ? 'Overdue' : 'Unpaid'}',
-                                  style: TextStyle(
-                                    color: AppColors.textSecondary,
-                                    fontSize: 11.5,
-                                  ),
-                                ),
-                              ],
+                          Text(
+                            '${v['studentName']}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: AppColors.textPrimary,
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
                           Text(
-                            _money(v['total'] as int),
+                            '${v['className']} • Roll ${v['roll']} • '
+                            '${v['month']} • '
+                            '${v['status'] == 'overdue' ? 'Overdue' : 'Unpaid'}',
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              color: AppColors.textPrimary,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w800,
+                              color: AppColors.textSecondary,
+                              fontSize: 11.5,
                             ),
                           ),
-                          const SizedBox(width: 8),
-                          TextButton(
-                            onPressed: () => controller.markVoucherPaid(v),
-                            child: const Text('Mark Paid'),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  _money(v['total'] as int),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: AppColors.textPrimary,
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ),
+                              TextButton(
+                                onPressed: () => controller.markVoucherPaid(v),
+                                child: const Text('Mark Paid'),
+                              ),
+                            ],
                           ),
                         ],
                       ),

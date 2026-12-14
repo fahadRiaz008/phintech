@@ -158,16 +158,18 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final themeController = ThemeController.instance;
-    return Obx(
-      () => GetMaterialApp(
-        debugShowCheckedModeBanner: false,
-        title: 'School App',
-        theme: _theme(Brightness.light),
-        darkTheme: _theme(Brightness.dark),
-        themeMode: themeController.isDark.value
-            ? ThemeMode.dark
-            : ThemeMode.light,
-        home: SplashView(),
+    return ThemeBlendAnimator(
+      child: Obx(
+        () => GetMaterialApp(
+          debugShowCheckedModeBanner: false,
+          title: 'School App',
+          theme: _theme(Brightness.light),
+          darkTheme: _theme(Brightness.dark),
+          themeMode: themeController.isDark.value
+              ? ThemeMode.dark
+              : ThemeMode.light,
+          home: SplashView(),
+        ),
       ),
     );
   }

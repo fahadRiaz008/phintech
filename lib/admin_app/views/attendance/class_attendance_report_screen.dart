@@ -186,10 +186,12 @@ class _ClassAttendanceReportScreenState
                         '${widget.classInfo.name} • ${prettyDate(widget.date)}',
                   ),
                 ),
-                _elevatedPill(
-                  '$total students',
-                  AppColors.primary,
-                  icon: Icons.groups_rounded,
+                Flexible(
+                  child: _elevatedPill(
+                    '$total students',
+                    AppColors.primary,
+                    icon: Icons.groups_rounded,
+                  ),
                 ),
               ],
             ),
@@ -342,12 +344,16 @@ class _ClassAttendanceReportScreenState
                       ),
                     ),
                     const SizedBox(width: 6),
-                    Text(
-                      '$label $count',
-                      style: TextStyle(
-                        color: AppColors.textSecondary,
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w700,
+                    Flexible(
+                      child: Text(
+                        '$label $count',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                   ],
@@ -394,17 +400,21 @@ class _ClassAttendanceReportScreenState
           ),
         ),
         if (_unmarked > 0) ...[
-          _elevatedPill(
-            '$_unmarked unmarked',
-            AppColors.leave,
-            icon: Icons.schedule_rounded,
+          Flexible(
+            child: _elevatedPill(
+              '$_unmarked unmarked',
+              AppColors.leave,
+              icon: Icons.schedule_rounded,
+            ),
           ),
           const SizedBox(width: 8),
         ],
-        _elevatedPill(
-          '${_students.length} total',
-          AppColors.attendance,
-          icon: Icons.groups_rounded,
+        Flexible(
+          child: _elevatedPill(
+            '${_students.length} total',
+            AppColors.attendance,
+            icon: Icons.groups_rounded,
+          ),
         ),
       ],
     );
@@ -520,11 +530,20 @@ class _ClassAttendanceReportScreenState
                       ),
                     ],
                   ),
+                  if (compact) ...[
+                    const SizedBox(height: 7),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: _elevatedStatusPill(status),
+                    ),
+                  ],
                 ],
               ),
             ),
-            const SizedBox(width: 8),
-            _elevatedStatusPill(status),
+            if (!compact) ...[
+              const SizedBox(width: 8),
+              _elevatedStatusPill(status),
+            ],
             const SizedBox(width: 4),
             Container(
               height: 30,
@@ -578,12 +597,16 @@ class _ClassAttendanceReportScreenState
             color: color,
           ),
           const SizedBox(width: 5),
-          Text(
-            label,
-            style: TextStyle(
-              color: color,
-              fontSize: 11,
-              fontWeight: FontWeight.w800,
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: color,
+                fontSize: 11,
+                fontWeight: FontWeight.w800,
+              ),
             ),
           ),
         ],
@@ -706,12 +729,18 @@ class _StatusKpiTile extends StatelessWidget {
                         ),
                       ),
                     ),
-                    CountUpText(
-                      value: value,
-                      style: TextStyle(
-                        color: color,
-                        fontSize: compact ? 15 : 16,
-                        fontWeight: FontWeight.w900,
+                    Flexible(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerRight,
+                        child: CountUpText(
+                          value: value,
+                          style: TextStyle(
+                            color: color,
+                            fontSize: compact ? 15 : 16,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
                       ),
                     ),
                   ],

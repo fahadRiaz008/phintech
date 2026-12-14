@@ -680,29 +680,33 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
             ),
           ),
         ),
-        Container(
-          padding: EdgeInsets.symmetric(
-            horizontal: compact ? 8 : 9,
-            vertical: 3,
-          ),
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [
-                AppColors.attendance.withOpacity(0.16),
-                AppColors.attendance.withOpacity(0.08),
-              ],
+        Flexible(
+          child: Container(
+            padding: EdgeInsets.symmetric(
+              horizontal: compact ? 8 : 9,
+              vertical: 3,
             ),
-            borderRadius: BorderRadius.circular(compact ? 16 : 20),
-            border: Border.all(color: AppColors.attendance.withOpacity(0.22)),
-          ),
-          child: Text(
-            '${_filteredSummary.length} of ${_summary.length} classes',
-            style: TextStyle(
-              color: (AppColors.dark
-                  ? AppColors.attendance
-                  : AppColors.attendanceDeep),
-              fontSize: 11,
-              fontWeight: FontWeight.w800,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  AppColors.attendance.withOpacity(0.16),
+                  AppColors.attendance.withOpacity(0.08),
+                ],
+              ),
+              borderRadius: BorderRadius.circular(compact ? 16 : 20),
+              border: Border.all(color: AppColors.attendance.withOpacity(0.22)),
+            ),
+            child: Text(
+              '${_filteredSummary.length} of ${_summary.length} classes',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: (AppColors.dark
+                    ? AppColors.attendance
+                    : AppColors.attendanceDeep),
+                fontSize: 11,
+                fontWeight: FontWeight.w800,
+              ),
             ),
           ),
         ),
@@ -762,10 +766,12 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
                         : AppColors.attendanceDeep),
                   ),
                 ),
-                _elevatedPill(
-                  '$_totalStudents students',
-                  AppColors.primary,
-                  icon: Icons.groups_rounded,
+                Flexible(
+                  child: _elevatedPill(
+                    '$_totalStudents students',
+                    AppColors.primary,
+                    icon: Icons.groups_rounded,
+                  ),
                 ),
               ],
             ),
@@ -944,12 +950,16 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
             decoration: BoxDecoration(color: color, shape: BoxShape.circle),
           ),
           const SizedBox(width: 5),
-          Text(
-            '$status $value',
-            style: TextStyle(
-              color: color,
-              fontSize: 10.5,
-              fontWeight: FontWeight.w800,
+          Flexible(
+            child: Text(
+              '$status $value',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: color,
+                fontSize: 10.5,
+                fontWeight: FontWeight.w800,
+              ),
             ),
           ),
         ],
@@ -1099,12 +1109,14 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
                     ),
                   )
                 else
-                  _elevatedPill(
-                    'Not marked yet',
-                    (AppColors.dark
-                        ? AppColors.attendance
-                        : AppColors.attendanceDeep),
-                    icon: Icons.schedule_rounded,
+                  Flexible(
+                    child: _elevatedPill(
+                      'Not marked yet',
+                      (AppColors.dark
+                          ? AppColors.attendance
+                          : AppColors.attendanceDeep),
+                      icon: Icons.schedule_rounded,
+                    ),
                   ),
                 Icon(
                   Icons.chevron_right_rounded,
@@ -1155,12 +1167,16 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
         children: [
           Icon(statusIcon(status), size: 13, color: color),
           const SizedBox(width: 5),
-          Text(
-            '$value $status',
-            style: TextStyle(
-              color: color,
-              fontSize: 11.5,
-              fontWeight: FontWeight.w800,
+          Flexible(
+            child: Text(
+              '$value $status',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: color,
+                fontSize: 11.5,
+                fontWeight: FontWeight.w800,
+              ),
             ),
           ),
         ],
@@ -1280,26 +1296,35 @@ class _StatusKpiTile extends StatelessWidget {
                   size: compact ? 15 : 17,
                 ),
               ),
-              const Spacer(),
-              Text(
-                '${percent.round()}%',
-                style: TextStyle(
-                  color: color,
-                  fontSize: compact ? 11 : 12,
-                  fontWeight: FontWeight.w900,
+              const SizedBox(width: 4),
+              Expanded(
+                child: Text(
+                  '${percent.round()}%',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.end,
+                  style: TextStyle(
+                    color: color,
+                    fontSize: compact ? 11 : 12,
+                    fontWeight: FontWeight.w900,
+                  ),
                 ),
               ),
             ],
           ),
           SizedBox(height: compact ? 7 : 9),
-          CountUpText(
-            value: value,
-            style: TextStyle(
-              color: AppColors.textPrimary,
-              fontSize: compact ? 19 : 22,
-              fontWeight: FontWeight.w900,
-              letterSpacing: -0.4,
-              height: 1,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: CountUpText(
+              value: value,
+              style: TextStyle(
+                color: AppColors.textPrimary,
+                fontSize: compact ? 19 : 22,
+                fontWeight: FontWeight.w900,
+                letterSpacing: -0.4,
+                height: 1,
+              ),
             ),
           ),
           const SizedBox(height: 2),

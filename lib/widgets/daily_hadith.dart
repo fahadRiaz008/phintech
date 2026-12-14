@@ -387,170 +387,193 @@ class _HadithBannerCardState extends State<HadithBannerCard>
               const Positioned.fill(
                 child: RepaintBoundary(child: _BannerSideDesigns()),
               ),
-              Padding(
-                padding: compact
-                    ? const EdgeInsets.fromLTRB(14, 12, 14, 12)
-                    : const EdgeInsets.fromLTRB(16, 14, 16, 14),
-                child: Column(
-                  children: [
-                    // Corners: logo one side, live counts the other
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+              // Short cards (landscape phone, short window): the
+              // logo/padding shrink and the count pills drop out
+              // (same as mobile) so the column never overflows
+              // and the hadith keeps the space. Normal heights
+              // render exactly as before.
+              LayoutBuilder(
+                builder: (context, cardConstraints) {
+                  final short = cardConstraints.maxHeight < 150;
+                  final veryShort = cardConstraints.maxHeight < 105;
+                  final logoSize = veryShort
+                      ? 32.0
+                      : (short ? 38.0 : (compact ? 44.0 : 52.0));
+                  return Padding(
+                    padding: veryShort
+                        ? const EdgeInsets.fromLTRB(10, 8, 10, 8)
+                        : short
+                        ? const EdgeInsets.fromLTRB(12, 10, 12, 10)
+                        : compact
+                        ? const EdgeInsets.fromLTRB(14, 12, 14, 12)
+                        : const EdgeInsets.fromLTRB(16, 14, 16, 14),
+                    child: Column(
                       children: [
-                        GentleFloat(
-                          child: Container(
-                            width: compact ? 44 : 52,
-                            height: compact ? 44 : 52,
-                            padding: const EdgeInsets.all(5),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(15),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.18),
-                                  blurRadius: 14,
-                                  offset: const Offset(0, 6),
-                                ),
-                              ],
-                            ),
-                            child: Image.asset(
-                              'assets/images/phintech_logo.jpeg',
-                              fit: BoxFit.contain,
-                              errorBuilder: (context, error, stackTrace) =>
-                                  Icon(
-                                    Icons.school_rounded,
-                                    color: const Color(0xFF0E7C86),
-                                    size: compact ? 24 : 28,
-                                  ),
-                            ),
-                          ),
-                        ),
-                        if (!compact) ...[
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Wrap(
-                              alignment: WrapAlignment.end,
-                              spacing: 6,
-                              runSpacing: 6,
-                              children: [
-                                for (final stat in widget.stats)
-                                  _statPill(stat),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                    // The hadith, centred
-                    Expanded(
-                      child: Center(
-                        child: FadeSlideIn(
-                          delay: const Duration(milliseconds: 120),
-                          child: LayoutBuilder(
-                            builder: (context, constraints) => FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: SizedBox(
-                                width: constraints.maxWidth,
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 12,
-                                        vertical: 4,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: Colors.white.withOpacity(0.14),
-                                        borderRadius: BorderRadius.circular(20),
-                                        border: Border.all(
-                                          color: _gold.withOpacity(0.45),
-                                        ),
-                                      ),
-                                      child: const Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          Icon(
-                                            Icons.auto_awesome_rounded,
-                                            color: _gold,
-                                            size: 12,
-                                          ),
-                                          SizedBox(width: 6),
-                                          Text(
-                                            'Lesson of the Day',
-                                            style: TextStyle(
-                                              color: _gold,
-                                              fontSize: 11,
-                                              fontWeight: FontWeight.w700,
-                                              letterSpacing: 1.2,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    const SizedBox(height: 8),
-                                    ShaderMask(
-                                      shaderCallback: (bounds) =>
-                                          const LinearGradient(
-                                            begin: Alignment.topCenter,
-                                            end: Alignment.bottomCenter,
-                                            colors: [
-                                              Color(0xFFFFF6D8),
-                                              Color(0xFFFFE3A3),
-                                              Color(0xFFF5C15D),
-                                              Color(0xFFE8A33D),
-                                            ],
-                                          ).createShader(bounds),
-                                      child: Text(
-                                        hadith.arabic,
-                                        textAlign: TextAlign.center,
-                                        textDirection: TextDirection.rtl,
-                                        style: GoogleFonts.amiri(
-                                          color: Colors.white,
-                                          fontSize: 25,
-                                          height: 1.6,
-                                          fontWeight: FontWeight.w700,
-                                          shadows: [
-                                            Shadow(
-                                              color: Colors.black.withOpacity(
-                                                0.18,
-                                              ),
-                                              blurRadius: 10,
-                                              offset: const Offset(0, 3),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                    Text(
-                                      hadith.urdu,
-                                      textAlign: TextAlign.center,
-                                      textDirection: TextDirection.rtl,
-                                      style: GoogleFonts.notoNastaliqUrdu(
-                                        color: Colors.white.withOpacity(0.96),
-                                        fontSize: 13,
-                                        height: 2.0,
-                                      ),
-                                    ),
-                                    Text(
-                                      '— ${hadith.source}',
-                                      textAlign: TextAlign.center,
-                                      textDirection: TextDirection.rtl,
-                                      style: GoogleFonts.notoNastaliqUrdu(
-                                        color: _gold.withOpacity(0.85),
-                                        fontSize: 10.5,
-                                        height: 1.8,
-                                      ),
+                        // Corners: logo one side, live counts the other
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            GentleFloat(
+                              child: Container(
+                                width: logoSize,
+                                height: logoSize,
+                                padding: const EdgeInsets.all(5),
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(15),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withOpacity(0.18),
+                                      blurRadius: 14,
+                                      offset: const Offset(0, 6),
                                     ),
                                   ],
+                                ),
+                                child: Image.asset(
+                                  'assets/images/phintech_logo.jpeg',
+                                  fit: BoxFit.contain,
+                                  errorBuilder: (context, error, stackTrace) =>
+                                      Icon(
+                                        Icons.school_rounded,
+                                        color: const Color(0xFF0E7C86),
+                                        size: compact ? 24 : 28,
+                                      ),
+                                ),
+                              ),
+                            ),
+                            if (!compact && !short) ...[
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Wrap(
+                                  alignment: WrapAlignment.end,
+                                  spacing: 6,
+                                  runSpacing: 6,
+                                  children: [
+                                    for (final stat in widget.stats)
+                                      _statPill(stat),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                        // The hadith, centred
+                        Expanded(
+                          child: Center(
+                            child: FadeSlideIn(
+                              delay: const Duration(milliseconds: 120),
+                              child: LayoutBuilder(
+                                builder: (context, constraints) => FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: SizedBox(
+                                    width: constraints.maxWidth,
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 12,
+                                            vertical: 4,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: Colors.white.withOpacity(
+                                              0.14,
+                                            ),
+                                            borderRadius: BorderRadius.circular(
+                                              20,
+                                            ),
+                                            border: Border.all(
+                                              color: _gold.withOpacity(0.45),
+                                            ),
+                                          ),
+                                          child: const Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              Icon(
+                                                Icons.auto_awesome_rounded,
+                                                color: _gold,
+                                                size: 12,
+                                              ),
+                                              SizedBox(width: 6),
+                                              Text(
+                                                'Lesson of the Day',
+                                                style: TextStyle(
+                                                  color: _gold,
+                                                  fontSize: 11,
+                                                  fontWeight: FontWeight.w700,
+                                                  letterSpacing: 1.2,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        const SizedBox(height: 8),
+                                        ShaderMask(
+                                          shaderCallback: (bounds) =>
+                                              const LinearGradient(
+                                                begin: Alignment.topCenter,
+                                                end: Alignment.bottomCenter,
+                                                colors: [
+                                                  Color(0xFFFFF6D8),
+                                                  Color(0xFFFFE3A3),
+                                                  Color(0xFFF5C15D),
+                                                  Color(0xFFE8A33D),
+                                                ],
+                                              ).createShader(bounds),
+                                          child: Text(
+                                            hadith.arabic,
+                                            textAlign: TextAlign.center,
+                                            textDirection: TextDirection.rtl,
+                                            style: GoogleFonts.amiri(
+                                              color: Colors.white,
+                                              fontSize: 25,
+                                              height: 1.6,
+                                              fontWeight: FontWeight.w700,
+                                              shadows: [
+                                                Shadow(
+                                                  color: Colors.black
+                                                      .withOpacity(0.18),
+                                                  blurRadius: 10,
+                                                  offset: const Offset(0, 3),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                        Text(
+                                          hadith.urdu,
+                                          textAlign: TextAlign.center,
+                                          textDirection: TextDirection.rtl,
+                                          style: GoogleFonts.notoNastaliqUrdu(
+                                            color: Colors.white.withOpacity(
+                                              0.96,
+                                            ),
+                                            fontSize: 13,
+                                            height: 2.0,
+                                          ),
+                                        ),
+                                        Text(
+                                          '— ${hadith.source}',
+                                          textAlign: TextAlign.center,
+                                          textDirection: TextDirection.rtl,
+                                          style: GoogleFonts.notoNastaliqUrdu(
+                                            color: _gold.withOpacity(0.85),
+                                            fontSize: 10.5,
+                                            height: 1.8,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
                                 ),
                               ),
                             ),
                           ),
                         ),
-                      ),
+                      ],
                     ),
-                  ],
-                ),
+                  );
+                },
               ),
             ],
           ),

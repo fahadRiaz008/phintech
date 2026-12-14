@@ -31,7 +31,6 @@ class AdminDashboard extends StatelessWidget {
     return 'Good Evening 🌙';
   }
 
-
   @override
   Widget build(BuildContext context) {
     final controller = Get.put(AdminController());
@@ -48,61 +47,61 @@ class AdminDashboard extends StatelessWidget {
     final wide = mq.size.width >= kWebBreakpoint;
 
     final navItems = <AccountDrawerItem>[
-            AccountDrawerItem(
-              icon: Icons.people_rounded,
-              label: 'Manage Teachers',
-              color: AppColors.classes,
-              onTap: () => Get.to(() => ManageTeachersScreen()),
-            ),
-            AccountDrawerItem(
-              icon: Icons.school_rounded,
-              label: 'Admissions',
-              color: AppColors.homework,
-              onTap: () => Get.to(() => ManageStudentsScreen()),
-            ),
-            AccountDrawerItem(
-              icon: Icons.groups_rounded,
-              label: 'Students',
-              color: AppColors.calendar,
-              onTap: () => Get.to(() => ClassStudentsScreen()),
-            ),
-            AccountDrawerItem(
-              icon: Icons.assignment_rounded,
-              label: 'Assign Classes',
-              color: AppColors.primary,
-              onTap: () => Get.to(() => AssignClassesScreen()),
-            ),
-            AccountDrawerItem(
-              icon: Icons.fact_check_rounded,
-              label: 'Attendance',
-              color: AppColors.attendance,
-              onTap: () => Get.to(() => const AdminAttendanceScreen()),
-            ),
-            AccountDrawerItem(
-              icon: Icons.payments_rounded,
-              label: 'Fees',
-              color: AppColors.fees,
-              onTap: () => Get.to(() => ManageFeesScreen()),
-            ),
-            AccountDrawerItem(
-              icon: Icons.assessment_rounded,
-              label: 'Reports',
-              color: AppColors.reports,
-              onTap: () => Get.to(() => const ReportsScreen()),
-            ),
-            AccountDrawerItem(
-              icon: Icons.schedule_rounded,
-              label: 'Timetable',
-              color: AppColors.timetable,
-              onTap: () => Get.to(() => const AdminTimetableScreen()),
-            ),
-            AccountDrawerItem(
-              icon: Icons.event_note_rounded,
-              label: 'Events & Exams',
-              color: AppColors.datesheet,
-              onTap: () => Get.to(() => SchoolOverviewScreen()),
-            ),
-          ];
+      AccountDrawerItem(
+        icon: Icons.people_rounded,
+        label: 'Manage Teachers',
+        color: AppColors.classes,
+        onTap: () => Get.to(() => ManageTeachersScreen()),
+      ),
+      AccountDrawerItem(
+        icon: Icons.school_rounded,
+        label: 'Admissions',
+        color: AppColors.homework,
+        onTap: () => Get.to(() => ManageStudentsScreen()),
+      ),
+      AccountDrawerItem(
+        icon: Icons.groups_rounded,
+        label: 'Students',
+        color: AppColors.calendar,
+        onTap: () => Get.to(() => ClassStudentsScreen()),
+      ),
+      AccountDrawerItem(
+        icon: Icons.assignment_rounded,
+        label: 'Assign Classes',
+        color: AppColors.primary,
+        onTap: () => Get.to(() => AssignClassesScreen()),
+      ),
+      AccountDrawerItem(
+        icon: Icons.fact_check_rounded,
+        label: 'Attendance',
+        color: AppColors.attendance,
+        onTap: () => Get.to(() => const AdminAttendanceScreen()),
+      ),
+      AccountDrawerItem(
+        icon: Icons.payments_rounded,
+        label: 'Fees',
+        color: AppColors.fees,
+        onTap: () => Get.to(() => ManageFeesScreen()),
+      ),
+      AccountDrawerItem(
+        icon: Icons.assessment_rounded,
+        label: 'Reports',
+        color: AppColors.reports,
+        onTap: () => Get.to(() => const ReportsScreen()),
+      ),
+      AccountDrawerItem(
+        icon: Icons.schedule_rounded,
+        label: 'Timetable',
+        color: AppColors.timetable,
+        onTap: () => Get.to(() => const AdminTimetableScreen()),
+      ),
+      AccountDrawerItem(
+        icon: Icons.event_note_rounded,
+        label: 'Events & Exams',
+        color: AppColors.datesheet,
+        onTap: () => Get.to(() => SchoolOverviewScreen()),
+      ),
+    ];
 
     return MediaQuery(
       data: mq.copyWith(textScaler: TextScaler.linear(clampedScale)),
@@ -114,212 +113,247 @@ class AdminDashboard extends StatelessWidget {
         body: wide
             ? _buildWebBody(controller, navItems, gap)
             : SafeArea(
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(hPad, gap, hPad, gap),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _buildHeader(),
-                SizedBox(height: gap * 1.2),
-                Expanded(
-                  flex: 4,
-                  child: FadeSlideIn(child: _buildWelcomeBanner(controller)),
-                ),
-                SizedBox(height: gap * 1.2),
-                _sectionLabel('Quick Access'),
-                SizedBox(height: gap * 0.9),
-                Expanded(
-                  flex: 6,
-                  child: LayoutBuilder(
-                    builder: (context, gridC) {
-                      // Compact, near-square cards: the row height is
-                      // capped so the blocks never stretch into long
-                      // shapes on tall screens.
-                      final rowH = ((gridC.maxHeight - gap * 3 - 30) / 4)
-                          .clamp(84.0, 124.0);
-                      return SingleChildScrollView(
-                        child: Column(
-                        children: [
-                          SizedBox(
-                            height: rowH,
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: CustomDashboardCard(
-                                    animationDelay: Duration(milliseconds: 210),
-                                    title: 'Teachers',
-                                    subtitle: 'Manage teachers',
-                                    icon: Icons.person_rounded,
-                                    color: AppColors.classes,
-                                    onTap: () => Get.to(() => const ManageTeachersScreen()),
-                                  ),
-                                ),
-                                SizedBox(width: gap),
-                                Expanded(
-                                  child: CustomDashboardCard(
-                                    animationDelay: Duration(milliseconds: 300),
-                                    title: 'Students',
-                                    subtitle: 'View class students',
-                                    icon: Icons.school_rounded,
-                                    color: AppColors.homework,
-                                    onTap: () => Get.to(() => const ClassStudentsScreen()),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          SizedBox(height: gap),
-                          SizedBox(
-                            height: rowH,
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: CustomDashboardCard(
-                                    animationDelay: Duration(milliseconds: 390),
-                                    title: 'Admissions',
-                                    subtitle: 'Admit & manage students',
-                                    icon: Icons.person_add_rounded,
-                                    color: AppColors.datesheet,
-                                    onTap: () => Get.to(() => const ManageStudentsScreen()),
-                                  ),
-                                ),
-                                SizedBox(width: gap),
-                                Expanded(
-                                  child: CustomDashboardCard(
-                                    animationDelay: Duration(milliseconds: 480),
-                                    title: 'Assign Classes',
-                                    subtitle: 'Assign to teachers',
-                                    icon: Icons.assignment_ind_rounded,
-                                    color: AppColors.primary,
-                                    onTap: () => Get.to(() => const AssignClassesScreen()),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          SizedBox(height: gap),
-                          SizedBox(
-                            height: rowH,
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: CustomDashboardCard(
-                                    animationDelay:
-                                        const Duration(milliseconds: 570),
-                                    title: 'Attendance',
-                                    subtitle: 'Daily school report',
-                                    icon: Icons.fact_check_rounded,
-                                    color: AppColors.attendance,
-                                    onTap: () => Get.to(
-                                        () => const AdminAttendanceScreen()),
-                                  ),
-                                ),
-                                SizedBox(width: gap),
-                                Expanded(
-                                  child: CustomDashboardCard(
-                                    animationDelay:
-                                        const Duration(milliseconds: 660),
-                                    title: 'Events & Exams',
-                                    subtitle: 'Schedule events & exams',
-                                    icon: Icons.calendar_month_rounded,
-                                    color: AppColors.calendar,
-                                    onTap: () => Get.to(
-                                        () => const SchoolOverviewScreen()),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          SizedBox(height: gap),
-                          SizedBox(
-                            height: rowH,
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: CustomDashboardCard(
-                                    animationDelay:
-                                        const Duration(milliseconds: 750),
-                                    title: 'Fees',
-                                    subtitle: 'Generate bills & payments',
-                                    icon: Icons.payments_rounded,
-                                    color: AppColors.fees,
-                                    onTap: () => Get.to(
-                                        () => const ManageFeesScreen()),
-                                  ),
-                                ),
-                                SizedBox(width: gap),
-                                Expanded(
-                                  child: CustomDashboardCard(
-                                    animationDelay:
-                                        const Duration(milliseconds: 840),
-                                    title: 'Reports',
-                                    subtitle: 'Attendance, fees & results',
-                                    icon: Icons.assessment_rounded,
-                                    color: AppColors.reports,
-                                    onTap: () => Get.to(
-                                        () => const ReportsScreen()),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          SizedBox(height: gap),
-                          SizedBox(
-                            height: rowH,
-                            child: CustomDashboardCard(
-                              animationDelay:
-                                  const Duration(milliseconds: 930),
-                              title: 'Timetable',
-                              subtitle: 'Manage every class schedule',
-                              icon: Icons.schedule_rounded,
-                              color: AppColors.timetable,
-                              onTap: () => Get.to(
-                                  () => const AdminTimetableScreen()),
-                            ),
-                          ),
-                          const SizedBox(height: 14),
-                          // Small footer so the capped grid still
-                          // feels finished on tall screens.
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              ClipOval(
-                                child: Image.asset(
-                                  'assets/images/phintech_logo.jpeg',
-                                  height: 16,
-                                  width: 16,
-                                  fit: BoxFit.cover,
-                                  errorBuilder:
-                                      (context, error, stackTrace) =>
-                                          const SizedBox.shrink(),
-                                ),
-                              ),
-                              const SizedBox(width: 6),
-                              Text(
-                                'Phintech • School LMS',
-                                style: TextStyle(
-                                  color: AppColors.textSecondary,
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w600,
-                                  letterSpacing: 0.4,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(hPad, gap, hPad, gap),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildHeader(),
+                      SizedBox(height: gap * 1.2),
+                      Expanded(
+                        flex: 4,
+                        child: FadeSlideIn(
+                          child: _buildWelcomeBanner(controller),
                         ),
-                      );
-                    },
+                      ),
+                      SizedBox(height: gap * 1.2),
+                      _sectionLabel('Quick Access'),
+                      SizedBox(height: gap * 0.9),
+                      Expanded(
+                        flex: 6,
+                        child: LayoutBuilder(
+                          builder: (context, gridC) {
+                            // Compact, near-square cards: the row height is
+                            // capped so the blocks never stretch into long
+                            // shapes on tall screens.
+                            final rowH = ((gridC.maxHeight - gap * 3 - 30) / 4)
+                                .clamp(84.0, 124.0);
+                            return SingleChildScrollView(
+                              child: Column(
+                                children: [
+                                  SizedBox(
+                                    height: rowH,
+                                    child: Row(
+                                      children: [
+                                        Expanded(
+                                          child: CustomDashboardCard(
+                                            animationDelay: Duration(
+                                              milliseconds: 210,
+                                            ),
+                                            title: 'Teachers',
+                                            subtitle: 'Manage teachers',
+                                            icon: Icons.person_rounded,
+                                            color: AppColors.classes,
+                                            onTap: () => Get.to(
+                                              () =>
+                                                  const ManageTeachersScreen(),
+                                            ),
+                                          ),
+                                        ),
+                                        SizedBox(width: gap),
+                                        Expanded(
+                                          child: CustomDashboardCard(
+                                            animationDelay: Duration(
+                                              milliseconds: 300,
+                                            ),
+                                            title: 'Students',
+                                            subtitle: 'View class students',
+                                            icon: Icons.school_rounded,
+                                            color: AppColors.homework,
+                                            onTap: () => Get.to(
+                                              () => const ClassStudentsScreen(),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  SizedBox(height: gap),
+                                  SizedBox(
+                                    height: rowH,
+                                    child: Row(
+                                      children: [
+                                        Expanded(
+                                          child: CustomDashboardCard(
+                                            animationDelay: Duration(
+                                              milliseconds: 390,
+                                            ),
+                                            title: 'Admissions',
+                                            subtitle: 'Admit & manage students',
+                                            icon: Icons.person_add_rounded,
+                                            color: AppColors.datesheet,
+                                            onTap: () => Get.to(
+                                              () =>
+                                                  const ManageStudentsScreen(),
+                                            ),
+                                          ),
+                                        ),
+                                        SizedBox(width: gap),
+                                        Expanded(
+                                          child: CustomDashboardCard(
+                                            animationDelay: Duration(
+                                              milliseconds: 480,
+                                            ),
+                                            title: 'Assign Classes',
+                                            subtitle: 'Assign to teachers',
+                                            icon: Icons.assignment_ind_rounded,
+                                            color: AppColors.primary,
+                                            onTap: () => Get.to(
+                                              () => const AssignClassesScreen(),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  SizedBox(height: gap),
+                                  SizedBox(
+                                    height: rowH,
+                                    child: Row(
+                                      children: [
+                                        Expanded(
+                                          child: CustomDashboardCard(
+                                            animationDelay: const Duration(
+                                              milliseconds: 570,
+                                            ),
+                                            title: 'Attendance',
+                                            subtitle: 'Daily school report',
+                                            icon: Icons.fact_check_rounded,
+                                            color: AppColors.attendance,
+                                            onTap: () => Get.to(
+                                              () =>
+                                                  const AdminAttendanceScreen(),
+                                            ),
+                                          ),
+                                        ),
+                                        SizedBox(width: gap),
+                                        Expanded(
+                                          child: CustomDashboardCard(
+                                            animationDelay: const Duration(
+                                              milliseconds: 660,
+                                            ),
+                                            title: 'Events & Exams',
+                                            subtitle: 'Schedule events & exams',
+                                            icon: Icons.calendar_month_rounded,
+                                            color: AppColors.calendar,
+                                            onTap: () => Get.to(
+                                              () =>
+                                                  const SchoolOverviewScreen(),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  SizedBox(height: gap),
+                                  SizedBox(
+                                    height: rowH,
+                                    child: Row(
+                                      children: [
+                                        Expanded(
+                                          child: CustomDashboardCard(
+                                            animationDelay: const Duration(
+                                              milliseconds: 750,
+                                            ),
+                                            title: 'Fees',
+                                            subtitle:
+                                                'Generate bills & payments',
+                                            icon: Icons.payments_rounded,
+                                            color: AppColors.fees,
+                                            onTap: () => Get.to(
+                                              () => const ManageFeesScreen(),
+                                            ),
+                                          ),
+                                        ),
+                                        SizedBox(width: gap),
+                                        Expanded(
+                                          child: CustomDashboardCard(
+                                            animationDelay: const Duration(
+                                              milliseconds: 840,
+                                            ),
+                                            title: 'Reports',
+                                            subtitle:
+                                                'Attendance, fees & results',
+                                            icon: Icons.assessment_rounded,
+                                            color: AppColors.reports,
+                                            onTap: () => Get.to(
+                                              () => const ReportsScreen(),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  SizedBox(height: gap),
+                                  SizedBox(
+                                    height: rowH,
+                                    child: CustomDashboardCard(
+                                      animationDelay: const Duration(
+                                        milliseconds: 930,
+                                      ),
+                                      title: 'Timetable',
+                                      subtitle: 'Manage every class schedule',
+                                      icon: Icons.schedule_rounded,
+                                      color: AppColors.timetable,
+                                      onTap: () => Get.to(
+                                        () => const AdminTimetableScreen(),
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 14),
+                                  // Small footer so the capped grid still
+                                  // feels finished on tall screens.
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      ClipOval(
+                                        child: Image.asset(
+                                          'assets/images/phintech_logo.jpeg',
+                                          height: 16,
+                                          width: 16,
+                                          fit: BoxFit.cover,
+                                          errorBuilder:
+                                              (context, error, stackTrace) =>
+                                                  const SizedBox.shrink(),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 6),
+                                      Text(
+                                        'Phintech • School LMS',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          color: AppColors.textSecondary,
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w600,
+                                          letterSpacing: 0.4,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ],
-            ),
-          ),
-        ),
+              ),
       ),
     );
   }
-
 
   // Web layout (wide screens): fixed sidebar on the left and a
   // wide content column — banner on top, the four blocks in one
@@ -365,7 +399,8 @@ class AdminDashboard extends StatelessWidget {
                                 subtitle: 'Manage teachers',
                                 icon: Icons.person_rounded,
                                 color: AppColors.classes,
-                                onTap: () => Get.to(() => const ManageTeachersScreen()),
+                                onTap: () =>
+                                    Get.to(() => const ManageTeachersScreen()),
                               ),
                             ),
                             SizedBox(width: gap),
@@ -376,7 +411,8 @@ class AdminDashboard extends StatelessWidget {
                                 subtitle: 'View class students',
                                 icon: Icons.school_rounded,
                                 color: AppColors.homework,
-                                onTap: () => Get.to(() => const ClassStudentsScreen()),
+                                onTap: () =>
+                                    Get.to(() => const ClassStudentsScreen()),
                               ),
                             ),
                             SizedBox(width: gap),
@@ -387,7 +423,8 @@ class AdminDashboard extends StatelessWidget {
                                 subtitle: 'Admit & manage students',
                                 icon: Icons.person_add_rounded,
                                 color: AppColors.datesheet,
-                                onTap: () => Get.to(() => const ManageStudentsScreen()),
+                                onTap: () =>
+                                    Get.to(() => const ManageStudentsScreen()),
                               ),
                             ),
                             SizedBox(width: gap),
@@ -398,7 +435,8 @@ class AdminDashboard extends StatelessWidget {
                                 subtitle: 'Daily school report',
                                 icon: Icons.fact_check_rounded,
                                 color: AppColors.attendance,
-                                onTap: () => Get.to(() => const AdminAttendanceScreen()),
+                                onTap: () =>
+                                    Get.to(() => const AdminAttendanceScreen()),
                               ),
                             ),
                           ],
@@ -416,7 +454,8 @@ class AdminDashboard extends StatelessWidget {
                                 subtitle: 'Assign to teachers',
                                 icon: Icons.assignment_ind_rounded,
                                 color: AppColors.primary,
-                                onTap: () => Get.to(() => const AssignClassesScreen()),
+                                onTap: () =>
+                                    Get.to(() => const AssignClassesScreen()),
                               ),
                             ),
                             SizedBox(width: gap),
@@ -427,7 +466,8 @@ class AdminDashboard extends StatelessWidget {
                                 subtitle: 'Schedule events & exams',
                                 icon: Icons.calendar_month_rounded,
                                 color: AppColors.calendar,
-                                onTap: () => Get.to(() => const SchoolOverviewScreen()),
+                                onTap: () =>
+                                    Get.to(() => const SchoolOverviewScreen()),
                               ),
                             ),
                             SizedBox(width: gap),
@@ -438,7 +478,8 @@ class AdminDashboard extends StatelessWidget {
                                 subtitle: 'Generate bills & payments',
                                 icon: Icons.payments_rounded,
                                 color: AppColors.fees,
-                                onTap: () => Get.to(() => const ManageFeesScreen()),
+                                onTap: () =>
+                                    Get.to(() => const ManageFeesScreen()),
                               ),
                             ),
                             SizedBox(width: gap),
@@ -449,7 +490,8 @@ class AdminDashboard extends StatelessWidget {
                                 subtitle: 'Attendance, fees & results',
                                 icon: Icons.assessment_rounded,
                                 color: AppColors.reports,
-                                onTap: () => Get.to(() => const ReportsScreen()),
+                                onTap: () =>
+                                    Get.to(() => const ReportsScreen()),
                               ),
                             ),
                             SizedBox(width: gap),
@@ -460,8 +502,8 @@ class AdminDashboard extends StatelessWidget {
                                 subtitle: 'Manage every class schedule',
                                 icon: Icons.schedule_rounded,
                                 color: AppColors.timetable,
-                                onTap: () => Get.to(
-                                    () => const AdminTimetableScreen()),
+                                onTap: () =>
+                                    Get.to(() => const AdminTimetableScreen()),
                               ),
                             ),
                           ],
@@ -484,6 +526,8 @@ class AdminDashboard extends StatelessWidget {
                           const SizedBox(width: 6),
                           Text(
                             'Phintech • School LMS',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               color: AppColors.textSecondary,
                               fontSize: 11,
@@ -534,11 +578,14 @@ class AdminDashboard extends StatelessWidget {
       () => HadithBannerCard(
         stats: [
           BannerStat(
-              Icons.people_rounded, '${controller.totalTeachers} Teachers'),
+            Icons.people_rounded,
+            '${controller.totalTeachers} Teachers',
+          ),
           BannerStat(
-              Icons.school_rounded, '${controller.totalStudents} Students'),
-          BannerStat(
-              Icons.calendar_month_rounded, todayDateLabel()),
+            Icons.school_rounded,
+            '${controller.totalStudents} Students',
+          ),
+          BannerStat(Icons.calendar_month_rounded, todayDateLabel()),
         ],
       ),
     );
@@ -556,12 +603,16 @@ class AdminDashboard extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 8),
-        Text(
-          text,
-          style: TextStyle(
-            color: AppColors.textPrimary,
-            fontSize: 16,
-            fontWeight: FontWeight.w700,
+        Flexible(
+          child: Text(
+            text,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: AppColors.textPrimary,
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ),
       ],

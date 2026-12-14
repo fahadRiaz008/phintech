@@ -470,7 +470,8 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
             ),
           ),
           const SizedBox(width: 9),
-          Flexible(
+          Expanded(
+            flex: 3,
             child: Text(
               title,
               maxLines: 1,
@@ -501,6 +502,8 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
             ),
             child: Text(
               '$count',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 color: color,
                 fontSize: 11,
@@ -511,6 +514,7 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
           if (hint != null) ...[
             SizedBox(width: compact ? 8 : 10),
             Expanded(
+              flex: 2,
               child: Text(
                 hint,
                 maxLines: 1,
@@ -754,6 +758,7 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
                   ),
                   const SizedBox(height: 8),
                   DropdownButtonFormField<String>(
+                    isExpanded: true,
                     dropdownColor: AppColors.surfaceRaised,
                     value: className,
                     decoration: _fieldDecoration(
@@ -764,7 +769,7 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
                         .map(
                           (c) => DropdownMenuItem<String>(
                             value: c,
-                            child: Text(c),
+                            child: Text(c, overflow: TextOverflow.ellipsis),
                           ),
                         )
                         .toList(),
@@ -776,6 +781,7 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
                   ),
                   const SizedBox(height: 8),
                   DropdownButtonFormField<String>(
+                    isExpanded: true,
                     dropdownColor: AppColors.surfaceRaised,
                     value: gender.isEmpty ? null : gender,
                     decoration: _fieldDecoration('Gender', Icons.wc_rounded),

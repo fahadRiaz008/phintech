@@ -657,7 +657,7 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
                   children: [
                     Text(
                       student.name.isEmpty ? 'Student' : student.name,
-                      maxLines: 1,
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: AppColors.textPrimary,
@@ -679,6 +679,8 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
                         ),
                         child: Text(
                           'Roll ${student.roll}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             color: tint,
                             fontSize: 10.5,

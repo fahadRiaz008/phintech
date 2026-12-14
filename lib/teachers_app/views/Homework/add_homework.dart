@@ -277,7 +277,10 @@ class _AddHomeworkState extends State<AddHomework> {
             child: Column(
               children: [
                 Container(
-                  height: compact ? 60 : 72,
+                  // minHeight, not fixed: a long class name wraps
+                  // to two lines instead of overflowing the band.
+                  constraints: BoxConstraints(minHeight: compact ? 60 : 72),
+                  padding: EdgeInsets.symmetric(vertical: compact ? 8 : 10),
                   decoration: BoxDecoration(
                     gradient: AppColors.welcomeGradient,
                     borderRadius: BorderRadius.circular(compact ? 18 : 22),
@@ -313,6 +316,8 @@ class _AddHomeworkState extends State<AddHomework> {
                           children: [
                             Text(
                               isEditing ? 'Edit Homework' : 'Add Homework',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 color: Colors.white,
                                 fontSize: compact ? 18.5 : 21,
@@ -322,6 +327,8 @@ class _AddHomeworkState extends State<AddHomework> {
                             const SizedBox(height: 2),
                             Text(
                               widget.className,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
                                 color: Colors.white70,
                                 fontSize: 12,

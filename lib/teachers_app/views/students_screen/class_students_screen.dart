@@ -111,6 +111,8 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
                             const SizedBox(height: 2),
                             Text(
                               className,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 color: AppColors.textPrimary,
                                 fontSize: compact ? 18 : 20,
@@ -173,31 +175,39 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
 
                 Row(
                   children: [
-                    Text(
-                      'Class Students',
-                      style: TextStyle(
-                        color: AppColors.textPrimary,
-                        fontSize: compact ? 17.5 : 19,
-                        fontWeight: FontWeight.w800,
+                    Expanded(
+                      child: Text(
+                        'Class Students',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: AppColors.textPrimary,
+                          fontSize: compact ? 17.5 : 19,
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
                     ),
-                    const Spacer(),
-                    Container(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: compact ? 9 : 10,
-                        vertical: compact ? 5 : 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.primary.withOpacity(0.08),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Obx(
-                        () => Text(
-                          '${controller.students.length} Students',
-                          style: TextStyle(
-                            color: AppColors.primary,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Container(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: compact ? 9 : 10,
+                          vertical: compact ? 5 : 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.primary.withOpacity(0.08),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Obx(
+                          () => Text(
+                            '${controller.students.length} Students',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: AppColors.primary,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
                       ),

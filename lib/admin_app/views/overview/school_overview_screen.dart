@@ -382,7 +382,7 @@ class _SchoolOverviewScreenState extends State<SchoolOverviewScreen> {
           ),
         ),
         const SizedBox(width: 9),
-        Flexible(
+        Expanded(
           child: Text(
             title,
             maxLines: 1,
@@ -396,28 +396,32 @@ class _SchoolOverviewScreenState extends State<SchoolOverviewScreen> {
           ),
         ),
         const SizedBox(width: 8),
-        Container(
-          padding: EdgeInsets.symmetric(
-            horizontal: compact ? 7 : 8,
-            vertical: 2.5,
-          ),
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [color.withOpacity(0.16), color.withOpacity(0.08)],
+        Flexible(
+          child: Container(
+            padding: EdgeInsets.symmetric(
+              horizontal: compact ? 7 : 8,
+              vertical: 2.5,
             ),
-            borderRadius: BorderRadius.circular(compact ? 16 : 20),
-            border: Border.all(color: color.withOpacity(0.22)),
-          ),
-          child: Text(
-            '$count',
-            style: TextStyle(
-              color: color,
-              fontSize: 11,
-              fontWeight: FontWeight.w800,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [color.withOpacity(0.16), color.withOpacity(0.08)],
+              ),
+              borderRadius: BorderRadius.circular(compact ? 16 : 20),
+              border: Border.all(color: color.withOpacity(0.22)),
+            ),
+            child: Text(
+              '$count',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: color,
+                fontSize: 11,
+                fontWeight: FontWeight.w800,
+              ),
             ),
           ),
         ),
-        const Spacer(),
+        const SizedBox(width: 8),
         PressScale(
           onTap: onAdd,
           child: Container(
@@ -610,7 +614,7 @@ class _SchoolOverviewScreenState extends State<SchoolOverviewScreen> {
                     ),
                     if (type.isNotEmpty) ...[
                       const SizedBox(width: 8),
-                      _elevatedPill(compact, type, color),
+                      Flexible(child: _elevatedPill(compact, type, color)),
                     ],
                   ],
                 ),
@@ -696,13 +700,15 @@ class _SchoolOverviewScreenState extends State<SchoolOverviewScreen> {
                     ),
                     if (type.isNotEmpty) ...[
                       const SizedBox(width: 8),
-                      _elevatedPill(
-                        compact,
-                        type,
-                        AppColors.datesheet,
-                        icon: type == 'Practical'
-                            ? Icons.science_rounded
-                            : Icons.edit_note_rounded,
+                      Flexible(
+                        child: _elevatedPill(
+                          compact,
+                          type,
+                          AppColors.datesheet,
+                          icon: type == 'Practical'
+                              ? Icons.science_rounded
+                              : Icons.edit_note_rounded,
+                        ),
                       ),
                     ],
                   ],
@@ -1075,6 +1081,7 @@ class _SchoolOverviewScreenState extends State<SchoolOverviewScreen> {
                   ),
                   const SizedBox(height: 8),
                   DropdownButtonFormField<String>(
+                    isExpanded: true,
                     dropdownColor: AppColors.surfaceRaised,
                     value: type,
                     decoration: const InputDecoration(labelText: 'Type'),
@@ -1096,6 +1103,7 @@ class _SchoolOverviewScreenState extends State<SchoolOverviewScreen> {
                   ),
                   const SizedBox(height: 8),
                   DropdownButtonFormField<String>(
+                    isExpanded: true,
                     dropdownColor: AppColors.surfaceRaised,
                     value: className,
                     decoration: const InputDecoration(
@@ -1107,8 +1115,10 @@ class _SchoolOverviewScreenState extends State<SchoolOverviewScreen> {
                         child: Text('Whole School'),
                       ),
                       ...controller.classes.map(
-                        (c) =>
-                            DropdownMenuItem<String>(value: c, child: Text(c)),
+                        (c) => DropdownMenuItem<String>(
+                          value: c,
+                          child: Text(c, overflow: TextOverflow.ellipsis),
+                        ),
                       ),
                     ],
                     onChanged: (value) {
@@ -1194,6 +1204,7 @@ class _SchoolOverviewScreenState extends State<SchoolOverviewScreen> {
                   ),
                   const SizedBox(height: 8),
                   DropdownButtonFormField<String>(
+                    isExpanded: true,
                     dropdownColor: AppColors.surfaceRaised,
                     value: className.isEmpty ? null : className,
                     decoration: const InputDecoration(labelText: 'Class'),
@@ -1201,7 +1212,7 @@ class _SchoolOverviewScreenState extends State<SchoolOverviewScreen> {
                         .map(
                           (c) => DropdownMenuItem<String>(
                             value: c,
-                            child: Text(c),
+                            child: Text(c, overflow: TextOverflow.ellipsis),
                           ),
                         )
                         .toList(),
@@ -1247,6 +1258,7 @@ class _SchoolOverviewScreenState extends State<SchoolOverviewScreen> {
                   ),
                   const SizedBox(height: 8),
                   DropdownButtonFormField<String>(
+                    isExpanded: true,
                     dropdownColor: AppColors.surfaceRaised,
                     value: type,
                     decoration: const InputDecoration(labelText: 'Type'),
@@ -1333,9 +1345,9 @@ class _KpiTile extends StatelessWidget {
       delay: Duration(milliseconds: 90 + delay * 90),
       child: Container(
         padding: EdgeInsets.fromLTRB(
-          compact ? 12 : 13,
           compact ? 10 : 13,
-          compact ? 12 : 13,
+          compact ? 10 : 13,
+          compact ? 10 : 13,
           compact ? 10 : 12,
         ),
         decoration: BoxDecoration(
@@ -1360,8 +1372,8 @@ class _KpiTile extends StatelessWidget {
             Row(
               children: [
                 Container(
-                  height: 34,
-                  width: 34,
+                  height: compact ? 30 : 34,
+                  width: compact ? 30 : 34,
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       begin: Alignment.topLeft,

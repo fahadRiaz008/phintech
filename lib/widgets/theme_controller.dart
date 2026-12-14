@@ -30,8 +30,15 @@ class ThemeController extends GetxController {
   }
 
   void _apply(bool value, {required bool save}) {
+    // A user toggle animates: flip the logical flag now and let
+    // ThemeBlendAnimator melt AppColors.blend across. Startup
+    // load snaps so the first frame is already correct.
+    if (save) {
+      AppColors.beginTransition(value);
+    } else {
+      AppColors.dark = value;
+    }
     isDark.value = value;
-    AppColors.dark = value;
     Get.changeThemeMode(value ? ThemeMode.dark : ThemeMode.light);
     if (save) {
       SharedPreferences.getInstance()
@@ -89,4 +96,78 @@ class DarkModeTile extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Wraps the whole app and animates a Dark Mode toggle as one
+/// smooth melt across EVERYTHING on screen and in the
+/// navigation stack.
+///
+/// Why this exists: screens read colours from the static
+/// [AppColors] getters, not Theme.of(context), so flipping
+/// ThemeMode alone only re-themed newly pushed screens — the
+/// dashboard behind the drawer stayed light until re-tapped
+/// (Fahad's report, 2026-12-14). Here, each animation tick
+/// updates [AppColors.blend] (every colour lerps) and marks
+/// the entire element tree dirty, so all existing routes,
+/// the drawer and dialogs rebuild with the blended colours
+/// in the same frame. Element/State objects are retained, so
+/// the navigation stack and screen state are preserved.
+class ThemeBlendAnimator extends StatefulWidget {
+  const ThemeBlendAnimator({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  State<ThemeBlendAnimator> createState() => _ThemeBlendAnimatorState();
+}
+
+class _ThemeBlendAnimatorState extends State<ThemeBlendAnimator>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _anim;
+  Worker? _worker;
+
+  @override
+  void initState() {
+    super.initState();
+    final controller = ThemeController.instance;
+    _anim = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 380),
+      value: controller.isDark.value ? 1 : 0,
+    );
+    AppColors.blend = _anim.value;
+    _anim.addListener(_onTick);
+    _worker = ever<bool>(controller.isDark, (dark) {
+      _anim.animateTo(dark ? 1 : 0, curve: Curves.easeInOut);
+      // Rebuild once immediately so brightness-flag logic
+      // (band shading, aurora strength) flips with the melt.
+      _rebuildWholeTree();
+    });
+  }
+
+  void _onTick() {
+    AppColors.blend = _anim.value;
+    _rebuildWholeTree();
+  }
+
+  void _rebuildWholeTree() {
+    if (!mounted) return;
+    void visit(Element element) {
+      element.markNeedsBuild();
+      element.visitChildren(visit);
+    }
+
+    context.visitChildElements(visit);
+  }
+
+  @override
+  void dispose() {
+    _worker?.dispose();
+    _anim.removeListener(_onTick);
+    _anim.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }

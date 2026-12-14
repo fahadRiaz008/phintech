@@ -393,15 +393,19 @@ class _StdResultsScreenState extends State<StdResultsScreen> {
             ],
           ),
           const SizedBox(height: 4),
-          Text(
-            valueText,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: AppColors.textPrimary,
-              fontSize: compact ? 17.5 : 19,
-              fontWeight: FontWeight.w900,
-              letterSpacing: -0.4,
+          // Big mark totals scale down, never ellipsise away.
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              valueText,
+              maxLines: 1,
+              style: TextStyle(
+                color: AppColors.textPrimary,
+                fontSize: compact ? 17.5 : 19,
+                fontWeight: FontWeight.w900,
+                letterSpacing: -0.4,
+              ),
             ),
           ),
         ],

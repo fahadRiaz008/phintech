@@ -1,11 +1,11 @@
 {
-    "name": "phintech",
-    "short_name": "phintech",
+    "name": "Phintech — School LMS",
+    "short_name": "Phintech",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#0E7C86",
+    "theme_color": "#0E7C86",
+    "description": "Phintech School LMS — Admin, Teacher and Student dashboards.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

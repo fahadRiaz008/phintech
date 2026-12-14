@@ -15,6 +15,7 @@ import '../assignments/assign_classes_screen.dart';
 import '../attendance/admin_attendance_screen.dart';
 import '../fees/manage_fees_screen.dart';
 import '../overview/school_overview_screen.dart';
+import '../reports/reports_screen.dart';
 import '../students/manage_students_screen.dart';
 import '../students/class_students_screen.dart';
 import '../teachers/manage_teachers_screen.dart';
@@ -81,6 +82,12 @@ class AdminDashboard extends StatelessWidget {
               label: 'Fees',
               color: AppColors.fees,
               onTap: () => Get.to(() => ManageFeesScreen()),
+            ),
+            AccountDrawerItem(
+              icon: Icons.assessment_rounded,
+              label: 'Reports',
+              color: AppColors.reports,
+              onTap: () => Get.to(() => const ReportsScreen()),
             ),
             AccountDrawerItem(
               icon: Icons.event_note_rounded,
@@ -219,16 +226,34 @@ class AdminDashboard extends StatelessWidget {
                           SizedBox(height: gap),
                           SizedBox(
                             height: rowH,
-                            child: CustomDashboardCard(
-                              animationDelay:
-                                  const Duration(milliseconds: 750),
-                              title: 'Fees',
-                              subtitle: 'Generate bills & payments',
-                              icon: Icons.payments_rounded,
-                              color: AppColors.fees,
-                              wide: true,
-                              onTap: () =>
-                                  Get.to(() => const ManageFeesScreen()),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: CustomDashboardCard(
+                                    animationDelay:
+                                        const Duration(milliseconds: 750),
+                                    title: 'Fees',
+                                    subtitle: 'Generate bills & payments',
+                                    icon: Icons.payments_rounded,
+                                    color: AppColors.fees,
+                                    onTap: () => Get.to(
+                                        () => const ManageFeesScreen()),
+                                  ),
+                                ),
+                                SizedBox(width: gap),
+                                Expanded(
+                                  child: CustomDashboardCard(
+                                    animationDelay:
+                                        const Duration(milliseconds: 840),
+                                    title: 'Reports',
+                                    subtitle: 'Attendance, fees & results',
+                                    icon: Icons.assessment_rounded,
+                                    color: AppColors.reports,
+                                    onTap: () => Get.to(
+                                        () => const ReportsScreen()),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                           const SizedBox(height: 14),
@@ -393,6 +418,17 @@ class AdminDashboard extends StatelessWidget {
                                 icon: Icons.payments_rounded,
                                 color: AppColors.fees,
                                 onTap: () => Get.to(() => const ManageFeesScreen()),
+                              ),
+                            ),
+                            SizedBox(width: gap),
+                            Expanded(
+                              child: CustomDashboardCard(
+                                animationDelay: Duration(milliseconds: 840),
+                                title: 'Reports',
+                                subtitle: 'Attendance, fees & results',
+                                icon: Icons.assessment_rounded,
+                                color: AppColors.reports,
+                                onTap: () => Get.to(() => const ReportsScreen()),
                               ),
                             ),
                           ],

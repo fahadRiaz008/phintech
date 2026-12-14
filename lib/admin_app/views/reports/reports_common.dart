@@ -1,0 +1,619 @@
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:intl/intl.dart';
+
+import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
+import 'package:phintech/widgets/animated_widgets.dart';
+import 'package:phintech/widgets/glass_polish.dart';
+import 'package:phintech/widgets/web_layout.dart';
+
+/// Shared building blocks for the Admin Reports centre screens:
+/// scaffold with modern header, filter dropdowns, KPI tiles,
+/// count-up money and the gradient Download PDF button — all in
+/// the existing glass/AppColors design language.
+
+/// Inner-screen scaffold: modern gradient header + centred
+/// max-width scrolling body (full multi-column width on web,
+/// dense stacked on mobile).
+class ReportScaffold extends StatelessWidget {
+  final String title;
+  final String subtitle;
+  final IconData icon;
+  final List<Color> gradientColors;
+  final Widget child;
+
+  const ReportScaffold({
+    super.key,
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+    required this.gradientColors,
+    required this.child,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final width = MediaQuery.of(context).size.width;
+    final wide = width >= kWebBreakpoint;
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(
+            wide ? 28 : 16,
+            wide ? 22 : 14,
+            wide ? 28 : 16,
+            28,
+          ),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 1160),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  ModernInnerHeader(
+                    title: title,
+                    subtitle: subtitle,
+                    icon: icon,
+                    gradientColors: gradientColors,
+                    onBack: () => Get.back(),
+                  ),
+                  const SizedBox(height: 16),
+                  child,
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Labelled dropdown in a soft white field, used for the
+/// class / month / test filters.
+class ReportFilterDropdown<T> extends StatelessWidget {
+  final String label;
+  final IconData icon;
+  final Color color;
+  final T? value;
+  final List<DropdownMenuItem<T>> items;
+  final ValueChanged<T?>? onChanged;
+
+  const ReportFilterDropdown({
+    super.key,
+    required this.label,
+    required this.icon,
+    required this.color,
+    required this.value,
+    required this.items,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          label.toUpperCase(),
+          style: TextStyle(
+            color: color,
+            fontSize: 10,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 1.1,
+          ),
+        ),
+        const SizedBox(height: 6),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(15),
+            border: Border.all(color: AppColors.border),
+            boxShadow: [
+              BoxShadow(
+                color: color.withOpacity(0.06),
+                blurRadius: 12,
+                offset: const Offset(0, 5),
+              ),
+            ],
+          ),
+          child: Row(
+            children: [
+              Icon(icon, size: 18, color: color),
+              const SizedBox(width: 8),
+              Expanded(
+                child: DropdownButtonHideUnderline(
+                  child: DropdownButton<T>(
+                    value: value,
+                    isExpanded: true,
+                    icon: const Icon(
+                      Icons.keyboard_arrow_down_rounded,
+                      color: AppColors.textSecondary,
+                    ),
+                    style: const TextStyle(
+                      color: AppColors.textPrimary,
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w700,
+                      fontFamily: 'Poppins',
+                    ),
+                    items: items,
+                    onChanged: onChanged,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Small KPI tile: tinted icon, count-up value, label.
+class ReportKpiTile extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final Widget value;
+  final Color color;
+
+  const ReportKpiTile({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.value,
+    required this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return SoftCard(
+      tint: color,
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 34,
+            height: 34,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Color.lerp(color, Colors.white, 0.22)!,
+                  color,
+                ],
+              ),
+              borderRadius: BorderRadius.circular(11),
+              boxShadow: [
+                BoxShadow(
+                  color: color.withOpacity(0.30),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: Icon(icon, color: Colors.white, size: 18),
+          ),
+          const SizedBox(height: 9),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: value,
+          ),
+          const SizedBox(height: 2),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+const kKpiValueStyle = TextStyle(
+  color: AppColors.textPrimary,
+  fontSize: 19,
+  fontWeight: FontWeight.w900,
+  letterSpacing: -0.4,
+);
+
+/// Count-up rupee amount, e.g. "Rs. 1,25,000" animating in.
+class MoneyCountUp extends StatelessWidget {
+  final int amount;
+  final TextStyle style;
+
+  const MoneyCountUp({
+    super.key,
+    required this.amount,
+    this.style = kKpiValueStyle,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final format = NumberFormat('#,##0');
+    return TweenAnimationBuilder<int>(
+      tween: IntTween(begin: 0, end: amount),
+      duration: const Duration(milliseconds: 900),
+      curve: Curves.easeOutCubic,
+      builder: (context, value, _) =>
+          Text('Rs. ${format.format(value)}', style: style),
+    );
+  }
+}
+
+/// Gradient Download PDF button with a busy state.
+class DownloadPdfButton extends StatelessWidget {
+  final bool busy;
+  final bool enabled;
+  final List<Color> gradientColors;
+  final VoidCallback onTap;
+
+  const DownloadPdfButton({
+    super.key,
+    required this.busy,
+    this.enabled = true,
+    required this.gradientColors,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final active = enabled && !busy;
+    return PressScale(
+      onTap: active ? onTap : null,
+      child: AnimatedOpacity(
+        opacity: enabled ? 1 : 0.45,
+        duration: const Duration(milliseconds: 200),
+        child: Container(
+          height: 54,
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: gradientColors,
+            ),
+            borderRadius: BorderRadius.circular(17),
+            boxShadow: [
+              BoxShadow(
+                color: gradientColors.first.withOpacity(0.35),
+                blurRadius: 18,
+                offset: const Offset(0, 8),
+              ),
+            ],
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (busy)
+                const SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2.4,
+                    color: Colors.white,
+                  ),
+                )
+              else
+                const Icon(
+                  Icons.picture_as_pdf_rounded,
+                  color: Colors.white,
+                  size: 21,
+                ),
+              const SizedBox(width: 9),
+              Text(
+                busy ? 'Preparing PDF...' : 'Download PDF',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 0.2,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Section heading inside a preview card.
+class ReportSectionTitle extends StatelessWidget {
+  final String title;
+  final String? trailing;
+  final Color color;
+
+  const ReportSectionTitle({
+    super.key,
+    required this.title,
+    this.trailing,
+    required this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Container(
+          width: 4,
+          height: 17,
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: BorderRadius.circular(4),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              color: AppColors.textPrimary,
+              fontSize: 15,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ),
+        if (trailing != null)
+          Text(
+            trailing!,
+            style: const TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 11.5,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// Tinted status pill (PAID / UNPAID / OVERDUE / Draft...).
+class ReportStatusPill extends StatelessWidget {
+  final String label;
+  final Color color;
+
+  const ReportStatusPill({
+    super.key,
+    required this.label,
+    required this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.12),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: color.withOpacity(0.25)),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          color: color,
+          fontSize: 10,
+          fontWeight: FontWeight.w800,
+          letterSpacing: 0.6,
+        ),
+      ),
+    );
+  }
+}
+
+Color voucherStatusColor(String status) {
+  switch (status) {
+    case 'paid':
+      return AppColors.fees;
+    case 'overdue':
+      return const Color(0xFFE5484D);
+    default:
+      return const Color(0xFFF59E0B);
+  }
+}
+
+/// Loading placeholder while a report query runs.
+class ReportLoading extends StatelessWidget {
+  final String message;
+  final Color color;
+
+  const ReportLoading({
+    super.key,
+    this.message = 'Loading report...',
+    this.color = AppColors.primary,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 56),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          GentleFloat(
+            child: Container(
+              width: 72,
+              height: 72,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    color.withOpacity(0.16),
+                    color.withOpacity(0.07),
+                  ],
+                ),
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(color: color.withOpacity(0.20)),
+              ),
+              child: Center(
+                child: SizedBox(
+                  width: 30,
+                  height: 30,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 3,
+                    color: color,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            message,
+            style: const TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Friendly error state with a retry button.
+class ReportError extends StatelessWidget {
+  final String message;
+  final VoidCallback onRetry;
+
+  const ReportError({
+    super.key,
+    required this.message,
+    required this.onRetry,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return SoftCard(
+      tint: AppColors.notification,
+      padding: const EdgeInsets.all(22),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(
+            Icons.cloud_off_rounded,
+            color: AppColors.notification,
+            size: 38,
+          ),
+          const SizedBox(height: 12),
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              color: AppColors.textPrimary,
+              fontSize: 13.5,
+              fontWeight: FontWeight.w600,
+              height: 1.45,
+            ),
+          ),
+          const SizedBox(height: 16),
+          PressScale(
+            onTap: onRetry,
+            child: Container(
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 22, vertical: 11),
+              decoration: BoxDecoration(
+                gradient: AppColors.welcomeGradient,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: const Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.refresh_rounded, color: Colors.white, size: 17),
+                  SizedBox(width: 7),
+                  Text(
+                    'Try Again',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Runs a PDF build + share, showing a friendly snackbar on
+/// failure. Returns true when the share/print flow completed.
+Future<bool> downloadReportPdf({
+  required Future<List<int>> Function() build,
+  required String filename,
+  required Future<void> Function(List<int> bytes, String filename) share,
+}) async {
+  try {
+    final bytes = await build();
+    await share(bytes, filename);
+    return true;
+  } catch (e) {
+    Get.snackbar(
+      'Download Failed',
+      'The report PDF could not be prepared. Please try again.',
+      snackPosition: SnackPosition.BOTTOM,
+      duration: const Duration(seconds: 5),
+    );
+    return false;
+  }
+}
+
+/// Lays KPI tiles out in a responsive row/grid: all in one row on
+/// wide screens, two per row on phones.
+class KpiGrid extends StatelessWidget {
+  final List<Widget> tiles;
+
+  const KpiGrid({super.key, required this.tiles});
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final perRow = constraints.maxWidth >= 760
+            ? tiles.length
+            : (tiles.length > 2 ? 2 : tiles.length);
+        final rows = <Widget>[];
+        for (var i = 0; i < tiles.length; i += perRow) {
+          final slice = tiles.sublist(
+            i,
+            i + perRow > tiles.length ? tiles.length : i + perRow,
+          );
+          if (rows.isNotEmpty) rows.add(const SizedBox(height: 12));
+          rows.add(Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (var j = 0; j < slice.length; j++) ...[
+                if (j > 0) const SizedBox(width: 12),
+                Expanded(child: slice[j]),
+              ],
+              // Keep a short last row the same tile width.
+              for (var j = slice.length; j < perRow; j++) ...[
+                const SizedBox(width: 12),
+                const Expanded(child: SizedBox.shrink()),
+              ],
+            ],
+          ));
+        }
+        return Column(children: rows);
+      },
+    );
+  }
+}

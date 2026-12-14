@@ -1,0 +1,1617 @@
+import 'dart:typed_data';
+
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+
+import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
+import 'package:phintech/widgets/attendance_data.dart';
+import 'package:phintech/widgets/attendance_widgets.dart';
+import 'package:phintech/widgets/glass_polish.dart';
+import 'package:phintech/widgets/report_pdf.dart';
+import 'package:phintech/widgets/reports_data.dart';
+import 'package:phintech/widgets/web_layout.dart';
+
+import 'reports_common.dart';
+
+/// The four Admin report screens. Each loads live Supabase data
+/// through [ReportsData], shows an animated on-screen preview and
+/// downloads a letterhead PDF. Loader callbacks are injectable so
+/// widget tests can render the screens with sample data.
+
+typedef ClassesLoader = Future<List<ClassInfo>> Function();
+typedef PdfShare = Future<void> Function(Uint8List bytes, String filename);
+
+Future<void> _defaultShare(Uint8List bytes, String filename) =>
+    shareReportPdf(bytes: bytes, filename: filename);
+
+/// Filter row: side by side on wide screens, stacked on phones.
+Widget _filterRow(List<Widget> filters) {
+  return LayoutBuilder(
+    builder: (context, constraints) {
+      if (constraints.maxWidth < 560) {
+        return Column(
+          children: [
+            for (var i = 0; i < filters.length; i++) ...[
+              if (i > 0) const SizedBox(height: 12),
+              filters[i],
+            ],
+          ],
+        );
+      }
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (var i = 0; i < filters.length; i++) ...[
+            if (i > 0) const SizedBox(width: 14),
+            Expanded(child: filters[i]),
+          ],
+        ],
+      );
+    },
+  );
+}
+
+List<DropdownMenuItem<DateTime>> _monthItems() => [
+      for (final month in recentMonths())
+        DropdownMenuItem(value: month, child: Text(monthLabel(month))),
+    ];
+
+/// Download button right-aligned at a sensible width on web,
+/// full width on mobile.
+Widget _downloadRow(Widget button) {
+  return LayoutBuilder(
+    builder: (context, constraints) {
+      if (constraints.maxWidth < kWebBreakpoint) return button;
+      return Align(
+        alignment: Alignment.centerRight,
+        child: SizedBox(width: 340, child: button),
+      );
+    },
+  );
+}
+
+// ==================================================================
+// Attendance Report
+// ==================================================================
+
+class AttendanceReportScreen extends StatefulWidget {
+  final ClassesLoader? classesLoader;
+  final Future<AttendanceReportData> Function({
+    ClassInfo? cls,
+    required DateTime month,
+  })? reportLoader;
+  final PdfShare? pdfShare;
+
+  const AttendanceReportScreen({
+    super.key,
+    this.classesLoader,
+    this.reportLoader,
+    this.pdfShare,
+  });
+
+  @override
+  State<AttendanceReportScreen> createState() =>
+      _AttendanceReportScreenState();
+}
+
+class _AttendanceReportScreenState extends State<AttendanceReportScreen> {
+  static const _color = AppColors.attendance;
+  static const _gradient = [Color(0xFF8B5CF6), Color(0xFF6D28D9)];
+
+  List<ClassInfo> _classes = const [];
+  ClassInfo? _selectedClass; // null = whole school
+  DateTime _month = monthStart(DateTime.now());
+  AttendanceReportData? _data;
+  bool _loading = true;
+  bool _downloading = false;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final classes =
+          await (widget.classesLoader ?? ReportsData.classes)();
+      final data = await (widget.reportLoader ??
+          ReportsData.attendanceReport)(
+        cls: _selectedClass,
+        month: _month,
+      );
+      if (!mounted) return;
+      setState(() {
+        _classes = classes;
+        _data = data;
+        _loading = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _error = 'The attendance report could not be loaded. '
+            'Please check your internet connection and try again.';
+      });
+    }
+  }
+
+  Future<void> _download() async {
+    final data = _data;
+    if (data == null) return;
+    setState(() => _downloading = true);
+    await downloadReportPdf(
+      build: () => buildAttendanceReportPdf(data),
+      filename: reportPdfFilename(
+        'Attendance Report',
+        [data.scopeLabel, data.monthLabel],
+      ),
+      share: (bytes, filename) =>
+          (widget.pdfShare ?? _defaultShare)(bytes as Uint8List, filename),
+    );
+    if (mounted) setState(() => _downloading = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ReportScaffold(
+      title: 'Attendance Report',
+      subtitle: 'Monthly attendance with PDF download',
+      icon: Icons.fact_check_rounded,
+      gradientColors: _gradient,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _filterRow([
+            ReportFilterDropdown<ClassInfo?>(
+              label: 'Class',
+              icon: Icons.groups_rounded,
+              color: _color,
+              value: _selectedClass,
+              items: [
+                const DropdownMenuItem<ClassInfo?>(
+                  value: null,
+                  child: Text('Whole School'),
+                ),
+                for (final cls in _classes)
+                  DropdownMenuItem<ClassInfo?>(
+                    value: cls,
+                    child: Text(cls.name),
+                  ),
+              ],
+              onChanged: (value) {
+                setState(() => _selectedClass = value);
+                _load();
+              },
+            ),
+            ReportFilterDropdown<DateTime>(
+              label: 'Month',
+              icon: Icons.calendar_month_rounded,
+              color: _color,
+              value: _month,
+              items: _monthItems(),
+              onChanged: (value) {
+                if (value == null) return;
+                setState(() => _month = value);
+                _load();
+              },
+            ),
+          ]),
+          const SizedBox(height: 16),
+          if (_loading)
+            const ReportLoading(
+              message: 'Loading attendance...',
+              color: _color,
+            )
+          else if (_error != null)
+            ReportError(message: _error!, onRetry: _load)
+          else if (_data != null)
+            _preview(_data!),
+        ],
+      ),
+    );
+  }
+
+  Widget _preview(AttendanceReportData data) {
+    final summary = SoftCard(
+      tint: _color,
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+      child: Column(
+        children: [
+          PercentRing(
+            percent: data.overallPercent,
+            size: 128,
+            color: _color,
+            caption: 'attendance',
+          ),
+          const SizedBox(height: 12),
+          Text(
+            '${data.scopeLabel} • ${data.monthLabel}',
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              color: AppColors.textPrimary,
+              fontSize: 14,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            '${data.schoolDays} school day${data.schoolDays == 1 ? '' : 's'} marked • '
+            '${data.rows.length} student${data.rows.length == 1 ? '' : 's'}',
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 11.5,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              _miniStat('Present', data.totalPresent, AppColors.fees),
+              _miniStat('Absent', data.totalAbsent,
+                  AppColors.notification),
+              _miniStat('Leave', data.totalLeave,
+                  const Color(0xFFF59E0B)),
+            ],
+          ),
+        ],
+      ),
+    );
+
+    final table = SoftCard(
+      tint: _color,
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ReportSectionTitle(
+            title: 'Student-wise attendance',
+            trailing: '${data.rows.length} students',
+            color: _color,
+          ),
+          const SizedBox(height: 8),
+          if (data.rows.isEmpty)
+            const GlassEmptyState(
+              icon: Icons.groups_rounded,
+              title: 'No students found',
+              subtitle:
+                  'Admit students into this class and their monthly '
+                  'attendance will appear here.',
+              color: _color,
+            )
+          else if (data.totalMarked == 0)
+            GlassEmptyState(
+              icon: Icons.fact_check_rounded,
+              title: 'No attendance marked yet',
+              subtitle:
+                  'No attendance was marked for ${data.scopeLabel} in '
+                  '${data.monthLabel}. The PDF will still download '
+                  'with a no-records note.',
+              color: _color,
+            )
+          else
+            for (var i = 0; i < data.rows.length; i++)
+              StaggeredItem(
+                index: i,
+                child: _attendanceRow(data.rows[i],
+                    showClass: data.scopeLabel == 'Whole School'),
+              ),
+        ],
+      ),
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        LayoutBuilder(
+          builder: (context, constraints) {
+            if (constraints.maxWidth >= kWebBreakpoint) {
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(width: 330, child: summary),
+                  const SizedBox(width: 16),
+                  Expanded(child: table),
+                ],
+              );
+            }
+            return Column(
+              children: [
+                summary,
+                const SizedBox(height: 14),
+                table,
+              ],
+            );
+          },
+        ),
+        const SizedBox(height: 16),
+        _downloadRow(DownloadPdfButton(
+          busy: _downloading,
+          gradientColors: _gradient,
+          onTap: _download,
+        )),
+      ],
+    );
+  }
+
+  Widget _miniStat(String label, int value, Color color) {
+    return Expanded(
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 4),
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        decoration: BoxDecoration(
+          color: color.withOpacity(0.09),
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Column(
+          children: [
+            CountUpText(
+              value: value,
+              style: TextStyle(
+                color: color,
+                fontSize: 17,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+            const SizedBox(height: 1),
+            Text(
+              label,
+              style: const TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 10.5,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _attendanceRow(StudentAttendanceRow row,
+      {required bool showClass}) {
+    final percentColor = row.percent >= 85
+        ? AppColors.fees
+        : row.percent >= 65
+            ? const Color(0xFFF59E0B)
+            : AppColors.notification;
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: AppColors.border)),
+      ),
+      child: Row(
+        children: [
+          StudentAvatar(student: row.student, size: 40, color: _color),
+          const SizedBox(width: 11),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  row.student.name.isEmpty ? 'Student' : row.student.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  [
+                    if (showClass && row.student.className.isNotEmpty)
+                      row.student.className,
+                    if (row.student.roll.isNotEmpty)
+                      'Roll ${row.student.roll}',
+                    'P ${row.present} • A ${row.absent} • L ${row.leave}',
+                  ].join('  •  '),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 7),
+                AnimatedPercentBar(
+                  percent: row.percent,
+                  color: percentColor,
+                  height: 7,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 12),
+          Text(
+            row.marked == 0 ? '-' : '${row.percent.round()}%',
+            style: TextStyle(
+              color: percentColor,
+              fontSize: 15,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ==================================================================
+// Fees Collection Report
+// ==================================================================
+
+class FeesReportScreen extends StatefulWidget {
+  final Future<FeesReportData> Function(String month)? reportLoader;
+  final PdfShare? pdfShare;
+
+  const FeesReportScreen({super.key, this.reportLoader, this.pdfShare});
+
+  @override
+  State<FeesReportScreen> createState() => _FeesReportScreenState();
+}
+
+class _FeesReportScreenState extends State<FeesReportScreen> {
+  static const _color = AppColors.fees;
+  static const _gradient = [Color(0xFF2E9E5B), Color(0xFF1E7A45)];
+
+  DateTime _month = monthStart(DateTime.now());
+  FeesReportData? _data;
+  bool _loading = true;
+  bool _downloading = false;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final data = await (widget.reportLoader ?? ReportsData.feesReport)(
+        monthLabel(_month),
+      );
+      if (!mounted) return;
+      setState(() {
+        _data = data;
+        _loading = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _error = 'The fees report could not be loaded. '
+            'Please check your internet connection and try again.';
+      });
+    }
+  }
+
+  Future<void> _download() async {
+    final data = _data;
+    if (data == null) return;
+    setState(() => _downloading = true);
+    await downloadReportPdf(
+      build: () => buildFeesReportPdf(data),
+      filename: reportPdfFilename(
+        'Fees Collection Report',
+        [data.monthLabel],
+      ),
+      share: (bytes, filename) =>
+          (widget.pdfShare ?? _defaultShare)(bytes as Uint8List, filename),
+    );
+    if (mounted) setState(() => _downloading = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ReportScaffold(
+      title: 'Fees Collection Report',
+      subtitle: 'Monthly collection with PDF download',
+      icon: Icons.payments_rounded,
+      gradientColors: _gradient,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _filterRow([
+            ReportFilterDropdown<DateTime>(
+              label: 'Month',
+              icon: Icons.calendar_month_rounded,
+              color: _color,
+              value: _month,
+              items: _monthItems(),
+              onChanged: (value) {
+                if (value == null) return;
+                setState(() => _month = value);
+                _load();
+              },
+            ),
+          ]),
+          const SizedBox(height: 16),
+          if (_loading)
+            const ReportLoading(
+              message: 'Loading fees...',
+              color: _color,
+            )
+          else if (_error != null)
+            ReportError(message: _error!, onRetry: _load)
+          else if (_data != null)
+            _preview(_data!),
+        ],
+      ),
+    );
+  }
+
+  Widget _preview(FeesReportData data) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        KpiGrid(tiles: [
+          ReportKpiTile(
+            icon: Icons.receipt_long_rounded,
+            label: 'Total billed',
+            color: AppColors.primary,
+            value: MoneyCountUp(amount: data.billed),
+          ),
+          ReportKpiTile(
+            icon: Icons.check_circle_rounded,
+            label: 'Collected (${data.paidCount} paid)',
+            color: _color,
+            value: MoneyCountUp(amount: data.collected),
+          ),
+          ReportKpiTile(
+            icon: Icons.schedule_rounded,
+            label: 'Outstanding (${data.unpaidCount} unpaid)',
+            color: const Color(0xFFF59E0B),
+            value: MoneyCountUp(amount: data.outstanding),
+          ),
+          ReportKpiTile(
+            icon: Icons.pie_chart_rounded,
+            label: 'Collection rate',
+            color: AppColors.calendar,
+            value: TweenAnimationBuilder<double>(
+              tween: Tween(begin: 0, end: data.collectionPercent),
+              duration: const Duration(milliseconds: 900),
+              curve: Curves.easeOutCubic,
+              builder: (context, value, _) => Text(
+                '${value.toStringAsFixed(1)}%',
+                style: kKpiValueStyle,
+              ),
+            ),
+          ),
+        ]),
+        const SizedBox(height: 14),
+        SoftCard(
+          tint: _color,
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 10),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ReportSectionTitle(
+                title: 'Class-wise collection',
+                trailing: data.monthLabel,
+                color: _color,
+              ),
+              const SizedBox(height: 10),
+              // Overall collection bar.
+              Row(
+                children: [
+                  const Text(
+                    'Overall',
+                    style: TextStyle(
+                      color: AppColors.textPrimary,
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: AnimatedPercentBar(
+                      percent: data.collectionPercent,
+                      color: _color,
+                      height: 11,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Text(
+                    '${data.collectionPercent.round()}%',
+                    style: const TextStyle(
+                      color: _color,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              if (data.isEmpty)
+                GlassEmptyState(
+                  icon: Icons.payments_rounded,
+                  title: 'No vouchers issued',
+                  subtitle:
+                      'No fee vouchers were issued for ${data.monthLabel}. '
+                      'Generate bills from the Fees screen first.',
+                  color: _color,
+                )
+              else
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final twoCol = constraints.maxWidth >= 820;
+                    if (!twoCol) {
+                      return Column(
+                        children: [
+                          for (var i = 0; i < data.byClass.length; i++)
+                            StaggeredItem(
+                              index: i,
+                              child: _classRow(data.byClass[i]),
+                            ),
+                        ],
+                      );
+                    }
+                    final half = (data.byClass.length + 1) ~/ 2;
+                    return Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            children: [
+                              for (var i = 0; i < half; i++)
+                                StaggeredItem(
+                                  index: i,
+                                  child: _classRow(data.byClass[i]),
+                                ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 28),
+                        Expanded(
+                          child: Column(
+                            children: [
+                              for (var i = half;
+                                  i < data.byClass.length;
+                                  i++)
+                                StaggeredItem(
+                                  index: i,
+                                  child: _classRow(data.byClass[i]),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    );
+                  },
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        _downloadRow(DownloadPdfButton(
+          busy: _downloading,
+          gradientColors: _gradient,
+          onTap: _download,
+        )),
+      ],
+    );
+  }
+
+  Widget _classRow(ClassFeeBreakdown row) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 11),
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: AppColors.border)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  row.className.isEmpty ? 'No class' : row.className,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+              Text(
+                '${moneyRs(row.collected)} / ${moneyRs(row.billed)}',
+                style: const TextStyle(
+                  color: AppColors.textSecondary,
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Text(
+                '${row.collectionPercent.round()}%',
+                style: const TextStyle(
+                  color: _color,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 7),
+          AnimatedPercentBar(
+            percent: row.collectionPercent,
+            color: _color,
+            height: 8,
+          ),
+          const SizedBox(height: 6),
+          Text(
+            '${row.paidCount} paid • ${row.unpaidCount} unpaid • '
+            '${moneyRs(row.outstanding)} outstanding',
+            style: const TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ==================================================================
+// Defaulters Report
+// ==================================================================
+
+class DefaultersReportScreen extends StatefulWidget {
+  final Future<DefaultersReportData> Function(String month)? reportLoader;
+  final PdfShare? pdfShare;
+
+  const DefaultersReportScreen({super.key, this.reportLoader, this.pdfShare});
+
+  @override
+  State<DefaultersReportScreen> createState() =>
+      _DefaultersReportScreenState();
+}
+
+class _DefaultersReportScreenState extends State<DefaultersReportScreen> {
+  static const _color = Color(0xFFE5484D);
+  static const _gradient = [Color(0xFFF59E0B), Color(0xFFE5484D)];
+
+  DateTime _month = monthStart(DateTime.now());
+  DefaultersReportData? _data;
+  bool _loading = true;
+  bool _downloading = false;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final data =
+          await (widget.reportLoader ?? ReportsData.defaultersReport)(
+        monthLabel(_month),
+      );
+      if (!mounted) return;
+      setState(() {
+        _data = data;
+        _loading = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _error = 'The defaulters report could not be loaded. '
+            'Please check your internet connection and try again.';
+      });
+    }
+  }
+
+  Future<void> _download() async {
+    final data = _data;
+    if (data == null) return;
+    setState(() => _downloading = true);
+    await downloadReportPdf(
+      build: () => buildDefaultersReportPdf(data),
+      filename: reportPdfFilename('Defaulters Report', [data.monthLabel]),
+      share: (bytes, filename) =>
+          (widget.pdfShare ?? _defaultShare)(bytes as Uint8List, filename),
+    );
+    if (mounted) setState(() => _downloading = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ReportScaffold(
+      title: 'Defaulters Report',
+      subtitle: 'Unpaid and overdue fees with PDF download',
+      icon: Icons.warning_amber_rounded,
+      gradientColors: _gradient,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _filterRow([
+            ReportFilterDropdown<DateTime>(
+              label: 'Month',
+              icon: Icons.calendar_month_rounded,
+              color: _color,
+              value: _month,
+              items: _monthItems(),
+              onChanged: (value) {
+                if (value == null) return;
+                setState(() => _month = value);
+                _load();
+              },
+            ),
+          ]),
+          const SizedBox(height: 16),
+          if (_loading)
+            const ReportLoading(
+              message: 'Loading defaulters...',
+              color: _color,
+            )
+          else if (_error != null)
+            ReportError(message: _error!, onRetry: _load)
+          else if (_data != null)
+            _preview(_data!),
+        ],
+      ),
+    );
+  }
+
+  Widget _preview(DefaultersReportData data) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        KpiGrid(tiles: [
+          ReportKpiTile(
+            icon: Icons.account_balance_wallet_rounded,
+            label: 'Total outstanding',
+            color: _color,
+            value: MoneyCountUp(amount: data.totalOutstanding),
+          ),
+          ReportKpiTile(
+            icon: Icons.people_rounded,
+            label: 'Defaulters',
+            color: const Color(0xFFF59E0B),
+            value: CountUpText(
+              value: data.rows.length,
+              style: kKpiValueStyle,
+            ),
+          ),
+          ReportKpiTile(
+            icon: Icons.warning_amber_rounded,
+            label: 'Overdue vouchers',
+            color: _color,
+            value: CountUpText(
+              value: data.overdueCount,
+              style: kKpiValueStyle,
+            ),
+          ),
+          ReportKpiTile(
+            icon: Icons.schedule_rounded,
+            label: 'Unpaid (not overdue)',
+            color: AppColors.calendar,
+            value: CountUpText(
+              value: data.rows.length - data.overdueCount,
+              style: kKpiValueStyle,
+            ),
+          ),
+        ]),
+        const SizedBox(height: 14),
+        SoftCard(
+          tint: _color,
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 10),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ReportSectionTitle(
+                title: 'Students to follow up',
+                trailing: data.monthLabel,
+                color: _color,
+              ),
+              const SizedBox(height: 8),
+              if (data.isEmpty)
+                GlassEmptyState(
+                  icon: Icons.celebration_rounded,
+                  title: 'No defaulters',
+                  subtitle:
+                      'Every voucher issued for ${data.monthLabel} is '
+                      'paid. The PDF will still download with this note.',
+                  color: AppColors.fees,
+                )
+              else
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final twoCol = constraints.maxWidth >= 900;
+                    if (!twoCol) {
+                      return Column(
+                        children: [
+                          for (var i = 0; i < data.rows.length; i++)
+                            StaggeredItem(
+                              index: i,
+                              child: _defaulterRow(data.rows[i]),
+                            ),
+                        ],
+                      );
+                    }
+                    final half = (data.rows.length + 1) ~/ 2;
+                    return Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            children: [
+                              for (var i = 0; i < half; i++)
+                                StaggeredItem(
+                                  index: i,
+                                  child: _defaulterRow(data.rows[i]),
+                                ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 28),
+                        Expanded(
+                          child: Column(
+                            children: [
+                              for (var i = half; i < data.rows.length; i++)
+                                StaggeredItem(
+                                  index: i,
+                                  child: _defaulterRow(data.rows[i]),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    );
+                  },
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        _downloadRow(DownloadPdfButton(
+          busy: _downloading,
+          gradientColors: _gradient,
+          onTap: _download,
+        )),
+      ],
+    );
+  }
+
+  Widget _defaulterRow(FeeVoucherRow row) {
+    final statusColor = voucherStatusColor(row.status);
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 11),
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: AppColors.border)),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Color.lerp(statusColor, Colors.white, 0.25)!,
+                  statusColor,
+                ],
+              ),
+              shape: BoxShape.circle,
+            ),
+            alignment: Alignment.center,
+            child: Text(
+              _initials(row.studentName),
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 13,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+          const SizedBox(width: 11),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  row.studentName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  [
+                    if (row.className.isNotEmpty) row.className,
+                    if (row.roll.isNotEmpty) 'Roll ${row.roll}',
+                    if (row.dueDate != null)
+                      'Due ${DateFormat('d MMM').format(row.dueDate!)}',
+                  ].join('  •  '),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 10),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                moneyRs(row.total),
+                style: const TextStyle(
+                  color: AppColors.textPrimary,
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+              const SizedBox(height: 4),
+              ReportStatusPill(
+                label: row.statusLabel,
+                color: statusColor,
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _initials(String name) {
+    final parts = name.trim().split(RegExp(r'\s+'));
+    if (parts.isEmpty || parts.first.isEmpty) return '?';
+    if (parts.length == 1) return parts.first[0].toUpperCase();
+    return (parts.first[0] + parts.last[0]).toUpperCase();
+  }
+}
+
+// ==================================================================
+// Result Sheet
+// ==================================================================
+
+class ResultSheetScreen extends StatefulWidget {
+  final ClassesLoader? classesLoader;
+  final Future<List<ClassTest>> Function(String classId)? testsLoader;
+  final Future<ResultSheetData> Function({
+    required ClassInfo cls,
+    required ClassTest test,
+  })? sheetLoader;
+  final PdfShare? pdfShare;
+
+  const ResultSheetScreen({
+    super.key,
+    this.classesLoader,
+    this.testsLoader,
+    this.sheetLoader,
+    this.pdfShare,
+  });
+
+  @override
+  State<ResultSheetScreen> createState() => _ResultSheetScreenState();
+}
+
+class _ResultSheetScreenState extends State<ResultSheetScreen> {
+  static const _color = AppColors.results;
+  static const _gradient = [Color(0xFFDB2777), Color(0xFF9D174D)];
+
+  List<ClassInfo> _classes = const [];
+  ClassInfo? _selectedClass;
+  List<ClassTest> _tests = const [];
+  ClassTest? _selectedTest;
+  ResultSheetData? _data;
+  bool _loading = true;
+  bool _downloading = false;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadClasses();
+  }
+
+  Future<void> _loadClasses() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final classes =
+          await (widget.classesLoader ?? ReportsData.classes)();
+      if (!mounted) return;
+      setState(() {
+        _classes = classes;
+        _selectedClass = classes.isEmpty ? null : classes.first;
+      });
+      await _loadTests();
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _error = 'Classes could not be loaded. '
+            'Please check your internet connection and try again.';
+      });
+    }
+  }
+
+  Future<void> _loadTests() async {
+    final cls = _selectedClass;
+    if (cls == null) {
+      setState(() {
+        _tests = const [];
+        _selectedTest = null;
+        _data = null;
+        _loading = false;
+      });
+      return;
+    }
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final tests =
+          await (widget.testsLoader ?? ReportsData.testsForClass)(cls.id);
+      if (!mounted) return;
+      setState(() {
+        _tests = tests;
+        _selectedTest = tests.isEmpty ? null : tests.first;
+      });
+      await _loadSheet();
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _error = 'Tests for ${cls.name} could not be loaded. '
+            'Please try again.';
+      });
+    }
+  }
+
+  Future<void> _loadSheet() async {
+    final cls = _selectedClass;
+    final test = _selectedTest;
+    if (cls == null || test == null) {
+      setState(() {
+        _data = null;
+        _loading = false;
+      });
+      return;
+    }
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final data = await (widget.sheetLoader ?? ReportsData.resultSheet)(
+        cls: cls,
+        test: test,
+      );
+      if (!mounted) return;
+      setState(() {
+        _data = data;
+        _loading = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _error = 'The result sheet could not be loaded. '
+            'Please try again.';
+      });
+    }
+  }
+
+  Future<void> _download() async {
+    final data = _data;
+    if (data == null) return;
+    setState(() => _downloading = true);
+    await downloadReportPdf(
+      build: () => buildResultSheetPdf(data),
+      filename: reportPdfFilename(
+        'Result Sheet',
+        [data.className, data.subject, data.testName],
+      ),
+      share: (bytes, filename) =>
+          (widget.pdfShare ?? _defaultShare)(bytes as Uint8List, filename),
+    );
+    if (mounted) setState(() => _downloading = false);
+  }
+
+  String _testLabel(ClassTest test) =>
+      '${test.subject} • ${test.testName} • '
+      '${DateFormat('d MMM yyyy').format(test.testDate)}';
+
+  @override
+  Widget build(BuildContext context) {
+    return ReportScaffold(
+      title: 'Result Sheet',
+      subtitle: 'Ranked test results with PDF download',
+      icon: Icons.emoji_events_rounded,
+      gradientColors: _gradient,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _filterRow([
+            ReportFilterDropdown<ClassInfo>(
+              label: 'Class',
+              icon: Icons.groups_rounded,
+              color: _color,
+              value: _selectedClass,
+              items: [
+                for (final cls in _classes)
+                  DropdownMenuItem<ClassInfo>(
+                    value: cls,
+                    child: Text(cls.name),
+                  ),
+              ],
+              onChanged: (value) {
+                if (value == null) return;
+                setState(() => _selectedClass = value);
+                _loadTests();
+              },
+            ),
+            ReportFilterDropdown<ClassTest>(
+              label: 'Test',
+              icon: Icons.assignment_rounded,
+              color: _color,
+              value: _selectedTest,
+              items: [
+                for (final test in _tests)
+                  DropdownMenuItem<ClassTest>(
+                    value: test,
+                    child: Text(
+                      _testLabel(test),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+              ],
+              onChanged: (value) {
+                if (value == null) return;
+                setState(() => _selectedTest = value);
+                _loadSheet();
+              },
+            ),
+          ]),
+          const SizedBox(height: 16),
+          if (_loading)
+            const ReportLoading(
+              message: 'Loading result sheet...',
+              color: _color,
+            )
+          else if (_error != null)
+            ReportError(message: _error!, onRetry: _loadClasses)
+          else if (_selectedClass == null)
+            const SoftCard(
+              tint: _color,
+              child: GlassEmptyState(
+                icon: Icons.groups_rounded,
+                title: 'No classes yet',
+                subtitle:
+                    'Classes will appear here once they are set up.',
+                color: _color,
+              ),
+            )
+          else if (_selectedTest == null)
+            SoftCard(
+              tint: _color,
+              child: GlassEmptyState(
+                icon: Icons.assignment_rounded,
+                title: 'No tests for ${_selectedClass!.name} yet',
+                subtitle:
+                    'When a teacher enters test results for this class, '
+                    'the ranked result sheet will appear here.',
+                color: _color,
+              ),
+            )
+          else if (_data != null)
+            _preview(_data!),
+        ],
+      ),
+    );
+  }
+
+  Widget _preview(ResultSheetData data) {
+    final topper = data.topper;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final summary = SoftCard(
+              tint: _color,
+              padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+              child: Column(
+                children: [
+                  PercentRing(
+                    percent: data.averagePercent,
+                    size: 122,
+                    color: _color,
+                    caption: 'class average',
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    '${data.className} • ${data.subject}',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: AppColors.textPrimary,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    '${data.testName} • '
+                    '${DateFormat('d MMM yyyy').format(data.testDate)} • '
+                    'Total ${data.totalMarks} marks',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  ReportStatusPill(
+                    label: data.published ? 'PUBLISHED' : 'DRAFT',
+                    color: data.published
+                        ? AppColors.fees
+                        : const Color(0xFFF59E0B),
+                  ),
+                  if (topper != null) ...[
+                    const SizedBox(height: 14),
+                    Container(
+                      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [Color(0xFFF59E0B), Color(0xFFD97706)],
+                        ),
+                        borderRadius: BorderRadius.circular(16),
+                        boxShadow: [
+                          BoxShadow(
+                            color:
+                                const Color(0xFFF59E0B).withOpacity(0.35),
+                            blurRadius: 14,
+                            offset: const Offset(0, 6),
+                          ),
+                        ],
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.emoji_events_rounded,
+                            color: Colors.white,
+                            size: 26,
+                          ),
+                          const SizedBox(width: 11),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text(
+                                  'TOPPER',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 9.5,
+                                    fontWeight: FontWeight.w800,
+                                    letterSpacing: 1.2,
+                                  ),
+                                ),
+                                Text(
+                                  topper.student.name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 14.5,
+                                    fontWeight: FontWeight.w900,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Text(
+                            '${topper.obtainedMarks}/${topper.totalMarks}',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            );
+
+            final table = SoftCard(
+              tint: _color,
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  ReportSectionTitle(
+                    title: 'Ranked results',
+                    trailing: '${data.rows.length} students',
+                    color: _color,
+                  ),
+                  const SizedBox(height: 8),
+                  if (data.isEmpty)
+                    const GlassEmptyState(
+                      icon: Icons.assignment_rounded,
+                      title: 'No results recorded',
+                      subtitle:
+                          'No student has marks for this test yet.',
+                      color: _color,
+                    )
+                  else
+                    for (var i = 0; i < data.rows.length; i++)
+                      StaggeredItem(
+                        index: i,
+                        child: _resultRow(data.rows[i]),
+                      ),
+                ],
+              ),
+            );
+
+            if (constraints.maxWidth >= kWebBreakpoint) {
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(width: 340, child: summary),
+                  const SizedBox(width: 16),
+                  Expanded(child: table),
+                ],
+              );
+            }
+            return Column(
+              children: [
+                summary,
+                const SizedBox(height: 14),
+                table,
+              ],
+            );
+          },
+        ),
+        const SizedBox(height: 16),
+        _downloadRow(DownloadPdfButton(
+          busy: _downloading,
+          enabled: !data.isEmpty,
+          gradientColors: _gradient,
+          onTap: _download,
+        )),
+      ],
+    );
+  }
+
+  Widget _resultRow(ResultSheetRow row) {
+    final medal = row.rank == 1
+        ? const Color(0xFFF59E0B)
+        : row.rank == 2
+            ? const Color(0xFF94A3B8)
+            : row.rank == 3
+                ? const Color(0xFFB45309)
+                : AppColors.textSecondary;
+    final subjectColor = SubjectColors.of(_data?.subject ?? '');
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: AppColors.border)),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 34,
+            height: 34,
+            decoration: BoxDecoration(
+              color: medal.withOpacity(0.14),
+              shape: BoxShape.circle,
+              border: Border.all(color: medal.withOpacity(0.35)),
+            ),
+            alignment: Alignment.center,
+            child: Text(
+              '${row.rank}',
+              style: TextStyle(
+                color: medal,
+                fontSize: 13,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+          ),
+          const SizedBox(width: 11),
+          StudentAvatar(student: row.student, size: 40, color: subjectColor),
+          const SizedBox(width: 11),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  row.student.name.isEmpty ? 'Student' : row.student.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  [
+                    if (row.student.roll.isNotEmpty)
+                      'Roll ${row.student.roll}',
+                    '${row.obtainedMarks} of ${row.totalMarks} marks',
+                  ].join('  •  '),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 7),
+                AnimatedPercentBar(
+                  percent: row.percent,
+                  color: subjectColor,
+                  height: 7,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 12),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                '${row.percent.round()}%',
+                style: TextStyle(
+                  color: subjectColor,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+              const SizedBox(height: 4),
+              ReportStatusPill(label: row.grade, color: subjectColor),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}

@@ -21,6 +21,7 @@ class AppColors {
   static const Color fees = Color(0xFF2E9E5B);
   static const Color attendance = Color(0xFF8B5CF6);
   static const Color results = Color(0xFFDB2777);
+  static const Color reports = Color(0xFF0E7C86);
 
   static const LinearGradient welcomeGradient = LinearGradient(
     colors: [Color(0xFF5B5FEF), Color(0xFF777AF5)],

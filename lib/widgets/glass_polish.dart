@@ -942,10 +942,10 @@ class SubjectColors {
     'physics': Color(0xFF7C5CFC),
     'chemistry': Color(0xFFE76F9A),
     'biology': Color(0xFF2E9E5B),
-    'urdu': Color(0xFFF4A261),
+    'urdu': Color(0xFF7C5CFC),
     'computer': Color(0xFF3A86FF),
     'islamiyat': Color(0xFF0E9594),
-    'social studies': Color(0xFFEF8354),
+    'social studies': Color(0xFF06B6D4),
     'art': Color(0xFFDB2777),
     'physical education': Color(0xFF8B5CF6),
   };

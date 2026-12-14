@@ -18,7 +18,7 @@ Color statusColor(String status) {
     case kStatusAbsent:
       return AppColors.notification;
     case kStatusLeave:
-      return const Color(0xFFF59E0B);
+      return const Color(0xFF8B5CF6);
     default:
       return AppColors.textSecondary;
   }

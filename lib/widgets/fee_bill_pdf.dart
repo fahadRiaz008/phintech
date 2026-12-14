@@ -48,7 +48,7 @@ Future<Uint8List> buildFeeBillPdf({
       ? const PdfColor.fromInt(0xFF2E9E5B)
       : statusLabel == 'OVERDUE'
           ? const PdfColor.fromInt(0xFFE5484D)
-          : const PdfColor.fromInt(0xFFF4A261);
+          : const PdfColor.fromInt(0xFFE5484D);
 
   pw.Widget detailRow(String label, String value) {
     return pw.Padding(

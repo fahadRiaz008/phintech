@@ -649,7 +649,7 @@ class _TeacherResultsScreenState extends State<TeacherResultsScreen> {
                   decoration: BoxDecoration(
                     color: test.published
                         ? AppColors.results.withOpacity(0.12)
-                        : const Color(0xFFF59E0B).withOpacity(0.13),
+                        : const Color(0xFF8B5CF6).withOpacity(0.13),
                     borderRadius: BorderRadius.circular(14),
                   ),
                   child: Text(
@@ -657,7 +657,7 @@ class _TeacherResultsScreenState extends State<TeacherResultsScreen> {
                     style: TextStyle(
                       color: test.published
                           ? AppColors.results
-                          : const Color(0xFFF59E0B),
+                          : const Color(0xFF8B5CF6),
                       fontSize: 10,
                       fontWeight: FontWeight.w800,
                     ),

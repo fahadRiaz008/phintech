@@ -103,12 +103,15 @@ create policy "timetable: read admin, teacher of class, or own class"
     or class_id = public.my_class_id()
   );
 
+-- Timetable management is Admin-only (Phase 5); teachers and
+-- students only read it.
 drop policy if exists "timetable: write admin or teacher of class" on public.timetable_entries;
-create policy "timetable: write admin or teacher of class"
+drop policy if exists "timetable: write admin only" on public.timetable_entries;
+create policy "timetable: write admin only"
   on public.timetable_entries for all
   to authenticated
-  using (public.is_admin() or public.is_teacher_of_class(class_id))
-  with check (public.is_admin() or public.is_teacher_of_class(class_id));
+  using (public.is_admin())
+  with check (public.is_admin());
 
 -- ------------------------------------------------------------
 -- 8. exams (date sheet)

@@ -14,7 +14,7 @@ class AppColors {
   static const Color classes = Color(0xFF5B5FEF);
   static const Color homework = Color(0xFF00A896);
   static const Color calendar = Color(0xFF168AAD);
-  static const Color timetable = Color(0xFFF4A261);
+  static const Color timetable = Color(0xFF7C5CFC);
   static const Color datesheet = Color(0xFFE76F9A);
 
   static const Color notification = Color(0xFFFF5364);

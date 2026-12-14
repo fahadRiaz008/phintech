@@ -18,6 +18,7 @@ import '../overview/school_overview_screen.dart';
 import '../reports/reports_screen.dart';
 import '../students/manage_students_screen.dart';
 import '../students/class_students_screen.dart';
+import '../timetable/admin_timetable_screen.dart';
 import '../teachers/manage_teachers_screen.dart';
 
 class AdminDashboard extends StatelessWidget {
@@ -68,7 +69,7 @@ class AdminDashboard extends StatelessWidget {
             AccountDrawerItem(
               icon: Icons.assignment_rounded,
               label: 'Assign Classes',
-              color: AppColors.timetable,
+              color: AppColors.primary,
               onTap: () => Get.to(() => AssignClassesScreen()),
             ),
             AccountDrawerItem(
@@ -88,6 +89,12 @@ class AdminDashboard extends StatelessWidget {
               label: 'Reports',
               color: AppColors.reports,
               onTap: () => Get.to(() => const ReportsScreen()),
+            ),
+            AccountDrawerItem(
+              icon: Icons.schedule_rounded,
+              label: 'Timetable',
+              color: AppColors.timetable,
+              onTap: () => Get.to(() => const AdminTimetableScreen()),
             ),
             AccountDrawerItem(
               icon: Icons.event_note_rounded,
@@ -254,6 +261,20 @@ class AdminDashboard extends StatelessWidget {
                                   ),
                                 ),
                               ],
+                            ),
+                          ),
+                          SizedBox(height: gap),
+                          SizedBox(
+                            height: rowH,
+                            child: CustomDashboardCard(
+                              animationDelay:
+                                  const Duration(milliseconds: 930),
+                              title: 'Timetable',
+                              subtitle: 'Manage every class schedule',
+                              icon: Icons.schedule_rounded,
+                              color: AppColors.timetable,
+                              onTap: () => Get.to(
+                                  () => const AdminTimetableScreen()),
                             ),
                           ),
                           const SizedBox(height: 14),
@@ -429,6 +450,18 @@ class AdminDashboard extends StatelessWidget {
                                 icon: Icons.assessment_rounded,
                                 color: AppColors.reports,
                                 onTap: () => Get.to(() => const ReportsScreen()),
+                              ),
+                            ),
+                            SizedBox(width: gap),
+                            Expanded(
+                              child: CustomDashboardCard(
+                                animationDelay: Duration(milliseconds: 930),
+                                title: 'Timetable',
+                                subtitle: 'Manage every class schedule',
+                                icon: Icons.schedule_rounded,
+                                color: AppColors.timetable,
+                                onTap: () => Get.to(
+                                    () => const AdminTimetableScreen()),
                               ),
                             ),
                           ],

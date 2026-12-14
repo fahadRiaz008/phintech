@@ -692,7 +692,7 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
     };
     const meta = <String, (IconData, Color)>{
       'All': (Icons.receipt_long_rounded, AppColors.primary),
-      'Unpaid': (Icons.schedule_rounded, Color(0xFFF59E0B)),
+      'Unpaid': (Icons.schedule_rounded, Color(0xFF8B5CF6)),
       'Paid': (Icons.check_circle_rounded, AppColors.fees),
       'Overdue': (Icons.warning_rounded, AppColors.notification),
     };
@@ -804,12 +804,12 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
     final statusColor = switch (status) {
       'paid' => AppColors.fees,
       'overdue' => AppColors.notification,
-      _ => const Color(0xFFF59E0B),
+      _ => const Color(0xFF8B5CF6),
     };
     final bandColors = switch (status) {
       'paid' => const [AppColors.fees, AppColors.homework],
       'overdue' => const [Color(0xFFE63B4E), AppColors.notification],
-      _ => const [Color(0xFFD97706), Color(0xFFF59E0B)],
+      _ => const [Color(0xFF6D28D9), Color(0xFF8B5CF6)],
     };
     final statusLabel = switch (status) {
       'paid' => 'Paid',

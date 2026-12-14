@@ -11,8 +11,8 @@ import 'package:phintech/widgets/teaching_data.dart';
 class StdTimetableScreen extends StatelessWidget {
   const StdTimetableScreen({super.key});
 
-  static const _gradient = [Color(0xFFF08A3C), AppColors.timetable];
-  static const _deepOrange = Color(0xFFD97A2B);
+  static const _gradient = [Color(0xFF9D4EDD), AppColors.timetable];
+  static const _deepViolet = Color(0xFF6D28D9);
 
   @override
   Widget build(BuildContext context) {
@@ -263,7 +263,7 @@ class StdTimetableScreen extends StatelessWidget {
                     ? '1 Period'
                     : '${schedule.length} Periods',
                 style: const TextStyle(
-                  color: _deepOrange,
+                  color: _deepViolet,
                   fontSize: 11,
                   fontWeight: FontWeight.w800,
                 ),
@@ -336,7 +336,7 @@ class StdTimetableScreen extends StatelessWidget {
                 child: Text(
                   '${controller.totalPeriods} periods',
                   style: const TextStyle(
-                    color: _deepOrange,
+                    color: _deepViolet,
                     fontSize: 11,
                     fontWeight: FontWeight.w800,
                   ),
@@ -402,7 +402,7 @@ class StdTimetableScreen extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             color: selected
-                                ? _deepOrange
+                                ? _deepViolet
                                 : AppColors.textPrimary,
                             fontSize: 13.5,
                             fontWeight: FontWeight.w800,
@@ -455,7 +455,7 @@ class StdTimetableScreen extends StatelessWidget {
                   ? '1 period'
                   : '${schedule.length} periods',
               style: TextStyle(
-                color: selected ? _deepOrange : AppColors.textSecondary,
+                color: selected ? _deepViolet : AppColors.textSecondary,
                 fontSize: 11.5,
                 fontWeight: FontWeight.w800,
               ),

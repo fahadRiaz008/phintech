@@ -421,7 +421,7 @@ Color voucherStatusColor(String status) {
     case 'overdue':
       return const Color(0xFFE5484D);
     default:
-      return const Color(0xFFF59E0B);
+      return const Color(0xFF8B5CF6);
   }
 }
 

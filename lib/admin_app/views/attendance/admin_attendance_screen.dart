@@ -499,7 +499,7 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
         : percent >= 85
             ? AppColors.fees
             : percent >= 65
-                ? const Color(0xFFF59E0B)
+                ? const Color(0xFF8B5CF6)
                 : AppColors.notification;
     return PressScale(
       onTap: () => Get.to(
@@ -608,7 +608,7 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
                 else
                   _elevatedPill(
                     'Not marked yet',
-                    const Color(0xFFF59E0B),
+                    const Color(0xFF8B5CF6),
                     icon: Icons.schedule_rounded,
                   ),
                 const Icon(

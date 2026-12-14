@@ -372,7 +372,7 @@ class ClassStudentsScreen extends StatelessWidget {
                                     statusColor = Colors.redAccent;
                                     icon = Icons.close_rounded;
                                   } else if (status == 'Leave') {
-                                    statusColor = Colors.orange;
+                                    statusColor = const Color(0xFF8B5CF6);
                                     icon = Icons.event_busy_rounded;
                                   } else {
                                     statusColor = AppColors.primary;

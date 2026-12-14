@@ -284,7 +284,7 @@ class _StdResultsScreenState extends State<StdResultsScreen> {
                             valueText: _results.isEmpty
                                 ? '0'
                                 : '$obtained/$total',
-                            color: const Color(0xFFF59E0B),
+                            color: const Color(0xFF8B5CF6),
                           ),
                         ),
                         const SizedBox(width: 10),

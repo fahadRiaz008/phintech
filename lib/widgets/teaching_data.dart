@@ -133,6 +133,11 @@ class TimetableEntry {
   final String subject;
   final String room;
 
+  /// Teacher taking this period (set by the Admin; timetable
+  /// management is Admin-only). Empty when unassigned.
+  final String teacherId;
+  final String teacherName;
+
   const TimetableEntry({
     this.id = '',
     this.classId = '',
@@ -143,6 +148,8 @@ class TimetableEntry {
     required this.endTime,
     required this.subject,
     this.room = '',
+    this.teacherId = '',
+    this.teacherName = '',
   });
 
   factory TimetableEntry.fromRow(Map<String, dynamic> row) {
@@ -162,6 +169,10 @@ class TimetableEntry {
       endTime: hhmm(row['end_time']),
       subject: row['subject']?.toString() ?? '',
       room: row['room']?.toString() ?? '',
+      teacherId: row['teacher_id']?.toString() ?? '',
+      teacherName: row['profiles'] is Map
+          ? ((row['profiles'] as Map)['full_name']?.toString() ?? '')
+          : '',
     );
   }
 
@@ -176,7 +187,34 @@ class TimetableEntry {
         'time': timeRange(startTime, endTime),
         'subject': subject,
         'room': room,
+        'teacherId': teacherId,
+        'teacher': teacherName,
       };
+}
+
+/// A teacher the Admin can assign to a timetable period.
+class TeacherInfo {
+  final String id;
+  final String name;
+  const TeacherInfo({required this.id, required this.name});
+}
+
+/// The existing period clashing with [candidate] — same class,
+/// day and period number, and not the candidate itself when
+/// editing. Null when the slot is free. Pure, unit-tested.
+TimetableEntry? findTimetableConflict(
+  List<TimetableEntry> entries,
+  TimetableEntry candidate,
+) {
+  for (final entry in entries) {
+    if (entry.id == candidate.id && candidate.id.isNotEmpty) continue;
+    if (entry.classId == candidate.classId &&
+        entry.dayOfWeek == candidate.dayOfWeek &&
+        entry.periodNo == candidate.periodNo) {
+      return entry;
+    }
+  }
+  return null;
 }
 
 /// dayOfWeek -> entries sorted by period. Pure, unit-tested.
@@ -443,7 +481,7 @@ class TeachingData {
 
   static const _timetableSelect =
       'id, class_id, day_of_week, period_no, start_time, end_time, '
-      'subject, room, classes(name)';
+      'subject, room, teacher_id, classes(name)';
 
   static Future<List<TimetableEntry>> timetableForClasses(
     List<String> classIds,
@@ -469,7 +507,9 @@ class TeachingData {
       'end_time': entry.endTime,
       'subject': entry.subject,
       'room': entry.room,
-      'teacher_id': currentUserId,
+      // Admin-only management: the period's teacher is whoever
+      // the Admin picked in the form (null = unassigned).
+      'teacher_id': entry.teacherId.isEmpty ? null : entry.teacherId,
     };
     if (entry.id.isEmpty) {
       final row = await _db
@@ -490,6 +530,23 @@ class TeachingData {
 
   static Future<void> deleteTimetableEntry(String id) async {
     await _db.from('timetable_entries').delete().eq('id', id);
+  }
+
+  /// Every teacher account, name order — for the Admin timetable
+  /// form's optional teacher dropdown.
+  static Future<List<TeacherInfo>> allTeachers() async {
+    final rows = await _db
+        .from('profiles')
+        .select('id, full_name')
+        .eq('role', 'teacher')
+        .order('full_name');
+    return [
+      for (final row in rows)
+        TeacherInfo(
+          id: row['id']?.toString() ?? '',
+          name: row['full_name']?.toString() ?? '',
+        ),
+    ];
   }
 
   // ------------------------------------------------------------------

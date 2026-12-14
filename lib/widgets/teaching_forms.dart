@@ -32,6 +32,7 @@ Future<TimetableEntry?> showTimetableEntryDialog(
   TimetableEntry? initial,
   int? initialDay,
   String? initialClassId,
+  List<TeacherInfo> teachers = const [],
 }) {
   return showDialog<TimetableEntry>(
     context: context,
@@ -41,6 +42,7 @@ Future<TimetableEntry?> showTimetableEntryDialog(
       initial: initial,
       initialDay: initialDay,
       initialClassId: initialClassId,
+      teachers: teachers,
     ),
   );
 }
@@ -864,11 +866,16 @@ class _TimetableEntryForm extends StatefulWidget {
   final int? initialDay;
   final String? initialClassId;
 
+  /// When non-empty (Admin timetable), an optional teacher
+  /// dropdown is shown.
+  final List<TeacherInfo> teachers;
+
   const _TimetableEntryForm({
     required this.classes,
     this.initial,
     this.initialDay,
     this.initialClassId,
+    this.teachers = const [],
   });
 
   @override
@@ -876,12 +883,13 @@ class _TimetableEntryForm extends StatefulWidget {
 }
 
 class _TimetableEntryFormState extends State<_TimetableEntryForm> {
-  static const _gradient = [Color(0xFFF08A3C), AppColors.timetable];
+  static const _gradient = [Color(0xFF9D4EDD), AppColors.timetable];
 
   final _formKey = GlobalKey<FormState>();
   late final List<ClassInfo> _options;
   String? _classId;
   String? _subject;
+  String? _teacherId;
   late int _day;
   late final TextEditingController _period;
   late final TextEditingController _room;
@@ -906,6 +914,13 @@ class _TimetableEntryFormState extends State<_TimetableEntryForm> {
       _classId = null;
     }
     _subject = initial?.subject;
+    _teacherId = (initial?.teacherId.isNotEmpty ?? false)
+        ? initial!.teacherId
+        : null;
+    if (_teacherId != null &&
+        !widget.teachers.any((t) => t.id == _teacherId)) {
+      _teacherId = null;
+    }
     _day = (initial?.dayOfWeek ?? widget.initialDay ?? 1).clamp(1, 5);
     _period = TextEditingController(
       text: initial == null ? '' : '${initial.periodNo}',
@@ -947,6 +962,15 @@ class _TimetableEntryFormState extends State<_TimetableEntryForm> {
         endTime: _hhmm(_end),
         subject: _subject!,
         room: _room.text.trim(),
+        teacherId: _teacherId ?? widget.initial?.teacherId ?? '',
+        teacherName: _teacherId == null
+            ? (widget.initial?.teacherName ?? '')
+            : widget.teachers
+                  .firstWhere(
+                    (t) => t.id == _teacherId,
+                    orElse: () => const TeacherInfo(id: '', name: ''),
+                  )
+                  .name,
       ),
     );
   }
@@ -958,7 +982,7 @@ class _TimetableEntryFormState extends State<_TimetableEntryForm> {
       title: editing ? 'Edit Period' : 'Add Period',
       subtitle: editing
           ? 'Update this timetable period'
-          : 'Add a period to your teaching timetable',
+          : 'Add a period to the class timetable',
       icon: Icons.schedule_rounded,
       gradientColors: _gradient,
       child: Form(
@@ -968,8 +992,8 @@ class _TimetableEntryFormState extends State<_TimetableEntryForm> {
           children: [
             if (_options.isEmpty) ...[
               _noClassesNote(
-                'No classes are assigned to you yet. Ask the school '
-                'admin to assign a class before adding periods.',
+                'No classes found yet. Add a class first, then '
+                'schedule its periods here.',
               ),
               const SizedBox(height: 16),
             ],
@@ -1111,6 +1135,42 @@ class _TimetableEntryFormState extends State<_TimetableEntryForm> {
                 color: AppColors.timetable,
               ),
             ),
+            if (widget.teachers.isNotEmpty) ...[
+              const SizedBox(height: 15),
+              const _FieldLabel('Teacher (optional)'),
+              DropdownButtonFormField<String>(
+                value: _teacherId,
+                isExpanded: true,
+                style: _fieldTextStyle,
+                icon: const Icon(
+                  Icons.keyboard_arrow_down_rounded,
+                  color: AppColors.textSecondary,
+                ),
+                decoration: _fieldDecoration(
+                  hint: 'No teacher assigned',
+                  icon: Icons.person_rounded,
+                  color: AppColors.timetable,
+                ),
+                items: [
+                  const DropdownMenuItem<String>(
+                    value: null,
+                    child: Text(
+                      'No teacher assigned',
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  for (final teacher in widget.teachers)
+                    DropdownMenuItem<String>(
+                      value: teacher.id,
+                      child: Text(
+                        teacher.name,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                ],
+                onChanged: (v) => setState(() => _teacherId = v),
+              ),
+            ],
             const SizedBox(height: 22),
             _formActions(
               context: context,

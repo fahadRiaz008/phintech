@@ -718,16 +718,16 @@ class _StudentPerformanceScreenState extends State<StudentPerformanceScreen> {
                     vertical: 3,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF59E0B).withOpacity(0.13),
+                    color: const Color(0xFF8B5CF6).withOpacity(0.13),
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(
-                      color: const Color(0xFFF59E0B).withOpacity(0.30),
+                      color: const Color(0xFF8B5CF6).withOpacity(0.30),
                     ),
                   ),
                   child: const Text(
                     'Draft',
                     style: TextStyle(
-                      color: Color(0xFFF59E0B),
+                      color: Color(0xFF8B5CF6),
                       fontSize: 10.5,
                       fontWeight: FontWeight.w800,
                     ),

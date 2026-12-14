@@ -36,7 +36,7 @@ class ReportsScreen extends StatelessWidget {
         title: 'Defaulters Report',
         subtitle: 'Students with unpaid or overdue fee vouchers to follow up',
         icon: Icons.warning_amber_rounded,
-        colors: const [Color(0xFFF59E0B), Color(0xFFE5484D)],
+        colors: const [Color(0xFF8B5CF6), Color(0xFFE5484D)],
         chips: const ['Monthly', 'Follow-up list', 'PDF'],
         onTap: () => Get.to(() => const DefaultersReportScreen()),
       ),

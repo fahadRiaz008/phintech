@@ -257,7 +257,7 @@ class _AttendanceReportScreenState extends State<AttendanceReportScreen> {
               _miniStat('Absent', data.totalAbsent,
                   AppColors.notification),
               _miniStat('Leave', data.totalLeave,
-                  const Color(0xFFF59E0B)),
+                  const Color(0xFF8B5CF6)),
             ],
           ),
         ],
@@ -379,7 +379,7 @@ class _AttendanceReportScreenState extends State<AttendanceReportScreen> {
     final percentColor = row.percent >= 85
         ? AppColors.fees
         : row.percent >= 65
-            ? const Color(0xFFF59E0B)
+            ? const Color(0xFF8B5CF6)
             : AppColors.notification;
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 10),
@@ -574,7 +574,7 @@ class _FeesReportScreenState extends State<FeesReportScreen> {
           ReportKpiTile(
             icon: Icons.schedule_rounded,
             label: 'Outstanding (${data.unpaidCount} unpaid)',
-            color: const Color(0xFFF59E0B),
+            color: const Color(0xFF8B5CF6),
             value: MoneyCountUp(amount: data.outstanding),
           ),
           ReportKpiTile(
@@ -787,7 +787,7 @@ class DefaultersReportScreen extends StatefulWidget {
 
 class _DefaultersReportScreenState extends State<DefaultersReportScreen> {
   static const _color = Color(0xFFE5484D);
-  static const _gradient = [Color(0xFFF59E0B), Color(0xFFE5484D)];
+  static const _gradient = [Color(0xFF8B5CF6), Color(0xFFE5484D)];
 
   DateTime _month = monthStart(DateTime.now());
   DefaultersReportData? _data;
@@ -892,7 +892,7 @@ class _DefaultersReportScreenState extends State<DefaultersReportScreen> {
           ReportKpiTile(
             icon: Icons.people_rounded,
             label: 'Defaulters',
-            color: const Color(0xFFF59E0B),
+            color: const Color(0xFF8B5CF6),
             value: CountUpText(
               value: data.rows.length,
               style: kKpiValueStyle,
@@ -1387,7 +1387,7 @@ class _ResultSheetScreenState extends State<ResultSheetScreen> {
                     label: data.published ? 'PUBLISHED' : 'DRAFT',
                     color: data.published
                         ? AppColors.fees
-                        : const Color(0xFFF59E0B),
+                        : const Color(0xFF8B5CF6),
                   ),
                   if (topper != null) ...[
                     const SizedBox(height: 14),
@@ -1397,13 +1397,13 @@ class _ResultSheetScreenState extends State<ResultSheetScreen> {
                         gradient: const LinearGradient(
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
-                          colors: [Color(0xFFF59E0B), Color(0xFFD97706)],
+                          colors: [Color(0xFFD4AF37), Color(0xFFB8860B)],
                         ),
                         borderRadius: BorderRadius.circular(16),
                         boxShadow: [
                           BoxShadow(
                             color:
-                                const Color(0xFFF59E0B).withOpacity(0.35),
+                                const Color(0xFFD4AF37).withOpacity(0.35),
                             blurRadius: 14,
                             offset: const Offset(0, 6),
                           ),
@@ -1521,11 +1521,11 @@ class _ResultSheetScreenState extends State<ResultSheetScreen> {
 
   Widget _resultRow(ResultSheetRow row) {
     final medal = row.rank == 1
-        ? const Color(0xFFF59E0B)
+        ? const Color(0xFFD4AF37)
         : row.rank == 2
             ? const Color(0xFF94A3B8)
             : row.rank == 3
-                ? const Color(0xFFB45309)
+                ? const Color(0xFFB76E79)
                 : AppColors.textSecondary;
     final subjectColor = SubjectColors.of(_data?.subject ?? '');
     return Container(

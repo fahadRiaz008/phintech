@@ -3,8 +3,8 @@ import 'package:phintech/widgets/attendance_data.dart';
 import 'package:phintech/widgets/teaching_data.dart';
 
 /// Teacher timetable, backed by the `timetable_entries` table via
-/// [TeachingData]. Shows only the teacher's assigned classes, with
-/// full add / edit / delete for periods.
+/// [TeachingData]. View-only: shows the teacher's assigned classes;
+/// adding / editing / deleting periods is Admin-only.
 class TimetableController extends GetxController {
   /// Monday..Friday; weekends clamp to Monday (next school day).
   final selectedDay = _clampSchoolDay(DateTime.now().weekday).obs;
@@ -107,47 +107,5 @@ class TimetableController extends GetxController {
 
   bool isToday(int day) {
     return DateTime.now().weekday == day;
-  }
-
-  /// Insert (id empty) or update one period. True on success.
-  Future<bool> saveEntry(TimetableEntry entry) async {
-    try {
-      await TeachingData.saveTimetableEntry(entry);
-      await refresh();
-      Get.snackbar(
-        'Timetable',
-        entry.id.isEmpty ? 'Period added successfully.' : 'Period updated.',
-        snackPosition: SnackPosition.BOTTOM,
-      );
-      return true;
-    } catch (_) {
-      Get.snackbar(
-        'Timetable',
-        'Could not save this period. Please try again.',
-        snackPosition: SnackPosition.BOTTOM,
-      );
-      return false;
-    }
-  }
-
-  Future<bool> deleteEntry(String id) async {
-    if (id.isEmpty) return false;
-    try {
-      await TeachingData.deleteTimetableEntry(id);
-      await refresh();
-      Get.snackbar(
-        'Timetable',
-        'Period deleted.',
-        snackPosition: SnackPosition.BOTTOM,
-      );
-      return true;
-    } catch (_) {
-      Get.snackbar(
-        'Timetable',
-        'Could not delete this period. Please try again.',
-        snackPosition: SnackPosition.BOTTOM,
-      );
-      return false;
-    }
   }
 }

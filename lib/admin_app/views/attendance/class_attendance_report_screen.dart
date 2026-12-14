@@ -364,7 +364,7 @@ class _ClassAttendanceReportScreenState
         if (_unmarked > 0) ...[
           _elevatedPill(
             '$_unmarked unmarked',
-            const Color(0xFFF59E0B),
+            const Color(0xFF8B5CF6),
             icon: Icons.schedule_rounded,
           ),
           const SizedBox(width: 8),

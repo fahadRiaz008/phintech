@@ -3,8 +3,6 @@ import 'package:get/get.dart';
 import 'package:phintech/teachers_app/controllers/timetable_controller/timetable_controller.dart';
 import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
 import 'package:phintech/widgets/glass_polish.dart';
-import 'package:phintech/widgets/teaching_data.dart';
-import 'package:phintech/widgets/teaching_forms.dart';
 
 class TimetableScreen extends StatelessWidget {
   TimetableScreen({super.key});
@@ -15,19 +13,10 @@ class TimetableScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // View-only for teachers: timetable management (add / edit /
+    // delete periods) belongs to the Admin.
     return Scaffold(
       backgroundColor: AppColors.background,
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _addPeriod(context),
-        backgroundColor: AppColors.timetable,
-        foregroundColor: AppColors.white,
-        elevation: 6,
-        icon: const Icon(Icons.add_rounded),
-        label: const Text(
-          'Add Period',
-          style: TextStyle(fontWeight: FontWeight.w800),
-        ),
-      ),
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
@@ -109,7 +98,7 @@ class TimetableScreen extends StatelessWidget {
               '${controller.dayName(day)} at a glance'
               '${controller.selectedClass.value == 'All Classes' ? '' : ' • ${controller.selectedClass.value}'}',
           icon: Icons.schedule_rounded,
-          gradientColors: const [Color(0xFFF08A3C), AppColors.timetable],
+          gradientColors: const [Color(0xFF9D4EDD), AppColors.timetable],
           stats: [
             GlassStat(
               icon: Icons.view_timeline_rounded,
@@ -141,13 +130,13 @@ class TimetableScreen extends StatelessWidget {
 
     if (!twoColumn) {
       return Padding(
-        padding: const EdgeInsets.only(bottom: 92),
+        padding: const EdgeInsets.only(bottom: 24),
         child: mainColumn,
       );
     }
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 92),
+      padding: const EdgeInsets.only(bottom: 24),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -157,81 +146,6 @@ class TimetableScreen extends StatelessWidget {
         ],
       ),
     );
-  }
-
-  // -------------------------------------------------------------------
-  // CRUD actions
-  // -------------------------------------------------------------------
-
-  Future<void> _addPeriod(BuildContext context) async {
-    if (controller.assignedClasses.isEmpty && !controller.isLoading.value) {
-      Get.snackbar(
-        'Timetable',
-        'No classes are assigned to you yet. Ask the school admin to '
-            'assign a class first.',
-        snackPosition: SnackPosition.BOTTOM,
-      );
-      return;
-    }
-    String? initialClassId;
-    for (final cls in controller.assignedClasses) {
-      if (cls.name == controller.selectedClass.value) {
-        initialClassId = cls.id;
-      }
-    }
-    final entry = await showTimetableEntryDialog(
-      context,
-      classes: controller.assignedClasses,
-      initialDay: controller.selectedDay.value,
-      initialClassId: initialClassId,
-    );
-    if (entry != null) {
-      await controller.saveEntry(entry);
-      controller.selectDay(entry.dayOfWeek);
-    }
-  }
-
-  Future<void> _editPeriod(
-    BuildContext context,
-    Map<String, String> item,
-  ) async {
-    final entry = await showTimetableEntryDialog(
-      context,
-      classes: controller.assignedClasses,
-      initial: TimetableEntry(
-        id: item['id'] ?? '',
-        classId: item['classId'] ?? '',
-        className: item['class'] ?? '',
-        dayOfWeek:
-            int.tryParse(item['day'] ?? '') ?? controller.selectedDay.value,
-        periodNo: int.tryParse(item['period'] ?? '') ?? 1,
-        startTime: item['startTime'] ?? '',
-        endTime: item['endTime'] ?? '',
-        subject: item['subject'] ?? '',
-        room: item['room'] ?? '',
-      ),
-    );
-    if (entry != null) {
-      await controller.saveEntry(entry);
-      controller.selectDay(entry.dayOfWeek);
-    }
-  }
-
-  Future<void> _deletePeriod(
-    BuildContext context,
-    Map<String, String> item,
-  ) async {
-    final confirmed = await showTeachingConfirmDialog(
-      context,
-      title: 'Delete Period?',
-      message:
-          '${item['subject'] ?? 'This period'} • ${item['class'] ?? ''} '
-          'on ${controller.dayName(controller.selectedDay.value)} will be '
-          'removed from the timetable.',
-    );
-    if (confirmed) {
-      await controller.deleteEntry(item['id'] ?? '');
-    }
   }
 
   // -------------------------------------------------------------------
@@ -364,7 +278,7 @@ class TimetableScreen extends StatelessWidget {
               decoration: BoxDecoration(
                 gradient: selected
                     ? const LinearGradient(
-                        colors: [Color(0xFFF08A3C), AppColors.timetable],
+                        colors: [Color(0xFF9D4EDD), AppColors.timetable],
                       )
                     : null,
                 color: selected ? null : AppColors.white,
@@ -513,9 +427,10 @@ class TimetableScreen extends StatelessWidget {
           icon: Icons.event_busy_rounded,
           title: noClasses ? 'No classes assigned yet' : 'No classes scheduled',
           subtitle: noClasses
-              ? 'Ask the school admin to assign a class, then add '
-                    'your periods here.'
-              : 'This day is free. Tap Add Period to schedule a class.',
+              ? 'Ask the school admin to assign a class. Your '
+                    'timetable will appear here.'
+              : 'No periods are scheduled for this day yet. The '
+                    'school admin manages the timetable.',
           color: AppColors.timetable,
         ),
       );
@@ -538,11 +453,6 @@ class TimetableScreen extends StatelessWidget {
             meta: metaParts.join(' • '),
             isLast: index == schedule.length - 1,
             highlighted: index == 0,
-            trailing: TeachingCardMenu(
-              color: SubjectColors.of(item['subject']),
-              onEdit: () => _editPeriod(context, item),
-              onDelete: () => _deletePeriod(context, item),
-            ),
           ),
         );
       }),

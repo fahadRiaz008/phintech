@@ -11,8 +11,8 @@ import 'package:phintech/widgets/teaching_data.dart';
 class StdTimetableScreen extends StatelessWidget {
   const StdTimetableScreen({super.key});
 
-  static const _gradient = [Color(0xFF9D4EDD), AppColors.timetable];
-  static const _deepViolet = Color(0xFF6D28D9);
+  static List<Color> get _gradient => [Color(0xFF1E40AF), AppColors.timetable];
+  static const _deepNavy = Color(0xFF1E3A8A);
 
   @override
   Widget build(BuildContext context) {
@@ -141,7 +141,7 @@ class StdTimetableScreen extends StatelessWidget {
       return _scrollableState(
         controller,
         controller.hasClass.value
-            ? const GlassEmptyState(
+            ? GlassEmptyState(
                 icon: Icons.event_busy_rounded,
                 title: 'No timetable yet',
                 subtitle:
@@ -149,7 +149,7 @@ class StdTimetableScreen extends StatelessWidget {
                     'teacher adds it.',
                 color: AppColors.timetable,
               )
-            : const GlassEmptyState(
+            : GlassEmptyState(
                 icon: Icons.groups_rounded,
                 title: 'No class assigned yet',
                 subtitle:
@@ -250,7 +250,7 @@ class StdTimetableScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 2),
-                  const Text(
+                  Text(
                     'Your periods for the day',
                     style: TextStyle(
                       color: AppColors.textSecondary,
@@ -275,7 +275,7 @@ class StdTimetableScreen extends StatelessWidget {
                     ? '1 Period'
                     : '${schedule.length} Periods',
                 style: const TextStyle(
-                  color: _deepViolet,
+                  color: _deepNavy,
                   fontSize: 11,
                   fontWeight: FontWeight.w800,
                 ),
@@ -357,7 +357,7 @@ class StdTimetableScreen extends StatelessWidget {
                 child: Text(
                   '${controller.totalPeriods} periods',
                   style: const TextStyle(
-                    color: _deepViolet,
+                    color: _deepNavy,
                     fontSize: 11,
                     fontWeight: FontWeight.w800,
                   ),
@@ -427,7 +427,7 @@ class StdTimetableScreen extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             color: selected
-                                ? _deepViolet
+                                ? _deepNavy
                                 : AppColors.textPrimary,
                             fontSize: compact ? 12.5 : 13.5,
                             fontWeight: FontWeight.w800,
@@ -465,7 +465,7 @@ class StdTimetableScreen extends StatelessWidget {
                     schedule.isEmpty ? 'Free day' : subjects,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AppColors.textSecondary,
                       fontSize: 11.5,
                       fontWeight: FontWeight.w500,
@@ -482,7 +482,7 @@ class StdTimetableScreen extends StatelessWidget {
                   ? '1 period'
                   : '${schedule.length} periods',
               style: TextStyle(
-                color: selected ? _deepViolet : AppColors.textSecondary,
+                color: selected ? _deepNavy : AppColors.textSecondary,
                 fontSize: 11.5,
                 fontWeight: FontWeight.w800,
               ),

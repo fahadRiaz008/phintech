@@ -97,7 +97,7 @@ class _ClassAttendanceReportScreenState
                   : 980,
             ),
             child: _loading
-                ? const Center(
+                ? Center(
                     child: CircularProgressIndicator(
                       color: AppColors.attendance,
                     ),
@@ -122,7 +122,7 @@ class _ClassAttendanceReportScreenState
                             title: '${widget.classInfo.name} Attendance',
                             subtitle: prettyDate(widget.date),
                             icon: Icons.fact_check_rounded,
-                            gradientColors: const [
+                            gradientColors: [
                               AppColors.attendance,
                               AppColors.primary,
                             ],
@@ -134,7 +134,7 @@ class _ClassAttendanceReportScreenState
                           _sectionHeader(),
                           SizedBox(height: compact ? 9 : 12),
                           if (_students.isEmpty)
-                            const SoftCard(
+                            SoftCard(
                               tint: AppColors.attendance,
                               child: GlassEmptyState(
                                 icon: Icons.school_rounded,
@@ -344,7 +344,7 @@ class _ClassAttendanceReportScreenState
                     const SizedBox(width: 6),
                     Text(
                       '$label $count',
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AppColors.textSecondary,
                         fontSize: 11.5,
                         fontWeight: FontWeight.w700,
@@ -367,7 +367,7 @@ class _ClassAttendanceReportScreenState
           width: 4,
           height: 20,
           decoration: BoxDecoration(
-            gradient: const LinearGradient(
+            gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
@@ -396,7 +396,7 @@ class _ClassAttendanceReportScreenState
         if (_unmarked > 0) ...[
           _elevatedPill(
             '$_unmarked unmarked',
-            const Color(0xFF8B5CF6),
+            const Color(0xFF1D4ED8),
             icon: Icons.schedule_rounded,
           ),
           const SizedBox(width: 8),
@@ -511,7 +511,7 @@ class _ClassAttendanceReportScreenState
                               : 'Roll ${student.roll} • ${student.className}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppColors.textSecondary,
                             fontSize: 11.5,
                             fontWeight: FontWeight.w600,
@@ -699,7 +699,7 @@ class _StatusKpiTile extends StatelessWidget {
                         status,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AppColors.textSecondary,
                           fontSize: 11.5,
                           fontWeight: FontWeight.w700,

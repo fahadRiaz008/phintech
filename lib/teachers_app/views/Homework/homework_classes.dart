@@ -117,9 +117,9 @@ class HomeworkClasses extends StatelessWidget {
                     title: 'Homework by Class',
                     subtitle: 'Assign and track class homework',
                     icon: Icons.menu_book_rounded,
-                    gradientColors: const [
+                    gradientColors: [
                       AppColors.homework,
-                      Color(0xFF00C2A8),
+                      Color(0xFF0F766E),
                     ],
                     stats: [
                       GlassStat(
@@ -181,7 +181,7 @@ class HomeworkClasses extends StatelessWidget {
                       child: Obx(
                         () => Text(
                           '${controller.homeworkClasses.length} Classes',
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppColors.homework,
                             fontSize: 12,
                             fontWeight: FontWeight.w800,
@@ -198,7 +198,7 @@ class HomeworkClasses extends StatelessWidget {
                   child: Obx(() {
                     if (controller.isLoading.value &&
                         controller.homeworkClasses.isEmpty) {
-                      return const _LoadingState(color: AppColors.homework);
+                      return _LoadingState(color: AppColors.homework);
                     }
                     if (controller.loadError.value.isNotEmpty &&
                         controller.homeworkClasses.isEmpty) {
@@ -209,7 +209,7 @@ class HomeworkClasses extends StatelessWidget {
                       );
                     }
                     if (controller.homeworkClasses.isEmpty) {
-                      return const GlassEmptyState(
+                      return GlassEmptyState(
                         icon: Icons.menu_book_rounded,
                         title: 'No classes assigned yet',
                         subtitle: 'Ask the admin to assign classes to you.',
@@ -318,7 +318,7 @@ class HomeworkClasses extends StatelessWidget {
 
                                                 const SizedBox(width: 6),
 
-                                                const Flexible(
+                                                Flexible(
                                                   child: Text(
                                                     'View class homework',
                                                     maxLines: 1,
@@ -375,7 +375,7 @@ class HomeworkClasses extends StatelessWidget {
                                             12,
                                           ),
                                         ),
-                                        child: const Icon(
+                                        child: Icon(
                                           Icons.arrow_forward_ios_rounded,
                                           color: AppColors.textSecondary,
                                           size: 15,

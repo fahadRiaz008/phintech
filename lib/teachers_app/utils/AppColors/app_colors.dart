@@ -1,51 +1,81 @@
 import 'package:flutter/material.dart';
 
-/// Phintech theme — the Reports colour scheme, now project-wide
-/// (Fahad, 2026-12-14): teal-led with violet / pink / green / red
-/// accents on a soft blue-grey background. No orange anywhere.
+/// Phintech theme — teal-led with deep, rich accents (Fahad,
+/// 2026-12-14): no light pastel/pink colours and no purple
+/// shades; feature colours are navy, royal blue, emerald,
+/// burgundy and deep green. No orange anywhere. Gold is
+/// reserved for the hadith card and medals.
+///
+/// Dark mode: every colour is a brightness-aware getter driven
+/// by [AppColors.dark], which ThemeController sets from the
+/// saved user choice. Dark surfaces are deep teal-navy (never
+/// pure black), cards sit one step lighter, and feature colours
+/// brighten just enough to stay readable on dark cards.
 class AppColors {
-  /// Reports teal — the main brand colour.
-  static const Color primary = Color(0xFF0E7C86);
+  /// Global brightness flag, set by ThemeController before the
+  /// first frame and whenever the user toggles Dark Mode.
+  static bool dark = false;
+
+  static Color _c(Color light, Color darkColor) => dark ? darkColor : light;
+
+  /// Reports teal — the main brand colour (brightened in dark).
+  static Color get primary => _c(const Color(0xFF0E7C86), const Color(0xFF1FA8B5));
 
   /// Deep teal — gradient partner / dark variant of [primary].
-  static const Color primaryDark = Color(0xFF155E75);
+  static Color get primaryDark =>
+      _c(const Color(0xFF155E75), const Color(0xFF0E7C86));
 
-  /// Lighter teal for gradient ends and glows.
-  static const Color primaryLight = Color(0xFF12808C);
+  /// Slightly deeper teal for gradient ends and glows.
+  static Color get primaryLight =>
+      _c(const Color(0xFF0B6E7A), const Color(0xFF2AA5B1));
 
-  static const Color background = Color(0xFFF7F8FC);
-  static const Color white = Colors.white;
+  static Color get background =>
+      _c(const Color(0xFFF7F8FC), const Color(0xFF0B1420));
 
-  static const Color textPrimary = Color(0xFF171A2C);
-  static const Color textSecondary = Color(0xFF858A9A);
-  static const Color border = Color(0xFFE9EAF1);
+  /// Card / sheet surface (white in light, deep teal-navy in dark).
+  static Color get white => _c(Colors.white, const Color(0xFF16232F));
 
-  // Feature colours, harmonised with the teal-led scheme.
-  static const Color classes = Color(0xFF6D28D9); // deep violet
-  static const Color homework = Color(0xFF00A896); // teal-green
-  static const Color calendar = Color(0xFF168AAD); // blue-teal
-  static const Color timetable = Color(0xFF7C5CFC); // violet
-  static const Color datesheet = Color(0xFFE76F9A); // soft pink
+  static Color get textPrimary =>
+      _c(const Color(0xFF171A2C), const Color(0xFFE8EEF2));
+  static Color get textSecondary =>
+      _c(const Color(0xFF858A9A), const Color(0xFF9AA8B5));
+  static Color get border => _c(const Color(0xFFE9EAF1), const Color(0xFF26364A));
 
-  static const Color notification = Color(0xFFE5484D); // reports red
-  static const Color fees = Color(0xFF2E9E5B); // reports green
-  static const Color attendance = Color(0xFF8B5CF6); // reports violet
+  // Feature colours: deep and mature, harmonised with teal.
+  static Color get classes => _c(const Color(0xFF2F3E5C), const Color(0xFF93A9CC));
+  static Color get homework => _c(const Color(0xFF047857), const Color(0xFF2FBF9B));
+  static Color get calendar => _c(const Color(0xFF0369A1), const Color(0xFF38A3D1));
+  static Color get timetable => _c(const Color(0xFF1D4ED8), const Color(0xFF5B8DEF));
+  static Color get datesheet => _c(const Color(0xFF9F1239), const Color(0xFFD65A7F));
 
-  /// Deep violet — attendance identity gradient start (2026-12-14
-  /// refresh: deep violet -> violet -> teal, inside the teal theme).
-  static const Color attendanceDeep = Color(0xFF6D28D9);
+  static Color get notification =>
+      _c(const Color(0xFFE5484D), const Color(0xFFF26D6D));
+  static Color get fees => _c(const Color(0xFF15803D), const Color(0xFF3CB371));
+  static Color get attendance => _c(const Color(0xFF1E40AF), const Color(0xFF5B8DEF));
 
-  static const LinearGradient attendanceGradient = LinearGradient(
-    colors: [Color(0xFF6D28D9), Color(0xFF8B5CF6), Color(0xFF0E7C86)],
+  /// Navy — attendance identity gradient start (navy -> royal
+  /// blue -> teal; the purple shade was removed 2026-12-14).
+  static Color get attendanceDeep => const Color(0xFF172554);
+
+  static LinearGradient get attendanceGradient => const LinearGradient(
+    colors: [Color(0xFF172554), Color(0xFF1D4ED8), Color(0xFF0E7C86)],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
-  static const Color results = Color(0xFFDB2777); // reports pink
-  static const Color reports = Color(0xFF0E7C86); // = primary teal
+  static Color get results => _c(const Color(0xFF881337), const Color(0xFFD65A7F));
+  static Color get reports => primary;
+
+  /// Semantic accents kept distinct without light/purple shades:
+  /// leave = royal blue, unpaid = burgundy, draft = slate.
+  static Color get leave => timetable;
+  static Color get unpaid => datesheet;
+  static Color get draft => _c(const Color(0xFF475569), const Color(0xFF94A3B8));
 
   /// Teal → deep teal, exactly the Reports header band gradient.
-  static const LinearGradient welcomeGradient = LinearGradient(
-    colors: [Color(0xFF0E7C86), Color(0xFF155E75)],
+  static LinearGradient get welcomeGradient => LinearGradient(
+    colors: dark
+        ? const [Color(0xFF0B6E7A), Color(0xFF155E75)]
+        : const [Color(0xFF0E7C86), Color(0xFF155E75)],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );

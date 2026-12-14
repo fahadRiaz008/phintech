@@ -8,8 +8,8 @@ import 'login_view.dart';
 class SplashView extends StatefulWidget {
   const SplashView({super.key});
 
-  static const teal = AppColors.primary;
-  static const tealLight = Color(0xFF12808C); // lighter teal gradient partner
+  static Color get teal => AppColors.primary;
+  static const tealLight = Color(0xFF0B6E7A); // lighter teal gradient partner
 
   @override
   State<SplashView> createState() => _SplashViewState();
@@ -38,11 +38,11 @@ class _SplashViewState extends State<SplashView> {
 
   @override
   Widget build(BuildContext context) {
-    const teal = SplashView.teal;
+    final teal = SplashView.teal;
 
     return Scaffold(
       body: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: AppColors.welcomeGradient,
         ),
         child: Stack(
@@ -83,7 +83,7 @@ class _SplashViewState extends State<SplashView> {
                     child: Image.asset(
                       'assets/images/phintech_logo.jpeg',
                       fit: BoxFit.contain,
-                      errorBuilder: (context, error, stackTrace) => const Icon(
+                      errorBuilder: (context, error, stackTrace) => Icon(
                         Icons.school_rounded,
                         size: 60,
                         color: teal,

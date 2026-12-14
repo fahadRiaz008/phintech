@@ -167,18 +167,18 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
       title: 'Attendance',
       subtitle: 'Mark your class for the day ✦',
       icon: Icons.fact_check_rounded,
-      gradientColors: const [
+      gradientColors: [
                                 AppColors.attendanceDeep,
                                 AppColors.attendance,
                                 AppColors.primary,
                               ],
       bottomBar: (!_loading && _classes.isNotEmpty) ? _saveBar() : null,
       body: _loading
-          ? const Center(
+          ? Center(
               child: CircularProgressIndicator(color: AppColors.attendance),
             )
           : _classes.isEmpty
-          ? const GlassEmptyState(
+          ? GlassEmptyState(
               icon: Icons.meeting_room_rounded,
               title: 'No classes assigned yet',
               subtitle:
@@ -234,7 +234,7 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
                     gradient: const LinearGradient(
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
-                      colors: [Color(0xFF3CB371), Color(0xFF1F7A44)],
+                      colors: [Color(0xFF15803D), Color(0xFF1F7A44)],
                     ),
                     borderRadius: BorderRadius.circular(16),
                     boxShadow: [
@@ -282,7 +282,7 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
                 title: _selectedClass?.name ?? 'Class',
                 subtitle: prettyDate(_date),
                 icon: Icons.fact_check_rounded,
-                gradientColors: const [
+                gradientColors: [
                                 AppColors.attendanceDeep,
                                 AppColors.attendance,
                                 AppColors.primary,
@@ -357,7 +357,7 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
                   ),
                   child: Text(
                     '${_marks.length} / ${_students.length} done',
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AppColors.attendance,
                       fontSize: 11,
                       fontWeight: FontWeight.w800,
@@ -460,7 +460,7 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
                         : '${total - marked} still to mark',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AppColors.textSecondary,
                       fontSize: 11.5,
                       fontWeight: FontWeight.w500,
@@ -553,7 +553,7 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
         const SizedBox(width: 5),
         Text(
           '$status $value',
-          style: const TextStyle(
+          style: TextStyle(
             color: AppColors.textSecondary,
             fontSize: 11,
             fontWeight: FontWeight.w700,
@@ -695,7 +695,7 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
                     borderRadius: BorderRadius.circular(compact ? 16 : 20),
                     border: Border.all(color: AppColors.border),
                   ),
-                  child: const Text(
+                  child: Text(
                     'Not marked',
                     style: TextStyle(
                       color: AppColors.textSecondary,
@@ -796,7 +796,7 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
           borderRadius: BorderRadius.vertical(
             top: Radius.circular(compact ? 18 : 24),
           ),
-          border: const Border(top: BorderSide(color: AppColors.border)),
+          border: Border(top: BorderSide(color: AppColors.border)),
           boxShadow: [
             BoxShadow(
               color: AppColors.attendance.withOpacity(0.10),
@@ -832,7 +832,7 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
                           color: AppColors.attendance.withOpacity(0.20),
                         ),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.fact_check_rounded,
                         size: 18,
                         color: AppColors.attendance,
@@ -868,7 +868,7 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
                         decoration: BoxDecoration(
                           gradient: marked == 0
                               ? null
-                              : const LinearGradient(
+                              : LinearGradient(
                                   begin: Alignment.topLeft,
                                   end: Alignment.bottomRight,
                                   colors: [

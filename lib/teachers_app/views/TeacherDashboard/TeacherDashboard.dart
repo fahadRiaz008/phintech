@@ -264,7 +264,7 @@ class TeacherDashboard extends StatelessWidget {
         const SizedBox(width: 10),
         Text(
           text,
-          style: const TextStyle(
+          style: TextStyle(
             color: AppColors.textPrimary,
             fontSize: 16,
             fontWeight: FontWeight.w800,
@@ -418,7 +418,7 @@ class TeacherDashboard extends StatelessWidget {
     final auth = Get.find<AuthController>();
     return ModernDashboardHeader(
       greeting: _greeting(),
-      name: const Text(
+      name: Text(
         'Teacher',
         maxLines: 1,
         overflow: TextOverflow.ellipsis,

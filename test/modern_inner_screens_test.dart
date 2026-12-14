@@ -40,18 +40,18 @@ void main() {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const ModernInnerHeader(
+              ModernInnerHeader(
                 title: 'Homework & Tasks',
                 subtitle: 'Your assigned homework for Class 5',
                 icon: Icons.menu_book_rounded,
-                gradientColors: [AppColors.homework, Color(0xFF00C2A8)],
+                gradientColors: [AppColors.homework, Color(0xFF0F766E)],
               ),
               const SizedBox(height: 16),
-              const GlassSummaryBand(
+              GlassSummaryBand(
                 title: 'Homework Overview',
                 subtitle: 'Stay on top of every task',
                 icon: Icons.assignment_turned_in_rounded,
-                gradientColors: [AppColors.homework, Color(0xFF00C2A8)],
+                gradientColors: [AppColors.homework, Color(0xFF0F766E)],
                 stats: [
                   GlassStat(
                       icon: Icons.assignment_rounded,
@@ -103,11 +103,11 @@ void main() {
                 ],
               ),
               const SizedBox(height: 16),
-              const SoftCard(
+              SoftCard(
                 tint: AppColors.datesheet,
                 child: Text('Soft modern card'),
               ),
-              const GlassEmptyState(
+              GlassEmptyState(
                 icon: Icons.event_busy_rounded,
                 title: 'No classes scheduled',
                 subtitle: 'This day is free — enjoy!',

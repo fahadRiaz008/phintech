@@ -37,7 +37,9 @@ class PeopleSearchField extends StatelessWidget {
 
   /// e.g. 'Showing 3 of 42 teachers'. Hidden when null.
   final String? resultText;
-  final Color color;
+  final Color? _color;
+
+  Color get color => _color ?? AppColors.primary;
 
   const PeopleSearchField({
     super.key,
@@ -46,8 +48,8 @@ class PeopleSearchField extends StatelessWidget {
     required this.query,
     required this.onChanged,
     this.resultText,
-    this.color = AppColors.primary,
-  });
+    Color? color,
+  }) : _color = color;
 
   @override
   Widget build(BuildContext context) {
@@ -93,7 +95,7 @@ class PeopleSearchField extends StatelessWidget {
                   ? null
                   : IconButton(
                       tooltip: 'Clear search',
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.close_rounded,
                         color: AppColors.textSecondary,
                         size: 19,
@@ -118,7 +120,7 @@ class PeopleSearchField extends StatelessWidget {
             padding: const EdgeInsets.only(left: 4),
             child: Text(
               resultText!,
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.textSecondary,
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
@@ -138,7 +140,9 @@ class PersonTile extends StatelessWidget {
   /// Single meta line under the name (subject, class, roll...).
   final String meta;
   final String avatarUrl;
-  final Color color;
+  final Color? _color;
+
+  Color get color => _color ?? AppColors.primary;
 
   /// Small pill shown before the actions (class, roll, subject).
   final String? pillLabel;
@@ -156,13 +160,13 @@ class PersonTile extends StatelessWidget {
     required this.name,
     required this.meta,
     this.avatarUrl = '',
-    this.color = AppColors.primary,
+    Color? color,
     this.pillLabel,
     this.pillIcon,
     this.actions = const [],
     this.onTap,
     this.selected = false,
-  });
+  }) : _color = color;
 
   @override
   Widget build(BuildContext context) {
@@ -260,7 +264,7 @@ class PersonTile extends StatelessWidget {
                                     meta,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       color: AppColors.textSecondary,
                                       fontSize: 11,
                                       fontWeight: FontWeight.w500,

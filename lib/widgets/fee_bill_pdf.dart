@@ -45,7 +45,7 @@ Future<Uint8List> buildFeeBillPdf({
   const tint = PdfColor.fromInt(0xFFE6F2F3);
 
   final statusColor = statusLabel == 'PAID'
-      ? const PdfColor.fromInt(0xFF2E9E5B)
+      ? const PdfColor.fromInt(0xFF15803D)
       : statusLabel == 'OVERDUE'
           ? const PdfColor.fromInt(0xFFE5484D)
           : const PdfColor.fromInt(0xFFE5484D);
@@ -129,7 +129,7 @@ Future<Uint8List> buildFeeBillPdf({
             pw.Container(
               padding: const pw.EdgeInsets.all(18),
               decoration: pw.BoxDecoration(
-                gradient: const pw.LinearGradient(
+                gradient: pw.LinearGradient(
                   colors: [teal, tealDark],
                   begin: pw.Alignment.topLeft,
                   end: pw.Alignment.bottomRight,
@@ -280,7 +280,7 @@ Future<Uint8List> buildFeeBillPdf({
                   pw.Container(
                     padding: const pw.EdgeInsets.symmetric(
                         horizontal: 14, vertical: 12),
-                    decoration: const pw.BoxDecoration(
+                    decoration: pw.BoxDecoration(
                       color: teal,
                       borderRadius: pw.BorderRadius.vertical(
                           bottom: pw.Radius.circular(12)),

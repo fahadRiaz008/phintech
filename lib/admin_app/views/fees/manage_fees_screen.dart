@@ -5,6 +5,7 @@ import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
 import 'package:phintech/widgets/animated_widgets.dart';
 import 'package:phintech/widgets/attendance_widgets.dart';
 import 'package:phintech/widgets/glass_polish.dart';
+import 'package:phintech/widgets/people_list.dart';
 import 'package:phintech/widgets/web_layout.dart';
 
 import '../../controllers/admin_controller.dart';
@@ -23,6 +24,14 @@ class ManageFeesScreen extends StatefulWidget {
 
 class _ManageFeesScreenState extends State<ManageFeesScreen> {
   String _filter = 'All'; // All | Unpaid | Paid | Overdue
+  final _searchController = TextEditingController();
+  String _query = '';
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   AdminController get _controller => Get.isRegistered<AdminController>()
       ? Get.find<AdminController>()
@@ -83,14 +92,14 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                         title: 'Fees',
                         subtitle: 'Generate bills, track payments',
                         icon: Icons.payments_rounded,
-                        gradientColors: const [
+                        gradientColors: [
                           Color(0xFF1F7A45),
                           AppColors.fees,
                         ],
                         onBack: () => Get.back(),
                       ),
                       SizedBox(height: compact ? 12 : 16),
-                      const SoftCard(
+                      SoftCard(
                         tint: AppColors.fees,
                         child: GlassEmptyState(
                           icon: Icons.payments_rounded,
@@ -107,14 +116,20 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
               }
 
               final all = controller.feeVouchers;
-              final filtered = _filter == 'All'
-                  ? all
-                  : all
-                        .where(
-                          (v) =>
-                              (v['status'] as String) == _filter.toLowerCase(),
-                        )
-                        .toList();
+              final filtered = all.where((v) {
+                final statusOk =
+                    _filter == 'All' ||
+                    (v['status'] as String) == _filter.toLowerCase();
+                final searchOk = peopleSearchMatches(_query, [
+                  v['studentName'],
+                  v['className'],
+                  v['roll'],
+                  v['voucherNo'],
+                  v['month'],
+                  v['status'],
+                ]);
+                return statusOk && searchOk;
+              }).toList();
 
               return RefreshIndicator(
                 color: AppColors.fees,
@@ -145,7 +160,7 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                           title: 'Fees',
                           subtitle: 'Generate bills, track payments',
                           icon: Icons.payments_rounded,
-                          gradientColors: const [
+                          gradientColors: [
                             Color(0xFF1F7A45),
                             AppColors.fees,
                           ],
@@ -208,6 +223,16 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                         SizedBox(height: compact ? 12 : 18),
                         _vouchersHeader(filtered.length),
                         SizedBox(height: compact ? 9 : 12),
+                        PeopleSearchField(
+                          controller: _searchController,
+                          hintText: 'Search by student, class or voucher no...',
+                          query: _query,
+                          color: AppColors.fees,
+                          resultText:
+                              'Showing ${filtered.length} of ${all.length} vouchers',
+                          onChanged: (value) => setState(() => _query = value),
+                        ),
+                        SizedBox(height: compact ? 9 : 12),
                         _filterChips(all),
                         SizedBox(height: compact ? 11 : 14),
                         if (filtered.isEmpty)
@@ -217,9 +242,13 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                               icon: Icons.receipt_long_rounded,
                               title: all.isEmpty
                                   ? 'No fee vouchers yet.'
+                                  : _query.isNotEmpty
+                                  ? 'No vouchers match your search.'
                                   : 'No $_filter vouchers.',
                               subtitle: all.isEmpty
                                   ? 'Tap Generate Fees to bill a class.'
+                                  : _query.isNotEmpty
+                                  ? 'Try a different name, class or voucher number.'
                                   : 'Try another filter to see more vouchers.',
                               color: AppColors.fees,
                             ),
@@ -245,7 +274,7 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
         Container(
           width: 4,
           height: 20,
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
@@ -285,7 +314,7 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
           ),
           child: Text(
             '$count shown',
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.fees,
               fontSize: 11,
               fontWeight: FontWeight.w800,
@@ -303,7 +332,7 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
     int columns,
   ) {
     final compact = MediaQuery.sizeOf(context).width < 600;
-    final gap = compact ? 10.0 : 14.0;
+    final gap = compact ? 9.0 : 12.0;
     final inner = width - 32;
     final cardWidth = columns == 1
         ? inner
@@ -318,8 +347,8 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
             child: StaggeredItem(
               index: i,
               child: Padding(
-                padding: EdgeInsets.only(bottom: compact ? 10 : 14),
-                child: _voucherCard(controller, filtered[i]),
+                padding: EdgeInsets.only(bottom: compact ? 9 : 12),
+                child: _voucherTile(controller, filtered[i]),
               ),
             ),
           ),
@@ -443,7 +472,7 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
       delay: const Duration(milliseconds: 70),
       child: Container(
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
+          gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [AppColors.fees, AppColors.homework],
@@ -563,7 +592,7 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                           ),
                           child: Text(
                             '${collectionPercent.round()}% collected',
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AppColors.fees,
                               fontSize: 11,
                               fontWeight: FontWeight.w900,
@@ -718,7 +747,7 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.arrow_forward_rounded,
                   color: AppColors.primary,
                   size: 18,
@@ -738,9 +767,9 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
       'Paid': all.where((v) => v['status'] == 'paid').length,
       'Overdue': all.where((v) => v['status'] == 'overdue').length,
     };
-    const meta = <String, (IconData, Color)>{
+    final meta = <String, (IconData, Color)>{
       'All': (Icons.receipt_long_rounded, AppColors.primary),
-      'Unpaid': (Icons.schedule_rounded, Color(0xFF8B5CF6)),
+      'Unpaid': (Icons.schedule_rounded, AppColors.unpaid),
       'Paid': (Icons.check_circle_rounded, AppColors.fees),
       'Overdue': (Icons.warning_rounded, AppColors.notification),
     };
@@ -837,7 +866,12 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
     );
   }
 
-  Widget _voucherCard(
+  // Compact voucher list tile (PersonTile anatomy): slim status
+  // accent bar, small avatar, name + one meta line, amount and
+  // status pill on the right, compact Mark Paid / delete actions.
+  // Tap opens the full breakdown. Heavy gradient-band cards do
+  // not scale with hundreds of vouchers; these tiles do.
+  Widget _voucherTile(
     AdminController controller,
     Map<String, dynamic> voucher,
   ) {
@@ -849,17 +883,10 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
     final status = voucher['status']?.toString() ?? 'unpaid';
     final total = (voucher['total'] as num?)?.toInt() ?? 0;
     final isPaid = status == 'paid';
-
-    // Status colour-coding across the whole card.
     final statusColor = switch (status) {
       'paid' => AppColors.fees,
       'overdue' => AppColors.notification,
-      _ => const Color(0xFF8B5CF6),
-    };
-    final bandColors = switch (status) {
-      'paid' => const [AppColors.fees, AppColors.homework],
-      'overdue' => const [Color(0xFFE63B4E), AppColors.notification],
-      _ => const [Color(0xFF6D28D9), Color(0xFF8B5CF6)],
+      _ => AppColors.unpaid,
     };
     final statusLabel = switch (status) {
       'paid' => 'Paid',
@@ -871,443 +898,340 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
       'overdue' => Icons.warning_rounded,
       _ => Icons.schedule_rounded,
     };
-
-    final classLine = [
+    final meta = [
       if (className.isNotEmpty) className,
       if (roll.isNotEmpty) 'Roll $roll',
-    ].join('  •  ');
+      if ((voucher['voucherNo']?.toString() ?? '').isNotEmpty)
+        voucher['voucherNo'].toString(),
+    ].join('  \u2022  ');
+    final subMeta = [
+      if ((voucher['month']?.toString() ?? '').isNotEmpty)
+        voucher['month'].toString(),
+      _dueLabel(voucher['dueDate']?.toString() ?? ''),
+    ].join('  \u2022  ');
+    final radius = compact ? 17.0 : 20.0;
 
-    final breakdown = [
-      'Tuition ${_money((voucher['tuition'] as num?)?.toInt() ?? 0)}',
-      if (((voucher['exam'] as num?)?.toInt() ?? 0) > 0)
-        'Exam ${_money((voucher['exam'] as num).toInt())}',
-      if (((voucher['lab'] as num?)?.toInt() ?? 0) > 0)
-        'Lab ${_money((voucher['lab'] as num).toInt())}',
-      if (((voucher['discount'] as num?)?.toInt() ?? 0) > 0)
-        'Discount -${_money((voucher['discount'] as num).toInt())}',
-    ].join('  •  ');
-
-    return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Colors.white, statusColor.withOpacity(0.045)],
-        ),
-        borderRadius: BorderRadius.circular(compact ? 18 : 24),
-        border: Border.all(color: statusColor.withOpacity(0.20)),
-        boxShadow: [
-          BoxShadow(
-            color: statusColor.withOpacity(compact ? 0.09 : 0.14),
-            blurRadius: compact ? 12 : 18,
-            offset: Offset(0, compact ? 4 : 7),
-          ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(compact ? 18 : 24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Status-coloured gradient header band, photo overlaps it
-            Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Container(
-                  height: compact ? 50 : 62,
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: bandColors,
-                    ),
-                  ),
-                  child: Stack(
-                    children: [
-                      Positioned(
-                        top: -22,
-                        right: 52,
-                        child: Container(
-                          height: 74,
-                          width: 74,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: Colors.white.withOpacity(0.10),
-                          ),
-                        ),
-                      ),
-                      Positioned(
-                        bottom: -30,
-                        right: -12,
-                        child: Container(
-                          height: 62,
-                          width: 62,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: Colors.white.withOpacity(0.08),
-                          ),
-                        ),
-                      ),
-                      // Elevated status pill on the band
-                      Positioned(
-                        top: compact ? 10 : 14,
-                        right: 14,
-                        child: Container(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: compact ? 10 : 11,
-                            vertical: compact ? 4 : 5,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(999),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withOpacity(
-                                  compact ? 0.1 : 0.16,
-                                ),
-                                blurRadius: 10,
-                                offset: const Offset(0, 4),
-                              ),
-                            ],
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(statusIcon, size: 13, color: statusColor),
-                              const SizedBox(width: 5),
-                              Text(
-                                statusLabel,
-                                style: TextStyle(
-                                  color: statusColor,
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w900,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                // Overlapping photo with status ring
-                Positioned(
-                  left: compact ? 14 : 18,
-                  bottom: compact ? -21 : -26,
-                  child: Container(
-                    padding: const EdgeInsets.all(3),
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [
-                          Color.lerp(statusColor, Colors.white, 0.3)!,
-                          statusColor,
-                        ],
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: statusColor.withOpacity(compact ? 0.23 : 0.35),
-                          blurRadius: 12,
-                          offset: const Offset(0, 5),
-                        ),
-                      ],
-                    ),
-                    child: Container(
-                      padding: const EdgeInsets.all(2),
-                      decoration: const BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: AppColors.white,
-                      ),
-                      child: CircleAvatar(
-                        radius: compact ? 21 : 26,
-                        backgroundColor: statusColor.withOpacity(0.12),
-                        backgroundImage: avatarUrl.isNotEmpty
-                            ? NetworkImage(avatarUrl)
-                            : null,
-                        child: avatarUrl.isNotEmpty
-                            ? null
-                            : Text(
-                                name.isNotEmpty ? name[0].toUpperCase() : '?',
-                                style: TextStyle(
-                                  color: statusColor,
-                                  fontSize: compact ? 17.5 : 19,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            SizedBox(height: compact ? 8 : 10),
-            // Name and class sit beside the photo
-            Padding(
-              padding: EdgeInsets.fromLTRB(
-                compact ? 14 : 18,
-                0,
-                compact ? 14 : 16,
-                0,
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: () => _showVoucherDetails(voucher),
+        borderRadius: BorderRadius.circular(radius),
+        child: Container(
+          decoration: BoxDecoration(
+            color: AppColors.white,
+            borderRadius: BorderRadius.circular(radius),
+            border: Border.all(color: AppColors.border),
+            boxShadow: [
+              BoxShadow(
+                color: statusColor.withOpacity(compact ? 0.06 : 0.08),
+                blurRadius: compact ? 10 : 14,
+                spreadRadius: -2,
+                offset: Offset(0, compact ? 3 : 5),
               ),
-              child: Row(
-                children: [
-                  SizedBox(width: compact ? 54 : 68),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+            ],
+          ),
+          child: Stack(
+            children: [
+              Positioned(
+                left: 0,
+                top: compact ? 13 : 15,
+                bottom: compact ? 13 : 15,
+                child: Container(
+                  width: 4,
+                  decoration: BoxDecoration(
+                    color: statusColor,
+                    borderRadius: const BorderRadius.only(
+                      topRight: Radius.circular(5),
+                      bottomRight: Radius.circular(5),
+                    ),
+                  ),
+                ),
+              ),
+              Padding(
+                padding: EdgeInsets.fromLTRB(
+                  compact ? 13 : 15,
+                  compact ? 9 : 10,
+                  compact ? 9 : 11,
+                  compact ? 9 : 10,
+                ),
+                child: Column(
+                  children: [
+                    Row(
                       children: [
-                        Text(
-                          name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: AppColors.textPrimary,
-                            fontSize: compact ? 15.5 : 17,
-                            fontWeight: compact
-                                ? FontWeight.w700
-                                : FontWeight.w800,
-                          ),
-                        ),
-                        if (classLine.isNotEmpty)
-                          Row(
-                            children: [
-                              Icon(
-                                Icons.meeting_room_rounded,
-                                size: 13,
-                                color: statusColor.withOpacity(0.85),
-                              ),
-                              const SizedBox(width: 4),
-                              Expanded(
-                                child: Text(
-                                  classLine,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
+                        CircleAvatar(
+                          radius: compact ? 20 : 23,
+                          backgroundColor: statusColor.withOpacity(0.12),
+                          backgroundImage: avatarUrl.isNotEmpty
+                              ? NetworkImage(avatarUrl)
+                              : null,
+                          child: avatarUrl.isNotEmpty
+                              ? null
+                              : Text(
+                                  name.isNotEmpty ? name[0].toUpperCase() : '?',
                                   style: TextStyle(
-                                    color: AppColors.textSecondary,
-                                    fontSize: compact ? 12 : 12.5,
-                                    fontWeight: FontWeight.w600,
+                                    color: statusColor,
+                                    fontSize: compact ? 16 : 18,
+                                    fontWeight: FontWeight.w800,
                                   ),
                                 ),
+                        ),
+                        SizedBox(width: compact ? 10 : 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: AppColors.textPrimary,
+                                  fontSize: compact ? 14.5 : 15.5,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: -0.2,
+                                ),
+                              ),
+                              const SizedBox(height: 3),
+                              Row(
+                                children: [
+                                  Container(
+                                    height: 5,
+                                    width: 5,
+                                    decoration: BoxDecoration(
+                                      color: statusColor,
+                                      shape: BoxShape.circle,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Flexible(
+                                    child: Text(
+                                      meta,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        color: AppColors.textSecondary,
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ],
                           ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: EdgeInsets.fromLTRB(
-                compact ? 14 : 18,
-                compact ? 10 : 12,
-                compact ? 14 : 16,
-                compact ? 12 : 16,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Wrap(
-                    spacing: 6,
-                    runSpacing: 6,
-                    children: [
-                      _miniChip(
-                        voucher['month']?.toString() ?? '',
-                        AppColors.fees,
-                        icon: Icons.calendar_month_rounded,
-                      ),
-                      _miniChip(
-                        voucher['voucherNo']?.toString() ?? '',
-                        AppColors.calendar,
-                        icon: Icons.receipt_long_rounded,
-                      ),
-                      _miniChip(
-                        _dueLabel(voucher['dueDate']?.toString() ?? ''),
-                        status == 'overdue'
-                            ? AppColors.notification
-                            : AppColors.timetable,
-                        icon: Icons.event_rounded,
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: compact ? 10 : 13),
-                  Container(
-                    height: 1,
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [
-                          statusColor.withOpacity(0.25),
-                          AppColors.border,
-                          AppColors.border.withOpacity(0.4),
-                        ],
-                      ),
-                    ),
-                  ),
-                  SizedBox(height: compact ? 9 : 12),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                        ),
+                        const SizedBox(width: 8),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
-                            const Text(
-                              'Total Payable',
-                              style: TextStyle(
-                                color: AppColors.textSecondary,
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            const SizedBox(height: 1),
                             Text(
                               _money(total),
                               maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 color: isPaid
                                     ? AppColors.fees
                                     : AppColors.textPrimary,
-                                fontSize: compact ? 18.5 : 21,
+                                fontSize: compact ? 14.5 : 15.5,
                                 fontWeight: FontWeight.w900,
-                                letterSpacing: -0.4,
+                                letterSpacing: -0.3,
                               ),
                             ),
-                            Text(
-                              breakdown,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: AppColors.textSecondary,
-                                fontSize: 11.5,
-                                height: 1.35,
+                            const SizedBox(height: 4),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 3,
+                              ),
+                              decoration: BoxDecoration(
+                                color: statusColor.withOpacity(0.10),
+                                borderRadius: BorderRadius.circular(999),
+                                border: Border.all(
+                                  color: statusColor.withOpacity(0.20),
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    statusIcon,
+                                    size: 11,
+                                    color: statusColor,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    statusLabel,
+                                    style: TextStyle(
+                                      color: statusColor,
+                                      fontSize: 10.5,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                           ],
                         ),
-                      ),
-                      SizedBox(width: compact ? 8 : 10),
-                      if (!isPaid)
-                        PressScale(
-                          onTap: () => controller.markVoucherPaid(voucher),
-                          child: Container(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: compact ? 12 : 15,
-                              vertical: 11,
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            subMeta,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: AppColors.textSecondary,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
                             ),
-                            decoration: BoxDecoration(
-                              gradient: const LinearGradient(
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                                colors: [AppColors.fees, AppColors.homework],
+                          ),
+                        ),
+                        if (!isPaid) ...[
+                          PressScale(
+                            onTap: () => controller.markVoucherPaid(voucher),
+                            child: Container(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: compact ? 11 : 13,
+                                vertical: 8,
                               ),
-                              borderRadius: BorderRadius.circular(14),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: AppColors.fees.withOpacity(
-                                    compact ? 0.22 : 0.34,
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                  colors: [Color(0xFF1F7A45), AppColors.fees],
+                                ),
+                                borderRadius: BorderRadius.circular(12),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: AppColors.fees.withOpacity(0.25),
+                                    blurRadius: 10,
+                                    offset: const Offset(0, 4),
                                   ),
-                                  blurRadius: 12,
-                                  offset: const Offset(0, 5),
-                                ),
-                              ],
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.check_rounded,
-                                  color: Colors.white,
-                                  size: 16,
-                                ),
-                                SizedBox(width: 6),
-                                Text(
-                                  'Mark Paid',
-                                  style: TextStyle(
+                                ],
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(
+                                    Icons.check_rounded,
                                     color: Colors.white,
-                                    fontSize: compact ? 12 : 13,
-                                    fontWeight: FontWeight.w800,
+                                    size: 15,
                                   ),
-                                ),
-                              ],
+                                  const SizedBox(width: 5),
+                                  Text(
+                                    'Mark Paid',
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: compact ? 11.5 : 12.5,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
+                          const SizedBox(width: 7),
+                        ],
+                        PersonTileAction(
+                          icon: Icons.delete_rounded,
+                          tooltip: 'Delete voucher',
+                          color: AppColors.notification,
+                          onTap: () => _confirmDelete(controller, voucher),
                         ),
-                      const SizedBox(width: 8),
-                      PressScale(
-                        onTap: () => _confirmDelete(controller, voucher),
-                        child: Container(
-                          height: 40,
-                          width: 40,
-                          decoration: BoxDecoration(
-                            color: AppColors.notification.withOpacity(0.09),
-                            borderRadius: BorderRadius.circular(13),
-                            border: Border.all(
-                              color: AppColors.notification.withOpacity(0.16),
-                            ),
-                          ),
-                          child: const Icon(
-                            Icons.delete_rounded,
-                            color: AppColors.notification,
-                            size: 19,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
+                      ],
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _miniChip(String label, Color color, {IconData? icon}) {
-    final compact = MediaQuery.sizeOf(context).width < 600;
-    if (label.isEmpty) return const SizedBox.shrink();
-    return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: compact ? 8 : 9,
-        vertical: compact ? 3 : 4,
-      ),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [color.withOpacity(0.14), color.withOpacity(0.07)],
-        ),
-        borderRadius: BorderRadius.circular(compact ? 16 : 20),
-        border: Border.all(color: color.withOpacity(0.20)),
-        boxShadow: [
-          BoxShadow(
-            color: color.withOpacity(0.10),
-            blurRadius: 7,
-            offset: const Offset(0, 3),
+  void _showVoucherDetails(Map<String, dynamic> voucher) {
+    final status = voucher['status']?.toString() ?? 'unpaid';
+    final statusColor = switch (status) {
+      'paid' => AppColors.fees,
+      'overdue' => AppColors.notification,
+      _ => AppColors.unpaid,
+    };
+    Widget row(String label, String value, {bool bold = false}) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            label,
+            style: TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 13,
+              fontWeight: bold ? FontWeight.w800 : FontWeight.w500,
+            ),
+          ),
+          Text(
+            value,
+            style: TextStyle(
+              color: bold ? statusColor : AppColors.textPrimary,
+              fontSize: bold ? 15 : 13,
+              fontWeight: FontWeight.w800,
+            ),
           ),
         ],
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (icon != null) ...[
-            Icon(icon, size: 12, color: color),
-            const SizedBox(width: 4),
-          ],
-          Flexible(
-            child: Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+    );
+    Get.dialog(
+      AlertDialog(
+        backgroundColor: AppColors.white,
+        title: Text(
+          voucher['studentName']?.toString() ?? 'Student',
+          style: const TextStyle(fontWeight: FontWeight.w800),
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              [
+                voucher['className']?.toString() ?? '',
+                voucher['month']?.toString() ?? '',
+                voucher['voucherNo']?.toString() ?? '',
+              ].where((e) => e.isNotEmpty).join('  \u2022  '),
               style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-                color: color,
+                color: AppColors.textSecondary,
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
               ),
             ),
-          ),
+            const SizedBox(height: 10),
+            row(
+              'Tuition Fee',
+              _money((voucher['tuition'] as num?)?.toInt() ?? 0),
+            ),
+            if (((voucher['exam'] as num?)?.toInt() ?? 0) > 0)
+              row('Exam Fee', _money((voucher['exam'] as num).toInt())),
+            if (((voucher['lab'] as num?)?.toInt() ?? 0) > 0)
+              row('Lab Charges', _money((voucher['lab'] as num).toInt())),
+            if (((voucher['discount'] as num?)?.toInt() ?? 0) > 0)
+              row(
+                'Discount',
+                '-${_money((voucher['discount'] as num).toInt())}',
+              ),
+            const Divider(height: 18),
+            row(
+              'Total Payable',
+              _money((voucher['total'] as num?)?.toInt() ?? 0),
+              bold: true,
+            ),
+            row('Due Date', _dueLabel(voucher['dueDate']?.toString() ?? '')),
+            row('Status', status[0].toUpperCase() + status.substring(1)),
+          ],
+        ),
+        actions: [
+          TextButton(onPressed: () => Get.back(), child: const Text('Close')),
         ],
       ),
     );
@@ -1333,7 +1257,7 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
               Get.back();
               controller.deleteVoucher(voucher);
             },
-            child: const Text(
+            child: Text(
               'Delete',
               style: TextStyle(color: AppColors.notification),
             ),
@@ -1387,7 +1311,7 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
+                  Text(
                     'Class',
                     style: TextStyle(
                       color: AppColors.textSecondary,
@@ -1422,7 +1346,7 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                     },
                   ),
                   const SizedBox(height: 12),
-                  const Text(
+                  Text(
                     'Month',
                     style: TextStyle(
                       color: AppColors.textSecondary,
@@ -1450,7 +1374,7 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                   if (selectedClass == 'All Classes' &&
                       controller.feeStructuresReady.value) ...[
                     const SizedBox(height: 10),
-                    const Text(
+                    Text(
                       'Each class will be billed at its own saved fee '
                       'structure. The amounts below are only a fallback '
                       'for classes without one.',
@@ -1480,7 +1404,7 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                   const SizedBox(height: 14),
                   Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.event_rounded,
                         size: 18,
                         color: AppColors.textSecondary,
@@ -1489,7 +1413,7 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                       Expanded(
                         child: Text(
                           'Due date: ${DateFormat('dd MMM yyyy').format(dueDate)}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppColors.textPrimary,
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
@@ -1644,7 +1568,7 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                           subtitle,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppColors.textSecondary,
                             fontSize: 11,
                             fontWeight: FontWeight.w500,
@@ -1739,7 +1663,7 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'Set the monthly amounts for each class. Generate '
                   'Fees will bill every class at its own structure.',
                   style: TextStyle(
@@ -1752,7 +1676,7 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                 for (final className in controller.classes) ...[
                   Text(
                     className,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AppColors.textPrimary,
                       fontSize: 13.5,
                       fontWeight: FontWeight.w700,
@@ -1819,7 +1743,7 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
             final byClass = controller.defaultersByClass;
             final list = controller.defaulters;
             if (list.isEmpty) {
-              return const Padding(
+              return Padding(
                 padding: EdgeInsets.symmetric(vertical: 24),
                 child: Text(
                   'No defaulters — every issued bill is paid. 🎉',
@@ -1846,7 +1770,7 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                         Text(
                           'Total outstanding: '
                           '${_money(controller.totalOutstanding)}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppColors.textPrimary,
                             fontSize: 15,
                             fontWeight: FontWeight.w800,
@@ -1863,7 +1787,7 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                                   '${row['className']} • '
                                   '${row['count']} student'
                                   '${row['count'] == 1 ? '' : 's'}',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: AppColors.textSecondary,
                                     fontSize: 12.5,
                                     fontWeight: FontWeight.w600,
@@ -1871,7 +1795,7 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                                 ),
                                 Text(
                                   _money(row['amount'] as int),
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: AppColors.textPrimary,
                                     fontSize: 12.5,
                                     fontWeight: FontWeight.w700,
@@ -1895,7 +1819,7 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                               children: [
                                 Text(
                                   '${v['studentName']}',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: AppColors.textPrimary,
                                     fontSize: 13.5,
                                     fontWeight: FontWeight.w700,
@@ -1905,7 +1829,7 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                                   '${v['className']} • Roll ${v['roll']} • '
                                   '${v['month']} • '
                                   '${v['status'] == 'overdue' ? 'Overdue' : 'Unpaid'}',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: AppColors.textSecondary,
                                     fontSize: 11.5,
                                   ),
@@ -1915,7 +1839,7 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                           ),
                           Text(
                             _money(v['total'] as int),
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AppColors.textPrimary,
                               fontSize: 13,
                               fontWeight: FontWeight.w800,

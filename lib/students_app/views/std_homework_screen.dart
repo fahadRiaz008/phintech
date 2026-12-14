@@ -12,7 +12,7 @@ class StdHomeworkScreen extends StatelessWidget {
   final String studentClass;
   const StdHomeworkScreen({super.key, this.studentClass = ''});
 
-  static const _gradient = [AppColors.homework, Color(0xFF00C2A8)];
+  static List<Color> get _gradient => [AppColors.homework, Color(0xFF0F766E)];
 
   @override
   Widget build(BuildContext context) {
@@ -95,14 +95,14 @@ class StdHomeworkScreen extends StatelessWidget {
       return _scrollableState(
         controller,
         controller.hasClass.value
-            ? const GlassEmptyState(
+            ? GlassEmptyState(
                 icon: Icons.menu_book_rounded,
                 title: 'No homework yet',
                 subtitle:
                     'Enjoy your free time — new homework will appear here.',
                 color: AppColors.homework,
               )
-            : const GlassEmptyState(
+            : GlassEmptyState(
                 icon: Icons.groups_rounded,
                 title: 'No class assigned yet',
                 subtitle:
@@ -298,7 +298,7 @@ class StdHomeworkScreen extends StatelessWidget {
           ),
           child: Text(
             count,
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.homework,
               fontSize: 11,
               fontWeight: FontWeight.w800,
@@ -384,10 +384,10 @@ class StdHomeworkScreen extends StatelessWidget {
       color = AppColors.notification;
     } else if (days == 1) {
       label = 'Due tomorrow';
-      color = const Color(0xFF9D4EDD);
+      color = const Color(0xFF1E40AF);
     } else if (days <= 7) {
       label = 'Due in $days days';
-      color = const Color(0xFF9D4EDD);
+      color = const Color(0xFF1E40AF);
     } else {
       label = 'Due $dueDate';
       color = AppColors.homework;

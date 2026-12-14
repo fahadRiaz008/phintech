@@ -19,7 +19,7 @@ Color statusColor(String status) {
     case kStatusAbsent:
       return AppColors.notification;
     case kStatusLeave:
-      return const Color(0xFF8B5CF6);
+      return const Color(0xFF1D4ED8);
     default:
       return AppColors.textSecondary;
   }
@@ -63,7 +63,7 @@ class AttendanceScaffold extends StatelessWidget {
         backgroundColor: AppColors.background,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
-        iconTheme: const IconThemeData(color: AppColors.textPrimary),
+        iconTheme: IconThemeData(color: AppColors.textPrimary),
         actions: actions,
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -110,16 +110,18 @@ class AttendanceScaffold extends StatelessWidget {
 class PercentRing extends StatelessWidget {
   final double percent; // 0..100
   final double size;
-  final Color color;
+  final Color? _color;
+
+  Color get color => _color ?? AppColors.attendance;
   final String? caption;
 
   const PercentRing({
     super.key,
     required this.percent,
     this.size = 116,
-    this.color = AppColors.attendance,
+    Color? color,
     this.caption,
-  });
+  }) : _color = color;
 
   @override
   Widget build(BuildContext context) {
@@ -154,7 +156,7 @@ class PercentRing extends StatelessWidget {
                   if (caption != null)
                     Text(
                       caption!,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AppColors.textSecondary,
                         fontSize: 10,
                         fontWeight: FontWeight.w600,
@@ -255,15 +257,17 @@ class StatusPill extends StatelessWidget {
 /// subject performance).
 class AnimatedPercentBar extends StatelessWidget {
   final double percent; // 0..100
-  final Color color;
+  final Color? _color;
+
+  Color get color => _color ?? AppColors.attendance;
   final double height;
 
   const AnimatedPercentBar({
     super.key,
     required this.percent,
-    this.color = AppColors.attendance,
+    Color? color,
     this.height = 9,
-  });
+  }) : _color = color;
 
   @override
   Widget build(BuildContext context) {
@@ -302,14 +306,16 @@ class AnimatedPercentBar extends StatelessWidget {
 class StudentAvatar extends StatelessWidget {
   final StudentInfo student;
   final double size;
-  final Color color;
+  final Color? _color;
+
+  Color get color => _color ?? AppColors.attendance;
 
   const StudentAvatar({
     super.key,
     required this.student,
     this.size = 46,
-    this.color = AppColors.attendance,
-  });
+    Color? color,
+  }) : _color = color;
 
   @override
   Widget build(BuildContext context) {
@@ -359,15 +365,17 @@ class ClassChipsRow extends StatelessWidget {
   final List<ClassInfo> classes;
   final String? selectedId;
   final ValueChanged<ClassInfo> onSelected;
-  final Color color;
+  final Color? _color;
+
+  Color get color => _color ?? AppColors.attendance;
 
   const ClassChipsRow({
     super.key,
     required this.classes,
     required this.selectedId,
     required this.onSelected,
-    this.color = AppColors.attendance,
-  });
+    Color? color,
+  }) : _color = color;
 
   @override
   Widget build(BuildContext context) {
@@ -434,14 +442,16 @@ class ClassChipsRow extends StatelessWidget {
 class DateSelectorButton extends StatelessWidget {
   final DateTime date;
   final ValueChanged<DateTime> onChanged;
-  final Color color;
+  final Color? _color;
+
+  Color get color => _color ?? AppColors.attendance;
 
   const DateSelectorButton({
     super.key,
     required this.date,
     required this.onChanged,
-    this.color = AppColors.attendance,
-  });
+    Color? color,
+  }) : _color = color;
 
   @override
   Widget build(BuildContext context) {
@@ -501,7 +511,7 @@ class DateSelectorButton extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 4),
-            const Icon(
+            Icon(
               Icons.keyboard_arrow_down_rounded,
               size: 18,
               color: AppColors.textSecondary,
@@ -549,13 +559,15 @@ class SectionCard extends StatelessWidget {
 /// Section heading with the little gradient bar (dashboard style).
 class SectionTitle extends StatelessWidget {
   final String text;
-  final Color color;
+  final Color? _color;
+
+  Color get color => _color ?? AppColors.attendance;
 
   const SectionTitle({
     super.key,
     required this.text,
-    this.color = AppColors.attendance,
-  });
+    Color? color,
+  }) : _color = color;
 
   @override
   Widget build(BuildContext context) {

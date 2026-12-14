@@ -65,7 +65,7 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
                     vertical: compact ? 10 : 12,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: AppColors.white,
                     borderRadius: BorderRadius.circular(compact ? 18 : 24),
                     boxShadow: [
                       BoxShadow(
@@ -98,7 +98,7 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
+                            Text(
                               'Students',
                               style: TextStyle(
                                 color: AppColors.textSecondary,
@@ -142,9 +142,9 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
                     title: 'Attendance • $formattedDate',
                     subtitle: 'Tap the status button to mark attendance',
                     icon: Icons.calendar_month_rounded,
-                    gradientColors: const [
+                    gradientColors: [
                       AppColors.primary,
-                      Color(0xFF12808C),
+                      Color(0xFF0B6E7A),
                     ],
                     stats: [
                       GlassStat(
@@ -195,7 +195,7 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
                       child: Obx(
                         () => Text(
                           '${controller.students.length} Students',
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppColors.primary,
                             fontSize: 11,
                             fontWeight: FontWeight.w700,
@@ -226,7 +226,7 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
                   child: Obx(() {
                     if (controller.isLoading.value &&
                         controller.students.isEmpty) {
-                      return const _LoadingState(color: AppColors.primary);
+                      return _LoadingState(color: AppColors.primary);
                     }
                     if (controller.loadError.value.isNotEmpty &&
                         controller.students.isEmpty) {
@@ -328,7 +328,7 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
       statusColor = Colors.redAccent;
       icon = Icons.close_rounded;
     } else if (status == 'Leave') {
-      statusColor = const Color(0xFF8B5CF6);
+      statusColor = const Color(0xFF1D4ED8);
       icon = Icons.event_busy_rounded;
     } else {
       statusColor = AppColors.primary;

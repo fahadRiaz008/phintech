@@ -295,7 +295,7 @@ class AdminDashboard extends StatelessWidget {
                                 ),
                               ),
                               const SizedBox(width: 6),
-                              const Text(
+                              Text(
                                 'Phintech • School LMS',
                                 style: TextStyle(
                                   color: AppColors.textSecondary,
@@ -482,7 +482,7 @@ class AdminDashboard extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(width: 6),
-                          const Text(
+                          Text(
                             'Phintech • School LMS',
                             style: TextStyle(
                               color: AppColors.textSecondary,
@@ -508,7 +508,7 @@ class AdminDashboard extends StatelessWidget {
     final auth = Get.find<AuthController>();
     return ModernDashboardHeader(
       greeting: _greeting(),
-      name: const Text(
+      name: Text(
         'Admin',
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
@@ -558,7 +558,7 @@ class AdminDashboard extends StatelessWidget {
         const SizedBox(width: 8),
         Text(
           text,
-          style: const TextStyle(
+          style: TextStyle(
             color: AppColors.textPrimary,
             fontSize: 16,
             fontWeight: FontWeight.w700,

@@ -247,7 +247,7 @@ class StdDashboardScreen extends StatelessWidget {
                                       ),
                                     ),
                                     const SizedBox(width: 6),
-                                    const Text(
+                                    Text(
                                       'Phintech • School LMS',
                                       style: TextStyle(
                                         color: AppColors.textSecondary,
@@ -454,7 +454,7 @@ class StdDashboardScreen extends StatelessWidget {
           name.isEmpty ? 'Student' : name,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
+          style: TextStyle(
             color: AppColors.textPrimary,
             fontSize: 20,
             fontWeight: FontWeight.w800,
@@ -511,7 +511,7 @@ class StdDashboardScreen extends StatelessWidget {
         const SizedBox(width: 8),
         Text(
           text,
-          style: const TextStyle(
+          style: TextStyle(
             color: AppColors.textPrimary,
             fontSize: 16,
             fontWeight: FontWeight.w700,

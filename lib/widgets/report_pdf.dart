@@ -363,7 +363,7 @@ Future<Uint8List> buildAttendanceReportPdf(AttendanceReportData data) {
   return buildReportPdf(
     title: 'Attendance Report',
     subtitle: '${data.scopeLabel} · ${data.monthLabel}',
-    accent: const PdfColor.fromInt(0xFF8B5CF6),
+    accent: const PdfColor.fromInt(0xFF1D4ED8),
     filters: [
       ('Class', data.scopeLabel),
       ('Month', data.monthLabel),
@@ -420,7 +420,7 @@ Future<Uint8List> buildFeesReportPdf(FeesReportData data) {
   return buildReportPdf(
     title: 'Fees Collection Report',
     subtitle: data.monthLabel,
-    accent: const PdfColor.fromInt(0xFF2E9E5B),
+    accent: const PdfColor.fromInt(0xFF15803D),
     filters: [
       ('Month', data.monthLabel),
       ('Vouchers', '${data.vouchers.length}'),
@@ -528,7 +528,7 @@ Future<Uint8List> buildResultSheetPdf(ResultSheetData data) {
   return buildReportPdf(
     title: 'Result Sheet',
     subtitle: '${data.className} · ${data.subject}',
-    accent: const PdfColor.fromInt(0xFFDB2777),
+    accent: const PdfColor.fromInt(0xFF881337),
     filters: [
       ('Class', data.className),
       ('Subject', data.subject),

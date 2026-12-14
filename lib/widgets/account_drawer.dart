@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:phintech/students_app/Controllers/auth_controller.dart';
+import 'package:phintech/widgets/theme_controller.dart';
 import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
 
 // One navigation entry in the account drawer (each dashboard
@@ -92,6 +93,7 @@ class AccountDrawer extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 _sectionLabel('GENERAL'),
+                const DarkModeTile(),
                 _tile(
                   context,
                   icon: Icons.info_rounded,
@@ -102,7 +104,7 @@ class AccountDrawer extends StatelessWidget {
               ],
             ),
           ),
-          const Divider(height: 1, color: AppColors.border),
+          Divider(height: 1, color: AppColors.border),
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
             child: _tile(
@@ -114,7 +116,7 @@ class AccountDrawer extends StatelessWidget {
               onTap: auth.showLogoutDialog,
             ),
           ),
-          const Padding(
+          Padding(
             padding: EdgeInsets.only(bottom: 16),
             child: Text(
               'Phintech LMS  •  v1.0.0',
@@ -130,7 +132,7 @@ class AccountDrawer extends StatelessWidget {
     final auth = Get.find<AuthController>();
     return Container(
       width: double.infinity,
-      decoration: const BoxDecoration(gradient: AppColors.welcomeGradient),
+      decoration: BoxDecoration(gradient: AppColors.welcomeGradient),
       child: Stack(
         children: [
           Positioned(
@@ -176,7 +178,7 @@ class AccountDrawer extends StatelessWidget {
                         'assets/images/phintech_logo.jpeg',
                         fit: BoxFit.contain,
                         errorBuilder: (context, error, stackTrace) =>
-                            const Icon(
+                            Icon(
                           Icons.school_rounded,
                           color: AppColors.primary,
                           size: 22,
@@ -251,7 +253,7 @@ class AccountDrawer extends StatelessWidget {
                                   width: 1.5,
                                 ),
                               ),
-                              child: const Icon(
+                              child: Icon(
                                 Icons.camera_alt_rounded,
                                 size: 11,
                                 color: AppColors.primary,
@@ -322,7 +324,7 @@ class AccountDrawer extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
       child: Text(
         text,
-        style: const TextStyle(
+        style: TextStyle(
           color: AppColors.textSecondary,
           fontSize: 11,
           fontWeight: FontWeight.w700,
@@ -363,7 +365,7 @@ class AccountDrawer extends StatelessWidget {
             Expanded(
               child: Text(
                 label,
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppColors.textPrimary,
                   fontSize: 14.5,
                   fontWeight: FontWeight.w600,
@@ -371,7 +373,7 @@ class AccountDrawer extends StatelessWidget {
               ),
             ),
             if (showChevron)
-              const Icon(
+              Icon(
                 Icons.chevron_right_rounded,
                 color: AppColors.textSecondary,
                 size: 18,

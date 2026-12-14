@@ -121,7 +121,7 @@ class CameraBadge extends StatelessWidget {
         shape: BoxShape.circle,
         border: Border.all(color: AppColors.primary, width: 1.5),
       ),
-      child: const Icon(
+      child: Icon(
         Icons.camera_alt_rounded,
         size: 11,
         color: AppColors.primary,

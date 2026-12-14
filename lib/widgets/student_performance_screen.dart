@@ -82,9 +82,9 @@ class _StudentPerformanceScreenState extends State<StudentPerformanceScreen> {
       title: 'Student Performance',
       subtitle: 'Attendance and test results ✦',
       icon: Icons.insights_rounded,
-      gradientColors: const [AppColors.attendance, AppColors.primary],
+      gradientColors: [AppColors.attendance, AppColors.primary],
       body: _loading
-          ? const Center(
+          ? Center(
               child: CircularProgressIndicator(color: AppColors.attendance),
             )
           : RefreshIndicator(
@@ -147,7 +147,7 @@ class _StudentPerformanceScreenState extends State<StudentPerformanceScreen> {
                           child: Text(
                             '${_history.length} '
                             '${_history.length == 1 ? 'day' : 'days'}',
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AppColors.attendance,
                               fontSize: 11,
                               fontWeight: FontWeight.w800,
@@ -158,7 +158,7 @@ class _StudentPerformanceScreenState extends State<StudentPerformanceScreen> {
                   ),
                   const SizedBox(height: 12),
                   if (_history.isEmpty)
-                    const SectionCard(
+                    SectionCard(
                       child: GlassEmptyState(
                         icon: Icons.fact_check_rounded,
                         title: 'No attendance marked yet',
@@ -215,7 +215,7 @@ class _StudentPerformanceScreenState extends State<StudentPerformanceScreen> {
     return FadeSlideIn(
       child: Container(
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
+          gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [AppColors.attendance, AppColors.primary],
@@ -524,7 +524,7 @@ class _StudentPerformanceScreenState extends State<StudentPerformanceScreen> {
           const SizedBox(height: 4),
           CountUpText(
             value: value,
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.textPrimary,
               fontSize: 19,
               fontWeight: FontWeight.w900,
@@ -546,7 +546,7 @@ class _StudentPerformanceScreenState extends State<StudentPerformanceScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const SectionTitle(text: 'Test Results', color: AppColors.results),
+            SectionTitle(text: 'Test Results', color: AppColors.results),
             const SizedBox(height: 16),
             if (!_resultsReady)
               _resultsNote(
@@ -598,14 +598,14 @@ class _StudentPerformanceScreenState extends State<StudentPerformanceScreen> {
                           '${subjects == 1 ? 'subject' : 'subjects'}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppColors.textPrimary,
                             fontSize: 13.5,
                             fontWeight: FontWeight.w800,
                           ),
                         ),
                         const SizedBox(height: 4),
-                        const Text(
+                        Text(
                           'Bars show the percentage in each test, '
                           'coloured by subject.',
                           style: TextStyle(
@@ -662,7 +662,7 @@ class _StudentPerformanceScreenState extends State<StudentPerformanceScreen> {
           Text(
             text,
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.textSecondary,
               fontSize: 12.5,
               height: 1.45,
@@ -718,16 +718,16 @@ class _StudentPerformanceScreenState extends State<StudentPerformanceScreen> {
                     vertical: 3,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF8B5CF6).withOpacity(0.13),
+                    color: const Color(0xFF475569).withOpacity(0.13),
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(
-                      color: const Color(0xFF8B5CF6).withOpacity(0.30),
+                      color: const Color(0xFF475569).withOpacity(0.30),
                     ),
                   ),
                   child: const Text(
                     'Draft',
                     style: TextStyle(
-                      color: Color(0xFF8B5CF6),
+                      color: Color(0xFF475569),
                       fontSize: 10.5,
                       fontWeight: FontWeight.w800,
                     ),
@@ -756,7 +756,7 @@ class _StudentPerformanceScreenState extends State<StudentPerformanceScreen> {
             result.testName,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.textPrimary,
               fontSize: 13.5,
               fontWeight: FontWeight.w800,
@@ -766,7 +766,7 @@ class _StudentPerformanceScreenState extends State<StudentPerformanceScreen> {
           const SizedBox(height: 2),
           Text(
             DateFormat('d MMM yyyy').format(result.testDate),
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.textSecondary,
               fontSize: 11.5,
               fontWeight: FontWeight.w500,
@@ -898,7 +898,7 @@ class _StudentPerformanceScreenState extends State<StudentPerformanceScreen> {
                   DateFormat('EEEE').format(day.date),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.textPrimary,
                     fontSize: 14,
                     fontWeight: FontWeight.w800,
@@ -913,7 +913,7 @@ class _StudentPerformanceScreenState extends State<StudentPerformanceScreen> {
                       : DateFormat('d MMM yyyy').format(day.date),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.textSecondary,
                     fontSize: 11.5,
                     fontWeight: FontWeight.w500,

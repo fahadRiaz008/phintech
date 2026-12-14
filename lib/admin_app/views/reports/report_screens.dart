@@ -95,8 +95,8 @@ class AttendanceReportScreen extends StatefulWidget {
 }
 
 class _AttendanceReportScreenState extends State<AttendanceReportScreen> {
-  static const _color = AppColors.attendance;
-  static const _gradient = [Color(0xFF8B5CF6), Color(0xFF6D28D9)];
+  static Color get _color => AppColors.attendance;
+  static const _gradient = [Color(0xFF1D4ED8), Color(0xFF1E3A8A)];
 
   List<ClassInfo> _classes = const [];
   ClassInfo? _selectedClass; // null = whole school
@@ -204,7 +204,7 @@ class _AttendanceReportScreenState extends State<AttendanceReportScreen> {
           ]),
           SizedBox(height: compact ? 12 : 16),
           if (_loading)
-            const ReportLoading(message: 'Loading attendance...', color: _color)
+            ReportLoading(message: 'Loading attendance...', color: _color)
           else if (_error != null)
             ReportError(message: _error!, onRetry: _load)
           else if (_data != null)
@@ -247,7 +247,7 @@ class _AttendanceReportScreenState extends State<AttendanceReportScreen> {
             '${data.schoolDays} school day${data.schoolDays == 1 ? '' : 's'} marked • '
             '${data.rows.length} student${data.rows.length == 1 ? '' : 's'}',
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.textSecondary,
               fontSize: 11.5,
               fontWeight: FontWeight.w600,
@@ -258,7 +258,7 @@ class _AttendanceReportScreenState extends State<AttendanceReportScreen> {
             children: [
               _miniStat('Present', data.totalPresent, AppColors.fees),
               _miniStat('Absent', data.totalAbsent, AppColors.notification),
-              _miniStat('Leave', data.totalLeave, const Color(0xFF8B5CF6)),
+              _miniStat('Leave', data.totalLeave, const Color(0xFF1D4ED8)),
             ],
           ),
         ],
@@ -283,7 +283,7 @@ class _AttendanceReportScreenState extends State<AttendanceReportScreen> {
           ),
           const SizedBox(height: 8),
           if (data.rows.isEmpty)
-            const GlassEmptyState(
+            GlassEmptyState(
               icon: Icons.groups_rounded,
               title: 'No students found',
               subtitle:
@@ -373,7 +373,7 @@ class _AttendanceReportScreenState extends State<AttendanceReportScreen> {
             const SizedBox(height: 1),
             Text(
               label,
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.textSecondary,
                 fontSize: 10.5,
                 fontWeight: FontWeight.w700,
@@ -390,11 +390,11 @@ class _AttendanceReportScreenState extends State<AttendanceReportScreen> {
     final percentColor = row.percent >= 85
         ? AppColors.fees
         : row.percent >= 65
-        ? const Color(0xFF8B5CF6)
+        ? const Color(0xFF1D4ED8)
         : AppColors.notification;
     return Container(
       padding: EdgeInsets.symmetric(vertical: compact ? 8 : 10),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: AppColors.border)),
       ),
       child: Row(
@@ -425,7 +425,7 @@ class _AttendanceReportScreenState extends State<AttendanceReportScreen> {
                   ].join('  •  '),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.textSecondary,
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
@@ -470,8 +470,8 @@ class FeesReportScreen extends StatefulWidget {
 }
 
 class _FeesReportScreenState extends State<FeesReportScreen> {
-  static const _color = AppColors.fees;
-  static const _gradient = [Color(0xFF2E9E5B), Color(0xFF1E7A45)];
+  static Color get _color => AppColors.fees;
+  static const _gradient = [Color(0xFF15803D), Color(0xFF1E7A45)];
 
   DateTime _month = monthStart(DateTime.now());
   FeesReportData? _data;
@@ -550,7 +550,7 @@ class _FeesReportScreenState extends State<FeesReportScreen> {
           ]),
           SizedBox(height: compact ? 12 : 16),
           if (_loading)
-            const ReportLoading(message: 'Loading fees...', color: _color)
+            ReportLoading(message: 'Loading fees...', color: _color)
           else if (_error != null)
             ReportError(message: _error!, onRetry: _load)
           else if (_data != null)
@@ -582,7 +582,7 @@ class _FeesReportScreenState extends State<FeesReportScreen> {
             ReportKpiTile(
               icon: Icons.schedule_rounded,
               label: 'Outstanding (${data.unpaidCount} unpaid)',
-              color: const Color(0xFF8B5CF6),
+              color: AppColors.unpaid,
               value: MoneyCountUp(amount: data.outstanding),
             ),
             ReportKpiTile(
@@ -722,7 +722,7 @@ class _FeesReportScreenState extends State<FeesReportScreen> {
     final compact = MediaQuery.sizeOf(context).width < 600;
     return Container(
       padding: EdgeInsets.symmetric(vertical: compact ? 9 : 11),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: AppColors.border)),
       ),
       child: Column(
@@ -744,7 +744,7 @@ class _FeesReportScreenState extends State<FeesReportScreen> {
               ),
               Text(
                 '${moneyRs(row.collected)} / ${moneyRs(row.billed)}',
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppColors.textSecondary,
                   fontSize: 11.5,
                   fontWeight: FontWeight.w700,
@@ -771,7 +771,7 @@ class _FeesReportScreenState extends State<FeesReportScreen> {
           Text(
             '${row.paidCount} paid • ${row.unpaidCount} unpaid • '
             '${moneyRs(row.outstanding)} outstanding',
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.textSecondary,
               fontSize: 11,
               fontWeight: FontWeight.w600,
@@ -799,7 +799,7 @@ class DefaultersReportScreen extends StatefulWidget {
 
 class _DefaultersReportScreenState extends State<DefaultersReportScreen> {
   static const _color = Color(0xFFE5484D);
-  static const _gradient = [Color(0xFF8B5CF6), Color(0xFFE5484D)];
+  static const _gradient = [Color(0xFF881337), Color(0xFFE5484D)];
 
   DateTime _month = monthStart(DateTime.now());
   DefaultersReportData? _data;
@@ -878,7 +878,7 @@ class _DefaultersReportScreenState extends State<DefaultersReportScreen> {
           ]),
           SizedBox(height: compact ? 12 : 16),
           if (_loading)
-            const ReportLoading(message: 'Loading defaulters...', color: _color)
+            ReportLoading(message: 'Loading defaulters...', color: _color)
           else if (_error != null)
             ReportError(message: _error!, onRetry: _load)
           else if (_data != null)
@@ -904,7 +904,7 @@ class _DefaultersReportScreenState extends State<DefaultersReportScreen> {
             ReportKpiTile(
               icon: Icons.people_rounded,
               label: 'Defaulters',
-              color: const Color(0xFF8B5CF6),
+              color: AppColors.unpaid,
               value: CountUpText(
                 value: data.rows.length,
                 style: kKpiValueStyle,
@@ -1023,7 +1023,7 @@ class _DefaultersReportScreenState extends State<DefaultersReportScreen> {
     final statusColor = voucherStatusColor(row.status);
     return Container(
       padding: EdgeInsets.symmetric(vertical: compact ? 9 : 11),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: AppColors.border)),
       ),
       child: Row(
@@ -1077,7 +1077,7 @@ class _DefaultersReportScreenState extends State<DefaultersReportScreen> {
                   ].join('  •  '),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.textSecondary,
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
@@ -1142,8 +1142,8 @@ class ResultSheetScreen extends StatefulWidget {
 }
 
 class _ResultSheetScreenState extends State<ResultSheetScreen> {
-  static const _color = AppColors.results;
-  static const _gradient = [Color(0xFFDB2777), Color(0xFF9D174D)];
+  static Color get _color => AppColors.results;
+  static const _gradient = [Color(0xFF881337), Color(0xFF5F0F27)];
 
   List<ClassInfo> _classes = const [];
   ClassInfo? _selectedClass;
@@ -1330,14 +1330,14 @@ class _ResultSheetScreenState extends State<ResultSheetScreen> {
           ]),
           SizedBox(height: compact ? 12 : 16),
           if (_loading)
-            const ReportLoading(
+            ReportLoading(
               message: 'Loading result sheet...',
               color: _color,
             )
           else if (_error != null)
             ReportError(message: _error!, onRetry: _loadClasses)
           else if (_selectedClass == null)
-            const SoftCard(
+            SoftCard(
               tint: _color,
               child: GlassEmptyState(
                 icon: Icons.groups_rounded,
@@ -1405,7 +1405,7 @@ class _ResultSheetScreenState extends State<ResultSheetScreen> {
                     '${DateFormat('d MMM yyyy').format(data.testDate)} • '
                     'Total ${data.totalMarks} marks',
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AppColors.textSecondary,
                       fontSize: 11.5,
                       fontWeight: FontWeight.w600,
@@ -1414,9 +1414,7 @@ class _ResultSheetScreenState extends State<ResultSheetScreen> {
                   SizedBox(height: compact ? 8 : 10),
                   ReportStatusPill(
                     label: data.published ? 'PUBLISHED' : 'DRAFT',
-                    color: data.published
-                        ? AppColors.fees
-                        : const Color(0xFF8B5CF6),
+                    color: data.published ? AppColors.fees : AppColors.draft,
                   ),
                   if (topper != null) ...[
                     SizedBox(height: compact ? 11 : 14),
@@ -1512,7 +1510,7 @@ class _ResultSheetScreenState extends State<ResultSheetScreen> {
                   ),
                   const SizedBox(height: 8),
                   if (data.isEmpty)
-                    const GlassEmptyState(
+                    GlassEmptyState(
                       icon: Icons.assignment_rounded,
                       title: 'No results recorded',
                       subtitle: 'No student has marks for this test yet.',
@@ -1564,12 +1562,12 @@ class _ResultSheetScreenState extends State<ResultSheetScreen> {
         : row.rank == 2
         ? const Color(0xFF94A3B8)
         : row.rank == 3
-        ? const Color(0xFFB76E79)
+        ? const Color(0xFF8C6239)
         : AppColors.textSecondary;
     final subjectColor = SubjectColors.of(_data?.subject ?? '');
     return Container(
       padding: EdgeInsets.symmetric(vertical: compact ? 8 : 10),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: AppColors.border)),
       ),
       child: Row(
@@ -1617,7 +1615,7 @@ class _ResultSheetScreenState extends State<ResultSheetScreen> {
                   ].join('  •  '),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.textSecondary,
                     fontSize: 11,
                     fontWeight: FontWeight.w600,

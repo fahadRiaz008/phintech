@@ -111,7 +111,7 @@ class ReportFilterDropdown<T> extends StatelessWidget {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 12),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: AppColors.white,
             borderRadius: BorderRadius.circular(15),
             border: Border.all(color: AppColors.border),
             boxShadow: [
@@ -131,7 +131,7 @@ class ReportFilterDropdown<T> extends StatelessWidget {
                   child: DropdownButton<T>(
                     value: value,
                     isExpanded: true,
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.keyboard_arrow_down_rounded,
                       color: AppColors.textSecondary,
                     ),
@@ -215,7 +215,7 @@ class ReportKpiTile extends StatelessWidget {
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.textSecondary,
               fontSize: 11,
               fontWeight: FontWeight.w600,
@@ -227,7 +227,7 @@ class ReportKpiTile extends StatelessWidget {
   }
 }
 
-const kKpiValueStyle = TextStyle(
+TextStyle get kKpiValueStyle => TextStyle(
   color: AppColors.textPrimary,
   fontSize: 19,
   fontWeight: FontWeight.w900,
@@ -237,13 +237,15 @@ const kKpiValueStyle = TextStyle(
 /// Count-up rupee amount, e.g. "Rs. 1,25,000" animating in.
 class MoneyCountUp extends StatelessWidget {
   final int amount;
-  final TextStyle style;
+  final TextStyle? _style;
+
+  TextStyle get style => _style ?? kKpiValueStyle;
 
   const MoneyCountUp({
     super.key,
     required this.amount,
-    this.style = kKpiValueStyle,
-  });
+    TextStyle? style,
+  }) : _style = style;
 
   @override
   Widget build(BuildContext context) {
@@ -382,7 +384,7 @@ class ReportSectionTitle extends StatelessWidget {
         if (trailing != null)
           Text(
             trailing!,
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.textSecondary,
               fontSize: 11.5,
               fontWeight: FontWeight.w600,
@@ -433,20 +435,22 @@ Color voucherStatusColor(String status) {
     case 'overdue':
       return const Color(0xFFE5484D);
     default:
-      return const Color(0xFF8B5CF6);
+      return AppColors.unpaid;
   }
 }
 
 /// Loading placeholder while a report query runs.
 class ReportLoading extends StatelessWidget {
   final String message;
-  final Color color;
+  final Color? _color;
+
+  Color get color => _color ?? AppColors.primary;
 
   const ReportLoading({
     super.key,
     this.message = 'Loading report...',
-    this.color = AppColors.primary,
-  });
+    Color? color,
+  }) : _color = color;
 
   @override
   Widget build(BuildContext context) {
@@ -512,7 +516,7 @@ class ReportError extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(
+          Icon(
             Icons.cloud_off_rounded,
             color: AppColors.notification,
             size: 38,

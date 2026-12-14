@@ -95,7 +95,7 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
                     final classes = controller.classes.toList();
 
                     if (classes.isEmpty) {
-                      return const GlassEmptyState(
+                      return GlassEmptyState(
                         icon: Icons.meeting_room_rounded,
                         title: 'No classes yet',
                         subtitle:
@@ -149,7 +149,7 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
                             subtitle:
                                 'Students of the class, in roll number order',
                             icon: Icons.groups_rounded,
-                            gradientColors: const [
+                            gradientColors: [
                               AppColors.calendar,
                               AppColors.primary,
                             ],
@@ -325,7 +325,7 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
         ),
         decoration: BoxDecoration(
           gradient: selected
-              ? const LinearGradient(
+              ? LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   colors: [AppColors.calendar, AppColors.primary],
@@ -517,7 +517,7 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.end,
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppColors.textSecondary,
                   fontSize: 11,
                   fontWeight: FontWeight.w500,
@@ -553,12 +553,12 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
         insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(26),
-          side: const BorderSide(color: AppColors.border),
+          side: BorderSide(color: AppColors.border),
         ),
         titlePadding: const EdgeInsets.fromLTRB(22, 20, 22, 6),
         contentPadding: const EdgeInsets.fromLTRB(22, 8, 22, 6),
         actionsPadding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-        titleTextStyle: const TextStyle(
+        titleTextStyle: TextStyle(
           color: AppColors.textPrimary,
           fontSize: 18,
           fontWeight: FontWeight.w800,
@@ -576,7 +576,7 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
                   ? null
                   : Text(
                       name.isNotEmpty ? name[0].toUpperCase() : '?',
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AppColors.homework,
                         fontWeight: FontWeight.w700,
                       ),
@@ -675,7 +675,7 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
         children: [
           Text(
             label.toUpperCase(),
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.textSecondary,
               fontSize: 9.5,
               fontWeight: FontWeight.w800,
@@ -685,7 +685,7 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
           const SizedBox(height: 2),
           Text(
             value,
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.textPrimary,
               fontSize: 13.5,
               fontWeight: FontWeight.w600,

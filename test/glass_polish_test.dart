@@ -10,7 +10,7 @@ void main() {
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
-        const MaterialApp(
+        MaterialApp(
           home: Scaffold(
             body: SingleChildScrollView(
               padding: EdgeInsets.all(16),
@@ -20,7 +20,7 @@ void main() {
                     title: 'Teaching Staff',
                     subtitle: 'Our teachers — the pride of our school',
                     icon: Icons.person_rounded,
-                    gradientColors: [AppColors.primary, Color(0xFF12808C)],
+                    gradientColors: [AppColors.primary, Color(0xFF0B6E7A)],
                     stats: [
                       GlassStat(
                         icon: Icons.people_rounded,
@@ -82,11 +82,11 @@ void main() {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const GlassSummaryBand(
+                  GlassSummaryBand(
                     title: 'Teaching Staff',
                     subtitle: 'Our teachers — the pride of our school',
                     icon: Icons.person_rounded,
-                    gradientColors: [AppColors.primary, Color(0xFF12808C)],
+                    gradientColors: [AppColors.primary, Color(0xFF0B6E7A)],
                     stats: [
                       GlassStat(
                         icon: Icons.people_rounded,
@@ -127,7 +127,7 @@ void main() {
                     meta: 'Grade 10-A • Room 204',
                     isLast: true,
                   ),
-                  const Row(
+                  Row(
                     children: [
                       SubjectPill(subject: 'Mathematics'),
                       SizedBox(width: 8),
@@ -143,12 +143,12 @@ void main() {
                     ],
                   ),
                   const SizedBox(height: 14),
-                  const SoftCard(
+                  SoftCard(
                     key: Key('soft-default'),
                     child: SizedBox(height: 20),
                   ),
                   const SizedBox(height: 10),
-                  const SoftCard(
+                  SoftCard(
                     key: Key('soft-explicit'),
                     padding: EdgeInsets.all(20),
                     child: SizedBox(height: 20),

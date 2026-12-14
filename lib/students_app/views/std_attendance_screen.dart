@@ -72,13 +72,13 @@ class _StdAttendanceScreenState extends State<StdAttendanceScreen> {
       title: 'My Attendance',
       subtitle: 'Your presence, day by day ✦',
       icon: Icons.fact_check_rounded,
-      gradientColors: const [
+      gradientColors: [
                                 AppColors.attendanceDeep,
                                 AppColors.attendance,
                                 AppColors.primary,
                               ],
       body: _loading
-          ? const Center(
+          ? Center(
               child: CircularProgressIndicator(color: AppColors.attendance),
             )
           : RefreshIndicator(
@@ -151,7 +151,7 @@ class _StdAttendanceScreenState extends State<StdAttendanceScreen> {
                           child: Text(
                             '${_history.length} '
                             '${_history.length == 1 ? 'day' : 'days'}',
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AppColors.attendance,
                               fontSize: 11,
                               fontWeight: FontWeight.w800,
@@ -162,7 +162,7 @@ class _StdAttendanceScreenState extends State<StdAttendanceScreen> {
                   ),
                   SizedBox(height: compact ? 9 : 12),
                   if (_history.isEmpty)
-                    const SectionCard(
+                    SectionCard(
                       child: GlassEmptyState(
                         icon: Icons.fact_check_rounded,
                         title: 'No attendance marked yet',
@@ -419,7 +419,7 @@ class _StdAttendanceScreenState extends State<StdAttendanceScreen> {
           compact ? 12 : 16,
         ),
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
+          gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
@@ -713,7 +713,7 @@ class _StdAttendanceScreenState extends State<StdAttendanceScreen> {
                   DateFormat('d MMM yyyy').format(day.date),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.textSecondary,
                     fontSize: 11.5,
                     fontWeight: FontWeight.w500,

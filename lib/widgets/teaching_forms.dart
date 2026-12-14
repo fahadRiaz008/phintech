@@ -96,15 +96,16 @@ Future<bool> showTeachingConfirmDialog(
   required String title,
   required String message,
   String confirmLabel = 'Delete',
-  Color color = AppColors.notification,
+  Color? color,
 }) async {
+  final effectiveColor = color ?? AppColors.notification;
   final result = await showDialog<bool>(
     context: context,
     builder: (dialogContext) => _FormShell(
       title: title,
       subtitle: message,
       icon: Icons.delete_outline_rounded,
-      gradientColors: [color, color.withOpacity(0.72)],
+      gradientColors: [effectiveColor, effectiveColor.withOpacity(0.72)],
       child: Row(
         children: [
           Expanded(
@@ -117,7 +118,7 @@ Future<bool> showTeachingConfirmDialog(
             child: _GradientButton(
               label: confirmLabel,
               icon: Icons.delete_rounded,
-              gradientColors: [color, color.withOpacity(0.72)],
+              gradientColors: [effectiveColor, effectiveColor.withOpacity(0.72)],
               onTap: () => Navigator.of(dialogContext).pop(true),
             ),
           ),
@@ -133,14 +134,16 @@ Future<bool> showTeachingConfirmDialog(
 class TeachingCardMenu extends StatelessWidget {
   final VoidCallback onEdit;
   final VoidCallback onDelete;
-  final Color color;
+  final Color? _color;
+
+  Color get color => _color ?? AppColors.primary;
 
   const TeachingCardMenu({
     super.key,
     required this.onEdit,
     required this.onDelete,
-    this.color = AppColors.primary,
-  });
+    Color? color,
+  }) : _color = color;
 
   @override
   Widget build(BuildContext context) {
@@ -161,7 +164,7 @@ class TeachingCardMenu extends StatelessWidget {
             children: [
               Icon(Icons.edit_rounded, size: 17, color: color),
               const SizedBox(width: 10),
-              const Text(
+              Text(
                 'Edit',
                 style: TextStyle(
                   color: AppColors.textPrimary,
@@ -172,7 +175,7 @@ class TeachingCardMenu extends StatelessWidget {
             ],
           ),
         ),
-        const PopupMenuItem<String>(
+        PopupMenuItem<String>(
           value: 'delete',
           child: Row(
             children: [
@@ -365,7 +368,7 @@ class _FieldLabel extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 7),
       child: Text(
         text,
-        style: const TextStyle(
+        style: TextStyle(
           color: AppColors.textPrimary,
           fontSize: 12,
           fontWeight: FontWeight.w800,
@@ -387,7 +390,7 @@ InputDecoration _fieldDecoration({
   );
   return InputDecoration(
     hintText: hint,
-    hintStyle: const TextStyle(
+    hintStyle: TextStyle(
       color: AppColors.textSecondary,
       fontSize: 13,
       fontWeight: FontWeight.w500,
@@ -405,7 +408,7 @@ InputDecoration _fieldDecoration({
   );
 }
 
-const TextStyle _fieldTextStyle = TextStyle(
+TextStyle get _fieldTextStyle => TextStyle(
   color: AppColors.textPrimary,
   fontSize: 13.5,
   fontWeight: FontWeight.w600,
@@ -491,7 +494,7 @@ class _CancelButton extends StatelessWidget {
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: AppColors.border),
         ),
-        child: const Text(
+        child: Text(
           'Cancel',
           style: TextStyle(
             color: AppColors.textSecondary,
@@ -571,7 +574,7 @@ class _PickerField extends StatelessWidget {
                     style: _fieldTextStyle,
                   ),
                 ),
-                const Icon(
+                Icon(
                   Icons.keyboard_arrow_down_rounded,
                   size: 18,
                   color: AppColors.textSecondary,
@@ -656,7 +659,7 @@ Widget _errorText(String? message) {
     padding: const EdgeInsets.only(top: 8),
     child: Row(
       children: [
-        const Icon(
+        Icon(
           Icons.error_outline_rounded,
           size: 15,
           color: AppColors.notification,
@@ -665,7 +668,7 @@ Widget _errorText(String? message) {
         Expanded(
           child: Text(
             message,
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.notification,
               fontSize: 11.5,
               fontWeight: FontWeight.w700,
@@ -688,7 +691,7 @@ Widget _noClassesNote(String message) {
     ),
     child: Row(
       children: [
-        const Icon(
+        Icon(
           Icons.groups_rounded,
           size: 19,
           color: AppColors.notification,
@@ -697,7 +700,7 @@ Widget _noClassesNote(String message) {
         Expanded(
           child: Text(
             message,
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.textPrimary,
               fontSize: 12,
               fontWeight: FontWeight.w600,
@@ -770,7 +773,7 @@ Widget _classDropdown({
     value: value,
     isExpanded: true,
     style: _fieldTextStyle,
-    icon: const Icon(
+    icon: Icon(
       Icons.keyboard_arrow_down_rounded,
       color: AppColors.textSecondary,
     ),
@@ -807,7 +810,7 @@ Widget _subjectDropdown({
     value: value,
     isExpanded: true,
     style: _fieldTextStyle,
-    icon: const Icon(
+    icon: Icon(
       Icons.keyboard_arrow_down_rounded,
       color: AppColors.textSecondary,
     ),
@@ -883,7 +886,7 @@ class _TimetableEntryForm extends StatefulWidget {
 }
 
 class _TimetableEntryFormState extends State<_TimetableEntryForm> {
-  static const _gradient = [Color(0xFF9D4EDD), AppColors.timetable];
+  static List<Color> get _gradient => [Color(0xFF1E40AF), AppColors.timetable];
 
   final _formKey = GlobalKey<FormState>();
   late final List<ClassInfo> _options;
@@ -1025,7 +1028,7 @@ class _TimetableEntryFormState extends State<_TimetableEntryForm> {
                         value: _day,
                         isExpanded: true,
                         style: _fieldTextStyle,
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.keyboard_arrow_down_rounded,
                           color: AppColors.textSecondary,
                         ),
@@ -1142,7 +1145,7 @@ class _TimetableEntryFormState extends State<_TimetableEntryForm> {
                 value: _teacherId,
                 isExpanded: true,
                 style: _fieldTextStyle,
-                icon: const Icon(
+                icon: Icon(
                   Icons.keyboard_arrow_down_rounded,
                   color: AppColors.textSecondary,
                 ),
@@ -1207,7 +1210,7 @@ class _ExamForm extends StatefulWidget {
 }
 
 class _ExamFormState extends State<_ExamForm> {
-  static const _gradient = [Color(0xFFD94F82), AppColors.datesheet];
+  static List<Color> get _gradient => [Color(0xFF881337), AppColors.datesheet];
 
   final _formKey = GlobalKey<FormState>();
   late final List<ClassInfo> _options;
@@ -1427,7 +1430,7 @@ class _EventForm extends StatefulWidget {
 }
 
 class _EventFormState extends State<_EventForm> {
-  static const _gradient = [Color(0xFF0E7FA8), AppColors.calendar];
+  static List<Color> get _gradient => [Color(0xFF075985), AppColors.calendar];
 
   final _formKey = GlobalKey<FormState>();
   late final List<ClassInfo> _options;
@@ -1588,13 +1591,13 @@ class _EventFormState extends State<_EventForm> {
               ),
               child: Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.wb_sunny_outlined,
                     size: 19,
                     color: AppColors.calendar,
                   ),
                   const SizedBox(width: 10),
-                  const Expanded(
+                  Expanded(
                     child: Text('All Day', style: _fieldTextStyle),
                   ),
                   Switch(

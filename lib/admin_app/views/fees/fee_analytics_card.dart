@@ -231,7 +231,7 @@ class FeeAnalyticsCard extends StatelessWidget {
             children: [
               Text(
                 label,
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppColors.textSecondary,
                   fontSize: 11.5,
                   fontWeight: FontWeight.w600,
@@ -250,7 +250,7 @@ class FeeAnalyticsCard extends StatelessWidget {
               ),
               Text(
                 '$count $countLabel',
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppColors.textSecondary,
                   fontSize: 11,
                 ),
@@ -281,7 +281,7 @@ class FeeAnalyticsCard extends StatelessWidget {
               className.isEmpty ? '—' : className,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.textPrimary,
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
@@ -303,7 +303,7 @@ class FeeAnalyticsCard extends StatelessWidget {
                         widthFactor: t.clamp(0.0, 1.0),
                         child: Container(
                           height: 14,
-                          decoration: const BoxDecoration(
+                          decoration: BoxDecoration(
                             gradient: LinearGradient(
                               colors: [AppColors.fees, AppColors.homework],
                             ),
@@ -328,7 +328,7 @@ class FeeAnalyticsCard extends StatelessWidget {
                 '$v% • ${_money(collected)}',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppColors.textSecondary,
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
@@ -389,7 +389,7 @@ class FeeAnalyticsCard extends StatelessWidget {
         const SizedBox(height: 6),
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             color: AppColors.textSecondary,
             fontSize: 10.5,
             fontWeight: FontWeight.w600,
@@ -438,7 +438,7 @@ class _LegendDot extends StatelessWidget {
         const SizedBox(width: 5),
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             color: AppColors.textSecondary,
             fontSize: 11,
             fontWeight: FontWeight.w600,
@@ -503,7 +503,7 @@ class _DonutChart extends StatelessWidget {
                       fontWeight: FontWeight.w900,
                     ),
                   ),
-                  const Text(
+                  Text(
                     'collected',
                     style: TextStyle(
                       color: AppColors.textSecondary,

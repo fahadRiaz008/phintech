@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
 import 'package:phintech/widgets/animated_widgets.dart';
+import 'package:phintech/widgets/notifications_data.dart';
 
 /// True on phone-width layouts (<600 logical px) where shared
 /// widgets use their compact sizing. >=600 (web/tablet) keeps
@@ -313,15 +314,17 @@ class GlassEmptyState extends StatelessWidget {
   final IconData icon;
   final String title;
   final String? subtitle;
-  final Color color;
+  final Color? _color;
+
+  Color get color => _color ?? AppColors.primary;
 
   const GlassEmptyState({
     super.key,
     required this.icon,
     required this.title,
     this.subtitle,
-    this.color = AppColors.primary,
-  });
+    Color? color,
+  }) : _color = color;
 
   @override
   Widget build(BuildContext context) {
@@ -462,8 +465,8 @@ class _ModernDashboardHeaderState extends State<ModernDashboardHeader>
             end: Alignment.bottomRight,
             colors: [
               Color(0xFF0E7C86),
-              Color(0xFF7C5CFC),
-              Color(0xFF168AAD),
+              Color(0xFF1D4ED8),
+              Color(0xFF0369A1),
               Color(0xFFF5C15D),
             ],
           ),
@@ -474,7 +477,7 @@ class _ModernDashboardHeaderState extends State<ModernDashboardHeader>
               offset: const Offset(0, 10),
             ),
             BoxShadow(
-              color: const Color(0xFF168AAD).withOpacity(0.10),
+              color: const Color(0xFF0369A1).withOpacity(0.10),
               blurRadius: 30,
               offset: const Offset(10, 14),
             ),
@@ -483,11 +486,11 @@ class _ModernDashboardHeaderState extends State<ModernDashboardHeader>
         child: ClipRRect(
           borderRadius: BorderRadius.circular(23),
           child: Container(
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [Colors.white, Color(0xFFEAF4F4)],
+                colors: [AppColors.white, AppColors.dark ? const Color(0xFF1B2C3D) : const Color(0xFFEAF4F4)],
               ),
             ),
             child: Stack(
@@ -501,7 +504,7 @@ class _ModernDashboardHeaderState extends State<ModernDashboardHeader>
                 Positioned(
                   bottom: -52,
                   right: -24,
-                  child: _glowBlob(120, const Color(0xFF168AAD), 0.10),
+                  child: _glowBlob(120, const Color(0xFF0369A1), 0.10),
                 ),
                 Positioned(
                   bottom: -58,
@@ -583,7 +586,7 @@ class _ModernDashboardHeaderState extends State<ModernDashboardHeader>
                               children: [
                                 Expanded(
                                   child: DefaultTextStyle(
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       color: AppColors.textPrimary,
                                       fontSize: 20,
                                       fontWeight: FontWeight.w800,
@@ -620,20 +623,41 @@ class _ModernDashboardHeaderState extends State<ModernDashboardHeader>
                             onTap: widget.onNotifications,
                           ),
                           Positioned(
-                            right: 8,
-                            top: 8,
-                            child: Container(
-                              height: 9,
-                              width: 9,
-                              decoration: BoxDecoration(
-                                color: AppColors.notification,
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: Colors.white,
-                                  width: 1.6,
+                            right: 2,
+                            top: 2,
+                            child: Obx(() {
+                              final count =
+                                  NotificationsService.instance.unreadCount.value;
+                              if (count == 0) return const SizedBox.shrink();
+                              return Container(
+                                constraints: const BoxConstraints(
+                                  minWidth: 18,
+                                  minHeight: 18,
                                 ),
-                              ),
-                            ),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 5,
+                                  vertical: 2,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: AppColors.notification,
+                                  borderRadius: BorderRadius.circular(999),
+                                  border: Border.all(
+                                    color: Colors.white,
+                                    width: 1.6,
+                                  ),
+                                ),
+                                child: Text(
+                                  count > 99 ? '99+' : '$count',
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w900,
+                                    height: 1,
+                                  ),
+                                ),
+                              );
+                            }),
                           ),
                         ],
                       ),
@@ -654,7 +678,7 @@ class _ModernDashboardHeaderState extends State<ModernDashboardHeader>
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3.5),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [Color(0xFF0E7C86), Color(0xFF7C5CFC)],
+          colors: [Color(0xFF0E7C86), Color(0xFF1D4ED8)],
         ),
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
@@ -728,8 +752,8 @@ class _ModernDashboardHeaderState extends State<ModernDashboardHeader>
                 end: Alignment.bottomRight,
                 colors: [
                   Color(0xFF0E7C86),
-                  Color(0xFF7C5CFC),
-                  Color(0xFF168AAD),
+                  Color(0xFF1D4ED8),
+                  Color(0xFF0369A1),
                   Color(0xFFF5C15D),
                 ],
               ),
@@ -791,7 +815,7 @@ class _ModernDashboardHeaderState extends State<ModernDashboardHeader>
               width: 11,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: const Color(0xFF2E9E5B),
+                color: const Color(0xFF15803D),
                 border: Border.all(color: Colors.white, width: 2),
               ),
             ),
@@ -810,7 +834,7 @@ class _ModernDashboardHeaderState extends State<ModernDashboardHeader>
         gradient: RadialGradient(
           center: Alignment(-0.35, -0.45),
           radius: 1.15,
-          colors: [Color(0xFF45A8B2), Color(0xFF0E7C86), Color(0xFF155E75)],
+          colors: [Color(0xFF0E7490), Color(0xFF0E7C86), Color(0xFF155E75)],
         ),
       ),
       child: Stack(
@@ -937,22 +961,22 @@ class _HeaderActionButtonState extends State<_HeaderActionButton> {
 class SubjectColors {
   static const Map<String, Color> _map = {
     'english': Color(0xFF0E7C86),
-    'mathematics': Color(0xFF168AAD),
-    'maths': Color(0xFF168AAD),
-    'math': Color(0xFF168AAD),
-    'science': Color(0xFF00A896),
-    'physics': Color(0xFF7C5CFC),
-    'chemistry': Color(0xFFE76F9A),
-    'biology': Color(0xFF2E9E5B),
-    'urdu': Color(0xFF7C5CFC),
-    'computer': Color(0xFF3A86FF),
-    'islamiyat': Color(0xFF0E9594),
-    'social studies': Color(0xFF06B6D4),
-    'art': Color(0xFFDB2777),
-    'physical education': Color(0xFF8B5CF6),
+    'mathematics': Color(0xFF0369A1),
+    'maths': Color(0xFF0369A1),
+    'math': Color(0xFF0369A1),
+    'science': Color(0xFF047857),
+    'physics': Color(0xFF1D4ED8),
+    'chemistry': Color(0xFF9F1239),
+    'biology': Color(0xFF15803D),
+    'urdu': Color(0xFF1D4ED8),
+    'computer': Color(0xFF1D4ED8),
+    'islamiyat': Color(0xFF0F766E),
+    'social studies': Color(0xFF0E7490),
+    'art': Color(0xFF881337),
+    'physical education': Color(0xFF1D4ED8),
   };
 
-  static const List<Color> _fallback = [
+  static List<Color> _fallback = [
     AppColors.primary,
     AppColors.homework,
     AppColors.calendar,
@@ -1076,7 +1100,7 @@ class ModernInnerHeader extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.icon,
-    this.gradientColors = const [Color(0xFF0E7C86), Color(0xFF12808C)],
+    this.gradientColors = const [Color(0xFF0E7C86), Color(0xFF0B6E7A)],
     this.onBack,
   });
 
@@ -1391,7 +1415,7 @@ class TimelineTile extends StatelessWidget {
                   end: Alignment.bottomRight,
                   colors: highlighted
                       ? [color.withOpacity(0.14), color.withOpacity(0.05)]
-                      : [Colors.white, color.withOpacity(0.035)],
+                      : [AppColors.white, color.withOpacity(0.035)],
                 ),
                 borderRadius: BorderRadius.circular(compact ? 17 : 20),
                 border: Border.all(
@@ -1549,7 +1573,7 @@ class SoftCard extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Colors.white, color.withOpacity(0.035)],
+          colors: [AppColors.white, color.withOpacity(0.035)],
         ),
         borderRadius: BorderRadius.circular(compact ? 18 : 22),
         border: Border.all(color: AppColors.border),

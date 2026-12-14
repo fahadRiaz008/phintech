@@ -8,6 +8,8 @@ import 'package:phintech/login/login_view.dart';
 import 'package:phintech/students_app/views/student_dashboard/std_dashboard_screen.dart';
 import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
 import 'package:phintech/teachers_app/views/TeacherDashboard/TeacherDashboard.dart';
+import 'package:phintech/widgets/notifications_data.dart';
+import 'package:phintech/widgets/notifications_screen.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 enum UserRole { student, teacher, admin }
@@ -246,119 +248,14 @@ class AuthController extends GetxController {
   // Lets the signed-in user change their own password. Built into
   // Supabase Auth — no admin or Edge Function needed. Called from
   // Change Password in the drawer / web sidebar.
-  // Notifications: upcoming school events and exams, read live from
-  // Supabase. RLS scopes the rows automatically — admin sees
-  // everything, teachers their classes, students their own class.
+  // Notifications: in-app notification centre (homework, results,
+  // fees, events). Before supabase/phase6_notifications.sql is
+  // run the screen simply shows its empty state.
   Future<void> showNotifications() async {
-    final items = <Map<String, dynamic>>[];
-    try {
-      final now = DateTime.now();
-      final today =
-          '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
-      final events = await _db
-          .from('events')
-          .select('title, event_date')
-          .gte('event_date', today)
-          .order('event_date')
-          .limit(10);
-      for (final e in events) {
-        items.add({
-          'icon': Icons.event_rounded,
-          'color': AppColors.calendar,
-          'title': (e['title'] ?? 'Event').toString(),
-          'date': (e['event_date'] ?? '').toString(),
-        });
-      }
-      final exams = await _db
-          .from('exams')
-          .select('subject, exam_date')
-          .gte('exam_date', today)
-          .order('exam_date')
-          .limit(10);
-      for (final e in exams) {
-        items.add({
-          'icon': Icons.assignment_rounded,
-          'color': AppColors.datesheet,
-          'title': '${e['subject'] ?? ''} Exam',
-          'date': (e['exam_date'] ?? '').toString(),
-        });
-      }
-      items.sort(
-          (a, b) => (a['date'] as String).compareTo(b['date'] as String));
-    } catch (_) {
-      // Tables missing or offline: fall through to the empty state.
-    }
-
-    Get.dialog(
-      Dialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  const Icon(Icons.notifications_rounded,
-                      color: AppColors.primary),
-                  const SizedBox(width: 8),
-                  const Text(
-                    'Notifications',
-                    style: TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                  const Spacer(),
-                  IconButton(
-                    onPressed: () => Get.back(),
-                    icon: const Icon(Icons.close_rounded),
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              if (items.isEmpty)
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 16),
-                  child: Text(
-                    'There are no new notifications.',
-                    style: TextStyle(color: AppColors.textSecondary),
-                  ),
-                )
-              else
-                Flexible(
-                  child: ListView.builder(
-                    shrinkWrap: true,
-                    itemCount: items.length,
-                    itemBuilder: (context, i) {
-                      final it = items[i];
-                      return ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        leading: CircleAvatar(
-                          backgroundColor:
-                              (it['color'] as Color).withOpacity(0.12),
-                          child: Icon(it['icon'] as IconData,
-                              color: it['color'] as Color, size: 20),
-                        ),
-                        title: Text(
-                          it['title'] as String,
-                          style: const TextStyle(
-                              fontWeight: FontWeight.w600, fontSize: 14),
-                        ),
-                        subtitle: Text(it['date'] as String),
-                      );
-                    },
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
+    final service = NotificationsService.instance;
+    await service.refresh();
+    await Get.to(() => const NotificationsScreen());
+    await service.refresh();
   }
 
   void showChangePasswordDialog() {
@@ -538,7 +435,7 @@ class AuthController extends GetxController {
                         width: 105,
                         child: Text(
                           r[0],
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppColors.textSecondary,
                             fontSize: 13,
                             fontWeight: FontWeight.w500,
@@ -587,7 +484,7 @@ class AuthController extends GetxController {
               child: Image.asset(
                 'assets/images/phintech_logo.jpeg',
                 fit: BoxFit.contain,
-                errorBuilder: (context, error, stackTrace) => const Icon(
+                errorBuilder: (context, error, stackTrace) => Icon(
                   Icons.school_rounded,
                   color: AppColors.primary,
                   size: 36,
@@ -600,7 +497,7 @@ class AuthController extends GetxController {
               style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
             ),
             const SizedBox(height: 4),
-            const Text(
+            Text(
               'School Learning Management System\nVersion 1.0.0',
               textAlign: TextAlign.center,
               style: TextStyle(color: AppColors.textSecondary, fontSize: 13),

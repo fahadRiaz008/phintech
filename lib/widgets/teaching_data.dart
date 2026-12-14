@@ -2,6 +2,7 @@ import 'package:intl/intl.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'attendance_data.dart';
+import 'notifications_data.dart';
 
 /// Shared data layer for the Phase 2 teaching screens (homework,
 /// timetable, date sheet, calendar), used by Teacher and Student.
@@ -460,7 +461,17 @@ class TeachingData {
           .insert(payload)
           .select(_homeworkSelect)
           .single();
-      return HomeworkItem.fromRow(row);
+      final saved = HomeworkItem.fromRow(row);
+      // Best-effort: tell the class (never blocks the save).
+      await NotificationsService.instance.notifyClass(
+        classId: saved.classId,
+        title: 'New Homework',
+        body: '${saved.subject}: ${saved.title}'
+            '${saved.dueDate == null ? '' : ' (due ${dateKey(saved.dueDate!)})'}',
+        type: 'homework',
+        relatedId: saved.id,
+      );
+      return saved;
     }
     final row = await _db
         .from('homework')
@@ -646,7 +657,9 @@ class TeachingData {
           .insert(payload)
           .select(_eventSelect)
           .single();
-      return SchoolEvent.fromRow(row);
+      final saved = SchoolEvent.fromRow(row);
+      await _notifyEvent(saved);
+      return saved;
     }
     // created_by stays the original creator on edit (RLS update
     // policy is admin-or-creator).
@@ -662,5 +675,53 @@ class TeachingData {
 
   static Future<void> deleteEvent(String id) async {
     await _db.from('events').delete().eq('id', id);
+  }
+}
+
+/// Best-effort event notification: class events go to that class;
+/// whole-school events go to everyone (admin) or, for a teacher,
+/// to each of their assigned classes. Never throws.
+Future<void> _notifyEvent(SchoolEvent event) async {
+  final service = NotificationsService.instance;
+  final body = '${event.title} on ${dateKey(event.date)}'
+      '${event.location.isEmpty ? '' : ' at ${event.location}'}';
+  try {
+    if (event.classId != null && event.classId!.isNotEmpty) {
+      await service.notifyClass(
+        classId: event.classId!,
+        title: 'New Event',
+        body: body,
+        type: 'event',
+        relatedId: event.id,
+      );
+      return;
+    }
+    await service.notifySchool(
+      title: 'New Event',
+      body: body,
+      type: 'event',
+      relatedId: event.id,
+    );
+    // notify_school is admin-only; a teacher's whole-school event
+    // still reaches their own classes.
+    final userId = TeachingData.currentUserId;
+    if (userId == null) return;
+    final rows = await Supabase.instance.client
+        .from('teacher_classes')
+        .select('class_id')
+        .eq('teacher_id', userId);
+    for (final row in rows) {
+      final classId = (row as Map)['class_id']?.toString() ?? '';
+      if (classId.isEmpty) continue;
+      await service.notifyClass(
+        classId: classId,
+        title: 'New Event',
+        body: body,
+        type: 'event',
+        relatedId: event.id,
+      );
+    }
+  } catch (_) {
+    // Notifications are best-effort only.
   }
 }

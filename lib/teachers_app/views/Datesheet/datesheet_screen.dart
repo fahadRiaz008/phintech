@@ -187,7 +187,7 @@ class DateSheetScreen extends StatelessWidget {
             onPressed: () {
               Get.back();
             },
-            icon: const Icon(
+            icon: Icon(
               Icons.arrow_back_ios_new_rounded,
               color: AppColors.white,
               size: 18,
@@ -270,7 +270,7 @@ class DateSheetScreen extends StatelessWidget {
           ? 'Exams for your assigned classes'
           : 'Exams for ${controller.selectedClass.value}',
       icon: Icons.assignment_rounded,
-      gradientColors: const [Color(0xFFD94F82), AppColors.datesheet],
+      gradientColors: [Color(0xFF881337), AppColors.datesheet],
       stats: [
         GlassStat(
           icon: Icons.event_note_rounded,
@@ -329,7 +329,7 @@ class DateSheetScreen extends StatelessWidget {
           ),
           child: Text(
             '${controller.filteredDateSheet.length} Exams',
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.datesheet,
               fontSize: 9,
               fontWeight: FontWeight.w800,
@@ -359,11 +359,11 @@ class DateSheetScreen extends StatelessWidget {
         child: DropdownButton<String>(
           value: value,
           isExpanded: true,
-          icon: const Icon(
+          icon: Icon(
             Icons.keyboard_arrow_down_rounded,
             color: AppColors.textSecondary,
           ),
-          style: const TextStyle(
+          style: TextStyle(
             color: AppColors.textPrimary,
             fontSize: 11,
             fontWeight: FontWeight.w600,
@@ -373,7 +373,7 @@ class DateSheetScreen extends StatelessWidget {
               value: className,
               child: Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.groups_rounded,
                     color: AppColors.datesheet,
                     size: 17,
@@ -405,7 +405,7 @@ class DateSheetScreen extends StatelessWidget {
     final exams = controller.filteredDateSheet;
 
     if (controller.isLoading.value && exams.isEmpty) {
-      return const Padding(
+      return Padding(
         padding: EdgeInsets.symmetric(vertical: 44),
         child: Center(
           child: CircularProgressIndicator(color: AppColors.datesheet),
@@ -550,7 +550,7 @@ class DateSheetScreen extends StatelessWidget {
                   const SizedBox(height: 5),
                   Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.groups_rounded,
                         color: AppColors.textSecondary,
                         size: 12,
@@ -561,7 +561,7 @@ class DateSheetScreen extends StatelessWidget {
                           exam['class'] ?? '',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppColors.textSecondary,
                             fontSize: 9,
                             fontWeight: FontWeight.w500,
@@ -570,7 +570,7 @@ class DateSheetScreen extends StatelessWidget {
                       ),
                       if ((exam['room'] ?? '').isNotEmpty) ...[
                         const SizedBox(width: 8),
-                        const Icon(
+                        Icon(
                           Icons.meeting_room_outlined,
                           color: AppColors.textSecondary,
                           size: 12,
@@ -581,7 +581,7 @@ class DateSheetScreen extends StatelessWidget {
                             exam['room'] ?? '',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AppColors.textSecondary,
                               fontSize: 9,
                               fontWeight: FontWeight.w500,
@@ -594,7 +594,7 @@ class DateSheetScreen extends StatelessWidget {
                   const SizedBox(height: 3),
                   Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.access_time_rounded,
                         color: AppColors.textSecondary,
                         size: 12,
@@ -605,7 +605,7 @@ class DateSheetScreen extends StatelessWidget {
                           '${exam['day'] ?? ''} • ${exam['time'] ?? ''}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppColors.textSecondary,
                             fontSize: 8.5,
                             fontWeight: FontWeight.w500,

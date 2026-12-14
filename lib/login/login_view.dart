@@ -10,11 +10,11 @@ import 'package:phintech/widgets/web_layout.dart';
 class LoginView extends StatelessWidget {
   const LoginView({super.key});
 
-  static const teal = AppColors.primary;
-  static const tealLight = Color(0xFF12808C); // lighter teal gradient partner
-  static const dark = AppColors.textPrimary;
-  static const muted = AppColors.textSecondary;
-  static const bg = AppColors.background;
+  static Color get teal => AppColors.primary;
+  static const tealLight = Color(0xFF0B6E7A); // lighter teal gradient partner
+  static Color get dark => AppColors.textPrimary;
+  static Color get muted => AppColors.textSecondary;
+  static Color get bg => AppColors.background;
 
   @override
   Widget build(BuildContext context) {
@@ -36,13 +36,13 @@ class LoginView extends StatelessWidget {
             top: 240,
             left: -120,
             child: GentleFloat(
-                child: _aurora(260, const Color(0xFF168AAD), 0.16)),
+                child: _aurora(260, const Color(0xFF0369A1), 0.16)),
           ),
           Positioned(
             bottom: -120,
             right: -70,
             child: GentleFloat(
-                child: _aurora(300, const Color(0xFF7C5CFC), 0.16)),
+                child: _aurora(300, const Color(0xFF1D4ED8), 0.16)),
           ),
           Positioned(
             bottom: 180,
@@ -96,7 +96,7 @@ class LoginView extends StatelessWidget {
                                 end: Alignment.bottomRight,
                                 colors: [
                                   Color(0xFF0E7C86),
-                                  Color(0xFF168AAD),
+                                  Color(0xFF0369A1),
                                   Color(0xFFF5C15D),
                                 ],
                               ),
@@ -120,7 +120,7 @@ class LoginView extends StatelessWidget {
                                 'assets/images/phintech_logo.jpeg',
                                 fit: BoxFit.contain,
                                 errorBuilder: (context, error, stackTrace) =>
-                                    const Icon(
+                                    Icon(
                                   Icons.school_rounded,
                                   color: teal,
                                   size: 26,
@@ -130,7 +130,7 @@ class LoginView extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(width: 12),
-                        const Column(
+                        Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
@@ -162,7 +162,7 @@ class LoginView extends StatelessWidget {
                   // Welcome section (gradient card on mobile; on web
                   // a clean heading, the shell panel has the branding)
                   if (web)
-                    const FadeSlideIn(
+                    FadeSlideIn(
                       delay: Duration(milliseconds: 200),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -197,8 +197,8 @@ class LoginView extends StatelessWidget {
                           end: Alignment.bottomRight,
                           colors: [
                             Color(0xFF0E7C86),
-                            Color(0xFF7C5CFC),
-                            Color(0xFF168AAD),
+                            Color(0xFF1D4ED8),
+                            Color(0xFF0369A1),
                           ],
                         ),
                         borderRadius: BorderRadius.circular(28),
@@ -310,10 +310,10 @@ class LoginView extends StatelessWidget {
                               child: Container(
                                 padding: const EdgeInsets.all(16),
                                 decoration: BoxDecoration(
-                                  color: Colors.white.withOpacity(0.78),
+                                  color: AppColors.white.withOpacity(0.78),
                                   borderRadius: BorderRadius.circular(26),
                                   border: Border.all(
-                                    color: Colors.white.withOpacity(0.65),
+                                    color: AppColors.border.withOpacity(0.65),
                                   ),
                                   boxShadow: [
                                     BoxShadow(
@@ -331,7 +331,7 @@ class LoginView extends StatelessWidget {
                   if (!web) const Spacer(),
 
                   if (!web)
-                    const FadeSlideIn(
+                    FadeSlideIn(
                     delay: Duration(milliseconds: 360),
                     child: Text(
                       'PHINTECH SCHOOL  •  LEARN. GROW. SUCCEED.',
@@ -364,7 +364,7 @@ class LoginView extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const FadeSlideIn(
+        FadeSlideIn(
           delay: Duration(milliseconds: 200),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -397,7 +397,7 @@ class LoginView extends StatelessWidget {
     return Column(
   crossAxisAlignment: CrossAxisAlignment.start,
   children: [
-    const Text(
+    Text(
       'Sign in to your account',
       style: TextStyle(
         color: dark,
@@ -406,7 +406,7 @@ class LoginView extends StatelessWidget {
       ),
     ),
     const SizedBox(height: 6),
-    const Text(
+    Text(
       'Choose your role to continue.',
       style: TextStyle(
         color: muted,
@@ -502,7 +502,7 @@ class LoginView extends StatelessWidget {
           color: muted,
         ),
         const SizedBox(width: 6),
-        const Flexible(
+        Flexible(
           child: Text(
             'Accounts are created by the school admin. '
             'Please contact the school office.',
@@ -543,7 +543,7 @@ class LoginView extends StatelessWidget {
       children: [
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w700,
             letterSpacing: 0.2,
@@ -556,14 +556,14 @@ class LoginView extends StatelessWidget {
           keyboardType: keyboardType,
           obscureText: obscureText,
           autofillHints: autofillHints,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.w600,
             color: dark,
           ),
           decoration: InputDecoration(
             hintText: hint,
-            hintStyle: const TextStyle(
+            hintStyle: TextStyle(
               color: muted,
               fontWeight: FontWeight.w500,
             ),
@@ -603,8 +603,8 @@ class LoginView extends StatelessWidget {
               end: Alignment.centerRight,
               colors: [
                 Color(0xFF0E7C86),
-                Color(0xFF7C5CFC),
-                Color(0xFF168AAD),
+                Color(0xFF1D4ED8),
+                Color(0xFF0369A1),
               ],
             ),
           ),
@@ -671,7 +671,7 @@ class LoginView extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 13),
           decoration: BoxDecoration(
             gradient: selected
-                ? const LinearGradient(
+                ? LinearGradient(
                     colors: [teal, tealLight],
                   )
                 : null,

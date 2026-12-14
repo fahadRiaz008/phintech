@@ -85,7 +85,7 @@ class _ManageTeachersScreenState extends State<ManageTeachersScreen> {
                     title: 'Teachers',
                     subtitle: 'Our teachers — the pride of our school ✦',
                     icon: Icons.person_rounded,
-                    gradientColors: [AppColors.primary, Color(0xFF12808C)],
+                    gradientColors: [AppColors.primary, Color(0xFF0B6E7A)],
                     onBack: _goBack,
                   ),
                 ),
@@ -137,9 +137,9 @@ class _ManageTeachersScreenState extends State<ManageTeachersScreen> {
                                   subtitle:
                                       'Our teachers — the pride of our school',
                                   icon: Icons.person_rounded,
-                                  gradientColors: const [
+                                  gradientColors: [
                                     AppColors.primary,
-                                    Color(0xFF12808C),
+                                    Color(0xFF0B6E7A),
                                   ],
                                   stats: [
                                     GlassStat(
@@ -333,7 +333,7 @@ class _ManageTeachersScreenState extends State<ManageTeachersScreen> {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.end,
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppColors.textSecondary,
                   fontSize: 11,
                   fontWeight: FontWeight.w500,
@@ -360,7 +360,7 @@ class _ManageTeachersScreenState extends State<ManageTeachersScreen> {
 
     return InputDecoration(
       labelText: label,
-      labelStyle: const TextStyle(
+      labelStyle: TextStyle(
         color: AppColors.textSecondary,
         fontSize: 13,
         fontWeight: FontWeight.w600,
@@ -400,12 +400,12 @@ class _ManageTeachersScreenState extends State<ManageTeachersScreen> {
         insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(26),
-          side: const BorderSide(color: AppColors.border),
+          side: BorderSide(color: AppColors.border),
         ),
         titlePadding: const EdgeInsets.fromLTRB(22, 20, 22, 6),
         contentPadding: const EdgeInsets.fromLTRB(22, 8, 22, 6),
         actionsPadding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-        titleTextStyle: const TextStyle(
+        titleTextStyle: TextStyle(
           color: AppColors.textPrimary,
           fontSize: 18,
           fontWeight: FontWeight.w800,
@@ -477,7 +477,7 @@ class _ManageTeachersScreenState extends State<ManageTeachersScreen> {
         children: [
           Text(
             label.toUpperCase(),
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.textSecondary,
               fontSize: 9.5,
               fontWeight: FontWeight.w800,
@@ -487,7 +487,7 @@ class _ManageTeachersScreenState extends State<ManageTeachersScreen> {
           const SizedBox(height: 2),
           Text(
             value,
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.textPrimary,
               fontSize: 13.5,
               fontWeight: FontWeight.w600,
@@ -526,12 +526,12 @@ class _ManageTeachersScreenState extends State<ManageTeachersScreen> {
         insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(26),
-          side: const BorderSide(color: AppColors.border),
+          side: BorderSide(color: AppColors.border),
         ),
         titlePadding: const EdgeInsets.fromLTRB(22, 20, 22, 6),
         contentPadding: const EdgeInsets.fromLTRB(22, 8, 22, 6),
         actionsPadding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-        titleTextStyle: const TextStyle(
+        titleTextStyle: TextStyle(
           color: AppColors.textPrimary,
           fontSize: 18,
           fontWeight: FontWeight.w800,
@@ -735,12 +735,12 @@ class _ManageTeachersScreenState extends State<ManageTeachersScreen> {
     Get.defaultDialog(
       radius: 24,
       backgroundColor: AppColors.white,
-      titleStyle: const TextStyle(
+      titleStyle: TextStyle(
         color: AppColors.textPrimary,
         fontSize: 17,
         fontWeight: FontWeight.w800,
       ),
-      middleTextStyle: const TextStyle(
+      middleTextStyle: TextStyle(
         color: AppColors.textSecondary,
         fontSize: 13.5,
         height: 1.45,

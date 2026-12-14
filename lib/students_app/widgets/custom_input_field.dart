@@ -54,7 +54,7 @@ class _CustomInputFieldState extends State<CustomInputField> {
       children: [
         Text(
           widget.label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w700,
             letterSpacing: 0.2,
@@ -86,14 +86,14 @@ class _CustomInputFieldState extends State<CustomInputField> {
       focusNode: _focusNode,
       keyboardType: widget.keyboardType,
       obscureText: obscureText,
-      style: const TextStyle(
+      style: TextStyle(
         fontSize: 15,
         fontWeight: FontWeight.w600,
         color: AppColors.textPrimary,
       ),
       decoration: InputDecoration(
         hintText: widget.hint,
-        hintStyle: const TextStyle(
+        hintStyle: TextStyle(
           color: AppColors.textSecondary,
           fontWeight: FontWeight.w500,
         ),
@@ -108,7 +108,7 @@ class _CustomInputFieldState extends State<CustomInputField> {
                   ? const LinearGradient(
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
-                      colors: [Color(0xFF0E7C86), Color(0xFF168AAD)],
+                      colors: [Color(0xFF0E7C86), Color(0xFF0369A1)],
                     )
                   : null,
               color: _focused ? null : AppColors.primary.withOpacity(0.09),
@@ -152,7 +152,7 @@ class _CustomInputFieldState extends State<CustomInputField> {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(18),
-          borderSide: const BorderSide(
+          borderSide: BorderSide(
             color: AppColors.primary,
             width: 1.6,
           ),

@@ -39,15 +39,15 @@ void main() {
   });
 
   group('no orange in the palette', () {
-    test('timetable colour is violet, not orange', () {
-      expect(AppColors.timetable, const Color(0xFF7C5CFC));
+    test('timetable colour is royal blue, not orange', () {
+      expect(AppColors.timetable, const Color(0xFF1D4ED8));
     });
 
     test('subject colours avoid the old oranges', () {
       // Urdu/social studies were orange before; checked via the
-      // timetable constant family staying violet/teal.
+      // timetable constant family staying deep blue/teal.
       expect(AppColors.timetable, isNot(const Color(0xFFF4A261)));
-      expect(AppColors.attendance, const Color(0xFF8B5CF6));
+      expect(AppColors.attendance, const Color(0xFF1E40AF));
     });
   });
 

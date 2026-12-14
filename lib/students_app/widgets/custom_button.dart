@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
 
-/// Premium gradient sign-in button: teal→violet→blue-teal gradient,
+/// Premium gradient sign-in button: teal→royal blue→deep sky gradient,
 /// soft glow shadow, press-scale feedback and a shimmer sweep
 /// while loading.
 class CustomButton extends StatefulWidget {
@@ -73,8 +73,8 @@ class _CustomButtonState extends State<CustomButton>
                 end: Alignment.centerRight,
                 colors: [
                   Color(0xFF0E7C86),
-                  Color(0xFF7C5CFC),
-                  Color(0xFF168AAD),
+                  Color(0xFF1D4ED8),
+                  Color(0xFF0369A1),
                 ],
               ),
               boxShadow: [

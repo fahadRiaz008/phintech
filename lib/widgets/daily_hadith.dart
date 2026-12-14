@@ -341,8 +341,8 @@ class _HadithBannerCardState extends State<HadithBannerCard>
               t,
             )!;
             final bottomRight = Color.lerp(
-              const Color(0xFF12808C),
-              const Color(0xFF168AAD),
+              const Color(0xFF0B6E7A),
+              const Color(0xFF0369A1),
               t,
             )!;
             return DecoratedBox(

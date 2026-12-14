@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:phintech/students_app/Controllers/auth_controller.dart';
+import 'package:phintech/widgets/theme_controller.dart';
 import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
 
 import 'account_drawer.dart';
@@ -39,7 +40,7 @@ class WebSidebar extends StatelessWidget {
 
     return Container(
       width: 272,
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.white,
         border: Border(right: BorderSide(color: AppColors.border)),
       ),
@@ -75,7 +76,7 @@ class WebSidebar extends StatelessWidget {
                       'assets/images/phintech_logo.jpeg',
                       fit: BoxFit.cover,
                       errorBuilder: (context, error, stackTrace) =>
-                          const Icon(
+                          Icon(
                         Icons.school_rounded,
                         color: AppColors.primary,
                         size: 24,
@@ -84,7 +85,7 @@ class WebSidebar extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 12),
-                const Column(
+                Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
@@ -110,7 +111,7 @@ class WebSidebar extends StatelessWidget {
               ],
             ),
           ),
-          const Divider(height: 1, color: AppColors.border),
+          Divider(height: 1, color: AppColors.border),
           Expanded(
             child: ListView(
               padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
@@ -148,6 +149,7 @@ class WebSidebar extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 _sectionLabel('GENERAL'),
+                const DarkModeTile(),
                 _tile(
                   icon: Icons.info_rounded,
                   label: 'About Phintech',
@@ -157,7 +159,7 @@ class WebSidebar extends StatelessWidget {
               ],
             ),
           ),
-          const Divider(height: 1, color: AppColors.border),
+          Divider(height: 1, color: AppColors.border),
           // Signed-in user + logout
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 12, 14),
@@ -174,7 +176,7 @@ class WebSidebar extends StatelessWidget {
                         ? null
                         : Text(
                             initial,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AppColors.primary,
                               fontWeight: FontWeight.w700,
                             ),
@@ -190,7 +192,7 @@ class WebSidebar extends StatelessWidget {
                         displayName,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AppColors.textPrimary,
                           fontSize: 13.5,
                           fontWeight: FontWeight.w700,
@@ -198,7 +200,7 @@ class WebSidebar extends StatelessWidget {
                       ),
                       Text(
                         roleLabel,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AppColors.textSecondary,
                           fontSize: 11.5,
                         ),
@@ -208,7 +210,7 @@ class WebSidebar extends StatelessWidget {
                 ),
                 IconButton(
                   onPressed: auth.showLogoutDialog,
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.logout_rounded,
                     color: AppColors.notification,
                     size: 20,
@@ -228,7 +230,7 @@ class WebSidebar extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(10, 6, 10, 8),
       child: Text(
         text,
-        style: const TextStyle(
+        style: TextStyle(
           color: AppColors.textSecondary,
           fontSize: 10.5,
           fontWeight: FontWeight.w800,
@@ -264,14 +266,14 @@ class WebSidebar extends StatelessWidget {
             Expanded(
               child: Text(
                 label,
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppColors.textPrimary,
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
                 ),
               ),
             ),
-            const Icon(
+            Icon(
               Icons.chevron_right_rounded,
               color: AppColors.textSecondary,
               size: 17,
@@ -372,7 +374,7 @@ class AuthWebShell extends StatelessWidget {
 
   Widget _brandingPanel() {
     return Container(
-      decoration: const BoxDecoration(gradient: AppColors.welcomeGradient),
+      decoration: BoxDecoration(gradient: AppColors.welcomeGradient),
       child: Stack(
         children: [
           // Soft circles drifting gently behind the text
@@ -420,7 +422,7 @@ class AuthWebShell extends StatelessWidget {
                           'assets/images/phintech_logo.jpeg',
                           fit: BoxFit.cover,
                           errorBuilder: (context, error, stackTrace) =>
-                              const Icon(
+                              Icon(
                             Icons.school_rounded,
                             color: AppColors.primary,
                             size: 38,
@@ -431,7 +433,7 @@ class AuthWebShell extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 24),
-                const FadeSlideIn(
+                FadeSlideIn(
                   delay: Duration(milliseconds: 260),
                   child: Text(
                     'PHINTECH',
@@ -456,7 +458,7 @@ class AuthWebShell extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 18),
-                const FadeSlideIn(
+                FadeSlideIn(
                   delay: Duration(milliseconds: 430),
                   child: Text(
                     'Manage your whole school from one place — teachers, students, classes, homework, timetable and fees.',
@@ -520,7 +522,7 @@ class AuthWebShell extends StatelessWidget {
           Expanded(
             child: Text(
               text,
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.white,
                 fontSize: 13,
                 fontWeight: FontWeight.w600,

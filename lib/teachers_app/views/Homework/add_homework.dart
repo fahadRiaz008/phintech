@@ -219,15 +219,15 @@ class _AddHomeworkState extends State<AddHomework> {
       ),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: AppColors.border),
+        borderSide: BorderSide(color: AppColors.border),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: AppColors.border),
+        borderSide: BorderSide(color: AppColors.border),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: AppColors.homework, width: 1.5),
+        borderSide: BorderSide(color: AppColors.homework, width: 1.5),
       ),
     );
   }
@@ -519,7 +519,7 @@ class _AddHomeworkState extends State<AddHomework> {
                             ),
                             child: Row(
                               children: [
-                                const Icon(
+                                Icon(
                                   Icons.calendar_month_rounded,
                                   color: AppColors.homework,
                                 ),
@@ -537,7 +537,7 @@ class _AddHomeworkState extends State<AddHomework> {
                                   ),
                                 ),
                                 const Spacer(),
-                                const Icon(
+                                Icon(
                                   Icons.keyboard_arrow_down_rounded,
                                   color: AppColors.textSecondary,
                                 ),
@@ -554,10 +554,10 @@ class _AddHomeworkState extends State<AddHomework> {
                             width: double.infinity,
                             height: compact ? 50 : 56,
                             decoration: BoxDecoration(
-                              gradient: const LinearGradient(
+                              gradient: LinearGradient(
                                 begin: Alignment.topLeft,
                                 end: Alignment.bottomRight,
-                                colors: [AppColors.homework, Color(0xFF00C2A8)],
+                                colors: [AppColors.homework, Color(0xFF0F766E)],
                               ),
                               borderRadius: BorderRadius.circular(18),
                               boxShadow: [

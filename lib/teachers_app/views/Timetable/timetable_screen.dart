@@ -100,7 +100,7 @@ class TimetableScreen extends StatelessWidget {
               '${controller.dayName(day)} at a glance'
               '${controller.selectedClass.value == 'All Classes' ? '' : ' • ${controller.selectedClass.value}'}',
           icon: Icons.schedule_rounded,
-          gradientColors: const [Color(0xFF9D4EDD), AppColors.timetable],
+          gradientColors: [Color(0xFF1E40AF), AppColors.timetable],
           stats: [
             GlassStat(
               icon: Icons.view_timeline_rounded,
@@ -175,7 +175,7 @@ class TimetableScreen extends StatelessWidget {
             onPressed: () {
               Get.back();
             },
-            icon: const Icon(
+            icon: Icon(
               Icons.arrow_back_ios_new_rounded,
               color: AppColors.white,
               size: 18,
@@ -281,8 +281,8 @@ class TimetableScreen extends StatelessWidget {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 gradient: selected
-                    ? const LinearGradient(
-                        colors: [Color(0xFF9D4EDD), AppColors.timetable],
+                    ? LinearGradient(
+                        colors: [Color(0xFF1E40AF), AppColors.timetable],
                       )
                     : null,
                 color: selected ? null : AppColors.white,
@@ -383,7 +383,7 @@ class TimetableScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 2),
-              const Text(
+              Text(
                 'Your teaching periods',
                 style: TextStyle(
                   color: AppColors.textSecondary,
@@ -405,7 +405,7 @@ class TimetableScreen extends StatelessWidget {
           ),
           child: Text(
             '${controller.getScheduleForDay(day).length} Periods',
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.timetable,
               fontSize: 9,
               fontWeight: FontWeight.w800,
@@ -421,7 +421,7 @@ class TimetableScreen extends StatelessWidget {
     final schedule = controller.getScheduleForDay(controller.selectedDay.value);
 
     if (controller.isLoading.value && schedule.isEmpty) {
-      return const Padding(
+      return Padding(
         padding: EdgeInsets.symmetric(vertical: 44),
         child: Center(
           child: CircularProgressIndicator(color: AppColors.timetable),
@@ -503,7 +503,7 @@ class TimetableScreen extends StatelessWidget {
                   color: AppColors.timetable.withOpacity(0.12),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.calendar_view_week_rounded,
                   color: AppColors.timetable,
                   size: 19,
@@ -560,13 +560,13 @@ class TimetableScreen extends StatelessWidget {
             ),
             child: Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.view_timeline_rounded,
                   color: AppColors.timetable,
                   size: 18,
                 ),
                 const SizedBox(width: 9),
-                const Expanded(
+                Expanded(
                   child: Text(
                     'Total this week',
                     style: TextStyle(
@@ -640,7 +640,7 @@ class TimetableScreen extends StatelessWidget {
                     Container(
                       height: 6,
                       width: 6,
-                      decoration: const BoxDecoration(
+                      decoration: BoxDecoration(
                         color: AppColors.timetable,
                         shape: BoxShape.circle,
                       ),
@@ -673,7 +673,7 @@ class TimetableScreen extends StatelessWidget {
               ),
               child: Text(
                 '$count',
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppColors.timetable,
                   fontSize: 10.5,
                   fontWeight: FontWeight.w900,

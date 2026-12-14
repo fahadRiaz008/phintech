@@ -29,7 +29,7 @@ class AdminTimetableScreen extends StatefulWidget {
 }
 
 class _AdminTimetableScreenState extends State<AdminTimetableScreen> {
-  static const _gradient = [Color(0xFF9D4EDD), AppColors.timetable];
+  static List<Color> get _gradient => [Color(0xFF1E40AF), AppColors.timetable];
   static const _shortDays = ['MON', 'TUE', 'WED', 'THU', 'FRI'];
 
   List<ClassInfo> _classes = const [];
@@ -424,7 +424,7 @@ class _AdminTimetableScreenState extends State<AdminTimetableScreen> {
         children: [
           IconButton(
             onPressed: () => Get.back(),
-            icon: const Icon(
+            icon: Icon(
               Icons.arrow_back_ios_new_rounded,
               color: AppColors.white,
               size: 18,
@@ -521,7 +521,7 @@ class _AdminTimetableScreenState extends State<AdminTimetableScreen> {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 gradient: selected
-                    ? const LinearGradient(colors: _gradient)
+                    ? LinearGradient(colors: _gradient)
                     : null,
                 color: selected ? null : AppColors.white,
                 borderRadius: BorderRadius.circular(compact ? 16 : 20),
@@ -623,7 +623,7 @@ class _AdminTimetableScreenState extends State<AdminTimetableScreen> {
               const SizedBox(height: 2),
               Text(
                 '${_selectedClass?.name ?? ''} periods',
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppColors.textSecondary,
                   fontSize: 10,
                   fontWeight: FontWeight.w500,
@@ -643,7 +643,7 @@ class _AdminTimetableScreenState extends State<AdminTimetableScreen> {
           ),
           child: Text(
             '$count Periods',
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.timetable,
               fontSize: 9,
               fontWeight: FontWeight.w800,
@@ -657,7 +657,7 @@ class _AdminTimetableScreenState extends State<AdminTimetableScreen> {
   Widget _buildSchedule(List<TimetableEntry> schedule) {
     final compact = MediaQuery.sizeOf(context).width < 600;
     if (_loading && schedule.isEmpty) {
-      return const Padding(
+      return Padding(
         padding: EdgeInsets.symmetric(vertical: 44),
         child: Center(
           child: CircularProgressIndicator(color: AppColors.timetable),
@@ -752,7 +752,7 @@ class _AdminTimetableScreenState extends State<AdminTimetableScreen> {
                   color: AppColors.timetable.withOpacity(0.12),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.calendar_view_week_rounded,
                   color: AppColors.timetable,
                   size: 19,
@@ -776,7 +776,7 @@ class _AdminTimetableScreenState extends State<AdminTimetableScreen> {
                       '${_selectedClass?.name ?? ''} periods per day',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AppColors.textSecondary,
                         fontSize: 10.5,
                         fontWeight: FontWeight.w500,
@@ -811,13 +811,13 @@ class _AdminTimetableScreenState extends State<AdminTimetableScreen> {
             ),
             child: Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.view_timeline_rounded,
                   color: AppColors.timetable,
                   size: 18,
                 ),
                 const SizedBox(width: 9),
-                const Expanded(
+                Expanded(
                   child: Text(
                     'Total this week',
                     style: TextStyle(
@@ -892,7 +892,7 @@ class _AdminTimetableScreenState extends State<AdminTimetableScreen> {
                     Container(
                       height: 6,
                       width: 6,
-                      decoration: const BoxDecoration(
+                      decoration: BoxDecoration(
                         color: AppColors.timetable,
                         shape: BoxShape.circle,
                       ),
@@ -925,7 +925,7 @@ class _AdminTimetableScreenState extends State<AdminTimetableScreen> {
               ),
               child: Text(
                 '$count',
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppColors.timetable,
                   fontSize: 10.5,
                   fontWeight: FontWeight.w900,

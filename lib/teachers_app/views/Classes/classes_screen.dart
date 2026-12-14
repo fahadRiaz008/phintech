@@ -73,7 +73,7 @@ class ClassesScreen extends StatelessWidget {
                           ),
                           child: Icon(
                             Icons.arrow_back_rounded,
-                            color: Colors.white,
+                            color: AppColors.white,
                             size: compact ? 20 : 23,
                           ),
                         ),
@@ -135,9 +135,9 @@ class ClassesScreen extends StatelessWidget {
                     title: 'My Classes',
                     subtitle: 'Tap a class to view its students',
                     icon: Icons.groups_rounded,
-                    gradientColors: const [
+                    gradientColors: [
                       AppColors.primary,
-                      Color(0xFF12808C),
+                      Color(0xFF0B6E7A),
                     ],
                     stats: [
                       GlassStat(
@@ -200,7 +200,7 @@ class ClassesScreen extends StatelessWidget {
                           Container(
                             height: 6,
                             width: 6,
-                            decoration: const BoxDecoration(
+                            decoration: BoxDecoration(
                               color: AppColors.primary,
                               shape: BoxShape.circle,
                             ),
@@ -209,7 +209,7 @@ class ClassesScreen extends StatelessWidget {
                           Obx(
                             () => Text(
                               '${controller.classes.length} Classes',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: AppColors.primary,
                                 fontSize: 11,
                                 fontWeight: FontWeight.w700,
@@ -228,7 +228,7 @@ class ClassesScreen extends StatelessWidget {
                   child: Obx(() {
                     if (controller.isLoading.value &&
                         controller.classes.isEmpty) {
-                      return const _LoadingState(color: AppColors.primary);
+                      return _LoadingState(color: AppColors.primary);
                     }
                     if (controller.loadError.value.isNotEmpty &&
                         controller.classes.isEmpty) {
@@ -356,7 +356,7 @@ class ClassesScreen extends StatelessWidget {
                                                     ),
                                                   ),
                                                   const SizedBox(width: 6),
-                                                  const Flexible(
+                                                  Flexible(
                                                     child: Text(
                                                       'View class details',
                                                       maxLines: 1,

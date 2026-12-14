@@ -7,6 +7,7 @@ import 'package:phintech/widgets/animated_widgets.dart';
 import 'package:phintech/widgets/attendance_data.dart';
 import 'package:phintech/widgets/attendance_widgets.dart';
 import 'package:phintech/widgets/glass_polish.dart';
+import 'package:phintech/widgets/notifications_data.dart';
 
 /// Teacher test results: pick an assigned class, enter a test
 /// (subject, name, total marks, date) with every student's
@@ -195,6 +196,15 @@ class _TeacherResultsScreenState extends State<TeacherResultsScreen> {
         test: test,
         published: published,
       );
+      if (published) {
+        await NotificationsService.instance.notifyClass(
+          classId: _selectedClass!.id,
+          title: 'Result Published',
+          body: '${test.subject} \u2022 ${test.testName} result is now '
+              'available in your Results.',
+          type: 'result',
+        );
+      }
       await _loadClass();
       Get.snackbar(
         published ? 'Result published' : 'Result unpublished',
@@ -279,6 +289,15 @@ class _TeacherResultsScreenState extends State<TeacherResultsScreen> {
         obtainedByStudent: obtained,
         published: published,
       );
+      if (published) {
+        await NotificationsService.instance.notifyClass(
+          classId: cls.id,
+          title: 'Result Published',
+          body: '$subject \u2022 $testName result is now '
+              'available in your Results.',
+          type: 'result',
+        );
+      }
       if (!mounted) return;
       setState(() => _saving = false);
       Get.snackbar(
@@ -307,13 +326,13 @@ class _TeacherResultsScreenState extends State<TeacherResultsScreen> {
       title: 'Test Results',
       subtitle: 'Enter marks and publish to students ✦',
       icon: Icons.assignment_turned_in_rounded,
-      gradientColors: const [AppColors.results, AppColors.datesheet],
+      gradientColors: [AppColors.results, AppColors.datesheet],
       body: _loading
-          ? const Center(
+          ? Center(
               child: CircularProgressIndicator(color: AppColors.results),
             )
           : !_tableReady
-          ? const GlassEmptyState(
+          ? GlassEmptyState(
               icon: Icons.storage_rounded,
               title: 'One quick setup step',
               subtitle:
@@ -322,7 +341,7 @@ class _TeacherResultsScreenState extends State<TeacherResultsScreen> {
               color: AppColors.results,
             )
           : _classes.isEmpty
-          ? const GlassEmptyState(
+          ? GlassEmptyState(
               icon: Icons.meeting_room_rounded,
               title: 'No classes assigned yet',
               subtitle:
@@ -358,7 +377,7 @@ class _TeacherResultsScreenState extends State<TeacherResultsScreen> {
             title: _selectedClass?.name ?? 'Class',
             subtitle: 'Tests, marks and publishing',
             icon: Icons.assignment_turned_in_rounded,
-            gradientColors: const [AppColors.results, AppColors.datesheet],
+            gradientColors: [AppColors.results, AppColors.datesheet],
             stats: [
               GlassStat(
                 icon: Icons.description_rounded,
@@ -422,7 +441,7 @@ class _TeacherResultsScreenState extends State<TeacherResultsScreen> {
       children: [
         Row(
           children: [
-            const Expanded(
+            Expanded(
               child: SectionTitle(
                 text: 'Existing Tests',
                 color: AppColors.results,
@@ -448,7 +467,7 @@ class _TeacherResultsScreenState extends State<TeacherResultsScreen> {
                 ),
                 child: Text(
                   '${_tests.length} ${_tests.length == 1 ? 'test' : 'tests'}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.results,
                     fontSize: 11,
                     fontWeight: FontWeight.w800,
@@ -487,7 +506,7 @@ class _TeacherResultsScreenState extends State<TeacherResultsScreen> {
                         color: AppColors.results.withOpacity(0.20),
                       ),
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.description_rounded,
                       color: AppColors.results,
                       size: 30,
@@ -537,7 +556,7 @@ class _TeacherResultsScreenState extends State<TeacherResultsScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SectionTitle(text: 'New / Edit Test', color: AppColors.results),
+        SectionTitle(text: 'New / Edit Test', color: AppColors.results),
         SizedBox(height: compact ? 9 : 12),
         FadeSlideIn(child: _formCard()),
       ],
@@ -617,7 +636,7 @@ class _TeacherResultsScreenState extends State<TeacherResultsScreen> {
                     '${test.entries} students',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AppColors.textSecondary,
                       fontSize: 11.5,
                       fontWeight: FontWeight.w500,
@@ -663,7 +682,7 @@ class _TeacherResultsScreenState extends State<TeacherResultsScreen> {
                   decoration: BoxDecoration(
                     color: test.published
                         ? AppColors.results.withOpacity(0.12)
-                        : const Color(0xFF8B5CF6).withOpacity(0.13),
+                        : const Color(0xFF475569).withOpacity(0.13),
                     borderRadius: BorderRadius.circular(14),
                   ),
                   child: Text(
@@ -671,7 +690,7 @@ class _TeacherResultsScreenState extends State<TeacherResultsScreen> {
                     style: TextStyle(
                       color: test.published
                           ? AppColors.results
-                          : const Color(0xFF8B5CF6),
+                          : const Color(0xFF475569),
                       fontSize: 10,
                       fontWeight: FontWeight.w800,
                     ),
@@ -704,7 +723,7 @@ class _TeacherResultsScreenState extends State<TeacherResultsScreen> {
                 height: 38,
                 width: 38,
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(
+                  gradient: LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                     colors: [AppColors.results, AppColors.datesheet],
@@ -755,7 +774,7 @@ class _TeacherResultsScreenState extends State<TeacherResultsScreen> {
                         borderRadius: BorderRadius.circular(compact ? 16 : 20),
                         border: Border.all(color: AppColors.border),
                       ),
-                      child: const Text(
+                      child: Text(
                         'Subject',
                         style: TextStyle(
                           color: AppColors.textSecondary,
@@ -823,7 +842,7 @@ class _TeacherResultsScreenState extends State<TeacherResultsScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.only(left: 4, bottom: 6),
                       child: Text(
                         'Test date',
@@ -848,9 +867,9 @@ class _TeacherResultsScreenState extends State<TeacherResultsScreen> {
             ],
           ),
           SizedBox(height: compact ? 12 : 20),
-          const SectionTitle(text: 'Student Marks', color: AppColors.results),
+          SectionTitle(text: 'Student Marks', color: AppColors.results),
           const SizedBox(height: 6),
-          const Text(
+          Text(
             'Leave a student blank to skip them in this test.',
             style: TextStyle(
               color: AppColors.textSecondary,
@@ -968,7 +987,7 @@ class _TeacherResultsScreenState extends State<TeacherResultsScreen> {
                   child: Container(
                     padding: EdgeInsets.symmetric(vertical: compact ? 11 : 14),
                     decoration: BoxDecoration(
-                      gradient: const LinearGradient(
+                      gradient: LinearGradient(
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                         colors: [AppColors.results, AppColors.datesheet],
@@ -1082,7 +1101,7 @@ class _TeacherResultsScreenState extends State<TeacherResultsScreen> {
                         ),
                         child: Text(
                           'Roll ${student.roll}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppColors.results,
                             fontSize: 10.5,
                             fontWeight: FontWeight.w800,
@@ -1120,15 +1139,15 @@ class _TeacherResultsScreenState extends State<TeacherResultsScreen> {
                     ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(13),
-                      borderSide: const BorderSide(color: AppColors.border),
+                      borderSide: BorderSide(color: AppColors.border),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(13),
-                      borderSide: const BorderSide(color: AppColors.border),
+                      borderSide: BorderSide(color: AppColors.border),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(13),
-                      borderSide: const BorderSide(
+                      borderSide: BorderSide(
                         color: AppColors.results,
                         width: 1.6,
                       ),
@@ -1197,7 +1216,7 @@ class _TeacherResultsScreenState extends State<TeacherResultsScreen> {
       controller: controller,
       keyboardType: keyboardType,
       inputFormatters: inputFormatters,
-      style: const TextStyle(
+      style: TextStyle(
         color: AppColors.textPrimary,
         fontSize: 14,
         fontWeight: FontWeight.w600,
@@ -1205,12 +1224,12 @@ class _TeacherResultsScreenState extends State<TeacherResultsScreen> {
       decoration: InputDecoration(
         labelText: label,
         hintText: hint,
-        labelStyle: const TextStyle(
+        labelStyle: TextStyle(
           color: AppColors.textSecondary,
           fontSize: 13,
           fontWeight: FontWeight.w600,
         ),
-        hintStyle: const TextStyle(
+        hintStyle: TextStyle(
           color: AppColors.textSecondary,
           fontSize: 13,
         ),
@@ -1223,15 +1242,15 @@ class _TeacherResultsScreenState extends State<TeacherResultsScreen> {
         ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(15),
-          borderSide: const BorderSide(color: AppColors.border),
+          borderSide: BorderSide(color: AppColors.border),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(15),
-          borderSide: const BorderSide(color: AppColors.border),
+          borderSide: BorderSide(color: AppColors.border),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(15),
-          borderSide: const BorderSide(color: AppColors.results, width: 1.6),
+          borderSide: BorderSide(color: AppColors.results, width: 1.6),
         ),
       ),
     );

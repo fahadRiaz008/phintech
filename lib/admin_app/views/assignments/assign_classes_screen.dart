@@ -7,10 +7,10 @@ import 'package:phintech/widgets/web_layout.dart';
 
 import '../../controllers/admin_controller.dart';
 
-/// Assign Classes palette: violet into the datesheet pink —
+/// Assign Classes palette: royal blue into burgundy —
 /// replaces the old orange, which clashed with the rest of
 /// the admin panel.
-const Color _assignViolet = Color(0xFF7C5CFC);
+const Color _assignBlue = Color(0xFF1D4ED8);
 
 class AssignClassesScreen extends StatefulWidget {
   const AssignClassesScreen({super.key});
@@ -70,7 +70,7 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
                     title: 'Assign Classes',
                     subtitle: 'Each teacher, their own classes ✦',
                     icon: Icons.assignment_ind_rounded,
-                    gradientColors: [_assignViolet, AppColors.datesheet],
+                    gradientColors: [_assignBlue, AppColors.datesheet],
                     onBack: _goBack,
                   ),
                 ),
@@ -83,7 +83,7 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
                         subtitle:
                             'Add a teacher first, then assign classes to '
                             'them here.',
-                        color: _assignViolet,
+                        color: _assignBlue,
                       );
                     }
 
@@ -144,7 +144,7 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
             title: 'Assign Classes',
             subtitle: 'Each teacher, their own classes',
             icon: Icons.assignment_ind_rounded,
-            gradientColors: const [_assignViolet, AppColors.datesheet],
+            gradientColors: [_assignBlue, AppColors.datesheet],
             stats: [
               GlassStat(
                 icon: Icons.people_rounded,
@@ -236,10 +236,10 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
       decoration: BoxDecoration(
         color: AppColors.white,
         borderRadius: BorderRadius.circular(compact ? 18 : 22),
-        border: Border.all(color: _assignViolet.withValues(alpha: 0.16)),
+        border: Border.all(color: _assignBlue.withValues(alpha: 0.16)),
         boxShadow: [
           BoxShadow(
-            color: _assignViolet.withValues(alpha: 0.08),
+            color: _assignBlue.withValues(alpha: 0.08),
             blurRadius: compact ? 12 : 18,
             offset: Offset(0, compact ? 4 : 7),
           ),
@@ -248,7 +248,7 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'SELECT TEACHER',
             style: TextStyle(
               color: AppColors.textSecondary,
@@ -262,7 +262,7 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
             controller: _searchController,
             hintText: 'Search teachers...',
             query: _query,
-            color: _assignViolet,
+            color: _assignBlue,
             onChanged: (v) => setState(() => _query = v),
             resultText:
                 'Showing ${filtered.length} of '
@@ -274,7 +274,7 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
               icon: Icons.search_off_rounded,
               title: 'No teachers match your search',
               subtitle: 'Try a different name, subject or class.',
-              color: _assignViolet,
+              color: _assignBlue,
             )
           else
             ConstrainedBox(
@@ -306,7 +306,7 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
                       if (identical(t, teacher))
                         const Icon(
                           Icons.check_circle_rounded,
-                          color: _assignViolet,
+                          color: _assignBlue,
                           size: 22,
                         ),
                     ],
@@ -575,13 +575,13 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [AppColors.white, _assignViolet.withValues(alpha: 0.05)],
+          colors: [AppColors.white, _assignBlue.withValues(alpha: 0.05)],
         ),
         borderRadius: BorderRadius.circular(compact ? 18 : 22),
-        border: Border.all(color: _assignViolet.withValues(alpha: 0.18)),
+        border: Border.all(color: _assignBlue.withValues(alpha: 0.18)),
         boxShadow: [
           BoxShadow(
-            color: _assignViolet.withValues(alpha: 0.10),
+            color: _assignBlue.withValues(alpha: 0.10),
             blurRadius: compact ? 12 : 18,
             offset: Offset(0, compact ? 4 : 7),
           ),
@@ -596,15 +596,15 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
                 height: 40,
                 width: 40,
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(
+                  gradient: LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
-                    colors: [_assignViolet, AppColors.datesheet],
+                    colors: [_assignBlue, AppColors.datesheet],
                   ),
                   borderRadius: BorderRadius.circular(13),
                   boxShadow: [
                     BoxShadow(
-                      color: _assignViolet.withValues(
+                      color: _assignBlue.withValues(
                         alpha: compact ? 0.23 : 0.35,
                       ),
                       blurRadius: 10,
@@ -637,7 +637,7 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
                       '${assigned.length} of $total classes assigned',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AppColors.textSecondary,
                         fontSize: 11.5,
                         fontWeight: FontWeight.w500,
@@ -649,7 +649,7 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
               Text(
                 '${(fraction * 100).round()}%',
                 style: TextStyle(
-                  color: _assignViolet,
+                  color: _assignBlue,
                   fontSize: compact ? 15.5 : 17,
                   fontWeight: FontWeight.w900,
                 ),
@@ -662,8 +662,8 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
             child: LinearProgressIndicator(
               value: fraction,
               minHeight: 10,
-              backgroundColor: _assignViolet.withValues(alpha: 0.14),
-              valueColor: const AlwaysStoppedAnimation<Color>(_assignViolet),
+              backgroundColor: _assignBlue.withValues(alpha: 0.14),
+              valueColor: const AlwaysStoppedAnimation<Color>(_assignBlue),
             ),
           ),
           SizedBox(height: compact ? 10 : 13),
@@ -671,7 +671,7 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
             _infoRow(
               Icons.info_rounded,
               'No classes assigned to this teacher yet.',
-              color: _assignViolet,
+              color: _assignBlue,
             )
           else
             Wrap(
@@ -752,8 +752,9 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
   Widget _infoRow(
     IconData icon,
     String text, {
-    Color color = AppColors.primary,
+    Color? color,
   }) {
+    color ??= AppColors.primary;
     final compact = MediaQuery.sizeOf(context).width < 600;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 3),
@@ -816,7 +817,7 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
       ),
       child: Container(
         padding: const EdgeInsets.all(2),
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           shape: BoxShape.circle,
           color: AppColors.white,
         ),

@@ -21,8 +21,8 @@ class ManageClassesScreen extends StatelessWidget {
         backgroundColor: AppColors.background,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
-        iconTheme: const IconThemeData(color: AppColors.textPrimary),
-        title: const Text(
+        iconTheme: IconThemeData(color: AppColors.textPrimary),
+        title: Text(
           'Classes',
           style: TextStyle(
             color: AppColors.textPrimary,
@@ -38,7 +38,7 @@ class ManageClassesScreen extends StatelessWidget {
       ),
       body: Obx(() {
         if (controller.classes.isEmpty) {
-          return const Center(
+          return Center(
             child: Text(
               'No classes yet',
               style: TextStyle(color: AppColors.textSecondary),
@@ -78,7 +78,7 @@ class ManageClassesScreen extends StatelessWidget {
                           color: AppColors.timetable.withOpacity(0.14),
                           borderRadius: BorderRadius.circular(12),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.class_rounded,
                           color: AppColors.timetable,
                           size: 20,
@@ -88,7 +88,7 @@ class ManageClassesScreen extends StatelessWidget {
                       IconButton(
                         padding: EdgeInsets.zero,
                         constraints: const BoxConstraints(),
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.delete_rounded,
                           color: AppColors.notification,
                           size: 20,
@@ -101,7 +101,7 @@ class ManageClassesScreen extends StatelessWidget {
                   const SizedBox(height: 12),
                   Text(
                     className,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AppColors.textPrimary,
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
@@ -110,14 +110,14 @@ class ManageClassesScreen extends StatelessWidget {
                   const SizedBox(height: 6),
                   Text(
                     '$studentCount Students',
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AppColors.textSecondary,
                       fontSize: 12,
                     ),
                   ),
                   Text(
                     '$teacherCount Teachers',
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AppColors.textSecondary,
                       fontSize: 12,
                     ),

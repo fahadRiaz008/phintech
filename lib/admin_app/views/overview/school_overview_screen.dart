@@ -11,7 +11,7 @@ import '../../controllers/admin_controller.dart';
 
 /// Events & Exams (Admin): modern gradient header, KPI tiles with
 /// count-ups and share bars, then colour-coded timeline cards —
-/// events in calendar teal, exams in datesheet pink with subject
+/// events in calendar teal, exams in datesheet burgundy with subject
 /// colour-coding. On web the two lists sit side by side so the
 /// wide screen is fully used; mobile stays a single rich column.
 class SchoolOverviewScreen extends StatefulWidget {
@@ -92,7 +92,7 @@ class _SchoolOverviewScreenState extends State<SchoolOverviewScreen> {
                         title: 'Events & Exams',
                         subtitle: 'Everything coming up at school',
                         icon: Icons.event_rounded,
-                        gradientColors: const [
+                        gradientColors: [
                           AppColors.calendar,
                           AppColors.datesheet,
                         ],
@@ -142,7 +142,7 @@ class _SchoolOverviewScreenState extends State<SchoolOverviewScreen> {
         controller.exams.isEmpty) {
       return Padding(
         padding: EdgeInsets.only(top: compact ? 12 : 16),
-        child: const Row(
+        child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             SizedBox(
@@ -180,7 +180,7 @@ class _SchoolOverviewScreenState extends State<SchoolOverviewScreen> {
         ),
         child: Row(
           children: [
-            const Icon(
+            Icon(
               Icons.cloud_off_rounded,
               color: AppColors.notification,
               size: 20,
@@ -189,7 +189,7 @@ class _SchoolOverviewScreenState extends State<SchoolOverviewScreen> {
             Expanded(
               child: Text(
                 error,
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppColors.textPrimary,
                   fontSize: 12.5,
                   fontWeight: FontWeight.w600,
@@ -206,7 +206,7 @@ class _SchoolOverviewScreenState extends State<SchoolOverviewScreen> {
                   vertical: 9,
                 ),
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(
+                  gradient: LinearGradient(
                     colors: [AppColors.calendar, AppColors.primary],
                   ),
                   borderRadius: BorderRadius.circular(12),
@@ -289,7 +289,7 @@ class _SchoolOverviewScreenState extends State<SchoolOverviewScreen> {
         ),
         SizedBox(height: compact ? 9 : 12),
         if (controller.events.isEmpty)
-          const SoftCard(
+          SoftCard(
             tint: AppColors.calendar,
             child: GlassEmptyState(
               icon: Icons.event_rounded,
@@ -329,7 +329,7 @@ class _SchoolOverviewScreenState extends State<SchoolOverviewScreen> {
         ),
         SizedBox(height: compact ? 9 : 12),
         if (controller.exams.isEmpty)
-          const SoftCard(
+          SoftCard(
             tint: AppColors.datesheet,
             child: GlassEmptyState(
               icon: Icons.description_rounded,
@@ -796,7 +796,7 @@ class _SchoolOverviewScreenState extends State<SchoolOverviewScreen> {
             text,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.textSecondary,
               fontSize: 12,
               fontWeight: FontWeight.w600,
@@ -1372,7 +1372,7 @@ class _KpiTile extends StatelessWidget {
                     label,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AppColors.textSecondary,
                       fontSize: 10.5,
                       fontWeight: FontWeight.w700,

@@ -129,7 +129,7 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
                               title: 'Attendance',
                               subtitle: 'Daily report of the whole school',
                               icon: Icons.fact_check_rounded,
-                              gradientColors: const [
+                              gradientColors: [
                                 AppColors.attendanceDeep,
                                 AppColors.attendance,
                                 AppColors.primary,
@@ -150,7 +150,7 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
                               SizedBox(height: compact ? 11 : 14),
                             ],
                             if (_summary.isEmpty)
-                              const SoftCard(
+                              SoftCard(
                                 tint: AppColors.attendance,
                                 child: GlassEmptyState(
                                   icon: Icons.meeting_room_rounded,
@@ -209,7 +209,7 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
           title: 'Attendance',
           subtitle: 'Daily report of the whole school',
           icon: Icons.fact_check_rounded,
-          gradientColors: const [
+          gradientColors: [
           AppColors.attendanceDeep,
           AppColors.attendance,
           AppColors.primary,
@@ -227,7 +227,7 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
           bar(92),
           SizedBox(height: compact ? 9 : 12),
         ],
-        const Center(
+        Center(
           child: Padding(
             padding: EdgeInsets.only(top: 6),
             child: SizedBox(
@@ -441,7 +441,7 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
                         label,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AppColors.textSecondary,
                           fontSize: 11,
                           fontWeight: FontWeight.w800,
@@ -468,7 +468,7 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
                   detail,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.textSecondary,
                     fontSize: 11.5,
                     fontWeight: FontWeight.w600,
@@ -600,12 +600,12 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
             onChanged: (v) => setState(() => _query = v),
             decoration: InputDecoration(
               hintText: 'Search classes...',
-              hintStyle: const TextStyle(
+              hintStyle: TextStyle(
                 color: AppColors.textSecondary,
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
               ),
-              prefixIcon: const Icon(
+              prefixIcon: Icon(
                 Icons.search_rounded,
                 color: AppColors.attendanceDeep,
                 size: 20,
@@ -613,7 +613,7 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
               suffixIcon: _query.isEmpty
                   ? null
                   : IconButton(
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.close_rounded,
                         color: AppColors.textSecondary,
                         size: 18,
@@ -645,7 +645,7 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
         Container(
           width: 4,
           height: 20,
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             gradient: AppColors.attendanceGradient,
             borderRadius: BorderRadius.all(Radius.circular(4)),
           ),
@@ -681,7 +681,7 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
           ),
           child: Text(
             '${_filteredSummary.length} of ${_summary.length} classes',
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.attendanceDeep,
               fontSize: 11,
               fontWeight: FontWeight.w800,
@@ -692,7 +692,7 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
     );
   }
 
-  /// Overall card, refreshed: a bigger deep-violet % ring with a
+  /// Overall card, refreshed: a bigger deep-blue % ring with a
   /// plain-language insight beside it, a clear Present / Absent /
   /// Leave legend row of KPI tiles, then the marked-classes
   /// progress strip.
@@ -852,7 +852,7 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
                 children: [
                   Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.fact_check_rounded,
                         size: 16,
                         color: AppColors.attendanceDeep,
@@ -1029,7 +1029,7 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
                             : '${summary.totalStudents} students',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AppColors.textSecondary,
                           fontSize: 11.5,
                           fontWeight: FontWeight.w600,
@@ -1275,7 +1275,7 @@ class _StatusKpiTile extends StatelessWidget {
             status,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.textSecondary,
               fontSize: 11.5,
               fontWeight: FontWeight.w700,

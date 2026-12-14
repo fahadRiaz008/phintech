@@ -107,7 +107,7 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
                           title: 'Admissions',
                           subtitle: 'Every student record, all in one place',
                           icon: Icons.school_rounded,
-                          gradientColors: const [
+                          gradientColors: [
                             AppColors.homework,
                             AppColors.calendar,
                           ],
@@ -319,7 +319,7 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
               height: compact ? 40 : 46,
               width: compact ? 40 : 46,
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
+                gradient: LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   colors: [AppColors.homework, AppColors.calendar],
@@ -347,7 +347,7 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Text(
+                  Text(
                     'FILTER BY CLASS',
                     style: TextStyle(
                       color: AppColors.textSecondary,
@@ -361,7 +361,7 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
                       value: _selectedClass,
                       isExpanded: true,
                       isDense: true,
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.keyboard_arrow_down_rounded,
                         color: AppColors.homework,
                       ),
@@ -393,7 +393,7 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
                     'Showing $shown student${shown == 1 ? '' : 's'}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AppColors.textSecondary,
                       fontSize: 11,
                       fontWeight: FontWeight.w500,
@@ -515,7 +515,7 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.end,
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppColors.textSecondary,
                   fontSize: 11,
                   fontWeight: FontWeight.w500,
@@ -542,7 +542,7 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
 
     return InputDecoration(
       labelText: label,
-      labelStyle: const TextStyle(
+      labelStyle: TextStyle(
         color: AppColors.textSecondary,
         fontSize: 13,
         fontWeight: FontWeight.w600,
@@ -581,12 +581,12 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
         insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(26),
-          side: const BorderSide(color: AppColors.border),
+          side: BorderSide(color: AppColors.border),
         ),
         titlePadding: const EdgeInsets.fromLTRB(22, 20, 22, 6),
         contentPadding: const EdgeInsets.fromLTRB(22, 8, 22, 6),
         actionsPadding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-        titleTextStyle: const TextStyle(
+        titleTextStyle: TextStyle(
           color: AppColors.textPrimary,
           fontSize: 18,
           fontWeight: FontWeight.w800,
@@ -648,7 +648,7 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
         children: [
           Text(
             label.toUpperCase(),
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.textSecondary,
               fontSize: 9.5,
               fontWeight: FontWeight.w800,
@@ -658,7 +658,7 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
           const SizedBox(height: 2),
           Text(
             value,
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.textPrimary,
               fontSize: 13.5,
               fontWeight: FontWeight.w600,
@@ -704,12 +704,12 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
         insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(26),
-          side: const BorderSide(color: AppColors.border),
+          side: BorderSide(color: AppColors.border),
         ),
         titlePadding: const EdgeInsets.fromLTRB(22, 20, 22, 6),
         contentPadding: const EdgeInsets.fromLTRB(22, 8, 22, 6),
         actionsPadding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-        titleTextStyle: const TextStyle(
+        titleTextStyle: TextStyle(
           color: AppColors.textPrimary,
           fontSize: 18,
           fontWeight: FontWeight.w800,
@@ -919,12 +919,12 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
     Get.defaultDialog(
       radius: 24,
       backgroundColor: AppColors.white,
-      titleStyle: const TextStyle(
+      titleStyle: TextStyle(
         color: AppColors.textPrimary,
         fontSize: 17,
         fontWeight: FontWeight.w800,
       ),
-      middleTextStyle: const TextStyle(
+      middleTextStyle: TextStyle(
         color: AppColors.textSecondary,
         fontSize: 13.5,
         height: 1.45,

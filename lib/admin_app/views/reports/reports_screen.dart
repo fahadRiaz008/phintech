@@ -22,7 +22,7 @@ class ReportsScreen extends StatelessWidget {
         subtitle:
             'Monthly present, absent and leave for a class or the whole school',
         icon: Icons.fact_check_rounded,
-        colors: const [Color(0xFF8B5CF6), Color(0xFF6D28D9)],
+        colors: const [Color(0xFF1D4ED8), Color(0xFF1E3A8A)],
         chips: const ['Monthly', 'Per student', 'PDF'],
         onTap: () => Get.to(() => const AttendanceReportScreen()),
       ),
@@ -30,7 +30,7 @@ class ReportsScreen extends StatelessWidget {
         title: 'Fees Collection',
         subtitle: 'Billed, collected and outstanding with class-wise breakdown',
         icon: Icons.payments_rounded,
-        colors: const [Color(0xFF2E9E5B), Color(0xFF1E7A45)],
+        colors: const [Color(0xFF15803D), Color(0xFF1E7A45)],
         chips: const ['Monthly', 'Class-wise', 'PDF'],
         onTap: () => Get.to(() => const FeesReportScreen()),
       ),
@@ -38,7 +38,7 @@ class ReportsScreen extends StatelessWidget {
         title: 'Defaulters Report',
         subtitle: 'Students with unpaid or overdue fee vouchers to follow up',
         icon: Icons.warning_amber_rounded,
-        colors: const [Color(0xFF8B5CF6), Color(0xFFE5484D)],
+        colors: const [Color(0xFF881337), Color(0xFFE5484D)],
         chips: const ['Monthly', 'Follow-up list', 'PDF'],
         onTap: () => Get.to(() => const DefaultersReportScreen()),
       ),
@@ -46,7 +46,7 @@ class ReportsScreen extends StatelessWidget {
         title: 'Result Sheet',
         subtitle: 'Ranked marks, grades and class average for any test',
         icon: Icons.emoji_events_rounded,
-        colors: const [Color(0xFFDB2777), Color(0xFF9D174D)],
+        colors: const [Color(0xFF881337), Color(0xFF5F0F27)],
         chips: const ['Per test', 'Ranked', 'PDF'],
         onTap: () => Get.to(() => const ResultSheetScreen()),
       ),
@@ -56,7 +56,7 @@ class ReportsScreen extends StatelessWidget {
       title: 'Reports',
       subtitle: 'Attendance, fees and results — with PDF download',
       icon: Icons.assessment_rounded,
-      gradientColors: const [AppColors.reports, Color(0xFF155E75)],
+      gradientColors: [AppColors.reports, Color(0xFF155E75)],
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -65,7 +65,7 @@ class ReportsScreen extends StatelessWidget {
               title: 'School Reports Centre',
               subtitle: 'Live data, ready to print on school letterhead',
               icon: Icons.summarize_rounded,
-              gradientColors: const [AppColors.reports, Color(0xFF155E75)],
+              gradientColors: [AppColors.reports, Color(0xFF155E75)],
               stats: const [
                 GlassStat(
                   icon: Icons.description_rounded,
@@ -86,7 +86,7 @@ class ReportsScreen extends StatelessWidget {
             ),
           ),
           SizedBox(height: compact ? 12 : 18),
-          const ReportSectionTitle(
+          ReportSectionTitle(
             title: 'Choose a report',
             trailing: 'Tap a card to open',
             color: AppColors.reports,
@@ -333,7 +333,7 @@ class _ReportCard extends StatelessWidget {
                       data.subtitle,
                       maxLines: 3,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AppColors.textSecondary,
                         fontSize: 11.5,
                         height: 1.4,

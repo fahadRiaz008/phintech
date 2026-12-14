@@ -115,7 +115,7 @@ class CalendarScreen extends StatelessWidget {
       title: 'School Calendar',
       subtitle: 'Events, holidays & exams in one place',
       icon: Icons.calendar_month_rounded,
-      gradientColors: const [Color(0xFF0E7FA8), AppColors.calendar],
+      gradientColors: [Color(0xFF075985), AppColors.calendar],
       stats: [
         GlassStat(
           icon: Icons.event_rounded,
@@ -286,7 +286,7 @@ class CalendarScreen extends StatelessWidget {
             onPressed: () {
               Get.back();
             },
-            icon: const Icon(
+            icon: Icon(
               Icons.arrow_back_ios_new_rounded,
               color: AppColors.white,
               size: 18,
@@ -401,7 +401,7 @@ class CalendarScreen extends StatelessWidget {
                   color: AppColors.calendar.withOpacity(0.10),
                   borderRadius: BorderRadius.circular(11),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.calendar_today_rounded,
                   color: AppColors.calendar,
                   size: 19,
@@ -424,7 +424,7 @@ class CalendarScreen extends StatelessWidget {
                     ),
                     Text(
                       '${month.year}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AppColors.textSecondary,
                         fontSize: 10,
                       ),
@@ -452,7 +452,7 @@ class CalendarScreen extends StatelessWidget {
                 child: Center(
                   child: Text(
                     day,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AppColors.textSecondary,
                       fontSize: 10,
                       fontWeight: FontWeight.w700,
@@ -509,10 +509,10 @@ class CalendarScreen extends StatelessWidget {
                   curve: Curves.easeOutCubic,
                   decoration: BoxDecoration(
                     gradient: isSelected
-                        ? const LinearGradient(
+                        ? LinearGradient(
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
-                            colors: [Color(0xFF0E7FA8), AppColors.calendar],
+                            colors: [Color(0xFF075985), AppColors.calendar],
                           )
                         : null,
                     color: isSelected
@@ -600,7 +600,7 @@ class CalendarScreen extends StatelessWidget {
                     color: AppColors.calendar.withOpacity(0.08),
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: const Row(
+                  child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(
@@ -671,7 +671,7 @@ class CalendarScreen extends StatelessWidget {
         const SizedBox(width: 5),
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             color: AppColors.textSecondary,
             fontSize: 9.5,
             fontWeight: FontWeight.w700,
@@ -702,7 +702,7 @@ class CalendarScreen extends StatelessWidget {
               const SizedBox(height: 2),
               Text(
                 '${date.day} ${monthName(date.month)} ${date.year}',
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppColors.textSecondary,
                   fontSize: 9.5,
                   fontWeight: FontWeight.w500,
@@ -743,7 +743,7 @@ class CalendarScreen extends StatelessWidget {
     final events = controller.getEventsForDate(date);
 
     if (controller.isLoading.value && events.isEmpty) {
-      return const Padding(
+      return Padding(
         padding: EdgeInsets.symmetric(vertical: 36),
         child: Center(
           child: CircularProgressIndicator(color: AppColors.calendar),
@@ -831,7 +831,7 @@ class CalendarScreen extends StatelessWidget {
                         event['title'] ?? '',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AppColors.textPrimary,
                           fontSize: 12,
                           fontWeight: FontWeight.w800,
@@ -840,7 +840,7 @@ class CalendarScreen extends StatelessWidget {
                       const SizedBox(height: 4),
                       Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.access_time_rounded,
                             color: AppColors.textSecondary,
                             size: 12,
@@ -851,7 +851,7 @@ class CalendarScreen extends StatelessWidget {
                               event['time'] ?? '',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: AppColors.textSecondary,
                                 fontSize: 9,
                                 fontWeight: FontWeight.w500,
@@ -863,7 +863,7 @@ class CalendarScreen extends StatelessWidget {
                       const SizedBox(height: 2),
                       Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.location_on_outlined,
                             color: AppColors.textSecondary,
                             size: 12,
@@ -874,7 +874,7 @@ class CalendarScreen extends StatelessWidget {
                               location,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: AppColors.textSecondary,
                                 fontSize: 9,
                               ),

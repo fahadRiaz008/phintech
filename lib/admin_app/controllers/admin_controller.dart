@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
+import 'package:phintech/widgets/notifications_data.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Admin data backed by Supabase (Phase 1 tables: profiles, classes,
@@ -783,6 +784,24 @@ class AdminController extends GetxController {
       display['className'] = data['className'] ?? '';
       events.add(display);
       events.sort((a, b) => (a['dateRaw'] ?? '').compareTo(b['dateRaw'] ?? ''));
+      // Best-effort notification (never blocks the save).
+      final classId = payload['class_id']?.toString() ?? '';
+      if (classId.isEmpty) {
+        await NotificationsService.instance.notifySchool(
+          title: 'New Event',
+          body: '${data['title'] ?? 'Event'} on ${data['date'] ?? ''}',
+          type: 'event',
+          relatedId: row['id']?.toString(),
+        );
+      } else {
+        await NotificationsService.instance.notifyClass(
+          classId: classId,
+          title: 'New Event',
+          body: '${data['title'] ?? 'Event'} on ${data['date'] ?? ''}',
+          type: 'event',
+          relatedId: row['id']?.toString(),
+        );
+      }
       return true;
     } catch (e) {
       _dbError(_eventsExamsErrorMessage(e).replaceFirst(
@@ -1050,6 +1069,14 @@ class AdminController extends GetxController {
       }
       await _db.from('fee_vouchers').insert(rows);
       await loadFeeVouchers();
+      // Best-effort: tell every billed student.
+      await NotificationsService.instance.notifyUsers(
+        userIds: [for (final r in rows) r['student_id'].toString()],
+        title: 'Fee Bill Issued',
+        body: 'Your $month fee bill has been issued. '
+            'Please pay by ${DateFormat('dd MMM yyyy').format(dueDate)}.',
+        type: 'fees',
+      );
       Get.snackbar(
         'Fees Generated',
         '${rows.length} voucher${rows.length == 1 ? '' : 's'} issued '
@@ -1109,6 +1136,17 @@ class AdminController extends GetxController {
           .from('fee_vouchers')
           .update({'status': 'paid'}).eq('id', voucher['id']);
       await loadFeeVouchers();
+      final studentId = voucher['studentId']?.toString() ?? '';
+      if (studentId.isNotEmpty) {
+        await NotificationsService.instance.notifyUsers(
+          userIds: [studentId],
+          title: 'Fee Payment Recorded',
+          body: 'Your ${voucher['month']} fee of Rs ${voucher['total']} '
+              'has been marked as paid. Thank you!',
+          type: 'payment',
+          relatedId: voucher['id']?.toString(),
+        );
+      }
       Get.snackbar(
         'Payment Recorded',
         '${voucher['studentName']} — Rs ${voucher['total']} '

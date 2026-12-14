@@ -125,9 +125,9 @@ class HomeworkList extends StatelessWidget {
                     title: '$className Homework',
                     subtitle: 'Assigned tasks for this class',
                     icon: Icons.assignment_rounded,
-                    gradientColors: const [
+                    gradientColors: [
                       AppColors.homework,
-                      Color(0xFF00C2A8),
+                      Color(0xFF0F766E),
                     ],
                     stats: [
                       GlassStat(
@@ -192,7 +192,7 @@ class HomeworkList extends StatelessWidget {
                         ),
                         child: Text(
                           '$count Tasks',
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppColors.homework,
                             fontSize: 12,
                             fontWeight: FontWeight.w800,
@@ -210,7 +210,7 @@ class HomeworkList extends StatelessWidget {
                     final homework = controller.getHomeworkForClass(className);
 
                     if (controller.isLoading.value && homework.isEmpty) {
-                      return const _LoadingState(color: AppColors.homework);
+                      return _LoadingState(color: AppColors.homework);
                     }
                     if (controller.loadError.value.isNotEmpty &&
                         homework.isEmpty) {
@@ -221,7 +221,7 @@ class HomeworkList extends StatelessWidget {
                       );
                     }
                     if (homework.isEmpty) {
-                      return const GlassEmptyState(
+                      return GlassEmptyState(
                         icon: Icons.menu_book_rounded,
                         title: 'No Homework Yet',
                         subtitle: 'Tap Add Homework to assign the first task.',
@@ -368,7 +368,7 @@ class HomeworkList extends StatelessWidget {
                                               ),
 
                                               PopupMenuButton<String>(
-                                                icon: const Icon(
+                                                icon: Icon(
                                                   Icons.more_vert_rounded,
                                                   color:
                                                       AppColors.textSecondary,
@@ -472,7 +472,7 @@ class HomeworkList extends StatelessWidget {
                                             child: Row(
                                               mainAxisSize: MainAxisSize.min,
                                               children: [
-                                                const Icon(
+                                                Icon(
                                                   Icons.calendar_today_rounded,
                                                   size: 14,
                                                   color:
@@ -481,7 +481,7 @@ class HomeworkList extends StatelessWidget {
                                                 const SizedBox(width: 6),
                                                 Text(
                                                   'Due ${item['dueDate'] ?? ''}',
-                                                  style: const TextStyle(
+                                                  style: TextStyle(
                                                     color:
                                                         AppColors.textSecondary,
                                                     fontSize: 11,

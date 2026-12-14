@@ -76,13 +76,13 @@ class _StdResultsScreenState extends State<StdResultsScreen> {
       title: 'My Results',
       subtitle: 'Published test results ✦',
       icon: Icons.assignment_turned_in_rounded,
-      gradientColors: const [AppColors.results, AppColors.datesheet],
+      gradientColors: [AppColors.results, AppColors.datesheet],
       body: _loading
-          ? const Center(
+          ? Center(
               child: CircularProgressIndicator(color: AppColors.results),
             )
           : !_tableReady
-          ? const GlassEmptyState(
+          ? GlassEmptyState(
               icon: Icons.assignment_turned_in_rounded,
               title: 'Results coming soon',
               subtitle:
@@ -131,7 +131,7 @@ class _StdResultsScreenState extends State<StdResultsScreen> {
                   SizedBox(height: compact ? 12 : 20),
                   Row(
                     children: [
-                      const Expanded(
+                      Expanded(
                         child: SectionTitle(
                           text: 'Test by Test',
                           color: AppColors.results,
@@ -160,7 +160,7 @@ class _StdResultsScreenState extends State<StdResultsScreen> {
                           child: Text(
                             '${_results.length} '
                             '${_results.length == 1 ? 'test' : 'tests'}',
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AppColors.results,
                               fontSize: 11,
                               fontWeight: FontWeight.w800,
@@ -171,7 +171,7 @@ class _StdResultsScreenState extends State<StdResultsScreen> {
                   ),
                   SizedBox(height: compact ? 9 : 12),
                   if (_results.isEmpty)
-                    const SectionCard(
+                    SectionCard(
                       child: GlassEmptyState(
                         icon: Icons.description_rounded,
                         title: 'No results yet',
@@ -235,7 +235,7 @@ class _StdResultsScreenState extends State<StdResultsScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const SectionTitle(
+            SectionTitle(
               text: 'Overall Performance',
               color: AppColors.results,
             ),
@@ -298,7 +298,7 @@ class _StdResultsScreenState extends State<StdResultsScreen> {
                             valueText: _results.isEmpty
                                 ? '0'
                                 : '$obtained/$total',
-                            color: const Color(0xFF8B5CF6),
+                            color: const Color(0xFF1D4ED8),
                           ),
                         ),
                         SizedBox(width: compact ? 8 : 10),
@@ -438,7 +438,7 @@ class _StdResultsScreenState extends State<StdResultsScreen> {
           compact ? 12 : 16,
         ),
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
+          gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [AppColors.results, AppColors.datesheet],
@@ -712,7 +712,7 @@ class _StdResultsScreenState extends State<StdResultsScreen> {
                       '${DateFormat('d MMM yyyy').format(result.testDate)}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AppColors.textSecondary,
                         fontSize: 11.5,
                         fontWeight: FontWeight.w600,

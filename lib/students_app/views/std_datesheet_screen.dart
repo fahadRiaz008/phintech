@@ -10,7 +10,7 @@ import 'package:phintech/widgets/glass_polish.dart';
 class StdDateSheetScreen extends StatelessWidget {
   const StdDateSheetScreen({super.key});
 
-  static const _gradient = [Color(0xFFD94F82), AppColors.datesheet];
+  static List<Color> get _gradient => [Color(0xFF881337), AppColors.datesheet];
 
   @override
   Widget build(BuildContext context) {
@@ -80,7 +80,7 @@ class StdDateSheetScreen extends StatelessWidget {
               color: AppColors.datesheet.withOpacity(0.10),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: const Icon(
+            child: Icon(
               Icons.groups_rounded,
               color: AppColors.datesheet,
               size: 19,
@@ -111,7 +111,7 @@ class StdDateSheetScreen extends StatelessWidget {
                     hint: const Text('Select class'),
                     underline: const SizedBox(),
                     borderRadius: BorderRadius.circular(14),
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.keyboard_arrow_down_rounded,
                       color: AppColors.datesheet,
                     ),
@@ -191,13 +191,13 @@ class StdDateSheetScreen extends StatelessWidget {
       return _scrollableState(
         controller,
         controller.hasClass.value
-            ? const GlassEmptyState(
+            ? GlassEmptyState(
                 icon: Icons.event_busy_rounded,
                 title: 'No exams yet',
                 subtitle: 'There is no date sheet for your class yet.',
                 color: AppColors.datesheet,
               )
-            : const GlassEmptyState(
+            : GlassEmptyState(
                 icon: Icons.groups_rounded,
                 title: 'No class assigned yet',
                 subtitle:
@@ -398,7 +398,7 @@ class StdDateSheetScreen extends StatelessWidget {
           ),
           child: Text(
             count,
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.datesheet,
               fontSize: 11,
               fontWeight: FontWeight.w800,
@@ -469,7 +469,7 @@ class StdDateSheetScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'NEXT EXAM',
                   style: TextStyle(
                     color: AppColors.datesheet,
@@ -498,7 +498,7 @@ class StdDateSheetScreen extends StatelessWidget {
                   ].join(' • '),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.textSecondary,
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
@@ -519,7 +519,7 @@ class StdDateSheetScreen extends StatelessWidget {
             ),
             child: Text(
               _countdownLabel(days),
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.datesheet,
                 fontSize: 11,
                 fontWeight: FontWeight.w800,
@@ -661,7 +661,7 @@ class StdDateSheetScreen extends StatelessWidget {
             text,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.textSecondary,
               fontSize: 12,
               fontWeight: FontWeight.w500,

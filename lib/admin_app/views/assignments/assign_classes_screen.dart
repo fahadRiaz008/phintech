@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
 import 'package:phintech/widgets/glass_polish.dart';
+import 'package:phintech/widgets/people_list.dart';
 import 'package:phintech/widgets/web_layout.dart';
 
 import '../../controllers/admin_controller.dart';
@@ -20,6 +21,22 @@ class AssignClassesScreen extends StatefulWidget {
 
 class _AssignClassesScreenState extends State<AssignClassesScreen> {
   Map<String, dynamic>? _selectedTeacher;
+  final _searchController = TextEditingController();
+  String _query = '';
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  bool _matches(Map<String, dynamic> t) => peopleSearchMatches(_query, [
+    t['name'],
+    t['email'],
+    t['subject'],
+    t['phone'],
+    ...((t['assignedClasses'] as List?) ?? const []),
+  ]);
 
   AdminController get _controller => Get.isRegistered<AdminController>()
       ? Get.find<AdminController>()
@@ -201,96 +218,102 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
     );
   }
 
-  /// Teacher selector card with the selected teacher's photo.
+  /// Searchable compact teacher list: tap a tile to select
+  /// that teacher for class assignment.
   Widget _selectorCard(
     AdminController controller,
     Map<String, dynamic> teacher,
   ) {
     final compact = MediaQuery.sizeOf(context).width < 600;
-    final name = teacher['name']?.toString() ?? '';
-    final avatarUrl = teacher['avatarUrl']?.toString() ?? '';
-    final subject = teacher['subject']?.toString() ?? '';
-    final color = SubjectColors.of(subject);
-
+    final filtered = controller.teachers.where(_matches).toList();
     return Container(
       padding: EdgeInsets.fromLTRB(
         compact ? 12 : 14,
-        compact ? 10 : 12,
         compact ? 12 : 14,
-        compact ? 10 : 12,
+        compact ? 12 : 14,
+        compact ? 12 : 14,
       ),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [AppColors.white, color.withValues(alpha: 0.045)],
-        ),
+        color: AppColors.white,
         borderRadius: BorderRadius.circular(compact ? 18 : 22),
-        border: Border.all(color: color.withValues(alpha: 0.16)),
+        border: Border.all(color: _assignViolet.withValues(alpha: 0.16)),
         boxShadow: [
           BoxShadow(
-            color: color.withValues(alpha: 0.10),
+            color: _assignViolet.withValues(alpha: 0.08),
             blurRadius: compact ? 12 : 18,
             offset: Offset(0, compact ? 4 : 7),
           ),
         ],
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _ringAvatar(name, avatarUrl, color),
-          const SizedBox(width: 13),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Text(
-                  'SELECT TEACHER',
-                  style: TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 9.5,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 0.8,
-                  ),
-                ),
-                DropdownButtonHideUnderline(
-                  child: DropdownButton<Map<String, dynamic>>(
-                    value: teacher,
-                    isExpanded: true,
-                    isDense: true,
-                    icon: Icon(Icons.keyboard_arrow_down_rounded, color: color),
-                    style: TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: compact ? 14 : 15,
-                      fontWeight: FontWeight.w800,
-                    ),
-                    items: controller.teachers
-                        .map(
-                          (t) => DropdownMenuItem<Map<String, dynamic>>(
-                            value: t,
-                            child: Text(
-                              '${t['name']?.toString() ?? ''} — ${t['subject']?.toString() ?? ''}',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        )
-                        .toList(),
-                    onChanged: (value) {
-                      if (value != null) {
-                        setState(() => _selectedTeacher = value);
-                      }
-                    },
-                  ),
-                ),
-                if (subject.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 5),
-                    child: SubjectPill(subject: subject),
-                  ),
-              ],
+          const Text(
+            'SELECT TEACHER',
+            style: TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 9.5,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 0.8,
             ),
           ),
+          SizedBox(height: compact ? 8 : 10),
+          PeopleSearchField(
+            controller: _searchController,
+            hintText: 'Search teachers...',
+            query: _query,
+            color: _assignViolet,
+            onChanged: (v) => setState(() => _query = v),
+            resultText:
+                'Showing ${filtered.length} of '
+                '${controller.teachers.length} teachers',
+          ),
+          SizedBox(height: compact ? 10 : 12),
+          if (filtered.isEmpty)
+            const GlassEmptyState(
+              icon: Icons.search_off_rounded,
+              title: 'No teachers match your search',
+              subtitle: 'Try a different name, subject or class.',
+              color: _assignViolet,
+            )
+          else
+            ConstrainedBox(
+              constraints: BoxConstraints(maxHeight: compact ? 248 : 332),
+              child: ListView.separated(
+                shrinkWrap: true,
+                physics: const BouncingScrollPhysics(),
+                itemCount: filtered.length,
+                separatorBuilder: (_, __) => SizedBox(height: compact ? 8 : 10),
+                itemBuilder: (context, i) {
+                  final t = filtered[i];
+                  final assignedCount =
+                      ((t['assignedClasses'] as List?)?.length) ?? 0;
+                  final subject = t['subject']?.toString() ?? '';
+                  final email = t['email']?.toString() ?? '';
+                  return PersonTile(
+                    name: t['name']?.toString() ?? '',
+                    meta: subject.isNotEmpty
+                        ? subject
+                        : (email.isNotEmpty ? email : 'Teacher'),
+                    avatarUrl: t['avatarUrl']?.toString() ?? '',
+                    color: SubjectColors.of(subject),
+                    pillLabel:
+                        '$assignedCount ${assignedCount == 1 ? 'class' : 'classes'}',
+                    pillIcon: Icons.meeting_room_rounded,
+                    selected: identical(t, teacher),
+                    onTap: () => setState(() => _selectedTeacher = t),
+                    actions: [
+                      if (identical(t, teacher))
+                        const Icon(
+                          Icons.check_circle_rounded,
+                          color: _assignViolet,
+                          size: 22,
+                        ),
+                    ],
+                  );
+                },
+              ),
+            ),
         ],
       ),
     );
@@ -336,57 +359,17 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Container(
-                  height: compact ? 52 : 68,
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        Color.lerp(color, Colors.black, 0.10)!,
-                        color.withValues(alpha: 0.78),
-                      ],
-                    ),
-                  ),
-                  child: Stack(
-                    children: [
-                      ..._bandDecor(),
-                      Positioned(
-                        top: compact ? 11 : 16,
-                        right: 16,
-                        child: _bandPill(
-                          Icons.check_circle_rounded,
-                          '${assigned.length} of ${controller.classes.length} assigned',
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                // Overlapping photo
-                Positioned(
-                  left: compact ? 14 : 18,
-                  bottom: compact ? -22 : -28,
-                  child: _ringAvatar(name, avatarUrl, color),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            // Name and subject sit beside the photo
             Padding(
               padding: EdgeInsets.fromLTRB(
                 compact ? 14 : 18,
-                0,
+                compact ? 12 : 16,
                 compact ? 14 : 16,
                 0,
               ),
               child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  SizedBox(width: compact ? 56 : 70),
+                  _ringAvatar(name, avatarUrl, color),
+                  SizedBox(width: compact ? 11 : 13),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -398,9 +381,7 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
                           style: TextStyle(
                             color: AppColors.textPrimary,
                             fontSize: compact ? 15.5 : 17,
-                            fontWeight: compact
-                                ? FontWeight.w700
-                                : FontWeight.w800,
+                            fontWeight: FontWeight.w800,
                             letterSpacing: -0.2,
                           ),
                         ),
@@ -410,6 +391,26 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
                             child: SubjectPill(subject: subject),
                           ),
                       ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 9,
+                      vertical: 5,
+                    ),
+                    decoration: BoxDecoration(
+                      color: color.withValues(alpha: 0.10),
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(color: color.withValues(alpha: 0.18)),
+                    ),
+                    child: Text(
+                      '${assigned.length} of ${controller.classes.length} assigned',
+                      style: TextStyle(
+                        color: color,
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                   ),
                 ],
@@ -793,42 +794,6 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
     );
   }
 
-  /// Frosted glass pill sitting on a card's gradient band.
-  Widget _bandPill(IconData icon, String label) {
-    final compact = MediaQuery.sizeOf(context).width < 600;
-    return Container(
-      constraints: const BoxConstraints(maxWidth: 150),
-      padding: EdgeInsets.symmetric(
-        horizontal: compact ? 9 : 10,
-        vertical: compact ? 4 : 5,
-      ),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.22),
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.30)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 12, color: Colors.white),
-          const SizedBox(width: 4),
-          Flexible(
-            child: Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   /// Gradient-ringed avatar overlapping the card band.
   Widget _ringAvatar(String name, String avatarUrl, Color color) {
     final compact = MediaQuery.sizeOf(context).width < 600;
@@ -874,64 +839,6 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
         ),
       ),
     );
-  }
-
-  /// Decorative circles + sheen shared by the Style B bands.
-  List<Widget> _bandDecor() {
-    return [
-      Positioned(
-        top: -24,
-        right: 58,
-        child: Container(
-          height: 78,
-          width: 78,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: Colors.white.withValues(alpha: 0.10),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
-          ),
-        ),
-      ),
-      Positioned(
-        bottom: -34,
-        right: -14,
-        child: Container(
-          height: 66,
-          width: 66,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: Colors.white.withValues(alpha: 0.08),
-          ),
-        ),
-      ),
-      Positioned(
-        top: -30,
-        left: 92,
-        child: Container(
-          height: 56,
-          width: 56,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: Colors.white.withValues(alpha: 0.07),
-          ),
-        ),
-      ),
-      Positioned.fill(
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                Colors.white.withValues(alpha: 0.18),
-                Colors.white.withValues(alpha: 0.0),
-              ],
-              stops: const [0.0, 0.55],
-            ),
-          ),
-        ),
-      ),
-    ];
   }
 }
 

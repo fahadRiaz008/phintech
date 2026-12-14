@@ -5,16 +5,40 @@ import 'package:phintech/teachers_app/controllers/class_students_controller/clas
 import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
 import 'package:phintech/widgets/attendance_data.dart';
 import 'package:phintech/widgets/glass_polish.dart';
+import 'package:phintech/widgets/people_list.dart';
 import 'package:phintech/widgets/student_performance_screen.dart';
 
-class ClassStudentsScreen extends StatelessWidget {
+class ClassStudentsScreen extends StatefulWidget {
   final String className;
 
   ClassStudentsScreen({super.key, required this.className});
 
+  @override
+  State<ClassStudentsScreen> createState() => _ClassStudentsScreenState();
+}
+
+class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
   late final ClassStudentsController controller = Get.put(
-    ClassStudentsController(className),
+    ClassStudentsController(widget.className),
   );
+  final _searchController = TextEditingController();
+  String _query = '';
+
+  String get className => widget.className;
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  bool _matches(Map<String, String> st) => peopleSearchMatches(_query, [
+    st['name'],
+    st['roll'],
+    st['email'],
+    st['admissionNo'],
+    className,
+  ]);
 
   @override
   Widget build(BuildContext context) {
@@ -184,6 +208,20 @@ class ClassStudentsScreen extends StatelessWidget {
 
                 SizedBox(height: compact ? 11 : 14),
 
+                Obx(
+                  () => PeopleSearchField(
+                    controller: _searchController,
+                    hintText: 'Search students...',
+                    query: _query,
+                    onChanged: (v) => setState(() => _query = v),
+                    resultText:
+                        'Showing ${controller.students.where(_matches).length} '
+                        'of ${controller.students.length} students',
+                  ),
+                ),
+
+                SizedBox(height: compact ? 11 : 14),
+
                 Expanded(
                   child: Obx(() {
                     if (controller.isLoading.value &&
@@ -206,13 +244,23 @@ class ClassStudentsScreen extends StatelessWidget {
                             'Students admitted by the admin will appear here.',
                       );
                     }
+                    final visible = controller.students
+                        .where(_matches)
+                        .toList();
+                    if (visible.isEmpty) {
+                      return const GlassEmptyState(
+                        icon: Icons.search_off_rounded,
+                        title: 'No students match your search',
+                        subtitle: 'Try a different name or roll number.',
+                      );
+                    }
                     return _ResponsiveCardList(
-                      itemCount: controller.students.length,
+                      itemCount: visible.length,
                       cardExtent: 80,
                       spacing: compact ? 8 : 10,
                       bottomPadding: 8,
                       itemBuilder: (context, index) {
-                        final student = controller.students[index];
+                        final student = visible[index];
                         final name = student['name'] ?? '';
                         final studentId = student['id'] ?? '';
                         final roll = student['roll'] ?? '';
@@ -220,117 +268,23 @@ class ClassStudentsScreen extends StatelessWidget {
 
                         return StaggeredItem(
                           index: index,
-                          child: Container(
-                            height: compact ? 68 : 80,
-                            padding: EdgeInsets.symmetric(
-                              horizontal: compact ? 11 : 13,
-                              vertical: 10,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(
-                                compact ? 16 : 20,
-                              ),
-                              border: Border.all(color: AppColors.border),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.025),
-                                  blurRadius: 12,
-                                  offset: const Offset(0, 4),
-                                ),
-                              ],
-                            ),
-                            child: Row(
-                              children: [
-                                Container(
-                                  height: compact ? 42 : 50,
-                                  width: compact ? 42 : 50,
-                                  decoration: BoxDecoration(
-                                    gradient: AppColors.welcomeGradient,
-                                    borderRadius: BorderRadius.circular(16),
-                                  ),
-                                  child: avatarUrl.isEmpty
-                                      ? Center(
-                                          child: Text(
-                                            name.isEmpty
-                                                ? '?'
-                                                : name
-                                                      .substring(0, 1)
-                                                      .toUpperCase(),
-                                            style: TextStyle(
-                                              color: Colors.white,
-                                              fontSize: compact ? 17.5 : 19,
-                                              fontWeight: FontWeight.w800,
-                                            ),
-                                          ),
-                                        )
-                                      : ClipRRect(
-                                          borderRadius: BorderRadius.circular(
-                                            16,
-                                          ),
-                                          child: Image.network(
-                                            avatarUrl,
-                                            fit: BoxFit.cover,
-                                            errorBuilder: (_, __, ___) =>
-                                                Center(
-                                                  child: Text(
-                                                    name.isEmpty
-                                                        ? '?'
-                                                        : name
-                                                              .substring(0, 1)
-                                                              .toUpperCase(),
-                                                    style: TextStyle(
-                                                      color: Colors.white,
-                                                      fontSize: compact
-                                                          ? 17.5
-                                                          : 19,
-                                                      fontWeight:
-                                                          FontWeight.w800,
-                                                    ),
-                                                  ),
-                                                ),
-                                          ),
-                                        ),
-                                ),
-
-                                SizedBox(width: compact ? 10 : 12),
-
-                                Expanded(
-                                  child: Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        name,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(
-                                          color: AppColors.textPrimary,
-                                          fontSize: compact ? 13.5 : 14,
-                                          fontWeight: FontWeight.w800,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 4),
-                                      Text(
-                                        roll.isEmpty ? 'Student' : 'Roll $roll',
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(
-                                          color: AppColors.textSecondary,
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.w500,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-
-                                const SizedBox(width: 8),
-
-                                // Full performance: attendance % + history
-                                // and published test results.
-                                GestureDetector(
+                          child: Obx(() {
+                            final status = controller.getAttendance(studentId);
+                            final statusLabel = status;
+                            return PersonTile(
+                              name: name,
+                              meta:
+                                  '${roll.isEmpty ? 'Student' : 'Roll $roll'}'
+                                  ' • $statusLabel',
+                              avatarUrl: avatarUrl,
+                              color: AppColors.primary,
+                              pillLabel: roll.isEmpty ? null : 'Roll $roll',
+                              pillIcon: Icons.tag_rounded,
+                              actions: [
+                                PersonTileAction(
+                                  icon: Icons.insights_rounded,
+                                  tooltip: 'Performance',
+                                  color: AppColors.attendance,
                                   onTap: () => Get.to(
                                     () => StudentPerformanceScreen(
                                       student: StudentInfo(
@@ -343,80 +297,11 @@ class ClassStudentsScreen extends StatelessWidget {
                                       ),
                                     ),
                                   ),
-                                  child: Container(
-                                    height: compact ? 40 : 44,
-                                    width: compact ? 40 : 44,
-                                    decoration: BoxDecoration(
-                                      color: AppColors.attendance.withOpacity(
-                                        0.10,
-                                      ),
-                                      borderRadius: BorderRadius.circular(14),
-                                      border: Border.all(
-                                        color: AppColors.attendance.withOpacity(
-                                          0.18,
-                                        ),
-                                      ),
-                                    ),
-                                    child: Icon(
-                                      Icons.insights_rounded,
-                                      color: AppColors.attendance,
-                                      size: compact ? 19 : 21,
-                                    ),
-                                  ),
                                 ),
-
-                                const SizedBox(width: 8),
-
-                                Obx(() {
-                                  final status = controller.getAttendance(
-                                    studentId,
-                                  );
-
-                                  Color statusColor;
-                                  IconData icon;
-
-                                  if (status == 'Present') {
-                                    statusColor = Colors.green;
-                                    icon = Icons.check_rounded;
-                                  } else if (status == 'Absent') {
-                                    statusColor = Colors.redAccent;
-                                    icon = Icons.close_rounded;
-                                  } else if (status == 'Leave') {
-                                    statusColor = const Color(0xFF8B5CF6);
-                                    icon = Icons.event_busy_rounded;
-                                  } else {
-                                    statusColor = AppColors.primary;
-                                    icon = Icons.add_task_rounded;
-                                  }
-
-                                  return GestureDetector(
-                                    onTap: () {
-                                      controller.markAttendance(studentId);
-                                    },
-                                    child: AnimatedContainer(
-                                      duration: const Duration(
-                                        milliseconds: 200,
-                                      ),
-                                      height: compact ? 40 : 44,
-                                      width: compact ? 40 : 44,
-                                      decoration: BoxDecoration(
-                                        color: statusColor.withOpacity(0.10),
-                                        borderRadius: BorderRadius.circular(14),
-                                        border: Border.all(
-                                          color: statusColor.withOpacity(0.15),
-                                        ),
-                                      ),
-                                      child: Icon(
-                                        icon,
-                                        color: statusColor,
-                                        size: compact ? 19 : 21,
-                                      ),
-                                    ),
-                                  );
-                                }),
+                                _attendanceAction(studentId, status),
                               ],
-                            ),
-                          ),
+                            );
+                          }),
                         );
                       },
                     );
@@ -425,6 +310,46 @@ class ClassStudentsScreen extends StatelessWidget {
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+
+  /// Compact attendance toggle: tap cycles
+  /// Not marked -> Present -> Absent -> Leave.
+  Widget _attendanceAction(String studentId, String status) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
+    Color statusColor;
+    IconData icon;
+    if (status == 'Present') {
+      statusColor = Colors.green;
+      icon = Icons.check_rounded;
+    } else if (status == 'Absent') {
+      statusColor = Colors.redAccent;
+      icon = Icons.close_rounded;
+    } else if (status == 'Leave') {
+      statusColor = const Color(0xFF8B5CF6);
+      icon = Icons.event_busy_rounded;
+    } else {
+      statusColor = AppColors.primary;
+      icon = Icons.add_task_rounded;
+    }
+    return Tooltip(
+      message: status == 'Not Marked'
+          ? 'Mark attendance'
+          : 'Attendance: $status (tap to change)',
+      child: GestureDetector(
+        onTap: () => controller.markAttendance(studentId),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          height: compact ? 36 : 40,
+          width: compact ? 36 : 40,
+          decoration: BoxDecoration(
+            color: statusColor.withOpacity(0.10),
+            borderRadius: BorderRadius.circular(13),
+            border: Border.all(color: statusColor.withOpacity(0.18)),
+          ),
+          child: Icon(icon, color: statusColor, size: compact ? 18 : 20),
         ),
       ),
     );

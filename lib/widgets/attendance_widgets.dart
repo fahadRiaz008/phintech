@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
 import 'package:phintech/widgets/attendance_data.dart';
+import 'package:phintech/widgets/glass_polish.dart' show compactMobile;
 import 'package:phintech/widgets/web_layout.dart';
 
 /// Shared building blocks for the Attendance + Results screens:
@@ -55,6 +56,7 @@ class AttendanceScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final compact = compactMobile(context);
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
@@ -71,19 +73,19 @@ class AttendanceScaffold extends StatelessWidget {
               title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.textPrimary,
                 fontWeight: FontWeight.w700,
-                fontSize: 19,
+                fontSize: compact ? 17.5 : 19,
               ),
             ),
             Text(
               subtitle,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.textSecondary,
-                fontSize: 11.5,
+                fontSize: compact ? 11 : 11.5,
                 fontWeight: FontWeight.w500,
               ),
             ),
@@ -177,7 +179,8 @@ class _RingPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final stroke = size.width * 0.105;
-    final rect = Offset(stroke / 2, stroke / 2) &
+    final rect =
+        Offset(stroke / 2, stroke / 2) &
         Size(size.width - stroke, size.height - stroke);
 
     final track = Paint()
@@ -218,9 +221,12 @@ class StatusPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final compact = compactMobile(context);
     final color = statusColor(status);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+      padding: compact
+          ? const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5)
+          : const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
       decoration: BoxDecoration(
         color: color.withOpacity(0.12),
         borderRadius: BorderRadius.circular(20),
@@ -235,7 +241,7 @@ class StatusPill extends StatelessWidget {
             status,
             style: TextStyle(
               color: color,
-              fontSize: 11,
+              fontSize: compact ? 10.5 : 11,
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -271,10 +277,7 @@ class AnimatedPercentBar extends StatelessWidget {
           borderRadius: BorderRadius.circular(height),
           child: Stack(
             children: [
-              Container(
-                height: height,
-                color: color.withOpacity(0.13),
-              ),
+              Container(height: height, color: color.withOpacity(0.13)),
               FractionallySizedBox(
                 widthFactor: value,
                 child: Container(
@@ -282,10 +285,7 @@ class AnimatedPercentBar extends StatelessWidget {
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(height),
                     gradient: LinearGradient(
-                      colors: [
-                        Color.lerp(color, Colors.white, 0.22)!,
-                        color,
-                      ],
+                      colors: [Color.lerp(color, Colors.white, 0.22)!, color],
                     ),
                   ),
                 ),
@@ -322,10 +322,7 @@ class StudentAvatar extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            Color.lerp(color, Colors.white, 0.25)!,
-            color,
-          ],
+          colors: [Color.lerp(color, Colors.white, 0.25)!, color],
         ),
       ),
       child: ClipOval(
@@ -333,8 +330,7 @@ class StudentAvatar extends StatelessWidget {
             ? Image.network(
                 student.avatarUrl,
                 fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) =>
-                    _initials(),
+                errorBuilder: (context, error, stackTrace) => _initials(),
               )
             : _initials(),
       ),
@@ -375,13 +371,14 @@ class ClassChipsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final compact = compactMobile(context);
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: EdgeInsets.symmetric(horizontal: compact ? 12 : 16),
       child: Row(
         children: [
           for (final cls in classes) ...[
-            _chip(cls),
+            _chip(cls, compact),
             const SizedBox(width: 8),
           ],
         ],
@@ -389,36 +386,33 @@ class ClassChipsRow extends StatelessWidget {
     );
   }
 
-  Widget _chip(ClassInfo cls) {
+  Widget _chip(ClassInfo cls, bool compact) {
     final selected = cls.id == selectedId;
     return GestureDetector(
       onTap: () => onSelected(cls),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 220),
         curve: Curves.easeOut,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+        padding: compact
+            ? const EdgeInsets.symmetric(horizontal: 13, vertical: 8)
+            : const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
         decoration: BoxDecoration(
           gradient: selected
               ? LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [
-                    Color.lerp(color, Colors.white, 0.15)!,
-                    color,
-                  ],
+                  colors: [Color.lerp(color, Colors.white, 0.15)!, color],
                 )
               : null,
           color: selected ? null : AppColors.white,
           borderRadius: BorderRadius.circular(22),
-          border: Border.all(
-            color: selected ? color : AppColors.border,
-          ),
+          border: Border.all(color: selected ? color : AppColors.border),
           boxShadow: selected
               ? [
                   BoxShadow(
-                    color: color.withOpacity(0.32),
-                    blurRadius: 12,
-                    offset: const Offset(0, 5),
+                    color: color.withOpacity(compact ? 0.24 : 0.32),
+                    blurRadius: compact ? 8 : 12,
+                    offset: Offset(0, compact ? 3 : 5),
                   ),
                 ]
               : null,
@@ -427,7 +421,7 @@ class ClassChipsRow extends StatelessWidget {
           cls.name,
           style: TextStyle(
             color: selected ? Colors.white : AppColors.textPrimary,
-            fontSize: 13,
+            fontSize: compact ? 12.5 : 13,
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -451,6 +445,7 @@ class DateSelectorButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final compact = compactMobile(context);
     final isToday = dateKey(date) == dateKey(DateTime.now());
     return GestureDetector(
       onTap: () async {
@@ -460,41 +455,47 @@ class DateSelectorButton extends StatelessWidget {
           firstDate: DateTime(2024),
           lastDate: DateTime.now(),
           builder: (context, child) => Theme(
-            data: Theme.of(context).copyWith(
-              colorScheme: ColorScheme.fromSeed(seedColor: color),
-            ),
+            data: Theme.of(
+              context,
+            ).copyWith(colorScheme: ColorScheme.fromSeed(seedColor: color)),
             child: child!,
           ),
         );
         if (picked != null) onChanged(picked);
       },
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        padding: compact
+            ? const EdgeInsets.symmetric(horizontal: 12, vertical: 9)
+            : const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
           color: AppColors.white,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: color.withOpacity(0.30)),
           boxShadow: [
             BoxShadow(
-              color: color.withOpacity(0.10),
-              blurRadius: 10,
-              offset: const Offset(0, 4),
+              color: color.withOpacity(compact ? 0.07 : 0.10),
+              blurRadius: compact ? 7 : 10,
+              offset: Offset(0, compact ? 3 : 4),
             ),
           ],
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.calendar_month_rounded, size: 17, color: color),
+            Icon(
+              Icons.calendar_month_rounded,
+              size: compact ? 16 : 17,
+              color: color,
+            ),
             const SizedBox(width: 8),
             Flexible(
               child: Text(
                 isToday ? 'Today • ${prettyDate(date)}' : prettyDate(date),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppColors.textPrimary,
-                  fontSize: 13,
+                  fontSize: compact ? 12.5 : 13,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -515,28 +516,28 @@ class DateSelectorButton extends StatelessWidget {
 /// White rounded section card used across the new screens.
 class SectionCard extends StatelessWidget {
   final Widget child;
-  final EdgeInsets padding;
 
-  const SectionCard({
-    super.key,
-    required this.child,
-    this.padding = const EdgeInsets.all(18),
-  });
+  /// Null (the default) means 18 on >=600 and a tighter 14 on
+  /// mobile; an explicitly passed padding is used as-is.
+  final EdgeInsets? padding;
+
+  const SectionCard({super.key, required this.child, this.padding});
 
   @override
   Widget build(BuildContext context) {
+    final compact = compactMobile(context);
     return Container(
       width: double.infinity,
-      padding: padding,
+      padding: padding ?? EdgeInsets.all(compact ? 14 : 18),
       decoration: BoxDecoration(
         color: AppColors.white,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(compact ? 18 : 22),
         border: Border.all(color: AppColors.border),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.04),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
+            color: Colors.black.withOpacity(compact ? 0.03 : 0.04),
+            blurRadius: compact ? 10 : 16,
+            offset: Offset(0, compact ? 3 : 6),
           ),
         ],
       ),
@@ -558,11 +559,12 @@ class SectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final compact = compactMobile(context);
     return Row(
       children: [
         Container(
           width: 4,
-          height: 18,
+          height: compact ? 16 : 18,
           decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topCenter,
@@ -578,9 +580,9 @@ class SectionTitle extends StatelessWidget {
             text,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.textPrimary,
-              fontSize: 15.5,
+              fontSize: compact ? 14.5 : 15.5,
               fontWeight: FontWeight.w800,
               letterSpacing: -0.2,
             ),

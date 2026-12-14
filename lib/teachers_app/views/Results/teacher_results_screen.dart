@@ -335,6 +335,7 @@ class _TeacherResultsScreenState extends State<TeacherResultsScreen> {
   }
 
   Widget _content() {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     final published = _tests.where((t) => t.published).length;
     return ListView(
       physics: const BouncingScrollPhysics(),
@@ -350,9 +351,9 @@ class _TeacherResultsScreenState extends State<TeacherResultsScreen> {
             if (!_testMode) _loadClass();
           },
         ),
-        const SizedBox(height: 14),
+        SizedBox(height: compact ? 11 : 14),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          padding: EdgeInsets.symmetric(horizontal: compact ? 14 : 16),
           child: GlassSummaryBand(
             title: _selectedClass?.name ?? 'Class',
             subtitle: 'Tests, marks and publishing',
@@ -382,11 +383,11 @@ class _TeacherResultsScreenState extends State<TeacherResultsScreen> {
             ],
           ),
         ),
-        const SizedBox(height: 18),
+        SizedBox(height: compact ? 12 : 18),
         // Wide web: existing tests and the entry form sit side by
         // side so the whole width works; mobile stacks them.
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          padding: EdgeInsets.symmetric(horizontal: compact ? 14 : 16),
           child: LayoutBuilder(
             builder: (context, constraints) {
               if (constraints.maxWidth < 1024) {
@@ -394,7 +395,7 @@ class _TeacherResultsScreenState extends State<TeacherResultsScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     _testsSection(),
-                    const SizedBox(height: 20),
+                    SizedBox(height: compact ? 12 : 20),
                     _formSection(),
                   ],
                 );
@@ -403,7 +404,7 @@ class _TeacherResultsScreenState extends State<TeacherResultsScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(flex: 5, child: _testsSection()),
-                  const SizedBox(width: 16),
+                  SizedBox(width: compact ? 12 : 16),
                   Expanded(flex: 6, child: _formSection()),
                 ],
               );
@@ -415,6 +416,7 @@ class _TeacherResultsScreenState extends State<TeacherResultsScreen> {
   }
 
   Widget _testsSection() {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -428,9 +430,9 @@ class _TeacherResultsScreenState extends State<TeacherResultsScreen> {
             ),
             if (_tests.isNotEmpty)
               Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 5,
+                padding: EdgeInsets.symmetric(
+                  horizontal: compact ? 9 : 10,
+                  vertical: compact ? 4 : 5,
                 ),
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
@@ -439,7 +441,7 @@ class _TeacherResultsScreenState extends State<TeacherResultsScreen> {
                       AppColors.datesheet.withOpacity(0.10),
                     ],
                   ),
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(compact ? 16 : 20),
                   border: Border.all(
                     color: AppColors.results.withOpacity(0.22),
                   ),
@@ -455,17 +457,22 @@ class _TeacherResultsScreenState extends State<TeacherResultsScreen> {
               ),
           ],
         ),
-        const SizedBox(height: 12),
+        SizedBox(height: compact ? 9 : 12),
         if (_tests.isEmpty)
           FadeSlideIn(
             child: SoftCard(
               tint: AppColors.results,
-              padding: const EdgeInsets.fromLTRB(18, 22, 18, 22),
+              padding: EdgeInsets.fromLTRB(
+                compact ? 14 : 18,
+                compact ? 14 : 22,
+                compact ? 14 : 18,
+                compact ? 14 : 22,
+              ),
               child: Column(
                 children: [
                   Container(
-                    height: 64,
-                    width: 64,
+                    height: compact ? 52 : 64,
+                    width: compact ? 52 : 64,
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
                         begin: Alignment.topLeft,
@@ -475,7 +482,7 @@ class _TeacherResultsScreenState extends State<TeacherResultsScreen> {
                           AppColors.datesheet.withOpacity(0.08),
                         ],
                       ),
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(compact ? 16 : 20),
                       border: Border.all(
                         color: AppColors.results.withOpacity(0.20),
                       ),
@@ -486,23 +493,23 @@ class _TeacherResultsScreenState extends State<TeacherResultsScreen> {
                       size: 30,
                     ),
                   ),
-                  const SizedBox(height: 13),
-                  const Text(
+                  SizedBox(height: compact ? 10 : 13),
+                  Text(
                     'No tests yet',
                     style: TextStyle(
                       color: AppColors.textPrimary,
-                      fontSize: 15,
+                      fontSize: compact ? 14 : 15,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
                   const SizedBox(height: 5),
-                  const Text(
+                  Text(
                     'Enter your first test in the form and it will '
                     'appear here, ready to publish to students.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: AppColors.textSecondary,
-                      fontSize: 12.5,
+                      fontSize: compact ? 12 : 12.5,
                       height: 1.45,
                     ),
                   ),
@@ -526,29 +533,36 @@ class _TeacherResultsScreenState extends State<TeacherResultsScreen> {
   }
 
   Widget _formSection() {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SectionTitle(text: 'New / Edit Test', color: AppColors.results),
-        const SizedBox(height: 12),
+        SizedBox(height: compact ? 9 : 12),
         FadeSlideIn(child: _formCard()),
       ],
     );
   }
 
   Widget _testRow(ClassTest test) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     final color = SubjectColors.of(test.subject);
     return PressScale(
       onTap: () => _editTest(test),
       child: SoftCard(
         tint: color,
-        padding: const EdgeInsets.fromLTRB(14, 13, 12, 13),
+        padding: EdgeInsets.fromLTRB(
+          compact ? 12 : 14,
+          compact ? 10 : 13,
+          12,
+          compact ? 10 : 13,
+        ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
-              width: 46,
-              height: 46,
+              width: compact ? 40 : 46,
+              height: compact ? 40 : 46,
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
@@ -558,7 +572,7 @@ class _TeacherResultsScreenState extends State<TeacherResultsScreen> {
                 borderRadius: BorderRadius.circular(15),
                 boxShadow: [
                   BoxShadow(
-                    color: color.withOpacity(0.35),
+                    color: color.withOpacity(compact ? 0.23 : 0.35),
                     blurRadius: 10,
                     offset: const Offset(0, 4),
                   ),
@@ -567,10 +581,10 @@ class _TeacherResultsScreenState extends State<TeacherResultsScreen> {
               child: Icon(
                 SubjectColors.iconOf(test.subject),
                 color: Colors.white,
-                size: 22,
+                size: compact ? 19 : 22,
               ),
             ),
-            const SizedBox(width: 12),
+            SizedBox(width: compact ? 10 : 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -589,9 +603,9 @@ class _TeacherResultsScreenState extends State<TeacherResultsScreen> {
                     test.testName,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AppColors.textPrimary,
-                      fontSize: 14.5,
+                      fontSize: compact ? 13.5 : 14.5,
                       fontWeight: FontWeight.w800,
                       letterSpacing: -0.2,
                     ),
@@ -642,8 +656,8 @@ class _TeacherResultsScreenState extends State<TeacherResultsScreen> {
                   onChanged: (value) => _togglePublished(test, value),
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
+                  padding: EdgeInsets.symmetric(
+                    horizontal: compact ? 7 : 8,
                     vertical: 3,
                   ),
                   decoration: BoxDecoration(
@@ -672,9 +686,15 @@ class _TeacherResultsScreenState extends State<TeacherResultsScreen> {
   }
 
   Widget _formCard() {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     return SoftCard(
       tint: AppColors.results,
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+      padding: EdgeInsets.fromLTRB(
+        compact ? 14 : 16,
+        compact ? 12 : 16,
+        compact ? 14 : 16,
+        compact ? 12 : 16,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -692,7 +712,7 @@ class _TeacherResultsScreenState extends State<TeacherResultsScreen> {
                   borderRadius: BorderRadius.circular(13),
                   boxShadow: [
                     BoxShadow(
-                      color: AppColors.results.withOpacity(0.30),
+                      color: AppColors.results.withOpacity(compact ? 0.2 : 0.3),
                       blurRadius: 10,
                       offset: const Offset(0, 4),
                     ),
@@ -704,15 +724,15 @@ class _TeacherResultsScreenState extends State<TeacherResultsScreen> {
                   size: 19,
                 ),
               ),
-              const SizedBox(width: 11),
-              const Expanded(
+              SizedBox(width: compact ? 9 : 11),
+              Expanded(
                 child: Text(
                   'Test Details',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: AppColors.textPrimary,
-                    fontSize: 15,
+                    fontSize: compact ? 14 : 15,
                     fontWeight: FontWeight.w800,
                     letterSpacing: -0.2,
                   ),
@@ -726,13 +746,13 @@ class _TeacherResultsScreenState extends State<TeacherResultsScreen> {
                   final subject = value.text.trim();
                   if (subject.isEmpty) {
                     return Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 5,
+                      padding: EdgeInsets.symmetric(
+                        horizontal: compact ? 9 : 10,
+                        vertical: compact ? 4 : 5,
                       ),
                       decoration: BoxDecoration(
                         color: AppColors.background,
-                        borderRadius: BorderRadius.circular(20),
+                        borderRadius: BorderRadius.circular(compact ? 16 : 20),
                         border: Border.all(color: AppColors.border),
                       ),
                       child: const Text(
@@ -750,7 +770,7 @@ class _TeacherResultsScreenState extends State<TeacherResultsScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 14),
+          SizedBox(height: compact ? 11 : 14),
           LayoutBuilder(
             builder: (context, constraints) {
               final wide = constraints.maxWidth > 560;
@@ -770,7 +790,7 @@ class _TeacherResultsScreenState extends State<TeacherResultsScreen> {
                 return Column(
                   children: [
                     subjectField,
-                    const SizedBox(height: 12),
+                    SizedBox(height: compact ? 9 : 12),
                     testField,
                   ],
                 );
@@ -778,13 +798,13 @@ class _TeacherResultsScreenState extends State<TeacherResultsScreen> {
               return Row(
                 children: [
                   Expanded(child: subjectField),
-                  const SizedBox(width: 12),
+                  SizedBox(width: compact ? 10 : 12),
                   Expanded(child: testField),
                 ],
               );
             },
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: compact ? 9 : 12),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -798,7 +818,7 @@ class _TeacherResultsScreenState extends State<TeacherResultsScreen> {
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                 ),
               ),
-              const SizedBox(width: 12),
+              SizedBox(width: compact ? 10 : 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -827,7 +847,7 @@ class _TeacherResultsScreenState extends State<TeacherResultsScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 20),
+          SizedBox(height: compact ? 12 : 20),
           const SectionTitle(text: 'Student Marks', color: AppColors.results),
           const SizedBox(height: 6),
           const Text(
@@ -838,30 +858,33 @@ class _TeacherResultsScreenState extends State<TeacherResultsScreen> {
               fontWeight: FontWeight.w500,
             ),
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: compact ? 9 : 12),
           if (_students.isEmpty)
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+              padding: EdgeInsets.symmetric(
+                horizontal: compact ? 14 : 16,
+                vertical: compact ? 15 : 18,
+              ),
               decoration: BoxDecoration(
                 color: AppColors.results.withOpacity(0.05),
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(color: AppColors.results.withOpacity(0.16)),
               ),
-              child: const Row(
+              child: Row(
                 children: [
                   Icon(
                     Icons.school_rounded,
                     color: AppColors.results,
-                    size: 20,
+                    size: compact ? 18 : 20,
                   ),
-                  SizedBox(width: 10),
+                  SizedBox(width: compact ? 8 : 10),
                   Expanded(
                     child: Text(
                       'No students in this class yet.',
                       style: TextStyle(
                         color: AppColors.textSecondary,
-                        fontSize: 13,
+                        fontSize: compact ? 12 : 13,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -874,7 +897,7 @@ class _TeacherResultsScreenState extends State<TeacherResultsScreen> {
               builder: (context, constraints) {
                 // Two marks columns when the form is wide enough.
                 final cols = constraints.maxWidth >= 540 ? 2 : 1;
-                final gap = 10.0;
+                final gap = compact ? 8.0 : 10.0;
                 final width = (constraints.maxWidth - gap * (cols - 1)) / cols;
                 return Wrap(
                   spacing: gap,
@@ -892,14 +915,14 @@ class _TeacherResultsScreenState extends State<TeacherResultsScreen> {
                 );
               },
             ),
-          const SizedBox(height: 20),
+          SizedBox(height: compact ? 12 : 20),
           Row(
             children: [
               Expanded(
                 child: PressScale(
                   onTap: _saving ? null : () => _save(published: false),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    padding: EdgeInsets.symmetric(vertical: compact ? 11 : 14),
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
                         colors: [
@@ -912,7 +935,7 @@ class _TeacherResultsScreenState extends State<TeacherResultsScreen> {
                         color: AppColors.results.withOpacity(0.30),
                       ),
                     ),
-                    child: const Row(
+                    child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Icon(
@@ -928,7 +951,7 @@ class _TeacherResultsScreenState extends State<TeacherResultsScreen> {
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               color: AppColors.results,
-                              fontSize: 14,
+                              fontSize: compact ? 13.5 : 14,
                               fontWeight: FontWeight.w800,
                             ),
                           ),
@@ -938,12 +961,12 @@ class _TeacherResultsScreenState extends State<TeacherResultsScreen> {
                   ),
                 ),
               ),
-              const SizedBox(width: 12),
+              SizedBox(width: compact ? 10 : 12),
               Expanded(
                 child: PressScale(
                   onTap: _saving ? null : () => _save(published: true),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    padding: EdgeInsets.symmetric(vertical: compact ? 11 : 14),
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
                         begin: Alignment.topLeft,
@@ -953,9 +976,11 @@ class _TeacherResultsScreenState extends State<TeacherResultsScreen> {
                       borderRadius: BorderRadius.circular(16),
                       boxShadow: [
                         BoxShadow(
-                          color: AppColors.results.withOpacity(0.34),
-                          blurRadius: 14,
-                          offset: const Offset(0, 6),
+                          color: AppColors.results.withOpacity(
+                            compact ? 0.22 : 0.34,
+                          ),
+                          blurRadius: compact ? 9 : 14,
+                          offset: Offset(0, compact ? 4 : 6),
                         ),
                       ],
                     ),
@@ -970,7 +995,7 @@ class _TeacherResultsScreenState extends State<TeacherResultsScreen> {
                               ),
                             ),
                           )
-                        : const Row(
+                        : Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               Icon(
@@ -986,7 +1011,7 @@ class _TeacherResultsScreenState extends State<TeacherResultsScreen> {
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
                                     color: Colors.white,
-                                    fontSize: 14,
+                                    fontSize: compact ? 13.5 : 14,
                                     fontWeight: FontWeight.w800,
                                   ),
                                 ),
@@ -1004,9 +1029,10 @@ class _TeacherResultsScreenState extends State<TeacherResultsScreen> {
   }
 
   Widget _marksRow(StudentInfo student) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     final controller = _marksControllers[student.id];
     return Container(
-      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+      padding: EdgeInsets.fromLTRB(12, compact ? 8 : 10, 12, compact ? 8 : 10),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
@@ -1026,7 +1052,7 @@ class _TeacherResultsScreenState extends State<TeacherResultsScreen> {
                 size: 42,
                 color: AppColors.results,
               ),
-              const SizedBox(width: 11),
+              SizedBox(width: compact ? 9 : 11),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -1036,9 +1062,9 @@ class _TeacherResultsScreenState extends State<TeacherResultsScreen> {
                       student.name.isEmpty ? 'Student' : student.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AppColors.textPrimary,
-                        fontSize: 13.5,
+                        fontSize: compact ? 12.5 : 13.5,
                         fontWeight: FontWeight.w800,
                         letterSpacing: -0.2,
                       ),
@@ -1046,8 +1072,8 @@ class _TeacherResultsScreenState extends State<TeacherResultsScreen> {
                     const SizedBox(height: 3),
                     if (student.roll.isNotEmpty)
                       Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 7,
+                        padding: EdgeInsets.symmetric(
+                          horizontal: compact ? 6 : 7,
                           vertical: 2,
                         ),
                         decoration: BoxDecoration(
@@ -1066,7 +1092,7 @@ class _TeacherResultsScreenState extends State<TeacherResultsScreen> {
                   ],
                 ),
               ),
-              const SizedBox(width: 10),
+              SizedBox(width: compact ? 8 : 10),
               SizedBox(
                 width: 84,
                 child: TextField(
@@ -1074,16 +1100,16 @@ class _TeacherResultsScreenState extends State<TeacherResultsScreen> {
                   keyboardType: TextInputType.number,
                   textAlign: TextAlign.center,
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.textPrimary,
-                    fontSize: 14,
+                    fontSize: compact ? 13.5 : 14,
                     fontWeight: FontWeight.w800,
                   ),
                   decoration: InputDecoration(
                     hintText: 'Marks',
-                    hintStyle: const TextStyle(
+                    hintStyle: TextStyle(
                       color: AppColors.textSecondary,
-                      fontSize: 12.5,
+                      fontSize: compact ? 12 : 12.5,
                       fontWeight: FontWeight.w500,
                     ),
                     filled: true,
@@ -1130,7 +1156,7 @@ class _TeacherResultsScreenState extends State<TeacherResultsScreen> {
                 final percent = (obtained / total * 100).clamp(0.0, 100.0);
                 final color = SubjectColors.of(_subjectController.text.trim());
                 return Padding(
-                  padding: const EdgeInsets.only(top: 10),
+                  padding: EdgeInsets.only(top: compact ? 8 : 10),
                   child: Row(
                     children: [
                       Expanded(
@@ -1140,7 +1166,7 @@ class _TeacherResultsScreenState extends State<TeacherResultsScreen> {
                           height: 7,
                         ),
                       ),
-                      const SizedBox(width: 10),
+                      SizedBox(width: compact ? 8 : 10),
                       Text(
                         '${percent.round()}%',
                         style: TextStyle(
@@ -1233,6 +1259,7 @@ class _ScreenShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     final wide = MediaQuery.of(context).size.width >= 1024;
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -1244,8 +1271,13 @@ class _ScreenShell extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
-                  child: _gradientHeader(),
+                  padding: EdgeInsets.fromLTRB(
+                    compact ? 14 : 16,
+                    compact ? 11 : 14,
+                    compact ? 14 : 16,
+                    compact ? 10 : 12,
+                  ),
+                  child: _gradientHeader(compact),
                 ),
                 Expanded(child: body),
               ],
@@ -1256,7 +1288,7 @@ class _ScreenShell extends StatelessWidget {
     );
   }
 
-  Widget _gradientHeader() {
+  Widget _gradientHeader(bool compact) {
     return FadeSlideIn(
       child: Container(
         decoration: BoxDecoration(
@@ -1265,30 +1297,35 @@ class _ScreenShell extends StatelessWidget {
             end: Alignment.bottomRight,
             colors: gradientColors,
           ),
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(compact ? 18 : 24),
           boxShadow: [
             BoxShadow(
-              color: gradientColors.first.withOpacity(0.28),
-              blurRadius: 20,
-              offset: const Offset(0, 8),
+              color: gradientColors.first.withOpacity(compact ? 0.18 : 0.28),
+              blurRadius: compact ? 13 : 20,
+              offset: Offset(0, compact ? 5 : 8),
             ),
           ],
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(compact ? 18 : 24),
           child: Stack(
             children: [
               Positioned(top: -46, right: -16, child: _circle(124, 0.10)),
               Positioned(bottom: -56, left: 56, child: _circle(104, 0.07)),
               Padding(
-                padding: const EdgeInsets.fromLTRB(12, 14, 14, 14),
+                padding: EdgeInsets.fromLTRB(
+                  12,
+                  compact ? 11 : 14,
+                  compact ? 12 : 14,
+                  compact ? 11 : 14,
+                ),
                 child: Row(
                   children: [
                     PressScale(
                       onTap: () => Get.back(),
                       child: Container(
-                        height: 44,
-                        width: 44,
+                        height: compact ? 40 : 44,
+                        width: compact ? 40 : 44,
                         decoration: BoxDecoration(
                           color: Colors.white.withOpacity(0.16),
                           borderRadius: BorderRadius.circular(15),
@@ -1296,14 +1333,14 @@ class _ScreenShell extends StatelessWidget {
                             color: Colors.white.withOpacity(0.22),
                           ),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.arrow_back_rounded,
                           color: Colors.white,
-                          size: 21,
+                          size: compact ? 19 : 21,
                         ),
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    SizedBox(width: compact ? 10 : 12),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1313,9 +1350,9 @@ class _ScreenShell extends StatelessWidget {
                             title,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: Colors.white,
-                              fontSize: 19,
+                              fontSize: compact ? 17.5 : 19,
                               fontWeight: FontWeight.w800,
                               letterSpacing: -0.3,
                             ),
@@ -1334,10 +1371,10 @@ class _ScreenShell extends StatelessWidget {
                         ],
                       ),
                     ),
-                    const SizedBox(width: 10),
+                    SizedBox(width: compact ? 8 : 10),
                     Container(
-                      height: 46,
-                      width: 46,
+                      height: compact ? 40 : 46,
+                      width: compact ? 40 : 46,
                       decoration: BoxDecoration(
                         color: Colors.white.withOpacity(0.16),
                         borderRadius: BorderRadius.circular(15),
@@ -1345,7 +1382,11 @@ class _ScreenShell extends StatelessWidget {
                           color: Colors.white.withOpacity(0.22),
                         ),
                       ),
-                      child: Icon(icon, color: Colors.white, size: 23),
+                      child: Icon(
+                        icon,
+                        color: Colors.white,
+                        size: compact ? 20 : 23,
+                      ),
                     ),
                   ],
                 ),

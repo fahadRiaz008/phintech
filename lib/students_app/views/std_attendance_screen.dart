@@ -58,6 +58,7 @@ class _StdAttendanceScreenState extends State<StdAttendanceScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     final present = _count(kStatusPresent);
     final absent = _count(kStatusAbsent);
     final leave = _count(kStatusLeave);
@@ -81,7 +82,12 @@ class _StdAttendanceScreenState extends State<StdAttendanceScreen> {
               onRefresh: widget.initialHistory != null ? () async {} : _load,
               child: ListView(
                 physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
+                padding: EdgeInsets.fromLTRB(
+                  compact ? 14 : 16,
+                  4,
+                  compact ? 14 : 16,
+                  28,
+                ),
                 children: [
                   // Hero summary + insight: side by side on wide
                   // screens, stacked (and still rich) on mobile.
@@ -99,7 +105,7 @@ class _StdAttendanceScreenState extends State<StdAttendanceScreen> {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             summary,
-                            const SizedBox(height: 12),
+                            SizedBox(height: compact ? 9 : 12),
                             insight,
                           ],
                         );
@@ -108,21 +114,21 @@ class _StdAttendanceScreenState extends State<StdAttendanceScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Expanded(flex: 3, child: summary),
-                          const SizedBox(width: 14),
+                          SizedBox(width: compact ? 11 : 14),
                           Expanded(flex: 2, child: insight),
                         ],
                       );
                     },
                   ),
-                  const SizedBox(height: 20),
+                  SizedBox(height: compact ? 12 : 20),
                   Row(
                     children: [
                       const Expanded(child: SectionTitle(text: 'History')),
                       if (_history.isNotEmpty)
                         Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 5,
+                          padding: EdgeInsets.symmetric(
+                            horizontal: compact ? 9 : 10,
+                            vertical: compact ? 4 : 5,
                           ),
                           decoration: BoxDecoration(
                             gradient: LinearGradient(
@@ -131,7 +137,9 @@ class _StdAttendanceScreenState extends State<StdAttendanceScreen> {
                                 AppColors.primary.withOpacity(0.10),
                               ],
                             ),
-                            borderRadius: BorderRadius.circular(20),
+                            borderRadius: BorderRadius.circular(
+                              compact ? 16 : 20,
+                            ),
                             border: Border.all(
                               color: AppColors.attendance.withOpacity(0.22),
                             ),
@@ -148,7 +156,7 @@ class _StdAttendanceScreenState extends State<StdAttendanceScreen> {
                         ),
                     ],
                   ),
-                  const SizedBox(height: 12),
+                  SizedBox(height: compact ? 9 : 12),
                   if (_history.isEmpty)
                     const SectionCard(
                       child: GlassEmptyState(
@@ -179,7 +187,7 @@ class _StdAttendanceScreenState extends State<StdAttendanceScreen> {
                           );
                         }
                         final cols = constraints.maxWidth >= 1080 ? 3 : 2;
-                        final gap = 12.0;
+                        final gap = compact ? 9.0 : 12.0;
                         final width =
                             (constraints.maxWidth - gap * (cols - 1)) / cols;
                         return Wrap(
@@ -205,15 +213,21 @@ class _StdAttendanceScreenState extends State<StdAttendanceScreen> {
   }
 
   Widget _summaryCard(int present, int absent, int leave, double percent) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     return FadeSlideIn(
       child: SoftCard(
         tint: AppColors.attendance,
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+        padding: EdgeInsets.fromLTRB(
+          compact ? 14 : 16,
+          compact ? 12 : 16,
+          compact ? 14 : 16,
+          compact ? 12 : 16,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const SectionTitle(text: 'Attendance Summary'),
-            const SizedBox(height: 16),
+            SizedBox(height: compact ? 12 : 16),
             LayoutBuilder(
               builder: (context, constraints) {
                 final ring = Container(
@@ -234,7 +248,7 @@ class _StdAttendanceScreenState extends State<StdAttendanceScreen> {
                   ),
                   child: PercentRing(
                     percent: percent,
-                    size: constraints.maxWidth < 420 ? 96 : 118,
+                    size: compact ? 96 : 118,
                     caption: 'Present',
                   ),
                 );
@@ -250,7 +264,7 @@ class _StdAttendanceScreenState extends State<StdAttendanceScreen> {
                             color: statusColor(kStatusPresent),
                           ),
                         ),
-                        const SizedBox(width: 10),
+                        SizedBox(width: compact ? 8 : 10),
                         Expanded(
                           child: _kpiTile(
                             icon: statusIcon(kStatusAbsent),
@@ -261,7 +275,7 @@ class _StdAttendanceScreenState extends State<StdAttendanceScreen> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 10),
+                    SizedBox(height: compact ? 8 : 10),
                     Row(
                       children: [
                         Expanded(
@@ -272,7 +286,7 @@ class _StdAttendanceScreenState extends State<StdAttendanceScreen> {
                             color: statusColor(kStatusLeave),
                           ),
                         ),
-                        const SizedBox(width: 10),
+                        SizedBox(width: compact ? 8 : 10),
                         Expanded(
                           child: _kpiTile(
                             icon: Icons.calendar_month_rounded,
@@ -289,7 +303,7 @@ class _StdAttendanceScreenState extends State<StdAttendanceScreen> {
                   return Column(
                     children: [
                       Center(child: ring),
-                      const SizedBox(height: 14),
+                      SizedBox(height: compact ? 11 : 14),
                       tiles,
                     ],
                   );
@@ -297,7 +311,7 @@ class _StdAttendanceScreenState extends State<StdAttendanceScreen> {
                 return Row(
                   children: [
                     ring,
-                    const SizedBox(width: 14),
+                    SizedBox(width: compact ? 11 : 14),
                     Expanded(child: tiles),
                   ],
                 );
@@ -315,8 +329,9 @@ class _StdAttendanceScreenState extends State<StdAttendanceScreen> {
     required int value,
     required Color color,
   }) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     return Container(
-      padding: const EdgeInsets.fromLTRB(12, 11, 12, 11),
+      padding: EdgeInsets.fromLTRB(12, compact ? 9 : 11, 12, compact ? 9 : 11),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
@@ -351,9 +366,9 @@ class _StdAttendanceScreenState extends State<StdAttendanceScreen> {
           const SizedBox(height: 4),
           CountUpText(
             value: value,
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.textPrimary,
-              fontSize: 19,
+              fontSize: compact ? 17.5 : 19,
               fontWeight: FontWeight.w900,
               letterSpacing: -0.4,
             ),
@@ -366,6 +381,7 @@ class _StdAttendanceScreenState extends State<StdAttendanceScreen> {
   /// Insight card: present streak, last marked days as status
   /// dots and an encouraging line (display only).
   Widget _insightCard(int present, double percent) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     var streak = 0;
     for (final day in _history) {
       if (day.status == kStatusPresent) {
@@ -392,24 +408,29 @@ class _StdAttendanceScreenState extends State<StdAttendanceScreen> {
     return FadeSlideIn(
       delay: const Duration(milliseconds: 90),
       child: Container(
-        padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+        padding: EdgeInsets.fromLTRB(
+          compact ? 14 : 18,
+          compact ? 12 : 16,
+          compact ? 14 : 18,
+          compact ? 12 : 16,
+        ),
         decoration: BoxDecoration(
           gradient: const LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [AppColors.attendance, AppColors.primary],
           ),
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.circular(compact ? 18 : 22),
           boxShadow: [
             BoxShadow(
-              color: AppColors.attendance.withOpacity(0.30),
-              blurRadius: 18,
-              offset: const Offset(0, 8),
+              color: AppColors.attendance.withOpacity(compact ? 0.2 : 0.3),
+              blurRadius: compact ? 12 : 18,
+              offset: Offset(0, compact ? 5 : 8),
             ),
           ],
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.circular(compact ? 18 : 22),
           child: Stack(
             children: [
               Positioned(
@@ -440,13 +461,13 @@ class _StdAttendanceScreenState extends State<StdAttendanceScreen> {
                             color: Colors.white.withOpacity(0.24),
                           ),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.local_fire_department_rounded,
                           color: Colors.white,
-                          size: 21,
+                          size: compact ? 19 : 21,
                         ),
                       ),
-                      const SizedBox(width: 11),
+                      SizedBox(width: compact ? 9 : 11),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -458,9 +479,9 @@ class _StdAttendanceScreenState extends State<StdAttendanceScreen> {
                                   : 'Start a present streak',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: Colors.white,
-                                fontSize: 15,
+                                fontSize: compact ? 14 : 15,
                                 fontWeight: FontWeight.w800,
                                 letterSpacing: -0.2,
                               ),
@@ -485,19 +506,19 @@ class _StdAttendanceScreenState extends State<StdAttendanceScreen> {
                     ],
                   ),
                   if (recent.isNotEmpty) ...[
-                    const SizedBox(height: 14),
+                    SizedBox(height: compact ? 11 : 14),
                     Wrap(
                       spacing: 8,
                       runSpacing: 8,
                       children: [for (final day in recent) _recentDot(day)],
                     ),
                   ],
-                  const SizedBox(height: 13),
+                  SizedBox(height: compact ? 10 : 13),
                   Text(
                     message,
                     style: TextStyle(
                       color: Colors.white.withOpacity(0.92),
-                      fontSize: 12.5,
+                      fontSize: compact ? 12 : 12.5,
                       height: 1.45,
                       fontWeight: FontWeight.w500,
                     ),
@@ -512,6 +533,7 @@ class _StdAttendanceScreenState extends State<StdAttendanceScreen> {
   }
 
   Widget _recentDot(AttendanceDay day) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     final color = statusColor(day.status);
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -524,7 +546,7 @@ class _StdAttendanceScreenState extends State<StdAttendanceScreen> {
             shape: BoxShape.circle,
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.14),
+                color: Colors.black.withOpacity(compact ? 0.09 : 0.14),
                 blurRadius: 7,
                 offset: const Offset(0, 3),
               ),
@@ -547,6 +569,7 @@ class _StdAttendanceScreenState extends State<StdAttendanceScreen> {
 
   /// Mobile timeline entry: status node on a rail + day card.
   Widget _timelineRow(AttendanceDay day, {required bool isLast}) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     final color = statusColor(day.status);
     return IntrinsicHeight(
       child: Row(
@@ -556,7 +579,7 @@ class _StdAttendanceScreenState extends State<StdAttendanceScreen> {
             width: 26,
             child: Column(
               children: [
-                const SizedBox(height: 16),
+                SizedBox(height: compact ? 12 : 16),
                 Container(
                   height: 15,
                   width: 15,
@@ -568,7 +591,7 @@ class _StdAttendanceScreenState extends State<StdAttendanceScreen> {
                     border: Border.all(color: Colors.white, width: 2.5),
                     boxShadow: [
                       BoxShadow(
-                        color: color.withOpacity(0.45),
+                        color: color.withOpacity(compact ? 0.29 : 0.45),
                         blurRadius: 8,
                         offset: const Offset(0, 2),
                       ),
@@ -606,15 +629,21 @@ class _StdAttendanceScreenState extends State<StdAttendanceScreen> {
   }
 
   Widget _historyCard(AttendanceDay day) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     final color = statusColor(day.status);
     return SoftCard(
       tint: color,
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      padding: EdgeInsets.fromLTRB(
+        compact ? 12 : 14,
+        compact ? 10 : 12,
+        compact ? 12 : 14,
+        compact ? 10 : 12,
+      ),
       child: Row(
         children: [
           Container(
-            width: 46,
-            height: 46,
+            width: compact ? 40 : 46,
+            height: compact ? 40 : 46,
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
@@ -624,7 +653,7 @@ class _StdAttendanceScreenState extends State<StdAttendanceScreen> {
               borderRadius: BorderRadius.circular(15),
               boxShadow: [
                 BoxShadow(
-                  color: color.withOpacity(0.32),
+                  color: color.withOpacity(compact ? 0.21 : 0.32),
                   blurRadius: 10,
                   offset: const Offset(0, 4),
                 ),
@@ -635,9 +664,9 @@ class _StdAttendanceScreenState extends State<StdAttendanceScreen> {
               children: [
                 Text(
                   DateFormat('d').format(day.date),
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: Colors.white,
-                    fontSize: 16,
+                    fontSize: compact ? 15 : 16,
                     fontWeight: FontWeight.w900,
                     height: 1,
                   ),
@@ -654,7 +683,7 @@ class _StdAttendanceScreenState extends State<StdAttendanceScreen> {
               ],
             ),
           ),
-          const SizedBox(width: 12),
+          SizedBox(width: compact ? 10 : 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -664,9 +693,9 @@ class _StdAttendanceScreenState extends State<StdAttendanceScreen> {
                   DateFormat('EEEE').format(day.date),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.textPrimary,
-                    fontSize: 14,
+                    fontSize: compact ? 13.5 : 14,
                     fontWeight: FontWeight.w800,
                     letterSpacing: -0.2,
                   ),
@@ -714,6 +743,7 @@ class _ScreenShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     final wide = MediaQuery.of(context).size.width >= 1024;
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -725,8 +755,13 @@ class _ScreenShell extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
-                  child: _gradientHeader(),
+                  padding: EdgeInsets.fromLTRB(
+                    compact ? 14 : 16,
+                    compact ? 11 : 14,
+                    compact ? 14 : 16,
+                    compact ? 10 : 12,
+                  ),
+                  child: _gradientHeader(compact),
                 ),
                 Expanded(child: body),
               ],
@@ -737,7 +772,7 @@ class _ScreenShell extends StatelessWidget {
     );
   }
 
-  Widget _gradientHeader() {
+  Widget _gradientHeader(bool compact) {
     return FadeSlideIn(
       child: Container(
         decoration: BoxDecoration(
@@ -746,30 +781,35 @@ class _ScreenShell extends StatelessWidget {
             end: Alignment.bottomRight,
             colors: gradientColors,
           ),
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(compact ? 18 : 24),
           boxShadow: [
             BoxShadow(
-              color: gradientColors.first.withOpacity(0.28),
-              blurRadius: 20,
-              offset: const Offset(0, 8),
+              color: gradientColors.first.withOpacity(compact ? 0.18 : 0.28),
+              blurRadius: compact ? 13 : 20,
+              offset: Offset(0, compact ? 5 : 8),
             ),
           ],
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(compact ? 18 : 24),
           child: Stack(
             children: [
               Positioned(top: -46, right: -16, child: _circle(124, 0.10)),
               Positioned(bottom: -56, left: 56, child: _circle(104, 0.07)),
               Padding(
-                padding: const EdgeInsets.fromLTRB(12, 14, 14, 14),
+                padding: EdgeInsets.fromLTRB(
+                  12,
+                  compact ? 11 : 14,
+                  compact ? 12 : 14,
+                  compact ? 11 : 14,
+                ),
                 child: Row(
                   children: [
                     PressScale(
                       onTap: () => Get.back(),
                       child: Container(
-                        height: 44,
-                        width: 44,
+                        height: compact ? 40 : 44,
+                        width: compact ? 40 : 44,
                         decoration: BoxDecoration(
                           color: Colors.white.withOpacity(0.16),
                           borderRadius: BorderRadius.circular(15),
@@ -777,14 +817,14 @@ class _ScreenShell extends StatelessWidget {
                             color: Colors.white.withOpacity(0.22),
                           ),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.arrow_back_rounded,
                           color: Colors.white,
-                          size: 21,
+                          size: compact ? 19 : 21,
                         ),
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    SizedBox(width: compact ? 10 : 12),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -794,9 +834,9 @@ class _ScreenShell extends StatelessWidget {
                             title,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: Colors.white,
-                              fontSize: 19,
+                              fontSize: compact ? 17.5 : 19,
                               fontWeight: FontWeight.w800,
                               letterSpacing: -0.3,
                             ),
@@ -815,10 +855,10 @@ class _ScreenShell extends StatelessWidget {
                         ],
                       ),
                     ),
-                    const SizedBox(width: 10),
+                    SizedBox(width: compact ? 8 : 10),
                     Container(
-                      height: 46,
-                      width: 46,
+                      height: compact ? 40 : 46,
+                      width: compact ? 40 : 46,
                       decoration: BoxDecoration(
                         color: Colors.white.withOpacity(0.16),
                         borderRadius: BorderRadius.circular(15),
@@ -826,7 +866,11 @@ class _ScreenShell extends StatelessWidget {
                           color: Colors.white.withOpacity(0.22),
                         ),
                       ),
-                      child: Icon(icon, color: Colors.white, size: 23),
+                      child: Icon(
+                        icon,
+                        color: Colors.white,
+                        size: compact ? 20 : 23,
+                      ),
                     ),
                   ],
                 ),

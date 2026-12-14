@@ -48,6 +48,7 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     final controller = _controller;
 
     return Scaffold(
@@ -71,7 +72,12 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                   },
                   child: ListView(
                     physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
+                    padding: EdgeInsets.fromLTRB(
+                      compact ? 14 : 16,
+                      compact ? 11 : 14,
+                      compact ? 14 : 16,
+                      28,
+                    ),
                     children: [
                       ModernInnerHeader(
                         title: 'Fees',
@@ -83,7 +89,7 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                         ],
                         onBack: () => Get.back(),
                       ),
-                      const SizedBox(height: 16),
+                      SizedBox(height: compact ? 12 : 16),
                       const SoftCard(
                         tint: AppColors.fees,
                         child: GlassEmptyState(
@@ -104,9 +110,11 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
               final filtered = _filter == 'All'
                   ? all
                   : all
-                      .where((v) =>
-                          (v['status'] as String) == _filter.toLowerCase())
-                      .toList();
+                        .where(
+                          (v) =>
+                              (v['status'] as String) == _filter.toLowerCase(),
+                        )
+                        .toList();
 
               return RefreshIndicator(
                 color: AppColors.fees,
@@ -122,11 +130,16 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                     final columns = width >= 1180
                         ? 3
                         : width >= 760
-                            ? 2
-                            : 1;
+                        ? 2
+                        : 1;
                     return ListView(
                       physics: const AlwaysScrollableScrollPhysics(),
-                      padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
+                      padding: EdgeInsets.fromLTRB(
+                        compact ? 14 : 16,
+                        compact ? 11 : 14,
+                        compact ? 14 : 16,
+                        28,
+                      ),
                       children: [
                         ModernInnerHeader(
                           title: 'Fees',
@@ -138,7 +151,7 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                           ],
                           onBack: () => Get.back(),
                         ),
-                        const SizedBox(height: 16),
+                        SizedBox(height: compact ? 12 : 16),
                         // Web: summary + actions beside the analytics
                         // card so the wide screen is fully used.
                         if (isWide && all.isNotEmpty)
@@ -150,14 +163,14 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                                 child: Column(
                                   children: [
                                     _summaryBanner(all),
-                                    const SizedBox(height: 14),
+                                    SizedBox(height: compact ? 11 : 14),
                                     _generateButton(controller),
-                                    const SizedBox(height: 10),
+                                    SizedBox(height: compact ? 8 : 10),
                                     _feesToolsRow(controller),
                                   ],
                                 ),
                               ),
-                              const SizedBox(width: 16),
+                              SizedBox(width: compact ? 12 : 16),
                               Expanded(
                                 flex: 6,
                                 child: FeeAnalyticsCard(vouchers: all),
@@ -167,10 +180,10 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                         else ...[
                           _summaryBanner(all),
                           if (all.isNotEmpty) ...[
-                            const SizedBox(height: 14),
+                            SizedBox(height: compact ? 11 : 14),
                             FeeAnalyticsCard(vouchers: all),
                           ],
-                          const SizedBox(height: 14),
+                          SizedBox(height: compact ? 11 : 14),
                           if (isWide)
                             Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -179,7 +192,7 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                                   flex: 2,
                                   child: _generateButton(controller),
                                 ),
-                                const SizedBox(width: 12),
+                                SizedBox(width: compact ? 10 : 12),
                                 Expanded(
                                   flex: 3,
                                   child: _feesToolsRow(controller),
@@ -188,15 +201,15 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                             )
                           else ...[
                             _generateButton(controller),
-                            const SizedBox(height: 10),
+                            SizedBox(height: compact ? 8 : 10),
                             _feesToolsRow(controller),
                           ],
                         ],
-                        const SizedBox(height: 18),
+                        SizedBox(height: compact ? 12 : 18),
                         _vouchersHeader(filtered.length),
-                        const SizedBox(height: 12),
+                        SizedBox(height: compact ? 9 : 12),
                         _filterChips(all),
-                        const SizedBox(height: 14),
+                        SizedBox(height: compact ? 11 : 14),
                         if (filtered.isEmpty)
                           SoftCard(
                             tint: AppColors.fees,
@@ -226,6 +239,7 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
   }
 
   Widget _vouchersHeader(int count) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     return Row(
       children: [
         Container(
@@ -241,21 +255,24 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
           ),
         ),
         const SizedBox(width: 9),
-        const Expanded(
+        Expanded(
           child: Text(
             'Fee Vouchers',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               color: AppColors.textPrimary,
-              fontSize: 16,
+              fontSize: compact ? 15 : 16,
               fontWeight: FontWeight.w800,
               letterSpacing: -0.2,
             ),
           ),
         ),
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+          padding: EdgeInsets.symmetric(
+            horizontal: compact ? 8 : 9,
+            vertical: 3,
+          ),
           decoration: BoxDecoration(
             gradient: LinearGradient(
               colors: [
@@ -263,7 +280,7 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                 AppColors.fees.withOpacity(0.08),
               ],
             ),
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(compact ? 16 : 20),
             border: Border.all(color: AppColors.fees.withOpacity(0.22)),
           ),
           child: Text(
@@ -285,10 +302,12 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
     double width,
     int columns,
   ) {
-    const gap = 14.0;
+    final compact = MediaQuery.sizeOf(context).width < 600;
+    final gap = compact ? 10.0 : 14.0;
     final inner = width - 32;
-    final cardWidth =
-        columns == 1 ? inner : (inner - gap * (columns - 1)) / columns;
+    final cardWidth = columns == 1
+        ? inner
+        : (inner - gap * (columns - 1)) / columns;
     return Wrap(
       spacing: gap,
       runSpacing: 0,
@@ -299,7 +318,7 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
             child: StaggeredItem(
               index: i,
               child: Padding(
-                padding: const EdgeInsets.only(bottom: 14),
+                padding: EdgeInsets.only(bottom: compact ? 10 : 14),
                 child: _voucherCard(controller, filtered[i]),
               ),
             ),
@@ -312,6 +331,7 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
   // frosted pills with count-ups, a collection progress bar and
   // paid/unpaid/overdue count pills.
   Widget _summaryBanner(List<Map<String, dynamic>> all) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     var outstanding = 0;
     var collected = 0;
     var paidCount = 0;
@@ -332,8 +352,7 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
       }
     }
     final billed = collected + outstanding;
-    final collectionPercent =
-        billed == 0 ? 0.0 : collected / billed * 100;
+    final collectionPercent = billed == 0 ? 0.0 : collected / billed * 100;
 
     Widget glassStat({
       required IconData icon,
@@ -345,7 +364,10 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
         child: FadeSlideIn(
           delay: Duration(milliseconds: 140 + index * 90),
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+            padding: EdgeInsets.symmetric(
+              horizontal: compact ? 10 : 12,
+              vertical: compact ? 9 : 11,
+            ),
             decoration: BoxDecoration(
               color: Colors.white.withOpacity(0.16),
               borderRadius: BorderRadius.circular(16),
@@ -383,10 +405,13 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
 
     Widget statusPill(IconData icon, String label, int count) {
       return Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        padding: EdgeInsets.symmetric(
+          horizontal: compact ? 9 : 10,
+          vertical: compact ? 4 : 5,
+        ),
         decoration: BoxDecoration(
           color: Colors.white.withOpacity(0.16),
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(compact ? 16 : 20),
           border: Border.all(color: Colors.white.withOpacity(0.26)),
         ),
         child: Row(
@@ -407,9 +432,9 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
       );
     }
 
-    const valueStyle = TextStyle(
+    final valueStyle = TextStyle(
       color: Colors.white,
-      fontSize: 16.5,
+      fontSize: compact ? 15 : 16.5,
       fontWeight: FontWeight.w900,
       letterSpacing: -0.3,
     );
@@ -423,17 +448,17 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
             end: Alignment.bottomRight,
             colors: [AppColors.fees, AppColors.homework],
           ),
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(compact ? 18 : 24),
           boxShadow: [
             BoxShadow(
-              color: AppColors.fees.withOpacity(0.30),
-              blurRadius: 20,
-              offset: const Offset(0, 8),
+              color: AppColors.fees.withOpacity(compact ? 0.2 : 0.3),
+              blurRadius: compact ? 13 : 20,
+              offset: Offset(0, compact ? 5 : 8),
             ),
           ],
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(compact ? 18 : 24),
           child: Stack(
             children: [
               Positioned(
@@ -461,7 +486,12 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+                padding: EdgeInsets.fromLTRB(
+                  compact ? 14 : 18,
+                  compact ? 12 : 16,
+                  compact ? 14 : 18,
+                  compact ? 12 : 16,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -477,14 +507,14 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                               color: Colors.white.withOpacity(0.28),
                             ),
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.account_balance_wallet_rounded,
                             color: Colors.white,
-                            size: 21,
+                            size: compact ? 19 : 21,
                           ),
                         ),
-                        const SizedBox(width: 12),
-                        const Expanded(
+                        SizedBox(width: compact ? 10 : 12),
+                        Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -494,7 +524,7 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
                                   color: Colors.white,
-                                  fontSize: 16,
+                                  fontSize: compact ? 15 : 16,
                                   fontWeight: FontWeight.w800,
                                 ),
                               ),
@@ -512,14 +542,20 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                           ),
                         ),
                         Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 5),
+                          padding: EdgeInsets.symmetric(
+                            horizontal: compact ? 9 : 10,
+                            vertical: compact ? 4 : 5,
+                          ),
                           decoration: BoxDecoration(
                             color: Colors.white,
-                            borderRadius: BorderRadius.circular(20),
+                            borderRadius: BorderRadius.circular(
+                              compact ? 16 : 20,
+                            ),
                             boxShadow: [
                               BoxShadow(
-                                color: Colors.black.withOpacity(0.12),
+                                color: Colors.black.withOpacity(
+                                  compact ? 0.08 : 0.12,
+                                ),
                                 blurRadius: 8,
                                 offset: const Offset(0, 3),
                               ),
@@ -536,7 +572,7 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 14),
+                    SizedBox(height: compact ? 11 : 14),
                     Row(
                       children: [
                         glassStat(
@@ -548,7 +584,7 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                             style: valueStyle,
                           ),
                         ),
-                        const SizedBox(width: 10),
+                        SizedBox(width: compact ? 8 : 10),
                         glassStat(
                           icon: Icons.check_circle_rounded,
                           label: 'Collected',
@@ -558,7 +594,7 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                             style: valueStyle,
                           ),
                         ),
-                        const SizedBox(width: 10),
+                        SizedBox(width: compact ? 8 : 10),
                         glassStat(
                           icon: Icons.receipt_long_rounded,
                           label: 'Vouchers',
@@ -570,23 +606,32 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 13),
+                    SizedBox(height: compact ? 10 : 13),
                     AnimatedPercentBar(
                       percent: collectionPercent,
                       color: Colors.white,
                       height: 8,
                     ),
-                    const SizedBox(height: 12),
+                    SizedBox(height: compact ? 9 : 12),
                     Wrap(
                       spacing: 8,
                       runSpacing: 8,
                       children: [
                         statusPill(
-                            Icons.check_circle_rounded, 'Paid', paidCount),
+                          Icons.check_circle_rounded,
+                          'Paid',
+                          paidCount,
+                        ),
                         statusPill(
-                            Icons.schedule_rounded, 'Unpaid', unpaidCount),
+                          Icons.schedule_rounded,
+                          'Unpaid',
+                          unpaidCount,
+                        ),
                         statusPill(
-                            Icons.warning_rounded, 'Overdue', overdueCount),
+                          Icons.warning_rounded,
+                          'Overdue',
+                          overdueCount,
+                        ),
                       ],
                     ),
                   ],
@@ -600,20 +645,24 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
   }
 
   Widget _generateButton(AdminController controller) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     return FadeSlideIn(
       delay: const Duration(milliseconds: 160),
       child: PressScale(
         onTap: () => _showGenerateDialog(controller),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+          padding: EdgeInsets.symmetric(
+            horizontal: compact ? 14 : 16,
+            vertical: compact ? 10 : 13,
+          ),
           decoration: BoxDecoration(
             gradient: AppColors.welcomeGradient,
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(compact ? 16 : 20),
             boxShadow: [
               BoxShadow(
-                color: AppColors.primary.withOpacity(0.30),
-                blurRadius: 16,
-                offset: const Offset(0, 6),
+                color: AppColors.primary.withOpacity(compact ? 0.2 : 0.3),
+                blurRadius: compact ? 10 : 16,
+                offset: Offset(0, compact ? 4 : 6),
               ),
             ],
           ),
@@ -625,17 +674,16 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                 decoration: BoxDecoration(
                   color: Colors.white.withOpacity(0.18),
                   borderRadius: BorderRadius.circular(14),
-                  border:
-                      Border.all(color: Colors.white.withOpacity(0.26)),
+                  border: Border.all(color: Colors.white.withOpacity(0.26)),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.receipt_long_rounded,
                   color: Colors.white,
-                  size: 21,
+                  size: compact ? 19 : 21,
                 ),
               ),
-              const SizedBox(width: 12),
-              const Expanded(
+              SizedBox(width: compact ? 10 : 12),
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
@@ -646,7 +694,7 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: Colors.white,
-                        fontSize: 15.5,
+                        fontSize: compact ? 14.5 : 15.5,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
@@ -710,13 +758,17 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
   }
 
   Widget _filterChip(String label, IconData icon, Color color, int count) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     final selected = label == _filter;
     return PressScale(
       onTap: () => setState(() => _filter = label),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 260),
         curve: Curves.easeOutCubic,
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        padding: EdgeInsets.symmetric(
+          horizontal: compact ? 12 : 14,
+          vertical: 10,
+        ),
         decoration: BoxDecoration(
           gradient: selected
               ? LinearGradient(
@@ -724,17 +776,15 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                   end: Alignment.bottomRight,
                   colors: [color, color.withOpacity(0.72)],
                 )
-              : LinearGradient(
-                  colors: [Colors.white, color.withOpacity(0.05)],
-                ),
-          borderRadius: BorderRadius.circular(22),
+              : LinearGradient(colors: [Colors.white, color.withOpacity(0.05)]),
+          borderRadius: BorderRadius.circular(compact ? 18 : 22),
           border: Border.all(
             color: selected ? color.withOpacity(0.4) : AppColors.border,
           ),
           boxShadow: selected
               ? [
                   BoxShadow(
-                    color: color.withOpacity(0.34),
+                    color: color.withOpacity(compact ? 0.22 : 0.34),
                     blurRadius: 12,
                     offset: const Offset(0, 5),
                   ),
@@ -750,28 +800,27 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              icon,
-              size: 15,
-              color: selected ? Colors.white : color,
-            ),
+            Icon(icon, size: 15, color: selected ? Colors.white : color),
             const SizedBox(width: 6),
             Text(
               label,
               style: TextStyle(
                 color: selected ? Colors.white : AppColors.textPrimary,
-                fontSize: 13,
+                fontSize: compact ? 12 : 13,
                 fontWeight: FontWeight.w800,
               ),
             ),
             const SizedBox(width: 7),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+              padding: EdgeInsets.symmetric(
+                horizontal: compact ? 6 : 7,
+                vertical: 2,
+              ),
               decoration: BoxDecoration(
                 color: selected
                     ? Colors.white.withOpacity(0.24)
                     : color.withOpacity(0.12),
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(compact ? 16 : 20),
               ),
               child: Text(
                 '$count',
@@ -792,6 +841,7 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
     AdminController controller,
     Map<String, dynamic> voucher,
   ) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     final name = voucher['studentName']?.toString() ?? 'Student';
     final className = voucher['className']?.toString() ?? '';
     final roll = voucher['roll']?.toString() ?? '';
@@ -844,18 +894,18 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
           end: Alignment.bottomRight,
           colors: [Colors.white, statusColor.withOpacity(0.045)],
         ),
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(compact ? 18 : 24),
         border: Border.all(color: statusColor.withOpacity(0.20)),
         boxShadow: [
           BoxShadow(
-            color: statusColor.withOpacity(0.14),
-            blurRadius: 18,
-            offset: const Offset(0, 7),
+            color: statusColor.withOpacity(compact ? 0.09 : 0.14),
+            blurRadius: compact ? 12 : 18,
+            offset: Offset(0, compact ? 4 : 7),
           ),
         ],
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(compact ? 18 : 24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -864,7 +914,7 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
               clipBehavior: Clip.none,
               children: [
                 Container(
-                  height: 62,
+                  height: compact ? 50 : 62,
                   width: double.infinity,
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
@@ -901,17 +951,21 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                       ),
                       // Elevated status pill on the band
                       Positioned(
-                        top: 14,
+                        top: compact ? 10 : 14,
                         right: 14,
                         child: Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 11, vertical: 5),
+                          padding: EdgeInsets.symmetric(
+                            horizontal: compact ? 10 : 11,
+                            vertical: compact ? 4 : 5,
+                          ),
                           decoration: BoxDecoration(
                             color: Colors.white,
                             borderRadius: BorderRadius.circular(999),
                             boxShadow: [
                               BoxShadow(
-                                color: Colors.black.withOpacity(0.16),
+                                color: Colors.black.withOpacity(
+                                  compact ? 0.1 : 0.16,
+                                ),
                                 blurRadius: 10,
                                 offset: const Offset(0, 4),
                               ),
@@ -939,8 +993,8 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                 ),
                 // Overlapping photo with status ring
                 Positioned(
-                  left: 18,
-                  bottom: -26,
+                  left: compact ? 14 : 18,
+                  bottom: compact ? -21 : -26,
                   child: Container(
                     padding: const EdgeInsets.all(3),
                     decoration: BoxDecoration(
@@ -955,7 +1009,7 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: statusColor.withOpacity(0.35),
+                          color: statusColor.withOpacity(compact ? 0.23 : 0.35),
                           blurRadius: 12,
                           offset: const Offset(0, 5),
                         ),
@@ -968,7 +1022,7 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                         color: AppColors.white,
                       ),
                       child: CircleAvatar(
-                        radius: 26,
+                        radius: compact ? 21 : 26,
                         backgroundColor: statusColor.withOpacity(0.12),
                         backgroundImage: avatarUrl.isNotEmpty
                             ? NetworkImage(avatarUrl)
@@ -976,12 +1030,10 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                         child: avatarUrl.isNotEmpty
                             ? null
                             : Text(
-                                name.isNotEmpty
-                                    ? name[0].toUpperCase()
-                                    : '?',
+                                name.isNotEmpty ? name[0].toUpperCase() : '?',
                                 style: TextStyle(
                                   color: statusColor,
-                                  fontSize: 19,
+                                  fontSize: compact ? 17.5 : 19,
                                   fontWeight: FontWeight.w800,
                                 ),
                               ),
@@ -991,13 +1043,18 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                 ),
               ],
             ),
-            const SizedBox(height: 10),
+            SizedBox(height: compact ? 8 : 10),
             // Name and class sit beside the photo
             Padding(
-              padding: const EdgeInsets.fromLTRB(18, 0, 16, 0),
+              padding: EdgeInsets.fromLTRB(
+                compact ? 14 : 18,
+                0,
+                compact ? 14 : 16,
+                0,
+              ),
               child: Row(
                 children: [
-                  const SizedBox(width: 68),
+                  SizedBox(width: compact ? 54 : 68),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1006,10 +1063,12 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                           name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppColors.textPrimary,
-                            fontSize: 17,
-                            fontWeight: FontWeight.w800,
+                            fontSize: compact ? 15.5 : 17,
+                            fontWeight: compact
+                                ? FontWeight.w700
+                                : FontWeight.w800,
                           ),
                         ),
                         if (classLine.isNotEmpty)
@@ -1026,9 +1085,9 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                                   classLine,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: AppColors.textSecondary,
-                                    fontSize: 12.5,
+                                    fontSize: compact ? 12 : 12.5,
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
@@ -1042,7 +1101,12 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(18, 12, 16, 16),
+              padding: EdgeInsets.fromLTRB(
+                compact ? 14 : 18,
+                compact ? 10 : 12,
+                compact ? 14 : 16,
+                compact ? 12 : 16,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -1069,7 +1133,7 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 13),
+                  SizedBox(height: compact ? 10 : 13),
                   Container(
                     height: 1,
                     decoration: BoxDecoration(
@@ -1082,7 +1146,7 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 12),
+                  SizedBox(height: compact ? 9 : 12),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
@@ -1107,7 +1171,7 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                                 color: isPaid
                                     ? AppColors.fees
                                     : AppColors.textPrimary,
-                                fontSize: 21,
+                                fontSize: compact ? 18.5 : 21,
                                 fontWeight: FontWeight.w900,
                                 letterSpacing: -0.4,
                               ),
@@ -1125,13 +1189,15 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                           ],
                         ),
                       ),
-                      const SizedBox(width: 10),
+                      SizedBox(width: compact ? 8 : 10),
                       if (!isPaid)
                         PressScale(
                           onTap: () => controller.markVoucherPaid(voucher),
                           child: Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 15, vertical: 11),
+                            padding: EdgeInsets.symmetric(
+                              horizontal: compact ? 12 : 15,
+                              vertical: 11,
+                            ),
                             decoration: BoxDecoration(
                               gradient: const LinearGradient(
                                 begin: Alignment.topLeft,
@@ -1141,23 +1207,28 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                               borderRadius: BorderRadius.circular(14),
                               boxShadow: [
                                 BoxShadow(
-                                  color: AppColors.fees.withOpacity(0.34),
+                                  color: AppColors.fees.withOpacity(
+                                    compact ? 0.22 : 0.34,
+                                  ),
                                   blurRadius: 12,
                                   offset: const Offset(0, 5),
                                 ),
                               ],
                             ),
-                            child: const Row(
+                            child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Icon(Icons.check_rounded,
-                                    color: Colors.white, size: 16),
+                                Icon(
+                                  Icons.check_rounded,
+                                  color: Colors.white,
+                                  size: 16,
+                                ),
                                 SizedBox(width: 6),
                                 Text(
                                   'Mark Paid',
                                   style: TextStyle(
                                     color: Colors.white,
-                                    fontSize: 13,
+                                    fontSize: compact ? 12 : 13,
                                     fontWeight: FontWeight.w800,
                                   ),
                                 ),
@@ -1175,8 +1246,7 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                             color: AppColors.notification.withOpacity(0.09),
                             borderRadius: BorderRadius.circular(13),
                             border: Border.all(
-                              color:
-                                  AppColors.notification.withOpacity(0.16),
+                              color: AppColors.notification.withOpacity(0.16),
                             ),
                           ),
                           child: const Icon(
@@ -1198,14 +1268,18 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
   }
 
   Widget _miniChip(String label, Color color, {IconData? icon}) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     if (label.isEmpty) return const SizedBox.shrink();
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+      padding: EdgeInsets.symmetric(
+        horizontal: compact ? 8 : 9,
+        vertical: compact ? 3 : 4,
+      ),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [color.withOpacity(0.14), color.withOpacity(0.07)],
         ),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(compact ? 16 : 20),
         border: Border.all(color: color.withOpacity(0.20)),
         boxShadow: [
           BoxShadow(
@@ -1253,10 +1327,7 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
           'see this bill.',
         ),
         actions: [
-          TextButton(
-            onPressed: () => Get.back(),
-            child: const Text('Cancel'),
-          ),
+          TextButton(onPressed: () => Get.back(), child: const Text('Cancel')),
           TextButton(
             onPressed: () {
               Get.back();
@@ -1289,8 +1360,7 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
     final labCtrl = TextEditingController(text: '300');
     final discountCtrl = TextEditingController(text: '0');
 
-    int amount(TextEditingController c) =>
-        int.tryParse(c.text.trim()) ?? 0;
+    int amount(TextEditingController c) => int.tryParse(c.text.trim()) ?? 0;
 
     Widget amountField(String label, TextEditingController c) {
       return Expanded(
@@ -1300,9 +1370,7 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
           decoration: InputDecoration(
             labelText: label,
             prefixText: 'Rs ',
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
           ),
         ),
       );
@@ -1373,8 +1441,7 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                       if (value != null) {
                         setDialogState(() {
                           selectedMonth = value;
-                          final parsed =
-                              DateFormat('MMMM yyyy').parse(value);
+                          final parsed = DateFormat('MMMM yyyy').parse(value);
                           dueDate = DateTime(parsed.year, parsed.month, 10);
                         });
                       }
@@ -1455,7 +1522,8 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
               ),
               ElevatedButton(
                 onPressed: () {
-                  final total = amount(tuitionCtrl) +
+                  final total =
+                      amount(tuitionCtrl) +
                       amount(examCtrl) +
                       amount(labCtrl) -
                       amount(discountCtrl);
@@ -1494,8 +1562,10 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
       ),
     );
   }
+
   // Fee Structure + Defaulters report tiles.
   Widget _feesToolsRow(AdminController controller) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     Widget toolTile(
       IconData icon,
       String label,
@@ -1510,20 +1580,25 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
           child: PressScale(
             onTap: onTap,
             child: Container(
-              padding: const EdgeInsets.fromLTRB(13, 12, 11, 12),
+              padding: EdgeInsets.fromLTRB(
+                compact ? 12 : 13,
+                compact ? 10 : 12,
+                11,
+                compact ? 10 : 12,
+              ),
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   colors: [Colors.white, color.withOpacity(0.06)],
                 ),
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(compact ? 16 : 20),
                 border: Border.all(color: color.withOpacity(0.18)),
                 boxShadow: [
                   BoxShadow(
-                    color: color.withOpacity(0.12),
-                    blurRadius: 14,
-                    offset: const Offset(0, 6),
+                    color: color.withOpacity(compact ? 0.08 : 0.12),
+                    blurRadius: compact ? 9 : 14,
+                    offset: Offset(0, compact ? 4 : 6),
                   ),
                 ],
               ),
@@ -1541,7 +1616,7 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                       borderRadius: BorderRadius.circular(13),
                       boxShadow: [
                         BoxShadow(
-                          color: color.withOpacity(0.32),
+                          color: color.withOpacity(compact ? 0.21 : 0.32),
                           blurRadius: 9,
                           offset: const Offset(0, 4),
                         ),
@@ -1549,7 +1624,7 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                     ),
                     child: Icon(icon, color: Colors.white, size: 19),
                   ),
-                  const SizedBox(width: 10),
+                  SizedBox(width: compact ? 8 : 10),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1559,9 +1634,9 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                           label,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppColors.textPrimary,
-                            fontSize: 13.5,
+                            fontSize: compact ? 12.5 : 13.5,
                             fontWeight: FontWeight.w800,
                           ),
                         ),
@@ -1602,7 +1677,7 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
           () => _showFeeStructureDialog(controller),
           0,
         ),
-        const SizedBox(width: 10),
+        SizedBox(width: compact ? 8 : 10),
         toolTile(
           Icons.assignment_late_rounded,
           'Defaulters',
@@ -1647,9 +1722,7 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
           decoration: InputDecoration(
             labelText: label,
             isDense: true,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-            ),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
           ),
         ),
       );
@@ -1702,10 +1775,7 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
           ),
         ),
         actions: [
-          TextButton(
-            onPressed: () => Get.back(),
-            child: const Text('Cancel'),
-          ),
+          TextButton(onPressed: () => Get.back(), child: const Text('Cancel')),
           ElevatedButton(
             onPressed: () async {
               int amount(TextEditingController c) =>
@@ -1787,8 +1857,7 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                           Padding(
                             padding: const EdgeInsets.only(top: 3),
                             child: Row(
-                              mainAxisAlignment:
-                                  MainAxisAlignment.spaceBetween,
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Text(
                                   '${row['className']} • '
@@ -1866,10 +1935,7 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
           }),
         ),
         actions: [
-          TextButton(
-            onPressed: () => Get.back(),
-            child: const Text('Close'),
-          ),
+          TextButton(onPressed: () => Get.back(), child: const Text('Close')),
         ],
       ),
     );

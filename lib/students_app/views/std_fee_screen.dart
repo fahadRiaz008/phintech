@@ -5,12 +5,12 @@ import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
 import 'package:phintech/widgets/animated_widgets.dart';
 import 'package:phintech/widgets/glass_polish.dart';
 
-
 class StdFeeScreen extends StatelessWidget {
   const StdFeeScreen({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     final controller = Get.put(StdFeeController());
 
     return Scaffold(
@@ -18,7 +18,12 @@ class StdFeeScreen extends StatelessWidget {
       body: SafeArea(
         child: SingleChildScrollView(
           physics: const BouncingScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(20, 14, 20, 16),
+          padding: EdgeInsets.fromLTRB(
+            compact ? 14 : 20,
+            compact ? 11 : 14,
+            compact ? 14 : 20,
+            compact ? 12 : 16,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -29,22 +34,22 @@ class StdFeeScreen extends StatelessWidget {
                 gradientColors: const [Color(0xFF1F7A45), AppColors.fees],
                 onBack: () => Get.back(),
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: compact ? 12 : 16),
               FadeSlideIn(
                 delay: const Duration(milliseconds: 120),
                 child: Obx(
                   () => controller.currentVoucher['voucherId'] == null
                       ? _buildEmptyVoucherCard()
-                      : _buildCurrentVoucherCard(controller),
+                      : _buildCurrentVoucherCard(compact, controller),
                 ),
               ),
               const SizedBox(height: 24),
-              const Text(
+              Text(
                 'Payment History',
                 style: TextStyle(
                   color: AppColors.textPrimary,
-                  fontSize: 17,
-                  fontWeight: FontWeight.w800,
+                  fontSize: compact ? 15.5 : 17,
+                  fontWeight: compact ? FontWeight.w700 : FontWeight.w800,
                 ),
               ),
               const SizedBox(height: 4),
@@ -56,8 +61,8 @@ class StdFeeScreen extends StatelessWidget {
                   fontWeight: FontWeight.w500,
                 ),
               ),
-              const SizedBox(height: 14),
-              Obx(() => _buildPaymentHistoryList(controller)),
+              SizedBox(height: compact ? 11 : 14),
+              Obx(() => _buildPaymentHistoryList(compact, controller)),
             ],
           ),
         ),
@@ -72,35 +77,37 @@ class StdFeeScreen extends StatelessWidget {
       child: GlassEmptyState(
         icon: Icons.receipt_long_rounded,
         title: 'No fee voucher issued yet',
-        subtitle:
-            'Your fee voucher will appear here once the admin issues it.',
+        subtitle: 'Your fee voucher will appear here once the admin issues it.',
         color: AppColors.fees,
       ),
     );
   }
 
-  Widget _buildCurrentVoucherCard(StdFeeController controller) {
+  Widget _buildCurrentVoucherCard(bool compact, StdFeeController controller) {
     final voucher = controller.currentVoucher;
     final isPaid = voucher['status'] == StdFeeStatus.paid;
 
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(compact ? 18 : 24),
         border: Border.all(color: AppColors.border),
         boxShadow: [
           BoxShadow(
             color: (isPaid ? AppColors.fees : AppColors.notification)
-                .withOpacity(0.12),
-            blurRadius: 18,
-            offset: const Offset(0, 8),
+                .withOpacity(compact ? 0.08 : 0.12),
+            blurRadius: compact ? 12 : 18,
+            offset: Offset(0, compact ? 5 : 8),
           ),
         ],
       ),
       child: Column(
         children: [
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            padding: EdgeInsets.symmetric(
+              horizontal: compact ? 13 : 16,
+              vertical: compact ? 10 : 12,
+            ),
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
@@ -109,53 +116,83 @@ class StdFeeScreen extends StatelessWidget {
                     ? const [Color(0xFF1F7A45), AppColors.fees]
                     : const [Color(0xFFE63950), AppColors.notification],
               ),
-              borderRadius:
-                  const BorderRadius.vertical(top: Radius.circular(24)),
+              borderRadius: BorderRadius.vertical(
+                top: Radius.circular(compact ? 18 : 24),
+              ),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
                   'Voucher #${voucher['voucherId']}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.w800,
-                    fontSize: 13,
+                    fontSize: compact ? 12 : 13,
                   ),
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: compact ? 9 : 10,
+                    vertical: compact ? 3 : 4,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.white.withOpacity(0.22),
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(compact ? 16 : 20),
                     border: Border.all(color: Colors.white.withOpacity(0.35)),
                   ),
                   child: Text(
                     isPaid ? 'PAID' : 'UNPAID',
-                    style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
               ],
             ),
           ),
           Padding(
-            padding: const EdgeInsets.all(16.0),
+            padding: EdgeInsets.all(compact ? 13 : 16),
             child: Column(
               children: [
-                _feeBreakdownRow('Tuition Fee', 'Rs. ${voucher['tuitionFee']}'),
-                _feeBreakdownRow('Examination Fee', 'Rs. ${voucher['examFee']}'),
-                _feeBreakdownRow('Lab Charges', 'Rs. ${voucher['labCharges']}'),
+                _feeBreakdownRow(
+                  compact,
+                  'Tuition Fee',
+                  'Rs. ${voucher['tuitionFee']}',
+                ),
+                _feeBreakdownRow(
+                  compact,
+                  'Examination Fee',
+                  'Rs. ${voucher['examFee']}',
+                ),
+                _feeBreakdownRow(
+                  compact,
+                  'Lab Charges',
+                  'Rs. ${voucher['labCharges']}',
+                ),
                 if ((voucher['discount'] as int? ?? 0) > 0)
-                  _feeBreakdownRow('Discount', '- Rs. ${voucher['discount']}'),
+                  _feeBreakdownRow(
+                    compact,
+                    'Discount',
+                    '- Rs. ${voucher['discount']}',
+                  ),
                 const Divider(height: 20),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text('Total Payable', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+                    Text(
+                      'Total Payable',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: compact ? 14 : 15,
+                      ),
+                    ),
                     Text(
                       'Rs. ${controller.totalPayable}',
                       style: TextStyle(
-                        fontSize: 18,
+                        fontSize: compact ? 16.5 : 18,
                         fontWeight: FontWeight.bold,
                         color: isPaid ? AppColors.fees : AppColors.notification,
                       ),
@@ -170,7 +207,7 @@ class StdFeeScreen extends StatelessWidget {
                     style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
                   ),
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height: compact ? 12 : 16),
                 SizedBox(
                   width: double.infinity,
                   child: Obx(
@@ -192,15 +229,17 @@ class StdFeeScreen extends StatelessWidget {
                         controller.isDownloading.value
                             ? 'Preparing Bill...'
                             : 'Download Bill (PDF)',
-                        style: const TextStyle(
-                          fontSize: 15,
+                        style: TextStyle(
+                          fontSize: compact ? 14 : 15,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.fees,
                         foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        padding: EdgeInsets.symmetric(
+                          vertical: compact ? 11 : 14,
+                        ),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(16),
                         ),
@@ -209,12 +248,15 @@ class StdFeeScreen extends StatelessWidget {
                   ),
                 ),
                 if (!isPaid) ...[
-                  const SizedBox(height: 10),
+                  SizedBox(height: compact ? 8 : 10),
                   Align(
                     alignment: Alignment.centerLeft,
                     child: Text(
                       'Please pay the fee by the due date at the school office.',
-                      style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Colors.grey.shade600,
+                      ),
                     ),
                   ),
                 ],
@@ -226,7 +268,7 @@ class StdFeeScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildPaymentHistoryList(StdFeeController controller) {
+  Widget _buildPaymentHistoryList(bool compact, StdFeeController controller) {
     if (controller.paymentHistory.isEmpty) {
       return const SoftCard(
         tint: AppColors.fees,
@@ -251,32 +293,44 @@ class StdFeeScreen extends StatelessWidget {
           index: index,
           child: SoftCard(
             tint: AppColors.fees,
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+            padding: EdgeInsets.symmetric(
+              horizontal: compact ? 12 : 14,
+              vertical: compact ? 5 : 6,
+            ),
             child: ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: Container(
-              height: 42,
-              width: 42,
-              decoration: BoxDecoration(
-                color: AppColors.fees.withOpacity(0.10),
-                borderRadius: BorderRadius.circular(13),
+              contentPadding: EdgeInsets.zero,
+              leading: Container(
+                height: 42,
+                width: 42,
+                decoration: BoxDecoration(
+                  color: AppColors.fees.withOpacity(0.10),
+                  borderRadius: BorderRadius.circular(13),
+                ),
+                child: Icon(
+                  Icons.check_circle_rounded,
+                  color: AppColors.fees,
+                  size: compact ? 19 : 21,
+                ),
               ),
-              child: const Icon(Icons.check_circle_rounded,
-                  color: AppColors.fees, size: 21),
-            ),
-            title: Text(item['month'] ?? '', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
-            subtitle: Text(
-              '${item['paymentMethod']} • Paid: ${item['paidDate']}',
-              style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
-            ),
-            trailing: Text(
-              'Rs. ${item['amount']}',
-              style: const TextStyle(
-                color: AppColors.fees,
-                fontWeight: FontWeight.w800,
-                fontSize: 14,
+              title: Text(
+                item['month'] ?? '',
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: compact ? 13.5 : 14,
+                ),
               ),
-            ),
+              subtitle: Text(
+                '${item['paymentMethod']} • Paid: ${item['paidDate']}',
+                style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+              ),
+              trailing: Text(
+                'Rs. ${item['amount']}',
+                style: TextStyle(
+                  color: AppColors.fees,
+                  fontWeight: FontWeight.w800,
+                  fontSize: compact ? 13.5 : 14,
+                ),
+              ),
             ),
           ),
         );
@@ -284,14 +338,26 @@ class StdFeeScreen extends StatelessWidget {
     );
   }
 
-  Widget _feeBreakdownRow(String label, String amount) {
+  Widget _feeBreakdownRow(bool compact, String label, String amount) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 3.0),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: TextStyle(fontSize: 13, color: Colors.grey.shade700)),
-          Text(amount, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: compact ? 12 : 13,
+              color: Colors.grey.shade700,
+            ),
+          ),
+          Text(
+            amount,
+            style: TextStyle(
+              fontSize: compact ? 12 : 13,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
         ],
       ),
     );

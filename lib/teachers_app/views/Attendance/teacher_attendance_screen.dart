@@ -187,12 +187,13 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
   }
 
   Widget _content() {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     final present = _count(kStatusPresent);
     final absent = _count(kStatusAbsent);
     final leave = _count(kStatusLeave);
     return ListView(
       physics: const BouncingScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(0, 4, 0, 20),
+      padding: EdgeInsets.fromLTRB(0, 4, 0, compact ? 13 : 20),
       children: [
         ClassChipsRow(
           classes: _classes,
@@ -203,9 +204,9 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
             if (!_testMode) _loadClassDay();
           },
         ),
-        const SizedBox(height: 12),
+        SizedBox(height: compact ? 9 : 12),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          padding: EdgeInsets.symmetric(horizontal: compact ? 14 : 16),
           child: Row(
             children: [
               Expanded(
@@ -217,12 +218,12 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
                   },
                 ),
               ),
-              const SizedBox(width: 10),
+              SizedBox(width: compact ? 8 : 10),
               PressScale(
                 onTap: _students.isEmpty ? null : _markAllPresent,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
+                  padding: EdgeInsets.symmetric(
+                    horizontal: compact ? 12 : 14,
                     vertical: 11,
                   ),
                   decoration: BoxDecoration(
@@ -234,13 +235,15 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
                     borderRadius: BorderRadius.circular(16),
                     boxShadow: [
                       BoxShadow(
-                        color: AppColors.fees.withOpacity(0.32),
+                        color: AppColors.fees.withOpacity(
+                          compact ? 0.21 : 0.32,
+                        ),
                         blurRadius: 12,
                         offset: const Offset(0, 5),
                       ),
                     ],
                   ),
-                  child: const Row(
+                  child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(
@@ -253,7 +256,7 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
                         'All Present',
                         style: TextStyle(
                           color: Colors.white,
-                          fontSize: 13,
+                          fontSize: compact ? 12 : 13,
                           fontWeight: FontWeight.w800,
                         ),
                       ),
@@ -264,11 +267,11 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
             ],
           ),
         ),
-        const SizedBox(height: 14),
+        SizedBox(height: compact ? 11 : 14),
         // Summary band + live class snapshot: side by side on
         // wide screens, stacked on mobile.
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          padding: EdgeInsets.symmetric(horizontal: compact ? 14 : 16),
           child: LayoutBuilder(
             builder: (context, constraints) {
               final band = GlassSummaryBand(
@@ -302,31 +305,35 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
               final snapshot = _snapshotCard(present, absent, leave);
               if (constraints.maxWidth < 900) {
                 return Column(
-                  children: [band, const SizedBox(height: 12), snapshot],
+                  children: [
+                    band,
+                    SizedBox(height: compact ? 9 : 12),
+                    snapshot,
+                  ],
                 );
               }
               return Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(flex: 3, child: band),
-                  const SizedBox(width: 14),
+                  SizedBox(width: compact ? 11 : 14),
                   Expanded(flex: 2, child: snapshot),
                 ],
               );
             },
           ),
         ),
-        const SizedBox(height: 18),
+        SizedBox(height: compact ? 12 : 18),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          padding: EdgeInsets.symmetric(horizontal: compact ? 14 : 16),
           child: Row(
             children: [
               const Expanded(child: SectionTitle(text: 'Mark Students')),
               if (_students.isNotEmpty)
                 Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 5,
+                  padding: EdgeInsets.symmetric(
+                    horizontal: compact ? 9 : 10,
+                    vertical: compact ? 4 : 5,
                   ),
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
@@ -335,7 +342,7 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
                         AppColors.primary.withOpacity(0.10),
                       ],
                     ),
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(compact ? 16 : 20),
                     border: Border.all(
                       color: AppColors.attendance.withOpacity(0.22),
                     ),
@@ -352,10 +359,10 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
             ],
           ),
         ),
-        const SizedBox(height: 12),
+        SizedBox(height: compact ? 9 : 12),
         if (_students.isEmpty)
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: compact ? 14 : 16),
             child: SectionCard(
               child: GlassEmptyState(
                 icon: Icons.school_rounded,
@@ -367,7 +374,7 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
           )
         else
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            padding: EdgeInsets.symmetric(horizontal: compact ? 14 : 16),
             child: LayoutBuilder(
               builder: (context, constraints) {
                 // 1 column mobile, 2 on tablet, 3 on wide web.
@@ -376,7 +383,7 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
                     : constraints.maxWidth >= 620
                     ? 2
                     : 1;
-                final gap = 12.0;
+                final gap = compact ? 9.0 : 12.0;
                 final width = (constraints.maxWidth - gap * (cols - 1)) / cols;
                 return Wrap(
                   spacing: gap,
@@ -402,6 +409,7 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
   /// Live snapshot: marking-progress ring + a stacked
   /// Present/Absent/Leave distribution bar with legend.
   Widget _snapshotCard(int present, int absent, int leave) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     final total = _students.length;
     final marked = _marks.length;
     final percent = total == 0 ? 0.0 : marked / total * 100;
@@ -409,23 +417,28 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
       delay: const Duration(milliseconds: 90),
       child: SoftCard(
         tint: AppColors.attendance,
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+        padding: EdgeInsets.fromLTRB(
+          compact ? 14 : 16,
+          compact ? 11 : 14,
+          compact ? 14 : 16,
+          compact ? 11 : 14,
+        ),
         child: Row(
           children: [
             PercentRing(percent: percent, size: 82, caption: 'Marked'),
-            const SizedBox(width: 16),
+            SizedBox(width: compact ? 12 : 16),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Text(
+                  Text(
                     'Class Snapshot',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: AppColors.textPrimary,
-                      fontSize: 14.5,
+                      fontSize: compact ? 13.5 : 14.5,
                       fontWeight: FontWeight.w800,
                       letterSpacing: -0.2,
                     ),
@@ -445,11 +458,11 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
                       fontWeight: FontWeight.w500,
                     ),
                   ),
-                  const SizedBox(height: 11),
+                  SizedBox(height: compact ? 9 : 11),
                   _distributionBar(present, absent, leave, total),
-                  const SizedBox(height: 10),
+                  SizedBox(height: compact ? 8 : 10),
                   Wrap(
-                    spacing: 10,
+                    spacing: compact ? 8 : 10,
                     runSpacing: 5,
                     children: [
                       _legendDot(kStatusPresent, present),
@@ -509,6 +522,7 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
   }
 
   Widget _legendDot(String status, int value) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     final color = statusColor(status);
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -521,7 +535,7 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
             shape: BoxShape.circle,
             boxShadow: [
               BoxShadow(
-                color: color.withOpacity(0.45),
+                color: color.withOpacity(compact ? 0.29 : 0.45),
                 blurRadius: 5,
                 offset: const Offset(0, 2),
               ),
@@ -542,12 +556,18 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
   }
 
   Widget _studentRow(StudentInfo student) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     final status = _marks[student.id];
     final tint = status == null ? AppColors.attendance : statusColor(status);
     return AnimatedContainer(
       duration: const Duration(milliseconds: 260),
       curve: Curves.easeOutCubic,
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      padding: EdgeInsets.fromLTRB(
+        compact ? 12 : 14,
+        compact ? 10 : 12,
+        compact ? 12 : 14,
+        compact ? 10 : 12,
+      ),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
@@ -557,7 +577,7 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
             tint.withOpacity(status == null ? 0.03 : 0.07),
           ],
         ),
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(compact ? 18 : 22),
         border: Border.all(
           color: status == null ? AppColors.border : tint.withOpacity(0.35),
           width: status == null ? 1 : 1.3,
@@ -565,8 +585,8 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
         boxShadow: [
           BoxShadow(
             color: tint.withOpacity(status == null ? 0.06 : 0.14),
-            blurRadius: 16,
-            offset: const Offset(0, 7),
+            blurRadius: compact ? 10 : 16,
+            offset: Offset(0, compact ? 4 : 7),
           ),
         ],
       ),
@@ -598,7 +618,7 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
                           border: Border.all(color: Colors.white, width: 2),
                           boxShadow: [
                             BoxShadow(
-                              color: tint.withOpacity(0.45),
+                              color: tint.withOpacity(compact ? 0.29 : 0.45),
                               blurRadius: 6,
                               offset: const Offset(0, 2),
                             ),
@@ -613,7 +633,7 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
                     ),
                 ],
               ),
-              const SizedBox(width: 12),
+              SizedBox(width: compact ? 10 : 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -623,9 +643,9 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
                       student.name.isEmpty ? 'Student' : student.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AppColors.textPrimary,
-                        fontSize: 14.5,
+                        fontSize: compact ? 13.5 : 14.5,
                         fontWeight: FontWeight.w800,
                         letterSpacing: -0.2,
                       ),
@@ -633,8 +653,8 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
                     const SizedBox(height: 3),
                     if (student.roll.isNotEmpty)
                       Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 7,
+                        padding: EdgeInsets.symmetric(
+                          horizontal: compact ? 6 : 7,
                           vertical: 2,
                         ),
                         decoration: BoxDecoration(
@@ -658,13 +678,13 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
                 StatusPill(status: status)
               else
                 Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 9,
-                    vertical: 4,
+                  padding: EdgeInsets.symmetric(
+                    horizontal: compact ? 8 : 9,
+                    vertical: compact ? 3 : 4,
                   ),
                   decoration: BoxDecoration(
                     color: AppColors.background,
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(compact ? 16 : 20),
                     border: Border.all(color: AppColors.border),
                   ),
                   child: const Text(
@@ -678,7 +698,7 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
                 ),
             ],
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: compact ? 9 : 12),
           Row(
             children: [
               for (final option in kAttendanceStatuses) ...[
@@ -694,6 +714,7 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
   }
 
   Widget _statusButton(StudentInfo student, String option, String? current) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     final selected = current == option;
     final color = statusColor(option);
     return PressScale(
@@ -701,7 +722,7 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 220),
         curve: Curves.easeOutCubic,
-        padding: const EdgeInsets.symmetric(vertical: 10),
+        padding: EdgeInsets.symmetric(vertical: compact ? 8 : 10),
         decoration: BoxDecoration(
           gradient: selected
               ? LinearGradient(
@@ -716,7 +737,7 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
           boxShadow: selected
               ? [
                   BoxShadow(
-                    color: color.withOpacity(0.34),
+                    color: color.withOpacity(compact ? 0.22 : 0.34),
                     blurRadius: 10,
                     offset: const Offset(0, 4),
                   ),
@@ -739,7 +760,7 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: selected ? Colors.white : color,
-                  fontSize: 12.5,
+                  fontSize: compact ? 12 : 12.5,
                   fontWeight: FontWeight.w800,
                 ),
               ),
@@ -751,19 +772,27 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
   }
 
   Widget _saveBar() {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     final marked = _marks.length;
     final total = _students.length;
     return FadeSlideIn(
       child: Container(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+        padding: EdgeInsets.fromLTRB(
+          compact ? 14 : 16,
+          compact ? 10 : 12,
+          compact ? 14 : 16,
+          compact ? 12 : 16,
+        ),
         decoration: BoxDecoration(
           color: AppColors.white,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(compact ? 18 : 24),
+          ),
           border: const Border(top: BorderSide(color: AppColors.border)),
           boxShadow: [
             BoxShadow(
               color: AppColors.attendance.withOpacity(0.10),
-              blurRadius: 18,
+              blurRadius: compact ? 12 : 18,
               offset: const Offset(0, -5),
             ),
           ],
@@ -775,7 +804,7 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
               percent: total == 0 ? 0 : marked / total * 100,
               height: 6,
             ),
-            const SizedBox(height: 11),
+            SizedBox(height: compact ? 9 : 11),
             LayoutBuilder(
               builder: (context, constraints) => Row(
                 children: [
@@ -801,7 +830,7 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
                         color: AppColors.attendance,
                       ),
                     ),
-                    const SizedBox(width: 11),
+                    SizedBox(width: compact ? 9 : 11),
                   ],
                   Expanded(
                     child: Text(
@@ -811,22 +840,22 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
                                 '${_dirty ? ' • unsaved changes' : ''}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AppColors.textPrimary,
-                        fontSize: 12.5,
+                        fontSize: compact ? 12 : 12.5,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  SizedBox(width: compact ? 10 : 12),
                   Flexible(
                     child: PressScale(
                       onTap: (_saving || marked == 0) ? null : _save,
                       child: AnimatedContainer(
                         duration: const Duration(milliseconds: 220),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 13,
+                        padding: EdgeInsets.symmetric(
+                          horizontal: compact ? 14 : 16,
+                          vertical: compact ? 10 : 13,
                         ),
                         decoration: BoxDecoration(
                           gradient: marked == 0
@@ -848,8 +877,8 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
                                     color: AppColors.attendance.withOpacity(
                                       0.34,
                                     ),
-                                    blurRadius: 14,
-                                    offset: const Offset(0, 6),
+                                    blurRadius: compact ? 9 : 14,
+                                    offset: Offset(0, compact ? 4 : 6),
                                   ),
                                 ],
                         ),
@@ -862,7 +891,7 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
                                   color: Colors.white,
                                 ),
                               )
-                            : const Row(
+                            : Row(
                                 mainAxisSize: MainAxisSize.min,
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
@@ -879,7 +908,7 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
                                       overflow: TextOverflow.ellipsis,
                                       style: TextStyle(
                                         color: Colors.white,
-                                        fontSize: 14,
+                                        fontSize: compact ? 13.5 : 14,
                                         fontWeight: FontWeight.w800,
                                       ),
                                     ),
@@ -922,6 +951,7 @@ class _ScreenShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     final wide = MediaQuery.of(context).size.width >= 1024;
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -933,8 +963,13 @@ class _ScreenShell extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
-                  child: _gradientHeader(),
+                  padding: EdgeInsets.fromLTRB(
+                    compact ? 14 : 16,
+                    compact ? 11 : 14,
+                    compact ? 14 : 16,
+                    compact ? 10 : 12,
+                  ),
+                  child: _gradientHeader(compact),
                 ),
                 Expanded(child: body),
                 if (bottomBar != null) bottomBar!,
@@ -946,7 +981,7 @@ class _ScreenShell extends StatelessWidget {
     );
   }
 
-  Widget _gradientHeader() {
+  Widget _gradientHeader(bool compact) {
     return FadeSlideIn(
       child: Container(
         decoration: BoxDecoration(
@@ -955,30 +990,35 @@ class _ScreenShell extends StatelessWidget {
             end: Alignment.bottomRight,
             colors: gradientColors,
           ),
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(compact ? 18 : 24),
           boxShadow: [
             BoxShadow(
-              color: gradientColors.first.withOpacity(0.28),
-              blurRadius: 20,
-              offset: const Offset(0, 8),
+              color: gradientColors.first.withOpacity(compact ? 0.18 : 0.28),
+              blurRadius: compact ? 13 : 20,
+              offset: Offset(0, compact ? 5 : 8),
             ),
           ],
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(compact ? 18 : 24),
           child: Stack(
             children: [
               Positioned(top: -46, right: -16, child: _circle(124, 0.10)),
               Positioned(bottom: -56, left: 56, child: _circle(104, 0.07)),
               Padding(
-                padding: const EdgeInsets.fromLTRB(12, 14, 14, 14),
+                padding: EdgeInsets.fromLTRB(
+                  12,
+                  compact ? 11 : 14,
+                  compact ? 12 : 14,
+                  compact ? 11 : 14,
+                ),
                 child: Row(
                   children: [
                     PressScale(
                       onTap: () => Get.back(),
                       child: Container(
-                        height: 44,
-                        width: 44,
+                        height: compact ? 40 : 44,
+                        width: compact ? 40 : 44,
                         decoration: BoxDecoration(
                           color: Colors.white.withOpacity(0.16),
                           borderRadius: BorderRadius.circular(15),
@@ -986,14 +1026,14 @@ class _ScreenShell extends StatelessWidget {
                             color: Colors.white.withOpacity(0.22),
                           ),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.arrow_back_rounded,
                           color: Colors.white,
-                          size: 21,
+                          size: compact ? 19 : 21,
                         ),
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    SizedBox(width: compact ? 10 : 12),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1003,9 +1043,9 @@ class _ScreenShell extends StatelessWidget {
                             title,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: Colors.white,
-                              fontSize: 19,
+                              fontSize: compact ? 17.5 : 19,
                               fontWeight: FontWeight.w800,
                               letterSpacing: -0.3,
                             ),
@@ -1024,10 +1064,10 @@ class _ScreenShell extends StatelessWidget {
                         ],
                       ),
                     ),
-                    const SizedBox(width: 10),
+                    SizedBox(width: compact ? 8 : 10),
                     Container(
-                      height: 46,
-                      width: 46,
+                      height: compact ? 40 : 46,
+                      width: compact ? 40 : 46,
                       decoration: BoxDecoration(
                         color: Colors.white.withOpacity(0.16),
                         borderRadius: BorderRadius.circular(15),
@@ -1035,7 +1075,11 @@ class _ScreenShell extends StatelessWidget {
                           color: Colors.white.withOpacity(0.22),
                         ),
                       ),
-                      child: Icon(icon, color: Colors.white, size: 23),
+                      child: Icon(
+                        icon,
+                        color: Colors.white,
+                        size: compact ? 20 : 23,
+                      ),
                     ),
                   ],
                 ),

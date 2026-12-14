@@ -25,14 +25,14 @@ Future<void> _defaultShare(Uint8List bytes, String filename) =>
     shareReportPdf(bytes: bytes, filename: filename);
 
 /// Filter row: side by side on wide screens, stacked on phones.
-Widget _filterRow(List<Widget> filters) {
+Widget _filterRow(bool compact, List<Widget> filters) {
   return LayoutBuilder(
     builder: (context, constraints) {
       if (constraints.maxWidth < 560) {
         return Column(
           children: [
             for (var i = 0; i < filters.length; i++) ...[
-              if (i > 0) const SizedBox(height: 12),
+              if (i > 0) SizedBox(height: compact ? 9 : 12),
               filters[i],
             ],
           ],
@@ -42,7 +42,7 @@ Widget _filterRow(List<Widget> filters) {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           for (var i = 0; i < filters.length; i++) ...[
-            if (i > 0) const SizedBox(width: 14),
+            if (i > 0) SizedBox(width: compact ? 11 : 14),
             Expanded(child: filters[i]),
           ],
         ],
@@ -52,9 +52,9 @@ Widget _filterRow(List<Widget> filters) {
 }
 
 List<DropdownMenuItem<DateTime>> _monthItems() => [
-      for (final month in recentMonths())
-        DropdownMenuItem(value: month, child: Text(monthLabel(month))),
-    ];
+  for (final month in recentMonths())
+    DropdownMenuItem(value: month, child: Text(monthLabel(month))),
+];
 
 /// Download button right-aligned at a sensible width on web,
 /// full width on mobile.
@@ -79,7 +79,8 @@ class AttendanceReportScreen extends StatefulWidget {
   final Future<AttendanceReportData> Function({
     ClassInfo? cls,
     required DateTime month,
-  })? reportLoader;
+  })?
+  reportLoader;
   final PdfShare? pdfShare;
 
   const AttendanceReportScreen({
@@ -90,8 +91,7 @@ class AttendanceReportScreen extends StatefulWidget {
   });
 
   @override
-  State<AttendanceReportScreen> createState() =>
-      _AttendanceReportScreenState();
+  State<AttendanceReportScreen> createState() => _AttendanceReportScreenState();
 }
 
 class _AttendanceReportScreenState extends State<AttendanceReportScreen> {
@@ -118,10 +118,8 @@ class _AttendanceReportScreenState extends State<AttendanceReportScreen> {
       _error = null;
     });
     try {
-      final classes =
-          await (widget.classesLoader ?? ReportsData.classes)();
-      final data = await (widget.reportLoader ??
-          ReportsData.attendanceReport)(
+      final classes = await (widget.classesLoader ?? ReportsData.classes)();
+      final data = await (widget.reportLoader ?? ReportsData.attendanceReport)(
         cls: _selectedClass,
         month: _month,
       );
@@ -135,7 +133,8 @@ class _AttendanceReportScreenState extends State<AttendanceReportScreen> {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _error = 'The attendance report could not be loaded. '
+        _error =
+            'The attendance report could not be loaded. '
             'Please check your internet connection and try again.';
       });
     }
@@ -147,10 +146,10 @@ class _AttendanceReportScreenState extends State<AttendanceReportScreen> {
     setState(() => _downloading = true);
     await downloadReportPdf(
       build: () => buildAttendanceReportPdf(data),
-      filename: reportPdfFilename(
-        'Attendance Report',
-        [data.scopeLabel, data.monthLabel],
-      ),
+      filename: reportPdfFilename('Attendance Report', [
+        data.scopeLabel,
+        data.monthLabel,
+      ]),
       share: (bytes, filename) =>
           (widget.pdfShare ?? _defaultShare)(bytes as Uint8List, filename),
     );
@@ -159,6 +158,7 @@ class _AttendanceReportScreenState extends State<AttendanceReportScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     return ReportScaffold(
       title: 'Attendance Report',
       subtitle: 'Monthly attendance with PDF download',
@@ -167,7 +167,7 @@ class _AttendanceReportScreenState extends State<AttendanceReportScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _filterRow([
+          _filterRow(compact, [
             ReportFilterDropdown<ClassInfo?>(
               label: 'Class',
               icon: Icons.groups_rounded,
@@ -202,12 +202,9 @@ class _AttendanceReportScreenState extends State<AttendanceReportScreen> {
               },
             ),
           ]),
-          const SizedBox(height: 16),
+          SizedBox(height: compact ? 12 : 16),
           if (_loading)
-            const ReportLoading(
-              message: 'Loading attendance...',
-              color: _color,
-            )
+            const ReportLoading(message: 'Loading attendance...', color: _color)
           else if (_error != null)
             ReportError(message: _error!, onRetry: _load)
           else if (_data != null)
@@ -218,9 +215,15 @@ class _AttendanceReportScreenState extends State<AttendanceReportScreen> {
   }
 
   Widget _preview(AttendanceReportData data) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     final summary = SoftCard(
       tint: _color,
-      padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+      padding: EdgeInsets.fromLTRB(
+        compact ? 14 : 18,
+        compact ? 12 : 16,
+        compact ? 14 : 18,
+        compact ? 12 : 16,
+      ),
       child: Column(
         children: [
           PercentRing(
@@ -229,13 +232,13 @@ class _AttendanceReportScreenState extends State<AttendanceReportScreen> {
             color: _color,
             caption: 'attendance',
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: compact ? 9 : 12),
           Text(
             '${data.scopeLabel} • ${data.monthLabel}',
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.textPrimary,
-              fontSize: 14,
+              fontSize: compact ? 13.5 : 14,
               fontWeight: FontWeight.w800,
             ),
           ),
@@ -250,14 +253,12 @@ class _AttendanceReportScreenState extends State<AttendanceReportScreen> {
               fontWeight: FontWeight.w600,
             ),
           ),
-          const SizedBox(height: 14),
+          SizedBox(height: compact ? 11 : 14),
           Row(
             children: [
               _miniStat('Present', data.totalPresent, AppColors.fees),
-              _miniStat('Absent', data.totalAbsent,
-                  AppColors.notification),
-              _miniStat('Leave', data.totalLeave,
-                  const Color(0xFF8B5CF6)),
+              _miniStat('Absent', data.totalAbsent, AppColors.notification),
+              _miniStat('Leave', data.totalLeave, const Color(0xFF8B5CF6)),
             ],
           ),
         ],
@@ -266,7 +267,12 @@ class _AttendanceReportScreenState extends State<AttendanceReportScreen> {
 
     final table = SoftCard(
       tint: _color,
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 10),
+      padding: EdgeInsets.fromLTRB(
+        compact ? 14 : 16,
+        compact ? 12 : 16,
+        compact ? 14 : 16,
+        compact ? 8 : 10,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -299,8 +305,10 @@ class _AttendanceReportScreenState extends State<AttendanceReportScreen> {
             for (var i = 0; i < data.rows.length; i++)
               StaggeredItem(
                 index: i,
-                child: _attendanceRow(data.rows[i],
-                    showClass: data.scopeLabel == 'Whole School'),
+                child: _attendanceRow(
+                  data.rows[i],
+                  showClass: data.scopeLabel == 'Whole School',
+                ),
               ),
         ],
       ),
@@ -316,7 +324,7 @@ class _AttendanceReportScreenState extends State<AttendanceReportScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   SizedBox(width: 330, child: summary),
-                  const SizedBox(width: 16),
+                  SizedBox(width: compact ? 12 : 16),
                   Expanded(child: table),
                 ],
               );
@@ -324,27 +332,30 @@ class _AttendanceReportScreenState extends State<AttendanceReportScreen> {
             return Column(
               children: [
                 summary,
-                const SizedBox(height: 14),
+                SizedBox(height: compact ? 11 : 14),
                 table,
               ],
             );
           },
         ),
-        const SizedBox(height: 16),
-        _downloadRow(DownloadPdfButton(
-          busy: _downloading,
-          gradientColors: _gradient,
-          onTap: _download,
-        )),
+        SizedBox(height: compact ? 12 : 16),
+        _downloadRow(
+          DownloadPdfButton(
+            busy: _downloading,
+            gradientColors: _gradient,
+            onTap: _download,
+          ),
+        ),
       ],
     );
   }
 
   Widget _miniStat(String label, int value, Color color) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     return Expanded(
       child: Container(
         margin: const EdgeInsets.symmetric(horizontal: 4),
-        padding: const EdgeInsets.symmetric(vertical: 10),
+        padding: EdgeInsets.symmetric(vertical: compact ? 8 : 10),
         decoration: BoxDecoration(
           color: color.withOpacity(0.09),
           borderRadius: BorderRadius.circular(14),
@@ -355,7 +366,7 @@ class _AttendanceReportScreenState extends State<AttendanceReportScreen> {
               value: value,
               style: TextStyle(
                 color: color,
-                fontSize: 17,
+                fontSize: compact ? 15.5 : 17,
                 fontWeight: FontWeight.w900,
               ),
             ),
@@ -374,22 +385,22 @@ class _AttendanceReportScreenState extends State<AttendanceReportScreen> {
     );
   }
 
-  Widget _attendanceRow(StudentAttendanceRow row,
-      {required bool showClass}) {
+  Widget _attendanceRow(StudentAttendanceRow row, {required bool showClass}) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     final percentColor = row.percent >= 85
         ? AppColors.fees
         : row.percent >= 65
-            ? const Color(0xFF8B5CF6)
-            : AppColors.notification;
+        ? const Color(0xFF8B5CF6)
+        : AppColors.notification;
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 10),
+      padding: EdgeInsets.symmetric(vertical: compact ? 8 : 10),
       decoration: const BoxDecoration(
         border: Border(bottom: BorderSide(color: AppColors.border)),
       ),
       child: Row(
         children: [
           StudentAvatar(student: row.student, size: 40, color: _color),
-          const SizedBox(width: 11),
+          SizedBox(width: compact ? 9 : 11),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -398,9 +409,9 @@ class _AttendanceReportScreenState extends State<AttendanceReportScreen> {
                   row.student.name.isEmpty ? 'Student' : row.student.name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.textPrimary,
-                    fontSize: 13.5,
+                    fontSize: compact ? 12.5 : 13.5,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -409,8 +420,7 @@ class _AttendanceReportScreenState extends State<AttendanceReportScreen> {
                   [
                     if (showClass && row.student.className.isNotEmpty)
                       row.student.className,
-                    if (row.student.roll.isNotEmpty)
-                      'Roll ${row.student.roll}',
+                    if (row.student.roll.isNotEmpty) 'Roll ${row.student.roll}',
                     'P ${row.present} • A ${row.absent} • L ${row.leave}',
                   ].join('  •  '),
                   maxLines: 1,
@@ -430,12 +440,12 @@ class _AttendanceReportScreenState extends State<AttendanceReportScreen> {
               ],
             ),
           ),
-          const SizedBox(width: 12),
+          SizedBox(width: compact ? 10 : 12),
           Text(
             row.marked == 0 ? '-' : '${row.percent.round()}%',
             style: TextStyle(
               color: percentColor,
-              fontSize: 15,
+              fontSize: compact ? 14 : 15,
               fontWeight: FontWeight.w900,
             ),
           ),
@@ -493,7 +503,8 @@ class _FeesReportScreenState extends State<FeesReportScreen> {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _error = 'The fees report could not be loaded. '
+        _error =
+            'The fees report could not be loaded. '
             'Please check your internet connection and try again.';
       });
     }
@@ -505,10 +516,7 @@ class _FeesReportScreenState extends State<FeesReportScreen> {
     setState(() => _downloading = true);
     await downloadReportPdf(
       build: () => buildFeesReportPdf(data),
-      filename: reportPdfFilename(
-        'Fees Collection Report',
-        [data.monthLabel],
-      ),
+      filename: reportPdfFilename('Fees Collection Report', [data.monthLabel]),
       share: (bytes, filename) =>
           (widget.pdfShare ?? _defaultShare)(bytes as Uint8List, filename),
     );
@@ -517,6 +525,7 @@ class _FeesReportScreenState extends State<FeesReportScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     return ReportScaffold(
       title: 'Fees Collection Report',
       subtitle: 'Monthly collection with PDF download',
@@ -525,7 +534,7 @@ class _FeesReportScreenState extends State<FeesReportScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _filterRow([
+          _filterRow(compact, [
             ReportFilterDropdown<DateTime>(
               label: 'Month',
               icon: Icons.calendar_month_rounded,
@@ -539,12 +548,9 @@ class _FeesReportScreenState extends State<FeesReportScreen> {
               },
             ),
           ]),
-          const SizedBox(height: 16),
+          SizedBox(height: compact ? 12 : 16),
           if (_loading)
-            const ReportLoading(
-              message: 'Loading fees...',
-              color: _color,
-            )
+            const ReportLoading(message: 'Loading fees...', color: _color)
           else if (_error != null)
             ReportError(message: _error!, onRetry: _load)
           else if (_data != null)
@@ -555,47 +561,53 @@ class _FeesReportScreenState extends State<FeesReportScreen> {
   }
 
   Widget _preview(FeesReportData data) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        KpiGrid(tiles: [
-          ReportKpiTile(
-            icon: Icons.receipt_long_rounded,
-            label: 'Total billed',
-            color: AppColors.primary,
-            value: MoneyCountUp(amount: data.billed),
-          ),
-          ReportKpiTile(
-            icon: Icons.check_circle_rounded,
-            label: 'Collected (${data.paidCount} paid)',
-            color: _color,
-            value: MoneyCountUp(amount: data.collected),
-          ),
-          ReportKpiTile(
-            icon: Icons.schedule_rounded,
-            label: 'Outstanding (${data.unpaidCount} unpaid)',
-            color: const Color(0xFF8B5CF6),
-            value: MoneyCountUp(amount: data.outstanding),
-          ),
-          ReportKpiTile(
-            icon: Icons.pie_chart_rounded,
-            label: 'Collection rate',
-            color: AppColors.calendar,
-            value: TweenAnimationBuilder<double>(
-              tween: Tween(begin: 0, end: data.collectionPercent),
-              duration: const Duration(milliseconds: 900),
-              curve: Curves.easeOutCubic,
-              builder: (context, value, _) => Text(
-                '${value.toStringAsFixed(1)}%',
-                style: kKpiValueStyle,
+        KpiGrid(
+          tiles: [
+            ReportKpiTile(
+              icon: Icons.receipt_long_rounded,
+              label: 'Total billed',
+              color: AppColors.primary,
+              value: MoneyCountUp(amount: data.billed),
+            ),
+            ReportKpiTile(
+              icon: Icons.check_circle_rounded,
+              label: 'Collected (${data.paidCount} paid)',
+              color: _color,
+              value: MoneyCountUp(amount: data.collected),
+            ),
+            ReportKpiTile(
+              icon: Icons.schedule_rounded,
+              label: 'Outstanding (${data.unpaidCount} unpaid)',
+              color: const Color(0xFF8B5CF6),
+              value: MoneyCountUp(amount: data.outstanding),
+            ),
+            ReportKpiTile(
+              icon: Icons.pie_chart_rounded,
+              label: 'Collection rate',
+              color: AppColors.calendar,
+              value: TweenAnimationBuilder<double>(
+                tween: Tween(begin: 0, end: data.collectionPercent),
+                duration: const Duration(milliseconds: 900),
+                curve: Curves.easeOutCubic,
+                builder: (context, value, _) =>
+                    Text('${value.toStringAsFixed(1)}%', style: kKpiValueStyle),
               ),
             ),
-          ),
-        ]),
-        const SizedBox(height: 14),
+          ],
+        ),
+        SizedBox(height: compact ? 11 : 14),
         SoftCard(
           tint: _color,
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 10),
+          padding: EdgeInsets.fromLTRB(
+            compact ? 14 : 16,
+            compact ? 12 : 16,
+            compact ? 14 : 16,
+            compact ? 8 : 10,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -604,19 +616,19 @@ class _FeesReportScreenState extends State<FeesReportScreen> {
                 trailing: data.monthLabel,
                 color: _color,
               ),
-              const SizedBox(height: 10),
+              SizedBox(height: compact ? 8 : 10),
               // Overall collection bar.
               Row(
                 children: [
-                  const Text(
+                  Text(
                     'Overall',
                     style: TextStyle(
                       color: AppColors.textPrimary,
-                      fontSize: 12.5,
+                      fontSize: compact ? 12 : 12.5,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  SizedBox(width: compact ? 10 : 12),
                   Expanded(
                     child: AnimatedPercentBar(
                       percent: data.collectionPercent,
@@ -624,12 +636,12 @@ class _FeesReportScreenState extends State<FeesReportScreen> {
                       height: 11,
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  SizedBox(width: compact ? 10 : 12),
                   Text(
                     '${data.collectionPercent.round()}%',
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: _color,
-                      fontSize: 14,
+                      fontSize: compact ? 13.5 : 14,
                       fontWeight: FontWeight.w900,
                     ),
                   ),
@@ -679,9 +691,7 @@ class _FeesReportScreenState extends State<FeesReportScreen> {
                         Expanded(
                           child: Column(
                             children: [
-                              for (var i = half;
-                                  i < data.byClass.length;
-                                  i++)
+                              for (var i = half; i < data.byClass.length; i++)
                                 StaggeredItem(
                                   index: i,
                                   child: _classRow(data.byClass[i]),
@@ -696,19 +706,22 @@ class _FeesReportScreenState extends State<FeesReportScreen> {
             ],
           ),
         ),
-        const SizedBox(height: 16),
-        _downloadRow(DownloadPdfButton(
-          busy: _downloading,
-          gradientColors: _gradient,
-          onTap: _download,
-        )),
+        SizedBox(height: compact ? 12 : 16),
+        _downloadRow(
+          DownloadPdfButton(
+            busy: _downloading,
+            gradientColors: _gradient,
+            onTap: _download,
+          ),
+        ),
       ],
     );
   }
 
   Widget _classRow(ClassFeeBreakdown row) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 11),
+      padding: EdgeInsets.symmetric(vertical: compact ? 9 : 11),
       decoration: const BoxDecoration(
         border: Border(bottom: BorderSide(color: AppColors.border)),
       ),
@@ -722,9 +735,9 @@ class _FeesReportScreenState extends State<FeesReportScreen> {
                   row.className.isEmpty ? 'No class' : row.className,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.textPrimary,
-                    fontSize: 13.5,
+                    fontSize: compact ? 12.5 : 13.5,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
@@ -737,12 +750,12 @@ class _FeesReportScreenState extends State<FeesReportScreen> {
                   fontWeight: FontWeight.w700,
                 ),
               ),
-              const SizedBox(width: 10),
+              SizedBox(width: compact ? 8 : 10),
               Text(
                 '${row.collectionPercent.round()}%',
-                style: const TextStyle(
+                style: TextStyle(
                   color: _color,
-                  fontSize: 14,
+                  fontSize: compact ? 13.5 : 14,
                   fontWeight: FontWeight.w900,
                 ),
               ),
@@ -781,8 +794,7 @@ class DefaultersReportScreen extends StatefulWidget {
   const DefaultersReportScreen({super.key, this.reportLoader, this.pdfShare});
 
   @override
-  State<DefaultersReportScreen> createState() =>
-      _DefaultersReportScreenState();
+  State<DefaultersReportScreen> createState() => _DefaultersReportScreenState();
 }
 
 class _DefaultersReportScreenState extends State<DefaultersReportScreen> {
@@ -807,8 +819,7 @@ class _DefaultersReportScreenState extends State<DefaultersReportScreen> {
       _error = null;
     });
     try {
-      final data =
-          await (widget.reportLoader ?? ReportsData.defaultersReport)(
+      final data = await (widget.reportLoader ?? ReportsData.defaultersReport)(
         monthLabel(_month),
       );
       if (!mounted) return;
@@ -820,7 +831,8 @@ class _DefaultersReportScreenState extends State<DefaultersReportScreen> {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _error = 'The defaulters report could not be loaded. '
+        _error =
+            'The defaulters report could not be loaded. '
             'Please check your internet connection and try again.';
       });
     }
@@ -841,6 +853,7 @@ class _DefaultersReportScreenState extends State<DefaultersReportScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     return ReportScaffold(
       title: 'Defaulters Report',
       subtitle: 'Unpaid and overdue fees with PDF download',
@@ -849,7 +862,7 @@ class _DefaultersReportScreenState extends State<DefaultersReportScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _filterRow([
+          _filterRow(compact, [
             ReportFilterDropdown<DateTime>(
               label: 'Month',
               icon: Icons.calendar_month_rounded,
@@ -863,12 +876,9 @@ class _DefaultersReportScreenState extends State<DefaultersReportScreen> {
               },
             ),
           ]),
-          const SizedBox(height: 16),
+          SizedBox(height: compact ? 12 : 16),
           if (_loading)
-            const ReportLoading(
-              message: 'Loading defaulters...',
-              color: _color,
-            )
+            const ReportLoading(message: 'Loading defaulters...', color: _color)
           else if (_error != null)
             ReportError(message: _error!, onRetry: _load)
           else if (_data != null)
@@ -879,48 +889,56 @@ class _DefaultersReportScreenState extends State<DefaultersReportScreen> {
   }
 
   Widget _preview(DefaultersReportData data) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        KpiGrid(tiles: [
-          ReportKpiTile(
-            icon: Icons.account_balance_wallet_rounded,
-            label: 'Total outstanding',
-            color: _color,
-            value: MoneyCountUp(amount: data.totalOutstanding),
-          ),
-          ReportKpiTile(
-            icon: Icons.people_rounded,
-            label: 'Defaulters',
-            color: const Color(0xFF8B5CF6),
-            value: CountUpText(
-              value: data.rows.length,
-              style: kKpiValueStyle,
+        KpiGrid(
+          tiles: [
+            ReportKpiTile(
+              icon: Icons.account_balance_wallet_rounded,
+              label: 'Total outstanding',
+              color: _color,
+              value: MoneyCountUp(amount: data.totalOutstanding),
             ),
-          ),
-          ReportKpiTile(
-            icon: Icons.warning_amber_rounded,
-            label: 'Overdue vouchers',
-            color: _color,
-            value: CountUpText(
-              value: data.overdueCount,
-              style: kKpiValueStyle,
+            ReportKpiTile(
+              icon: Icons.people_rounded,
+              label: 'Defaulters',
+              color: const Color(0xFF8B5CF6),
+              value: CountUpText(
+                value: data.rows.length,
+                style: kKpiValueStyle,
+              ),
             ),
-          ),
-          ReportKpiTile(
-            icon: Icons.schedule_rounded,
-            label: 'Unpaid (not overdue)',
-            color: AppColors.calendar,
-            value: CountUpText(
-              value: data.rows.length - data.overdueCount,
-              style: kKpiValueStyle,
+            ReportKpiTile(
+              icon: Icons.warning_amber_rounded,
+              label: 'Overdue vouchers',
+              color: _color,
+              value: CountUpText(
+                value: data.overdueCount,
+                style: kKpiValueStyle,
+              ),
             ),
-          ),
-        ]),
-        const SizedBox(height: 14),
+            ReportKpiTile(
+              icon: Icons.schedule_rounded,
+              label: 'Unpaid (not overdue)',
+              color: AppColors.calendar,
+              value: CountUpText(
+                value: data.rows.length - data.overdueCount,
+                style: kKpiValueStyle,
+              ),
+            ),
+          ],
+        ),
+        SizedBox(height: compact ? 11 : 14),
         SoftCard(
           tint: _color,
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 10),
+          padding: EdgeInsets.fromLTRB(
+            compact ? 14 : 16,
+            compact ? 12 : 16,
+            compact ? 14 : 16,
+            compact ? 8 : 10,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -988,20 +1006,23 @@ class _DefaultersReportScreenState extends State<DefaultersReportScreen> {
             ],
           ),
         ),
-        const SizedBox(height: 16),
-        _downloadRow(DownloadPdfButton(
-          busy: _downloading,
-          gradientColors: _gradient,
-          onTap: _download,
-        )),
+        SizedBox(height: compact ? 12 : 16),
+        _downloadRow(
+          DownloadPdfButton(
+            busy: _downloading,
+            gradientColors: _gradient,
+            onTap: _download,
+          ),
+        ),
       ],
     );
   }
 
   Widget _defaulterRow(FeeVoucherRow row) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     final statusColor = voucherStatusColor(row.status);
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 11),
+      padding: EdgeInsets.symmetric(vertical: compact ? 9 : 11),
       decoration: const BoxDecoration(
         border: Border(bottom: BorderSide(color: AppColors.border)),
       ),
@@ -1024,14 +1045,14 @@ class _DefaultersReportScreenState extends State<DefaultersReportScreen> {
             alignment: Alignment.center,
             child: Text(
               _initials(row.studentName),
-              style: const TextStyle(
+              style: TextStyle(
                 color: Colors.white,
-                fontSize: 13,
+                fontSize: compact ? 12 : 13,
                 fontWeight: FontWeight.w800,
               ),
             ),
           ),
-          const SizedBox(width: 11),
+          SizedBox(width: compact ? 9 : 11),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1040,9 +1061,9 @@ class _DefaultersReportScreenState extends State<DefaultersReportScreen> {
                   row.studentName,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.textPrimary,
-                    fontSize: 13.5,
+                    fontSize: compact ? 12.5 : 13.5,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -1065,23 +1086,20 @@ class _DefaultersReportScreenState extends State<DefaultersReportScreen> {
               ],
             ),
           ),
-          const SizedBox(width: 10),
+          SizedBox(width: compact ? 8 : 10),
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Text(
                 moneyRs(row.total),
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppColors.textPrimary,
-                  fontSize: 13.5,
+                  fontSize: compact ? 12.5 : 13.5,
                   fontWeight: FontWeight.w900,
                 ),
               ),
               const SizedBox(height: 4),
-              ReportStatusPill(
-                label: row.statusLabel,
-                color: statusColor,
-              ),
+              ReportStatusPill(label: row.statusLabel, color: statusColor),
             ],
           ),
         ],
@@ -1107,7 +1125,8 @@ class ResultSheetScreen extends StatefulWidget {
   final Future<ResultSheetData> Function({
     required ClassInfo cls,
     required ClassTest test,
-  })? sheetLoader;
+  })?
+  sheetLoader;
   final PdfShare? pdfShare;
 
   const ResultSheetScreen({
@@ -1147,8 +1166,7 @@ class _ResultSheetScreenState extends State<ResultSheetScreen> {
       _error = null;
     });
     try {
-      final classes =
-          await (widget.classesLoader ?? ReportsData.classes)();
+      final classes = await (widget.classesLoader ?? ReportsData.classes)();
       if (!mounted) return;
       setState(() {
         _classes = classes;
@@ -1159,7 +1177,8 @@ class _ResultSheetScreenState extends State<ResultSheetScreen> {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _error = 'Classes could not be loaded. '
+        _error =
+            'Classes could not be loaded. '
             'Please check your internet connection and try again.';
       });
     }
@@ -1181,8 +1200,9 @@ class _ResultSheetScreenState extends State<ResultSheetScreen> {
       _error = null;
     });
     try {
-      final tests =
-          await (widget.testsLoader ?? ReportsData.testsForClass)(cls.id);
+      final tests = await (widget.testsLoader ?? ReportsData.testsForClass)(
+        cls.id,
+      );
       if (!mounted) return;
       setState(() {
         _tests = tests;
@@ -1193,7 +1213,8 @@ class _ResultSheetScreenState extends State<ResultSheetScreen> {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _error = 'Tests for ${cls.name} could not be loaded. '
+        _error =
+            'Tests for ${cls.name} could not be loaded. '
             'Please try again.';
       });
     }
@@ -1227,7 +1248,8 @@ class _ResultSheetScreenState extends State<ResultSheetScreen> {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _error = 'The result sheet could not be loaded. '
+        _error =
+            'The result sheet could not be loaded. '
             'Please try again.';
       });
     }
@@ -1239,10 +1261,11 @@ class _ResultSheetScreenState extends State<ResultSheetScreen> {
     setState(() => _downloading = true);
     await downloadReportPdf(
       build: () => buildResultSheetPdf(data),
-      filename: reportPdfFilename(
-        'Result Sheet',
-        [data.className, data.subject, data.testName],
-      ),
+      filename: reportPdfFilename('Result Sheet', [
+        data.className,
+        data.subject,
+        data.testName,
+      ]),
       share: (bytes, filename) =>
           (widget.pdfShare ?? _defaultShare)(bytes as Uint8List, filename),
     );
@@ -1255,6 +1278,7 @@ class _ResultSheetScreenState extends State<ResultSheetScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     return ReportScaffold(
       title: 'Result Sheet',
       subtitle: 'Ranked test results with PDF download',
@@ -1263,7 +1287,7 @@ class _ResultSheetScreenState extends State<ResultSheetScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _filterRow([
+          _filterRow(compact, [
             ReportFilterDropdown<ClassInfo>(
               label: 'Class',
               icon: Icons.groups_rounded,
@@ -1304,7 +1328,7 @@ class _ResultSheetScreenState extends State<ResultSheetScreen> {
               },
             ),
           ]),
-          const SizedBox(height: 16),
+          SizedBox(height: compact ? 12 : 16),
           if (_loading)
             const ReportLoading(
               message: 'Loading result sheet...',
@@ -1318,8 +1342,7 @@ class _ResultSheetScreenState extends State<ResultSheetScreen> {
               child: GlassEmptyState(
                 icon: Icons.groups_rounded,
                 title: 'No classes yet',
-                subtitle:
-                    'Classes will appear here once they are set up.',
+                subtitle: 'Classes will appear here once they are set up.',
                 color: _color,
               ),
             )
@@ -1343,6 +1366,7 @@ class _ResultSheetScreenState extends State<ResultSheetScreen> {
   }
 
   Widget _preview(ResultSheetData data) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     final topper = data.topper;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1351,7 +1375,12 @@ class _ResultSheetScreenState extends State<ResultSheetScreen> {
           builder: (context, constraints) {
             final summary = SoftCard(
               tint: _color,
-              padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+              padding: EdgeInsets.fromLTRB(
+                compact ? 14 : 18,
+                compact ? 12 : 16,
+                compact ? 14 : 18,
+                compact ? 12 : 16,
+              ),
               child: Column(
                 children: [
                   PercentRing(
@@ -1360,13 +1389,13 @@ class _ResultSheetScreenState extends State<ResultSheetScreen> {
                     color: _color,
                     caption: 'class average',
                   ),
-                  const SizedBox(height: 12),
+                  SizedBox(height: compact ? 9 : 12),
                   Text(
                     '${data.className} • ${data.subject}',
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AppColors.textPrimary,
-                      fontSize: 14,
+                      fontSize: compact ? 13.5 : 14,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
@@ -1382,7 +1411,7 @@ class _ResultSheetScreenState extends State<ResultSheetScreen> {
                       fontWeight: FontWeight.w600,
                     ),
                   ),
-                  const SizedBox(height: 10),
+                  SizedBox(height: compact ? 8 : 10),
                   ReportStatusPill(
                     label: data.published ? 'PUBLISHED' : 'DRAFT',
                     color: data.published
@@ -1390,9 +1419,14 @@ class _ResultSheetScreenState extends State<ResultSheetScreen> {
                         : const Color(0xFF8B5CF6),
                   ),
                   if (topper != null) ...[
-                    const SizedBox(height: 14),
+                    SizedBox(height: compact ? 11 : 14),
                     Container(
-                      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+                      padding: EdgeInsets.fromLTRB(
+                        compact ? 12 : 14,
+                        compact ? 10 : 12,
+                        compact ? 12 : 14,
+                        compact ? 10 : 12,
+                      ),
                       decoration: BoxDecoration(
                         gradient: const LinearGradient(
                           begin: Alignment.topLeft,
@@ -1402,21 +1436,22 @@ class _ResultSheetScreenState extends State<ResultSheetScreen> {
                         borderRadius: BorderRadius.circular(16),
                         boxShadow: [
                           BoxShadow(
-                            color:
-                                const Color(0xFFD4AF37).withOpacity(0.35),
-                            blurRadius: 14,
-                            offset: const Offset(0, 6),
+                            color: const Color(
+                              0xFFD4AF37,
+                            ).withOpacity(compact ? 0.23 : 0.35),
+                            blurRadius: compact ? 9 : 14,
+                            offset: Offset(0, compact ? 4 : 6),
                           ),
                         ],
                       ),
                       child: Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.emoji_events_rounded,
                             color: Colors.white,
-                            size: 26,
+                            size: compact ? 21 : 26,
                           ),
-                          const SizedBox(width: 11),
+                          SizedBox(width: compact ? 9 : 11),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1434,9 +1469,9 @@ class _ResultSheetScreenState extends State<ResultSheetScreen> {
                                   topper.student.name,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: Colors.white,
-                                    fontSize: 14.5,
+                                    fontSize: compact ? 13.5 : 14.5,
                                     fontWeight: FontWeight.w900,
                                   ),
                                 ),
@@ -1445,9 +1480,9 @@ class _ResultSheetScreenState extends State<ResultSheetScreen> {
                           ),
                           Text(
                             '${topper.obtainedMarks}/${topper.totalMarks}',
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: Colors.white,
-                              fontSize: 15,
+                              fontSize: compact ? 14 : 15,
                               fontWeight: FontWeight.w900,
                             ),
                           ),
@@ -1461,7 +1496,12 @@ class _ResultSheetScreenState extends State<ResultSheetScreen> {
 
             final table = SoftCard(
               tint: _color,
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 10),
+              padding: EdgeInsets.fromLTRB(
+                compact ? 14 : 16,
+                compact ? 12 : 16,
+                compact ? 14 : 16,
+                compact ? 8 : 10,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -1475,16 +1515,12 @@ class _ResultSheetScreenState extends State<ResultSheetScreen> {
                     const GlassEmptyState(
                       icon: Icons.assignment_rounded,
                       title: 'No results recorded',
-                      subtitle:
-                          'No student has marks for this test yet.',
+                      subtitle: 'No student has marks for this test yet.',
                       color: _color,
                     )
                   else
                     for (var i = 0; i < data.rows.length; i++)
-                      StaggeredItem(
-                        index: i,
-                        child: _resultRow(data.rows[i]),
-                      ),
+                      StaggeredItem(index: i, child: _resultRow(data.rows[i])),
                 ],
               ),
             );
@@ -1494,7 +1530,7 @@ class _ResultSheetScreenState extends State<ResultSheetScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   SizedBox(width: 340, child: summary),
-                  const SizedBox(width: 16),
+                  SizedBox(width: compact ? 12 : 16),
                   Expanded(child: table),
                 ],
               );
@@ -1502,34 +1538,37 @@ class _ResultSheetScreenState extends State<ResultSheetScreen> {
             return Column(
               children: [
                 summary,
-                const SizedBox(height: 14),
+                SizedBox(height: compact ? 11 : 14),
                 table,
               ],
             );
           },
         ),
-        const SizedBox(height: 16),
-        _downloadRow(DownloadPdfButton(
-          busy: _downloading,
-          enabled: !data.isEmpty,
-          gradientColors: _gradient,
-          onTap: _download,
-        )),
+        SizedBox(height: compact ? 12 : 16),
+        _downloadRow(
+          DownloadPdfButton(
+            busy: _downloading,
+            enabled: !data.isEmpty,
+            gradientColors: _gradient,
+            onTap: _download,
+          ),
+        ),
       ],
     );
   }
 
   Widget _resultRow(ResultSheetRow row) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     final medal = row.rank == 1
         ? const Color(0xFFD4AF37)
         : row.rank == 2
-            ? const Color(0xFF94A3B8)
-            : row.rank == 3
-                ? const Color(0xFFB76E79)
-                : AppColors.textSecondary;
+        ? const Color(0xFF94A3B8)
+        : row.rank == 3
+        ? const Color(0xFFB76E79)
+        : AppColors.textSecondary;
     final subjectColor = SubjectColors.of(_data?.subject ?? '');
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 10),
+      padding: EdgeInsets.symmetric(vertical: compact ? 8 : 10),
       decoration: const BoxDecoration(
         border: Border(bottom: BorderSide(color: AppColors.border)),
       ),
@@ -1548,14 +1587,14 @@ class _ResultSheetScreenState extends State<ResultSheetScreen> {
               '${row.rank}',
               style: TextStyle(
                 color: medal,
-                fontSize: 13,
+                fontSize: compact ? 12 : 13,
                 fontWeight: FontWeight.w900,
               ),
             ),
           ),
-          const SizedBox(width: 11),
+          SizedBox(width: compact ? 9 : 11),
           StudentAvatar(student: row.student, size: 40, color: subjectColor),
-          const SizedBox(width: 11),
+          SizedBox(width: compact ? 9 : 11),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1564,17 +1603,16 @@ class _ResultSheetScreenState extends State<ResultSheetScreen> {
                   row.student.name.isEmpty ? 'Student' : row.student.name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.textPrimary,
-                    fontSize: 13.5,
+                    fontSize: compact ? 12.5 : 13.5,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   [
-                    if (row.student.roll.isNotEmpty)
-                      'Roll ${row.student.roll}',
+                    if (row.student.roll.isNotEmpty) 'Roll ${row.student.roll}',
                     '${row.obtainedMarks} of ${row.totalMarks} marks',
                   ].join('  •  '),
                   maxLines: 1,
@@ -1594,7 +1632,7 @@ class _ResultSheetScreenState extends State<ResultSheetScreen> {
               ],
             ),
           ),
-          const SizedBox(width: 12),
+          SizedBox(width: compact ? 10 : 12),
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
@@ -1602,7 +1640,7 @@ class _ResultSheetScreenState extends State<ResultSheetScreen> {
                 '${row.percent.round()}%',
                 style: TextStyle(
                   color: subjectColor,
-                  fontSize: 15,
+                  fontSize: compact ? 14 : 15,
                   fontWeight: FontWeight.w900,
                 ),
               ),

@@ -5,6 +5,12 @@ import 'package:get/get.dart';
 import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
 import 'package:phintech/widgets/animated_widgets.dart';
 
+/// True on phone-width layouts (<600 logical px) where shared
+/// widgets use their compact sizing. >=600 (web/tablet) keeps
+/// the original sizes exactly.
+bool compactMobile(BuildContext context) =>
+    MediaQuery.sizeOf(context).width < 600;
+
 /// Shared polish pieces for the Admin inner screens: a glass
 /// summary band with frosted stat pills and count-up numbers,
 /// staggered list entrances, press feedback and a pretty empty
@@ -44,6 +50,7 @@ class GlassSummaryBand extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final compact = compactMobile(context);
     return FadeSlideIn(
       child: Container(
         decoration: BoxDecoration(
@@ -52,17 +59,17 @@ class GlassSummaryBand extends StatelessWidget {
             end: Alignment.bottomRight,
             colors: gradientColors,
           ),
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(compact ? 20 : 24),
           boxShadow: [
             BoxShadow(
-              color: gradientColors.first.withOpacity(0.30),
-              blurRadius: 20,
-              offset: const Offset(0, 8),
+              color: gradientColors.first.withOpacity(compact ? 0.22 : 0.30),
+              blurRadius: compact ? 14 : 20,
+              offset: Offset(0, compact ? 5 : 8),
             ),
           ],
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(compact ? 20 : 24),
           child: Stack(
             children: [
               // Soft sheen + decorative circles (Style B family)
@@ -81,18 +88,12 @@ class GlassSummaryBand extends StatelessWidget {
                   ),
                 ),
               ),
-              Positioned(
-                top: -42,
-                right: -14,
-                child: _circle(120, 0.10),
-              ),
-              Positioned(
-                bottom: -52,
-                left: -22,
-                child: _circle(110, 0.08),
-              ),
+              Positioned(top: -42, right: -14, child: _circle(120, 0.10)),
+              Positioned(bottom: -52, left: -22, child: _circle(110, 0.08)),
               Padding(
-                padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+                padding: compact
+                    ? const EdgeInsets.fromLTRB(14, 12, 14, 12)
+                    : const EdgeInsets.fromLTRB(18, 16, 18, 16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -102,10 +103,14 @@ class GlassSummaryBand extends StatelessWidget {
                         _glass(
                           radius: 14,
                           child: Container(
-                            width: 44,
-                            height: 44,
+                            width: compact ? 38 : 44,
+                            height: compact ? 38 : 44,
                             alignment: Alignment.center,
-                            child: Icon(icon, color: Colors.white, size: 22),
+                            child: Icon(
+                              icon,
+                              color: Colors.white,
+                              size: compact ? 19 : 22,
+                            ),
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -117,9 +122,9 @@ class GlassSummaryBand extends StatelessWidget {
                                 title,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   color: Colors.white,
-                                  fontSize: 16.5,
+                                  fontSize: compact ? 15 : 16.5,
                                   fontWeight: FontWeight.w800,
                                 ),
                               ),
@@ -130,7 +135,7 @@ class GlassSummaryBand extends StatelessWidget {
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
                                   color: Colors.white.withOpacity(0.85),
-                                  fontSize: 11.5,
+                                  fontSize: compact ? 11 : 11.5,
                                   fontWeight: FontWeight.w500,
                                 ),
                               ),
@@ -139,12 +144,12 @@ class GlassSummaryBand extends StatelessWidget {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 14),
+                    SizedBox(height: compact ? 10 : 14),
                     Row(
                       children: [
                         for (var i = 0; i < stats.length; i++) ...[
                           if (i > 0) const SizedBox(width: 10),
-                          Expanded(child: _statPill(stats[i], i)),
+                          Expanded(child: _statPill(stats[i], i, compact)),
                         ],
                       ],
                     ),
@@ -188,13 +193,15 @@ class GlassSummaryBand extends StatelessWidget {
     );
   }
 
-  Widget _statPill(GlassStat stat, int index) {
+  Widget _statPill(GlassStat stat, int index, bool compact) {
     return FadeSlideIn(
       delay: Duration(milliseconds: 120 + index * 90),
       child: _glass(
         radius: 16,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          padding: compact
+              ? const EdgeInsets.symmetric(horizontal: 10, vertical: 8)
+              : const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -209,7 +216,7 @@ class GlassSummaryBand extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: Colors.white.withOpacity(0.88),
-                        fontSize: 10.5,
+                        fontSize: compact ? 10 : 10.5,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -219,9 +226,9 @@ class GlassSummaryBand extends StatelessWidget {
               const SizedBox(height: 3),
               CountUpText(
                 value: stat.value,
-                style: const TextStyle(
+                style: TextStyle(
                   color: Colors.white,
-                  fontSize: 19,
+                  fontSize: compact ? 16.5 : 19,
                   fontWeight: FontWeight.w900,
                 ),
               ),
@@ -318,17 +325,18 @@ class GlassEmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final compact = compactMobile(context);
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(28),
+        padding: EdgeInsets.all(compact ? 24 : 28),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             FadeSlideIn(
               child: GentleFloat(
                 child: Container(
-                  width: 84,
-                  height: 84,
+                  width: compact ? 72 : 84,
+                  height: compact ? 72 : 84,
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       begin: Alignment.topLeft,
@@ -338,43 +346,43 @@ class GlassEmptyState extends StatelessWidget {
                         color.withOpacity(0.07),
                       ],
                     ),
-                    borderRadius: BorderRadius.circular(26),
+                    borderRadius: BorderRadius.circular(compact ? 22 : 26),
                     border: Border.all(color: color.withOpacity(0.20)),
                     boxShadow: [
                       BoxShadow(
-                        color: color.withOpacity(0.14),
-                        blurRadius: 20,
-                        offset: const Offset(0, 8),
+                        color: color.withOpacity(compact ? 0.10 : 0.14),
+                        blurRadius: compact ? 14 : 20,
+                        offset: Offset(0, compact ? 5 : 8),
                       ),
                     ],
                   ),
-                  child: Icon(icon, color: color, size: 38),
+                  child: Icon(icon, color: color, size: compact ? 32 : 38),
                 ),
               ),
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: compact ? 13 : 16),
             FadeSlideIn(
               delay: const Duration(milliseconds: 140),
               child: Text(
                 title,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppColors.textPrimary,
-                  fontSize: 15.5,
+                  fontSize: compact ? 14 : 15.5,
                   fontWeight: FontWeight.w700,
                 ),
               ),
             ),
             if (subtitle != null) ...[
-              const SizedBox(height: 6),
+              SizedBox(height: compact ? 5 : 6),
               FadeSlideIn(
                 delay: const Duration(milliseconds: 240),
                 child: Text(
                   subtitle!,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.textSecondary,
-                    fontSize: 12.5,
+                    fontSize: compact ? 11.5 : 12.5,
                     height: 1.45,
                   ),
                 ),
@@ -418,8 +426,7 @@ class ModernDashboardHeader extends StatefulWidget {
   });
 
   @override
-  State<ModernDashboardHeader> createState() =>
-      _ModernDashboardHeaderState();
+  State<ModernDashboardHeader> createState() => _ModernDashboardHeaderState();
 }
 
 class _ModernDashboardHeaderState extends State<ModernDashboardHeader>
@@ -509,8 +516,9 @@ class _ModernDashboardHeaderState extends State<ModernDashboardHeader>
                       final x = -1.4 + (t / 0.35).clamp(0.0, 1.0) * 2.8;
                       return Transform.translate(
                         offset: Offset(
-                            x * MediaQuery.of(context).size.width * 0.35,
-                            0),
+                          x * MediaQuery.of(context).size.width * 0.35,
+                          0,
+                        ),
                         child: child,
                       );
                     },
@@ -533,8 +541,10 @@ class _ModernDashboardHeaderState extends State<ModernDashboardHeader>
                   ),
                 ),
                 Padding(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
+                  ),
                   child: Row(
                     children: [
                       if (widget.showMenu) ...[
@@ -587,7 +597,9 @@ class _ModernDashboardHeaderState extends State<ModernDashboardHeader>
                                   const SizedBox(width: 8),
                                   Container(
                                     padding: const EdgeInsets.symmetric(
-                                        horizontal: 9, vertical: 3.5),
+                                      horizontal: 9,
+                                      vertical: 3.5,
+                                    ),
                                     decoration: BoxDecoration(
                                       gradient: const LinearGradient(
                                         colors: [
@@ -598,8 +610,9 @@ class _ModernDashboardHeaderState extends State<ModernDashboardHeader>
                                       borderRadius: BorderRadius.circular(20),
                                       boxShadow: [
                                         BoxShadow(
-                                          color: AppColors.primary
-                                              .withOpacity(0.35),
+                                          color: AppColors.primary.withOpacity(
+                                            0.35,
+                                          ),
                                           blurRadius: 8,
                                           offset: const Offset(0, 3),
                                         ),
@@ -608,8 +621,11 @@ class _ModernDashboardHeaderState extends State<ModernDashboardHeader>
                                     child: Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        Icon(widget.roleIcon,
-                                            color: Colors.white, size: 10),
+                                        Icon(
+                                          widget.roleIcon,
+                                          color: Colors.white,
+                                          size: 10,
+                                        ),
                                         const SizedBox(width: 4),
                                         Text(
                                           widget.roleLabel,
@@ -654,7 +670,9 @@ class _ModernDashboardHeaderState extends State<ModernDashboardHeader>
                                 color: AppColors.notification,
                                 shape: BoxShape.circle,
                                 border: Border.all(
-                                    color: Colors.white, width: 1.6),
+                                  color: Colors.white,
+                                  width: 1.6,
+                                ),
                               ),
                             ),
                           ),
@@ -694,8 +712,7 @@ class _ModernDashboardHeaderState extends State<ModernDashboardHeader>
         return Image.network(
           url,
           fit: BoxFit.cover,
-          errorBuilder: (context, error, stackTrace) =>
-              _capAvatarFallback(),
+          errorBuilder: (context, error, stackTrace) => _capAvatarFallback(),
         );
       }
       return _capAvatarFallback();
@@ -798,11 +815,7 @@ class _ModernDashboardHeaderState extends State<ModernDashboardHeader>
         gradient: RadialGradient(
           center: Alignment(-0.35, -0.45),
           radius: 1.15,
-          colors: [
-            Color(0xFF45A8B2),
-            Color(0xFF0E7C86),
-            Color(0xFF155E75),
-          ],
+          colors: [Color(0xFF45A8B2), Color(0xFF0E7C86), Color(0xFF155E75)],
         ),
       ),
       child: Stack(
@@ -817,20 +830,12 @@ class _ModernDashboardHeaderState extends State<ModernDashboardHeader>
               color: Colors.white.withOpacity(0.16),
             ),
           ),
-          const Icon(
-            Icons.school_rounded,
-            size: 30,
-            color: Colors.white,
-          ),
+          const Icon(Icons.school_rounded, size: 30, color: Colors.white),
           // Gold tassel accent + sparkles
           const Positioned(
             right: 9,
             top: 15,
-            child: Icon(
-              Icons.circle,
-              size: 5,
-              color: Color(0xFFF5C15D),
-            ),
+            child: Icon(Icons.circle, size: 5, color: Color(0xFFF5C15D)),
           ),
           const Positioned(
             left: 8,
@@ -854,7 +859,6 @@ class _ModernDashboardHeaderState extends State<ModernDashboardHeader>
       ),
     );
   }
-
 }
 
 /// Tinted header action button with hover lift (web) and
@@ -1007,9 +1011,12 @@ class SubjectPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final compact = compactMobile(context);
     final color = SubjectColors.of(subject);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      padding: compact
+          ? const EdgeInsets.symmetric(horizontal: 8, vertical: 4)
+          : const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [color.withOpacity(0.16), color.withOpacity(0.08)],
@@ -1018,9 +1025,9 @@ class SubjectPill extends StatelessWidget {
         border: Border.all(color: color.withOpacity(0.22)),
         boxShadow: [
           BoxShadow(
-            color: color.withOpacity(0.14),
-            blurRadius: 8,
-            offset: const Offset(0, 3),
+            color: color.withOpacity(compact ? 0.10 : 0.14),
+            blurRadius: compact ? 5 : 8,
+            offset: Offset(0, compact ? 2 : 3),
           ),
         ],
       ),
@@ -1045,7 +1052,7 @@ class SubjectPill extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 color: color,
-                fontSize: 11,
+                fontSize: compact ? 10.5 : 11,
                 fontWeight: FontWeight.w800,
                 letterSpacing: 0.2,
               ),
@@ -1077,6 +1084,7 @@ class ModernInnerHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final compact = compactMobile(context);
     return FadeSlideIn(
       child: Container(
         decoration: BoxDecoration(
@@ -1085,38 +1093,32 @@ class ModernInnerHeader extends StatelessWidget {
             end: Alignment.bottomRight,
             colors: gradientColors,
           ),
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(compact ? 20 : 24),
           boxShadow: [
             BoxShadow(
-              color: gradientColors.first.withOpacity(0.28),
-              blurRadius: 20,
-              offset: const Offset(0, 8),
+              color: gradientColors.first.withOpacity(compact ? 0.20 : 0.28),
+              blurRadius: compact ? 14 : 20,
+              offset: Offset(0, compact ? 5 : 8),
             ),
           ],
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(compact ? 20 : 24),
           child: Stack(
             children: [
-              Positioned(
-                top: -46,
-                right: -16,
-                child: _circle(124, 0.10),
-              ),
-              Positioned(
-                bottom: -56,
-                left: 56,
-                child: _circle(104, 0.07),
-              ),
+              Positioned(top: -46, right: -16, child: _circle(124, 0.10)),
+              Positioned(bottom: -56, left: 56, child: _circle(104, 0.07)),
               Padding(
-                padding: const EdgeInsets.fromLTRB(12, 14, 14, 14),
+                padding: compact
+                    ? const EdgeInsets.fromLTRB(10, 11, 12, 11)
+                    : const EdgeInsets.fromLTRB(12, 14, 14, 14),
                 child: Row(
                   children: [
                     PressScale(
                       onTap: onBack,
                       child: Container(
-                        height: 44,
-                        width: 44,
+                        height: compact ? 40 : 44,
+                        width: compact ? 40 : 44,
                         decoration: BoxDecoration(
                           color: Colors.white.withOpacity(0.16),
                           borderRadius: BorderRadius.circular(15),
@@ -1141,9 +1143,9 @@ class ModernInnerHeader extends StatelessWidget {
                             title,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: Colors.white,
-                              fontSize: 19,
+                              fontSize: compact ? 17 : 19,
                               fontWeight: FontWeight.w800,
                               letterSpacing: -0.3,
                             ),
@@ -1155,7 +1157,7 @@ class ModernInnerHeader extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               color: Colors.white.withOpacity(0.85),
-                              fontSize: 11.5,
+                              fontSize: compact ? 11 : 11.5,
                               fontWeight: FontWeight.w500,
                             ),
                           ),
@@ -1165,8 +1167,8 @@ class ModernInnerHeader extends StatelessWidget {
                     const SizedBox(width: 10),
                     GentleFloat(
                       child: Container(
-                        height: 46,
-                        width: 46,
+                        height: compact ? 40 : 46,
+                        width: compact ? 40 : 46,
                         decoration: BoxDecoration(
                           color: Colors.white.withOpacity(0.16),
                           borderRadius: BorderRadius.circular(15),
@@ -1174,7 +1176,11 @@ class ModernInnerHeader extends StatelessWidget {
                             color: Colors.white.withOpacity(0.22),
                           ),
                         ),
-                        child: Icon(icon, color: Colors.white, size: 23),
+                        child: Icon(
+                          icon,
+                          color: Colors.white,
+                          size: compact ? 20 : 23,
+                        ),
                       ),
                     ),
                   ],
@@ -1219,12 +1225,13 @@ class DayChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final compact = compactMobile(context);
     return PressScale(
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 260),
         curve: Curves.easeOutCubic,
-        height: 54,
+        height: compact ? 46 : 54,
         margin: const EdgeInsets.symmetric(horizontal: 2),
         decoration: BoxDecoration(
           gradient: selected
@@ -1242,9 +1249,9 @@ class DayChip extends StatelessWidget {
           boxShadow: selected
               ? [
                   BoxShadow(
-                    color: color.withOpacity(0.32),
-                    blurRadius: 12,
-                    offset: const Offset(0, 5),
+                    color: color.withOpacity(compact ? 0.24 : 0.32),
+                    blurRadius: compact ? 8 : 12,
+                    offset: Offset(0, compact ? 3 : 5),
                   ),
                 ]
               : null,
@@ -1304,6 +1311,7 @@ class TimelineTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final compact = compactMobile(context);
     final color = SubjectColors.of(subject);
     return IntrinsicHeight(
       child: Row(
@@ -1311,10 +1319,10 @@ class TimelineTile extends StatelessWidget {
         children: [
           // Time rail
           SizedBox(
-            width: 58,
+            width: compact ? 50 : 58,
             child: Column(
               children: [
-                const SizedBox(height: 14),
+                SizedBox(height: compact ? 11 : 14),
                 Text(
                   time,
                   maxLines: 2,
@@ -1334,7 +1342,7 @@ class TimelineTile extends StatelessWidget {
             width: 22,
             child: Column(
               children: [
-                const SizedBox(height: 16),
+                SizedBox(height: compact ? 13 : 16),
                 Container(
                   height: highlighted ? 15 : 11,
                   width: highlighted ? 15 : 11,
@@ -1362,10 +1370,7 @@ class TimelineTile extends StatelessWidget {
                         gradient: LinearGradient(
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
-                          colors: [
-                            color.withOpacity(0.35),
-                            AppColors.border,
-                          ],
+                          colors: [color.withOpacity(0.35), AppColors.border],
                         ),
                         borderRadius: BorderRadius.circular(2),
                       ),
@@ -1378,8 +1383,10 @@ class TimelineTile extends StatelessWidget {
           // Subject card
           Expanded(
             child: Container(
-              margin: const EdgeInsets.only(bottom: 12),
-              padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
+              margin: EdgeInsets.only(bottom: compact ? 9 : 12),
+              padding: compact
+                  ? const EdgeInsets.fromLTRB(12, 10, 10, 10)
+                  : const EdgeInsets.fromLTRB(14, 12, 12, 12),
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
@@ -1388,7 +1395,7 @@ class TimelineTile extends StatelessWidget {
                       ? [color.withOpacity(0.14), color.withOpacity(0.05)]
                       : [Colors.white, color.withOpacity(0.035)],
                 ),
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(compact ? 17 : 20),
                 border: Border.all(
                   color: highlighted
                       ? color.withOpacity(0.35)
@@ -1396,17 +1403,21 @@ class TimelineTile extends StatelessWidget {
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: color.withOpacity(highlighted ? 0.16 : 0.06),
-                    blurRadius: 14,
-                    offset: const Offset(0, 6),
+                    color: color.withOpacity(
+                      highlighted
+                          ? (compact ? 0.12 : 0.16)
+                          : (compact ? 0.04 : 0.06),
+                    ),
+                    blurRadius: compact ? 10 : 14,
+                    offset: Offset(0, compact ? 4 : 6),
                   ),
                 ],
               ),
               child: Row(
                 children: [
                   Container(
-                    height: 46,
-                    width: 46,
+                    height: compact ? 40 : 46,
+                    width: compact ? 40 : 46,
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
                         begin: Alignment.topLeft,
@@ -1416,19 +1427,19 @@ class TimelineTile extends StatelessWidget {
                       borderRadius: BorderRadius.circular(15),
                       boxShadow: [
                         BoxShadow(
-                          color: color.withOpacity(0.35),
-                          blurRadius: 10,
-                          offset: const Offset(0, 4),
+                          color: color.withOpacity(compact ? 0.28 : 0.35),
+                          blurRadius: compact ? 7 : 10,
+                          offset: Offset(0, compact ? 3 : 4),
                         ),
                       ],
                     ),
                     child: Icon(
                       SubjectColors.iconOf(subject),
                       color: Colors.white,
-                      size: 22,
+                      size: compact ? 19 : 22,
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  SizedBox(width: compact ? 10 : 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1441,9 +1452,9 @@ class TimelineTile extends StatelessWidget {
                                 subject,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   color: AppColors.textPrimary,
-                                  fontSize: 14.5,
+                                  fontSize: compact ? 13.5 : 14.5,
                                   fontWeight: FontWeight.w800,
                                 ),
                               ),
@@ -1452,7 +1463,9 @@ class TimelineTile extends StatelessWidget {
                               const SizedBox(width: 7),
                               Container(
                                 padding: const EdgeInsets.symmetric(
-                                    horizontal: 7, vertical: 2.5),
+                                  horizontal: 7,
+                                  vertical: 2.5,
+                                ),
                                 decoration: BoxDecoration(
                                   color: color,
                                   borderRadius: BorderRadius.circular(20),
@@ -1475,9 +1488,9 @@ class TimelineTile extends StatelessWidget {
                           meta,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppColors.textSecondary,
-                            fontSize: 11,
+                            fontSize: compact ? 10.5 : 11,
                             fontWeight: FontWeight.w500,
                           ),
                         ),
@@ -1490,7 +1503,9 @@ class TimelineTile extends StatelessWidget {
                   ] else
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 5),
+                        horizontal: 8,
+                        vertical: 5,
+                      ),
                       decoration: BoxDecoration(
                         color: color.withOpacity(0.10),
                         borderRadius: BorderRadius.circular(10),
@@ -1519,33 +1534,32 @@ class TimelineTile extends StatelessWidget {
 class SoftCard extends StatelessWidget {
   final Widget child;
   final Color? tint;
-  final EdgeInsetsGeometry padding;
 
-  const SoftCard({
-    super.key,
-    required this.child,
-    this.tint,
-    this.padding = const EdgeInsets.all(16),
-  });
+  /// Null (the default) means 16 on >=600 and a tighter 12 on
+  /// mobile; an explicitly passed padding is used as-is.
+  final EdgeInsetsGeometry? padding;
+
+  const SoftCard({super.key, required this.child, this.tint, this.padding});
 
   @override
   Widget build(BuildContext context) {
+    final compact = compactMobile(context);
     final color = tint ?? AppColors.primary;
     return Container(
-      padding: padding,
+      padding: padding ?? EdgeInsets.all(compact ? 12 : 16),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [Colors.white, color.withOpacity(0.035)],
         ),
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(compact ? 18 : 22),
         border: Border.all(color: AppColors.border),
         boxShadow: [
           BoxShadow(
-            color: color.withOpacity(0.07),
-            blurRadius: 16,
-            offset: const Offset(0, 7),
+            color: color.withOpacity(compact ? 0.05 : 0.07),
+            blurRadius: compact ? 10 : 16,
+            offset: Offset(0, compact ? 4 : 7),
           ),
         ],
       ),

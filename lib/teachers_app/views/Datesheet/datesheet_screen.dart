@@ -13,6 +13,7 @@ class DateSheetScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     return Scaffold(
       backgroundColor: AppColors.background,
       floatingActionButton: FloatingActionButton.extended(
@@ -36,18 +37,18 @@ class DateSheetScreen extends StatelessWidget {
                 constraints: const BoxConstraints(maxWidth: 1280),
                 child: Padding(
                   padding: EdgeInsets.fromLTRB(
-                    wide ? 28 : 20,
+                    wide ? 28 : (compact ? 14 : 20),
                     12,
-                    wide ? 28 : 20,
+                    wide ? 28 : (compact ? 14 : 20),
                     12,
                   ),
                   child: Column(
                     children: [
-                      _buildHeader(),
+                      _buildHeader(compact),
                       Obx(
                         () => controller.isLoading.value
-                            ? const Padding(
-                                padding: EdgeInsets.only(top: 10),
+                            ? Padding(
+                                padding: EdgeInsets.only(top: compact ? 8 : 10),
                                 child: ClipRRect(
                                   borderRadius: BorderRadius.all(
                                     Radius.circular(8),
@@ -59,7 +60,7 @@ class DateSheetScreen extends StatelessWidget {
                                   ),
                                 ),
                               )
-                            : const SizedBox(height: 12),
+                            : SizedBox(height: compact ? 9 : 12),
                       ),
                       Expanded(
                         child: RefreshIndicator(
@@ -76,11 +77,11 @@ class DateSheetScreen extends StatelessWidget {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     _buildExamBanner(),
-                                    const SizedBox(height: 12),
-                                    _buildSectionHeader(),
+                                    SizedBox(height: compact ? 9 : 12),
+                                    _buildSectionHeader(compact),
                                     const SizedBox(height: 9),
                                     _buildClassFilter(),
-                                    const SizedBox(height: 10),
+                                    SizedBox(height: compact ? 8 : 10),
                                     _buildDateSheet(context, grid: grid),
                                   ],
                                 ),
@@ -165,17 +166,17 @@ class DateSheetScreen extends StatelessWidget {
   // Pieces
   // -------------------------------------------------------------------
 
-  Widget _buildHeader() {
+  Widget _buildHeader(bool compact) {
     return Container(
-      height: 64,
+      height: compact ? 54 : 64,
       width: double.infinity,
       decoration: BoxDecoration(
         gradient: AppColors.welcomeGradient,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(compact ? 16 : 20),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primary.withOpacity(0.20),
-            blurRadius: 15,
+            color: AppColors.primary.withOpacity(compact ? 0.13 : 0.2),
+            blurRadius: compact ? 10 : 15,
             offset: const Offset(0, 5),
           ),
         ],
@@ -192,7 +193,7 @@ class DateSheetScreen extends StatelessWidget {
               size: 18,
             ),
           ),
-          const Expanded(
+          Expanded(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -203,7 +204,7 @@ class DateSheetScreen extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: AppColors.white,
-                    fontSize: 18,
+                    fontSize: compact ? 16.5 : 18,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
@@ -233,10 +234,10 @@ class DateSheetScreen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(13),
                   border: Border.all(color: Colors.white.withOpacity(0.20)),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.refresh_rounded,
                   color: AppColors.white,
-                  size: 20,
+                  size: compact ? 18 : 20,
                 ),
               ),
             ),
@@ -250,10 +251,10 @@ class DateSheetScreen extends StatelessWidget {
               color: Colors.white.withOpacity(0.14),
               borderRadius: BorderRadius.circular(13),
             ),
-            child: const Icon(
+            child: Icon(
               Icons.event_note_rounded,
               color: AppColors.white,
-              size: 23,
+              size: compact ? 20 : 23,
             ),
           ),
         ],
@@ -290,10 +291,10 @@ class DateSheetScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildSectionHeader() {
+  Widget _buildSectionHeader(bool compact) {
     return Row(
       children: [
-        const Expanded(
+        Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -301,7 +302,7 @@ class DateSheetScreen extends StatelessWidget {
                 'Examination Schedule',
                 style: TextStyle(
                   color: AppColors.textPrimary,
-                  fontSize: 16,
+                  fontSize: compact ? 15 : 16,
                   fontWeight: FontWeight.w800,
                 ),
               ),
@@ -318,7 +319,10 @@ class DateSheetScreen extends StatelessWidget {
           ),
         ),
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+          padding: EdgeInsets.symmetric(
+            horizontal: compact ? 8 : 9,
+            vertical: compact ? 5 : 6,
+          ),
           decoration: BoxDecoration(
             color: AppColors.datesheet.withOpacity(0.10),
             borderRadius: BorderRadius.circular(9),
@@ -397,6 +401,7 @@ class DateSheetScreen extends StatelessWidget {
   }
 
   Widget _buildDateSheet(BuildContext context, {required bool grid}) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     final exams = controller.filteredDateSheet;
 
     if (controller.isLoading.value && exams.isEmpty) {
@@ -411,7 +416,7 @@ class DateSheetScreen extends StatelessWidget {
     if (exams.isEmpty) {
       final noClasses = controller.assignedClasses.isEmpty;
       return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 18),
+        padding: EdgeInsets.symmetric(vertical: compact ? 13 : 18),
         child: GlassEmptyState(
           icon: Icons.event_busy_rounded,
           title: noClasses
@@ -447,8 +452,8 @@ class DateSheetScreen extends StatelessWidget {
       builder: (context, constraints) {
         final cardWidth = (constraints.maxWidth - 14) / 2;
         return Wrap(
-          spacing: 14,
-          runSpacing: 14,
+          spacing: compact ? 10 : 14,
+          runSpacing: compact ? 10 : 14,
           children: [
             for (var i = 0; i < exams.length; i++)
               SizedBox(
@@ -465,6 +470,7 @@ class DateSheetScreen extends StatelessWidget {
   }
 
   Widget _examCard(BuildContext context, Map<String, String> exam) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     final color = SubjectColors.of(exam['subject']);
     final dateParts = (exam['date'] ?? '').split(' ');
     final dayNumber = dateParts.isNotEmpty ? dateParts[0] : '';
@@ -472,7 +478,7 @@ class DateSheetScreen extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      height: 104,
+      height: compact ? 88 : 104,
       decoration: BoxDecoration(
         color: AppColors.white,
         borderRadius: BorderRadius.circular(19),
@@ -490,10 +496,10 @@ class DateSheetScreen extends StatelessWidget {
         child: Row(
           children: [
             Container(width: 4, height: double.infinity, color: color),
-            const SizedBox(width: 10),
+            SizedBox(width: compact ? 8 : 10),
             Container(
-              height: 56,
-              width: 52,
+              height: compact ? 44 : 56,
+              width: compact ? 42 : 52,
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
@@ -503,7 +509,7 @@ class DateSheetScreen extends StatelessWidget {
                 borderRadius: BorderRadius.circular(15),
                 boxShadow: [
                   BoxShadow(
-                    color: color.withOpacity(0.30),
+                    color: color.withOpacity(compact ? 0.2 : 0.3),
                     blurRadius: 9,
                     offset: const Offset(0, 4),
                   ),
@@ -514,10 +520,10 @@ class DateSheetScreen extends StatelessWidget {
                 children: [
                   Text(
                     dayNumber,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: Colors.white,
-                      fontSize: 17,
-                      fontWeight: FontWeight.w800,
+                      fontSize: compact ? 15.5 : 17,
+                      fontWeight: compact ? FontWeight.w700 : FontWeight.w800,
                     ),
                   ),
                   Text(
@@ -531,7 +537,7 @@ class DateSheetScreen extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(width: 10),
+            SizedBox(width: compact ? 8 : 10),
             Expanded(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -624,9 +630,9 @@ class DateSheetScreen extends StatelessWidget {
                     onDelete: () => _deleteExam(context, exam),
                   ),
                   Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 7,
-                      vertical: 5,
+                    padding: EdgeInsets.symmetric(
+                      horizontal: compact ? 6 : 7,
+                      vertical: compact ? 4 : 5,
                     ),
                     decoration: BoxDecoration(
                       color: color.withOpacity(0.08),

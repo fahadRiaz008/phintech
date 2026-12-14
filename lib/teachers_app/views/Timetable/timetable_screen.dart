@@ -13,6 +13,7 @@ class TimetableScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     // View-only for teachers: timetable management (add / edit /
     // delete periods) belongs to the Admin.
     return Scaffold(
@@ -27,18 +28,18 @@ class TimetableScreen extends StatelessWidget {
                 constraints: const BoxConstraints(maxWidth: 1280),
                 child: Padding(
                   padding: EdgeInsets.fromLTRB(
-                    wide ? 28 : 20,
+                    wide ? 28 : (compact ? 14 : 20),
                     12,
-                    wide ? 28 : 20,
+                    wide ? 28 : (compact ? 14 : 20),
                     12,
                   ),
                   child: Column(
                     children: [
-                      _buildHeader(),
+                      _buildHeader(compact),
                       Obx(
                         () => controller.isLoading.value
-                            ? const Padding(
-                                padding: EdgeInsets.only(top: 10),
+                            ? Padding(
+                                padding: EdgeInsets.only(top: compact ? 8 : 10),
                                 child: ClipRRect(
                                   borderRadius: BorderRadius.all(
                                     Radius.circular(8),
@@ -50,7 +51,7 @@ class TimetableScreen extends StatelessWidget {
                                   ),
                                 ),
                               )
-                            : const SizedBox(height: 12),
+                            : SizedBox(height: compact ? 9 : 12),
                       ),
                       Expanded(
                         child: RefreshIndicator(
@@ -86,6 +87,7 @@ class TimetableScreen extends StatelessWidget {
     required bool wide,
     required bool twoColumn,
   }) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     final day = controller.selectedDay.value;
     final schedule = controller.getScheduleForDay(day);
 
@@ -117,12 +119,12 @@ class TimetableScreen extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 14),
-        _buildClassFilter(),
-        const SizedBox(height: 12),
-        _buildDaySelector(),
-        const SizedBox(height: 14),
-        _buildScheduleHeader(),
+        SizedBox(height: compact ? 11 : 14),
+        _buildClassFilter(compact),
+        SizedBox(height: compact ? 9 : 12),
+        _buildDaySelector(compact),
+        SizedBox(height: compact ? 11 : 14),
+        _buildScheduleHeader(compact),
         const SizedBox(height: 9),
         _buildSchedule(context),
       ],
@@ -141,8 +143,8 @@ class TimetableScreen extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(flex: 5, child: mainColumn),
-          const SizedBox(width: 18),
-          SizedBox(width: 320, child: _buildWeekOverview()),
+          SizedBox(width: compact ? 12 : 18),
+          SizedBox(width: 320, child: _buildWeekOverview(compact)),
         ],
       ),
     );
@@ -152,17 +154,17 @@ class TimetableScreen extends StatelessWidget {
   // Pieces
   // -------------------------------------------------------------------
 
-  Widget _buildHeader() {
+  Widget _buildHeader(bool compact) {
     return Container(
-      height: 64,
+      height: compact ? 54 : 64,
       width: double.infinity,
       decoration: BoxDecoration(
         gradient: AppColors.welcomeGradient,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(compact ? 16 : 20),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primary.withOpacity(0.20),
-            blurRadius: 15,
+            color: AppColors.primary.withOpacity(compact ? 0.13 : 0.2),
+            blurRadius: compact ? 10 : 15,
             offset: const Offset(0, 5),
           ),
         ],
@@ -179,7 +181,7 @@ class TimetableScreen extends StatelessWidget {
               size: 18,
             ),
           ),
-          const Expanded(
+          Expanded(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -190,7 +192,7 @@ class TimetableScreen extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: AppColors.white,
-                    fontSize: 18,
+                    fontSize: compact ? 16.5 : 18,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
@@ -209,6 +211,7 @@ class TimetableScreen extends StatelessWidget {
             ),
           ),
           _headerButton(
+            compact,
             icon: Icons.refresh_rounded,
             tooltip: 'Refresh',
             onTap: controller.refresh,
@@ -222,10 +225,10 @@ class TimetableScreen extends StatelessWidget {
               color: Colors.white.withOpacity(0.14),
               borderRadius: BorderRadius.circular(13),
             ),
-            child: const Icon(
+            child: Icon(
               Icons.schedule_rounded,
               color: AppColors.white,
-              size: 23,
+              size: compact ? 20 : 23,
             ),
           ),
         ],
@@ -233,7 +236,8 @@ class TimetableScreen extends StatelessWidget {
     );
   }
 
-  Widget _headerButton({
+  Widget _headerButton(
+    bool compact, {
     required IconData icon,
     required String tooltip,
     required VoidCallback onTap,
@@ -250,13 +254,13 @@ class TimetableScreen extends StatelessWidget {
             borderRadius: BorderRadius.circular(13),
             border: Border.all(color: Colors.white.withOpacity(0.20)),
           ),
-          child: Icon(icon, color: AppColors.white, size: 20),
+          child: Icon(icon, color: AppColors.white, size: compact ? 18 : 20),
         ),
       ),
     );
   }
 
-  Widget _buildClassFilter() {
+  Widget _buildClassFilter(bool compact) {
     final names = controller.classNames;
     return SizedBox(
       height: 40,
@@ -273,7 +277,7 @@ class TimetableScreen extends StatelessWidget {
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 240),
               curve: Curves.easeOutCubic,
-              padding: const EdgeInsets.symmetric(horizontal: 15),
+              padding: EdgeInsets.symmetric(horizontal: compact ? 13 : 15),
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 gradient: selected
@@ -282,7 +286,7 @@ class TimetableScreen extends StatelessWidget {
                       )
                     : null,
                 color: selected ? null : AppColors.white,
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(compact ? 16 : 20),
                 border: Border.all(
                   color: selected
                       ? AppColors.timetable.withOpacity(0.4)
@@ -291,7 +295,9 @@ class TimetableScreen extends StatelessWidget {
                 boxShadow: selected
                     ? [
                         BoxShadow(
-                          color: AppColors.timetable.withOpacity(0.32),
+                          color: AppColors.timetable.withOpacity(
+                            compact ? 0.21 : 0.32,
+                          ),
                           blurRadius: 10,
                           offset: const Offset(0, 4),
                         ),
@@ -326,19 +332,19 @@ class TimetableScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildDaySelector() {
+  Widget _buildDaySelector(bool compact) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         color: AppColors.white,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(compact ? 18 : 22),
         border: Border.all(color: AppColors.border),
         boxShadow: [
           BoxShadow(
             color: AppColors.timetable.withOpacity(0.08),
-            blurRadius: 14,
-            offset: const Offset(0, 6),
+            blurRadius: compact ? 9 : 14,
+            offset: Offset(0, compact ? 4 : 6),
           ),
         ],
       ),
@@ -359,7 +365,7 @@ class TimetableScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildScheduleHeader() {
+  Widget _buildScheduleHeader(bool compact) {
     final day = controller.selectedDay.value;
 
     return Row(
@@ -370,10 +376,10 @@ class TimetableScreen extends StatelessWidget {
             children: [
               Text(
                 controller.dayName(day),
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppColors.textPrimary,
-                  fontSize: 17,
-                  fontWeight: FontWeight.w800,
+                  fontSize: compact ? 15.5 : 17,
+                  fontWeight: compact ? FontWeight.w700 : FontWeight.w800,
                 ),
               ),
               const SizedBox(height: 2),
@@ -389,7 +395,10 @@ class TimetableScreen extends StatelessWidget {
           ),
         ),
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          padding: EdgeInsets.symmetric(
+            horizontal: compact ? 9 : 10,
+            vertical: compact ? 5 : 6,
+          ),
           decoration: BoxDecoration(
             color: AppColors.timetable.withOpacity(0.10),
             borderRadius: BorderRadius.circular(9),
@@ -408,6 +417,7 @@ class TimetableScreen extends StatelessWidget {
   }
 
   Widget _buildSchedule(BuildContext context) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     final schedule = controller.getScheduleForDay(controller.selectedDay.value);
 
     if (controller.isLoading.value && schedule.isEmpty) {
@@ -422,7 +432,7 @@ class TimetableScreen extends StatelessWidget {
     if (schedule.isEmpty) {
       final noClasses = controller.assignedClasses.isEmpty;
       return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 18),
+        padding: EdgeInsets.symmetric(vertical: compact ? 13 : 18),
         child: GlassEmptyState(
           icon: Icons.event_busy_rounded,
           title: noClasses ? 'No classes assigned yet' : 'No classes scheduled',
@@ -460,7 +470,7 @@ class TimetableScreen extends StatelessWidget {
   }
 
   /// Wide-web side panel: per-day period counts for the week.
-  Widget _buildWeekOverview() {
+  Widget _buildWeekOverview(bool compact) {
     final counts = [
       for (var day = 1; day <= 5; day++) controller.periodCountForDay(day),
     ];
@@ -468,16 +478,16 @@ class TimetableScreen extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(18),
+      padding: EdgeInsets.all(compact ? 13 : 18),
       decoration: BoxDecoration(
         color: AppColors.white,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(compact ? 18 : 22),
         border: Border.all(color: AppColors.border),
         boxShadow: [
           BoxShadow(
             color: AppColors.timetable.withOpacity(0.08),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
+            blurRadius: compact ? 10 : 16,
+            offset: Offset(0, compact ? 4 : 6),
           ),
         ],
       ),
@@ -499,8 +509,8 @@ class TimetableScreen extends StatelessWidget {
                   size: 19,
                 ),
               ),
-              const SizedBox(width: 11),
-              const Expanded(
+              SizedBox(width: compact ? 9 : 11),
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -508,7 +518,7 @@ class TimetableScreen extends StatelessWidget {
                       'Week Overview',
                       style: TextStyle(
                         color: AppColors.textPrimary,
-                        fontSize: 15,
+                        fontSize: compact ? 14 : 15,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
@@ -526,15 +536,18 @@ class TimetableScreen extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: compact ? 12 : 16),
           for (var day = 1; day <= 5; day++) ...[
-            _weekDayRow(day, counts[day - 1], maxCount),
-            if (day < 5) const SizedBox(height: 10),
+            _weekDayRow(compact, day, counts[day - 1], maxCount),
+            if (day < 5) SizedBox(height: compact ? 8 : 10),
           ],
-          const SizedBox(height: 16),
+          SizedBox(height: compact ? 12 : 16),
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            padding: EdgeInsets.symmetric(
+              horizontal: compact ? 12 : 14,
+              vertical: compact ? 10 : 12,
+            ),
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [
@@ -565,9 +578,9 @@ class TimetableScreen extends StatelessWidget {
                 ),
                 CountUpText(
                   value: controller.weekPeriodCount,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.timetable,
-                    fontSize: 17,
+                    fontSize: compact ? 15.5 : 17,
                     fontWeight: FontWeight.w900,
                   ),
                 ),
@@ -579,7 +592,7 @@ class TimetableScreen extends StatelessWidget {
     );
   }
 
-  Widget _weekDayRow(int day, int count, int maxCount) {
+  Widget _weekDayRow(bool compact, int day, int count, int maxCount) {
     final selected = controller.selectedDay.value == day;
     final fraction = maxCount == 0 ? 0.0 : count / maxCount;
     return PressScale(
@@ -587,7 +600,10 @@ class TimetableScreen extends StatelessWidget {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 240),
         curve: Curves.easeOutCubic,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        padding: EdgeInsets.symmetric(
+          horizontal: compact ? 10 : 12,
+          vertical: compact ? 8 : 10,
+        ),
         decoration: BoxDecoration(
           color: selected
               ? AppColors.timetable.withOpacity(0.09)
@@ -633,7 +649,7 @@ class TimetableScreen extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(width: 10),
+            SizedBox(width: compact ? 8 : 10),
             Expanded(
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(6),
@@ -645,9 +661,12 @@ class TimetableScreen extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(width: 10),
+            SizedBox(width: compact ? 8 : 10),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              padding: EdgeInsets.symmetric(
+                horizontal: compact ? 7 : 8,
+                vertical: compact ? 3 : 4,
+              ),
               decoration: BoxDecoration(
                 color: AppColors.timetable.withOpacity(0.10),
                 borderRadius: BorderRadius.circular(8),

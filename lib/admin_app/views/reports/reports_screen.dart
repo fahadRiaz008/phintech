@@ -15,10 +15,12 @@ class ReportsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     final cards = <_ReportCardData>[
       _ReportCardData(
         title: 'Attendance Report',
-        subtitle: 'Monthly present, absent and leave for a class or the whole school',
+        subtitle:
+            'Monthly present, absent and leave for a class or the whole school',
         icon: Icons.fact_check_rounded,
         colors: const [Color(0xFF8B5CF6), Color(0xFF6D28D9)],
         chips: const ['Monthly', 'Per student', 'PDF'],
@@ -83,60 +85,68 @@ class ReportsScreen extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 18),
+          SizedBox(height: compact ? 12 : 18),
           const ReportSectionTitle(
             title: 'Choose a report',
             trailing: 'Tap a card to open',
             color: AppColors.reports,
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: compact ? 9 : 12),
           LayoutBuilder(
             builder: (context, constraints) {
               final width = constraints.maxWidth;
               final columns = width >= 1100
                   ? 4
                   : width >= 640
-                      ? 2
-                      : width >= 340
-                          ? 2
-                          : 1;
+                  ? 2
+                  : width >= 340
+                  ? 2
+                  : 1;
               final rows = <Widget>[];
               for (var i = 0; i < cards.length; i += columns) {
                 final slice = cards.sublist(
                   i,
                   i + columns > cards.length ? cards.length : i + columns,
                 );
-                if (rows.isNotEmpty) rows.add(const SizedBox(height: 14));
-                rows.add(IntrinsicHeight(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      for (var j = 0; j < slice.length; j++) ...[
-                        if (j > 0) const SizedBox(width: 14),
-                        Expanded(
-                          child: StaggeredItem(
-                            index: i + j,
-                            child: _ReportCard(data: slice[j]),
+                if (rows.isNotEmpty)
+                  rows.add(SizedBox(height: compact ? 11 : 14));
+                rows.add(
+                  IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (var j = 0; j < slice.length; j++) ...[
+                          if (j > 0) SizedBox(width: compact ? 11 : 14),
+                          Expanded(
+                            child: StaggeredItem(
+                              index: i + j,
+                              child: _ReportCard(data: slice[j]),
+                            ),
                           ),
-                        ),
+                        ],
+                        for (var j = slice.length; j < columns; j++) ...[
+                          SizedBox(width: compact ? 11 : 14),
+                          const Expanded(child: SizedBox.shrink()),
+                        ],
                       ],
-                      for (var j = slice.length; j < columns; j++) ...[
-                        const SizedBox(width: 14),
-                        const Expanded(child: SizedBox.shrink()),
-                      ],
-                    ],
+                    ),
                   ),
-                ));
+                );
               }
               return Column(children: rows);
             },
           ),
-          const SizedBox(height: 18),
+          SizedBox(height: compact ? 12 : 18),
           FadeSlideIn(
             delay: const Duration(milliseconds: 320),
             child: SoftCard(
               tint: AppColors.reports,
-              padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+              padding: EdgeInsets.fromLTRB(
+                compact ? 14 : 18,
+                compact ? 12 : 16,
+                compact ? 14 : 18,
+                compact ? 12 : 16,
+              ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -147,14 +157,14 @@ class ReportsScreen extends StatelessWidget {
                       color: AppColors.reports.withOpacity(0.12),
                       borderRadius: BorderRadius.circular(14),
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.picture_as_pdf_rounded,
                       color: AppColors.reports,
-                      size: 22,
+                      size: compact ? 19 : 22,
                     ),
                   ),
                   const SizedBox(width: 13),
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -162,7 +172,7 @@ class ReportsScreen extends StatelessWidget {
                           'Print-ready PDFs',
                           style: TextStyle(
                             color: AppColors.textPrimary,
-                            fontSize: 14,
+                            fontSize: compact ? 13.5 : 14,
                             fontWeight: FontWeight.w800,
                           ),
                         ),
@@ -216,6 +226,7 @@ class _ReportCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     final color = data.colors.first;
     return PressScale(
       onTap: data.onTap,
@@ -226,18 +237,18 @@ class _ReportCard extends StatelessWidget {
             end: Alignment.bottomRight,
             colors: [Colors.white, color.withOpacity(0.05)],
           ),
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(compact ? 18 : 24),
           border: Border.all(color: AppColors.border),
           boxShadow: [
             BoxShadow(
               color: color.withOpacity(0.10),
-              blurRadius: 18,
-              offset: const Offset(0, 8),
+              blurRadius: compact ? 12 : 18,
+              offset: Offset(0, compact ? 5 : 8),
             ),
           ],
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(compact ? 18 : 24),
           child: Stack(
             children: [
               Positioned(
@@ -253,15 +264,20 @@ class _ReportCard extends StatelessWidget {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
+                padding: EdgeInsets.fromLTRB(
+                  compact ? 14 : 16,
+                  compact ? 12 : 16,
+                  compact ? 14 : 16,
+                  compact ? 11 : 14,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
                       children: [
                         Container(
-                          width: 48,
-                          height: 48,
+                          width: compact ? 42 : 48,
+                          height: compact ? 42 : 48,
                           decoration: BoxDecoration(
                             gradient: LinearGradient(
                               begin: Alignment.topLeft,
@@ -271,13 +287,17 @@ class _ReportCard extends StatelessWidget {
                             borderRadius: BorderRadius.circular(16),
                             boxShadow: [
                               BoxShadow(
-                                color: color.withOpacity(0.35),
-                                blurRadius: 14,
-                                offset: const Offset(0, 6),
+                                color: color.withOpacity(compact ? 0.23 : 0.35),
+                                blurRadius: compact ? 9 : 14,
+                                offset: Offset(0, compact ? 4 : 6),
                               ),
                             ],
                           ),
-                          child: Icon(data.icon, color: Colors.white, size: 25),
+                          child: Icon(
+                            data.icon,
+                            color: Colors.white,
+                            size: compact ? 20 : 25,
+                          ),
                         ),
                         const Spacer(),
                         Container(
@@ -295,14 +315,14 @@ class _ReportCard extends StatelessWidget {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 13),
+                    SizedBox(height: compact ? 10 : 13),
                     Text(
                       data.title,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AppColors.textPrimary,
-                        fontSize: 15.5,
+                        fontSize: compact ? 14.5 : 15.5,
                         fontWeight: FontWeight.w800,
                         letterSpacing: -0.2,
                         height: 1.2,
@@ -320,20 +340,22 @@ class _ReportCard extends StatelessWidget {
                         fontWeight: FontWeight.w500,
                       ),
                     ),
-                    const SizedBox(height: 12),
+                    SizedBox(height: compact ? 9 : 12),
                     Wrap(
                       spacing: 6,
                       runSpacing: 6,
                       children: [
                         for (final chip in data.chips)
                           Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 4,
+                            padding: EdgeInsets.symmetric(
+                              horizontal: compact ? 7 : 8,
+                              vertical: compact ? 3 : 4,
                             ),
                             decoration: BoxDecoration(
                               color: color.withOpacity(0.10),
-                              borderRadius: BorderRadius.circular(20),
+                              borderRadius: BorderRadius.circular(
+                                compact ? 16 : 20,
+                              ),
                             ),
                             child: Text(
                               chip,

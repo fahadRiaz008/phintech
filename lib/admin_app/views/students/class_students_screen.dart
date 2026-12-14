@@ -41,6 +41,7 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     final controller = _controller;
 
     return Scaffold(
@@ -55,8 +56,13 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
             ),
             child: Column(
               children: [
-                const Padding(
-                  padding: EdgeInsets.fromLTRB(16, 12, 16, 0),
+                Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    compact ? 14 : 16,
+                    compact ? 10 : 12,
+                    compact ? 14 : 16,
+                    0,
+                  ),
                   child: ModernInnerHeader(
                     title: 'Students',
                     subtitle: 'Students of the class, in roll number order ✦',
@@ -111,7 +117,12 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
+                          padding: EdgeInsets.fromLTRB(
+                            compact ? 14 : 16,
+                            compact ? 11 : 14,
+                            compact ? 14 : 16,
+                            4,
+                          ),
                           child: GlassSummaryBand(
                             title: 'Students',
                             subtitle:
@@ -145,10 +156,15 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
                         // Class selector chips: gradient selected
                         // state with a live student count per class.
                         SizedBox(
-                          height: 56,
+                          height: compact ? 52 : 56,
                           child: ListView.builder(
                             scrollDirection: Axis.horizontal,
-                            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                            padding: EdgeInsets.fromLTRB(
+                              compact ? 14 : 16,
+                              8,
+                              compact ? 14 : 16,
+                              8,
+                            ),
                             itemCount: classes.length + 1,
                             itemBuilder: (context, index) {
                               final cls = index == 0
@@ -173,7 +189,12 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
                           ),
                         ),
                         Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                          padding: EdgeInsets.fromLTRB(
+                            compact ? 14 : 16,
+                            8,
+                            compact ? 14 : 16,
+                            0,
+                          ),
                           child: _sectionHeader(
                             selected == 'All' ? 'All Classes' : selected,
                             students.length,
@@ -199,11 +220,13 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
                                     // screens, single column on
                                     // mobile (natural-height Wrap
                                     // cards, so nothing overflows).
-                                    final width = constraints.maxWidth - 32;
+                                    final width =
+                                        constraints.maxWidth -
+                                        (compact ? 28 : 32);
                                     final columns = width >= 1120
                                         ? 3
                                         : (width >= 760 ? 2 : 1);
-                                    const gap = 16.0;
+                                    final gap = compact ? 10.0 : 16.0;
                                     final cardWidth =
                                         (width - (columns - 1) * gap) / columns;
                                     return RefreshIndicator(
@@ -212,10 +235,10 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
                                       child: SingleChildScrollView(
                                         physics:
                                             const AlwaysScrollableScrollPhysics(),
-                                        padding: const EdgeInsets.fromLTRB(
-                                          16,
+                                        padding: EdgeInsets.fromLTRB(
+                                          compact ? 14 : 16,
                                           2,
-                                          16,
+                                          compact ? 14 : 16,
                                           28,
                                         ),
                                         child: Wrap(
@@ -263,12 +286,16 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
     bool selected,
     VoidCallback onTap,
   ) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     return PressScale(
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 260),
         curve: Curves.easeOutCubic,
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+        padding: EdgeInsets.symmetric(
+          horizontal: compact ? 12 : 14,
+          vertical: 9,
+        ),
         decoration: BoxDecoration(
           gradient: selected
               ? const LinearGradient(
@@ -291,7 +318,9 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
           boxShadow: selected
               ? [
                   BoxShadow(
-                    color: AppColors.calendar.withValues(alpha: 0.35),
+                    color: AppColors.calendar.withValues(
+                      alpha: compact ? 0.23 : 0.35,
+                    ),
                     blurRadius: 12,
                     offset: const Offset(0, 5),
                   ),
@@ -319,13 +348,16 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
               label,
               style: TextStyle(
                 color: selected ? Colors.white : AppColors.textPrimary,
-                fontSize: 13,
+                fontSize: compact ? 12 : 13,
                 fontWeight: FontWeight.w800,
               ),
             ),
             const SizedBox(width: 7),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+              padding: EdgeInsets.symmetric(
+                horizontal: compact ? 6 : 7,
+                vertical: 2,
+              ),
               decoration: BoxDecoration(
                 color: selected
                     ? Colors.white.withValues(alpha: 0.24)
@@ -348,6 +380,7 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
   }
 
   Widget _studentCard(Map<String, String> student) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     final name = student['name'] ?? '';
     final avatarUrl = student['avatarUrl'] ?? '';
     final fatherName = student['fatherName'] ?? '';
@@ -369,13 +402,15 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
               AppColors.calendar.withValues(alpha: 0.035),
             ],
           ),
-          borderRadius: BorderRadius.circular(26),
+          borderRadius: BorderRadius.circular(compact ? 20 : 26),
           border: Border.all(color: AppColors.calendar.withValues(alpha: 0.16)),
           boxShadow: [
             BoxShadow(
-              color: AppColors.calendar.withValues(alpha: 0.12),
-              blurRadius: 22,
-              offset: const Offset(0, 9),
+              color: AppColors.calendar.withValues(
+                alpha: compact ? 0.08 : 0.12,
+              ),
+              blurRadius: compact ? 14 : 22,
+              offset: Offset(0, compact ? 6 : 9),
             ),
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.04),
@@ -385,7 +420,7 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
           ],
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(26),
+          borderRadius: BorderRadius.circular(compact ? 20 : 26),
           child: Material(
             color: Colors.transparent,
             child: InkWell(
@@ -398,7 +433,7 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
                     clipBehavior: Clip.none,
                     children: [
                       Container(
-                        height: 68,
+                        height: compact ? 52 : 68,
                         width: double.infinity,
                         decoration: const BoxDecoration(
                           gradient: LinearGradient(
@@ -411,7 +446,7 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
                           children: [
                             ..._bandDecor(),
                             Positioned(
-                              top: 16,
+                              top: compact ? 11 : 16,
                               right: 58,
                               child: _bandPill(
                                 Icons.tag_rounded,
@@ -419,7 +454,7 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
                               ),
                             ),
                             Positioned(
-                              top: 15,
+                              top: compact ? 9 : 15,
                               right: 14,
                               child: Container(
                                 height: 34,
@@ -442,8 +477,8 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
                         ),
                       ),
                       Positioned(
-                        left: 18,
-                        bottom: -28,
+                        left: compact ? 14 : 18,
+                        bottom: compact ? -22 : -28,
                         child: _ringAvatar(name, avatarUrl, AppColors.calendar),
                       ),
                     ],
@@ -452,11 +487,16 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
                   // Name (and email) beside the photo, roll tile
                   // on the right.
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(18, 0, 16, 0),
+                    padding: EdgeInsets.fromLTRB(
+                      compact ? 14 : 18,
+                      0,
+                      compact ? 14 : 16,
+                      0,
+                    ),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const SizedBox(width: 70),
+                        SizedBox(width: compact ? 56 : 70),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -465,10 +505,12 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
                                 name,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   color: AppColors.textPrimary,
-                                  fontSize: 17,
-                                  fontWeight: FontWeight.w800,
+                                  fontSize: compact ? 15.5 : 17,
+                                  fontWeight: compact
+                                      ? FontWeight.w700
+                                      : FontWeight.w800,
                                   letterSpacing: -0.2,
                                 ),
                               ),
@@ -482,11 +524,11 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
                           ),
                         ),
                         if (roll.isNotEmpty) ...[
-                          const SizedBox(width: 10),
+                          SizedBox(width: compact ? 8 : 10),
                           Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 7,
+                            padding: EdgeInsets.symmetric(
+                              horizontal: compact ? 9 : 10,
+                              vertical: compact ? 6 : 7,
                             ),
                             decoration: BoxDecoration(
                               gradient: LinearGradient(
@@ -510,9 +552,9 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
                                 Text(
                                   roll,
                                   maxLines: 1,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: AppColors.calendar,
-                                    fontSize: 16,
+                                    fontSize: compact ? 15 : 16,
                                     fontWeight: FontWeight.w900,
                                     height: 1,
                                   ),
@@ -536,7 +578,12 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
                     ),
                   ),
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(18, 12, 16, 16),
+                    padding: EdgeInsets.fromLTRB(
+                      compact ? 14 : 18,
+                      compact ? 10 : 12,
+                      compact ? 14 : 16,
+                      compact ? 12 : 16,
+                    ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -572,12 +619,12 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
                           if (admissionNo.isNotEmpty ||
                               roll.isNotEmpty ||
                               (showClass && className.isNotEmpty))
-                            const SizedBox(height: 12),
+                            SizedBox(height: compact ? 9 : 12),
                           Container(
                             width: double.infinity,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 9,
+                            padding: EdgeInsets.symmetric(
+                              horizontal: compact ? 10 : 12,
+                              vertical: compact ? 7 : 9,
                             ),
                             decoration: BoxDecoration(
                               gradient: LinearGradient(
@@ -629,8 +676,9 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
   // ----------------------------------------------------------
 
   Widget _sectionHeader(String title, int count, Color color, {String? hint}) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: EdgeInsets.only(bottom: compact ? 9 : 12),
       child: Row(
         children: [
           Container(
@@ -651,9 +699,9 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
               title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.textPrimary,
-                fontSize: 15.5,
+                fontSize: compact ? 14.5 : 15.5,
                 fontWeight: FontWeight.w800,
                 letterSpacing: -0.2,
               ),
@@ -661,7 +709,10 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
           ),
           const SizedBox(width: 8),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+            padding: EdgeInsets.symmetric(
+              horizontal: compact ? 7 : 8,
+              vertical: 3,
+            ),
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [
@@ -669,7 +720,7 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
                   color.withValues(alpha: 0.08),
                 ],
               ),
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(compact ? 16 : 20),
               border: Border.all(color: color.withValues(alpha: 0.22)),
             ),
             child: Text(
@@ -682,7 +733,7 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
             ),
           ),
           if (hint != null) ...[
-            const SizedBox(width: 10),
+            SizedBox(width: compact ? 8 : 10),
             Expanded(
               child: Text(
                 hint,
@@ -703,8 +754,12 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
   }
 
   Widget _miniChip(String label, Color color, {IconData? icon}) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+      padding: EdgeInsets.symmetric(
+        horizontal: compact ? 8 : 9,
+        vertical: compact ? 4 : 5,
+      ),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
@@ -712,7 +767,7 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
             color.withValues(alpha: 0.07),
           ],
         ),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(compact ? 16 : 20),
         border: Border.all(color: color.withValues(alpha: 0.20)),
       ),
       child: Row(
@@ -744,6 +799,7 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
     String text, {
     Color color = AppColors.primary,
   }) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 3),
       child: Row(
@@ -771,9 +827,9 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
               text,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.textPrimary,
-                fontSize: 12.5,
+                fontSize: compact ? 12 : 12.5,
                 fontWeight: FontWeight.w500,
               ),
             ),
@@ -785,9 +841,13 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
 
   /// Frosted glass pill sitting on a card's gradient band.
   Widget _bandPill(IconData icon, String label) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     return Container(
       constraints: const BoxConstraints(maxWidth: 150),
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      padding: EdgeInsets.symmetric(
+        horizontal: compact ? 9 : 10,
+        vertical: compact ? 4 : 5,
+      ),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.22),
         borderRadius: BorderRadius.circular(999),
@@ -817,6 +877,7 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
 
   /// Gradient-ringed avatar overlapping the card band.
   Widget _ringAvatar(String name, String avatarUrl, Color color) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     return Container(
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
@@ -828,7 +889,7 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
         ),
         boxShadow: [
           BoxShadow(
-            color: color.withValues(alpha: 0.35),
+            color: color.withValues(alpha: compact ? 0.23 : 0.35),
             blurRadius: 12,
             offset: const Offset(0, 5),
           ),
@@ -841,7 +902,7 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
           color: AppColors.white,
         ),
         child: CircleAvatar(
-          radius: 26,
+          radius: compact ? 21 : 26,
           backgroundColor: color.withValues(alpha: 0.12),
           backgroundImage: avatarUrl.isNotEmpty
               ? NetworkImage(avatarUrl)
@@ -852,7 +913,7 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
                   name.isNotEmpty ? name[0].toUpperCase() : '?',
                   style: TextStyle(
                     color: color,
-                    fontSize: 19,
+                    fontSize: compact ? 17.5 : 19,
                     fontWeight: FontWeight.w800,
                   ),
                 ),

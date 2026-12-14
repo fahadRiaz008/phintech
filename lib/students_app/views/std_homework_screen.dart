@@ -16,9 +16,10 @@ class StdHomeworkScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     final controller = Get.put(StdHomeworkController());
     final width = MediaQuery.of(context).size.width;
-    final horizontal = width >= 1024 ? 28.0 : (width < 400 ? 16.0 : 20.0);
+    final horizontal = width >= 1024 ? 28.0 : (width < 600 ? 14.0 : 20.0);
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -45,8 +46,8 @@ class StdHomeworkScreen extends StatelessWidget {
                       onBack: () => Get.back(),
                     );
                   }),
-                  const SizedBox(height: 16),
-                  Expanded(child: Obx(() => _body(controller, width))),
+                  SizedBox(height: compact ? 12 : 16),
+                  Expanded(child: Obx(() => _body(compact, controller, width))),
                 ],
               ),
             ),
@@ -56,19 +57,23 @@ class StdHomeworkScreen extends StatelessWidget {
     );
   }
 
-  Widget _body(StdHomeworkController controller, double viewportWidth) {
+  Widget _body(
+    bool compact,
+    StdHomeworkController controller,
+    double viewportWidth,
+  ) {
     if (controller.isLoading.value) {
-      return const Center(
+      return Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             CircularProgressIndicator(color: AppColors.homework),
-            SizedBox(height: 14),
+            SizedBox(height: compact ? 11 : 14),
             Text(
               'Loading your homework…',
               style: TextStyle(
                 color: AppColors.textSecondary,
-                fontSize: 13,
+                fontSize: compact ? 12 : 13,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -81,7 +86,7 @@ class StdHomeworkScreen extends StatelessWidget {
         controller.homeworkList.isEmpty) {
       return _scrollableState(
         controller,
-        _errorState(controller.errorMessage.value, controller.refresh),
+        _errorState(compact, controller.errorMessage.value, controller.refresh),
       );
     }
 
@@ -121,7 +126,7 @@ class StdHomeworkScreen extends StatelessWidget {
         physics: const AlwaysScrollableScrollPhysics(
           parent: BouncingScrollPhysics(),
         ),
-        padding: const EdgeInsets.only(bottom: 10),
+        padding: EdgeInsets.only(bottom: compact ? 8 : 10),
         children: [
           GlassSummaryBand(
             title: 'Homework Overview',
@@ -146,17 +151,21 @@ class StdHomeworkScreen extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 18),
-          _sectionRow('All tasks', '${list.length}'),
-          const SizedBox(height: 12),
-          _cardGrid(list, viewportWidth),
+          SizedBox(height: compact ? 12 : 18),
+          _sectionRow(compact, 'All tasks', '${list.length}'),
+          SizedBox(height: compact ? 9 : 12),
+          _cardGrid(compact, list, viewportWidth),
         ],
       ),
     );
   }
 
   /// One column on phones, two from 760px, three from 1120px.
-  Widget _cardGrid(List<Map<String, dynamic>> list, double viewportWidth) {
+  Widget _cardGrid(
+    bool compact,
+    List<Map<String, dynamic>> list,
+    double viewportWidth,
+  ) {
     final cols = viewportWidth >= 1120
         ? 3
         : viewportWidth >= 760
@@ -169,8 +178,8 @@ class StdHomeworkScreen extends StatelessWidget {
             StaggeredItem(
               index: i,
               child: Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: _homeworkCard(list[i]),
+                padding: EdgeInsets.only(bottom: compact ? 9 : 12),
+                child: _homeworkCard(compact, list[i]),
               ),
             ),
         ],
@@ -178,7 +187,7 @@ class StdHomeworkScreen extends StatelessWidget {
     }
     return LayoutBuilder(
       builder: (context, constraints) {
-        const gap = 14.0;
+        final gap = compact ? 10.0 : 14.0;
         final cardWidth = (constraints.maxWidth - gap * (cols - 1)) / cols;
         return Wrap(
           spacing: gap,
@@ -187,7 +196,10 @@ class StdHomeworkScreen extends StatelessWidget {
             for (var i = 0; i < list.length; i++)
               SizedBox(
                 width: cardWidth,
-                child: StaggeredItem(index: i, child: _homeworkCard(list[i])),
+                child: StaggeredItem(
+                  index: i,
+                  child: _homeworkCard(compact, list[i]),
+                ),
               ),
           ],
         );
@@ -219,7 +231,11 @@ class StdHomeworkScreen extends StatelessWidget {
     );
   }
 
-  Widget _errorState(String message, Future<void> Function() onRetry) {
+  Widget _errorState(
+    bool compact,
+    String message,
+    Future<void> Function() onRetry,
+  ) {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -238,12 +254,15 @@ class StdHomeworkScreen extends StatelessWidget {
             backgroundColor: AppColors.homework,
             foregroundColor: Colors.white,
             elevation: 0,
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+            padding: EdgeInsets.symmetric(
+              horizontal: compact ? 17 : 20,
+              vertical: compact ? 10 : 12,
+            ),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(14),
             ),
-            textStyle: const TextStyle(
-              fontSize: 13,
+            textStyle: TextStyle(
+              fontSize: compact ? 12 : 13,
               fontWeight: FontWeight.w800,
             ),
           ),
@@ -252,7 +271,7 @@ class StdHomeworkScreen extends StatelessWidget {
     );
   }
 
-  Widget _sectionRow(String title, String count) {
+  Widget _sectionRow(bool compact, String title, String count) {
     return Row(
       children: [
         Expanded(
@@ -260,19 +279,22 @@ class StdHomeworkScreen extends StatelessWidget {
             title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.textPrimary,
-              fontSize: 17,
-              fontWeight: FontWeight.w800,
+              fontSize: compact ? 15.5 : 17,
+              fontWeight: compact ? FontWeight.w700 : FontWeight.w800,
               letterSpacing: -0.2,
             ),
           ),
         ),
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+          padding: EdgeInsets.symmetric(
+            horizontal: compact ? 9 : 10,
+            vertical: compact ? 4 : 5,
+          ),
           decoration: BoxDecoration(
             color: AppColors.homework.withOpacity(0.12),
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(compact ? 16 : 20),
           ),
           child: Text(
             count,
@@ -297,7 +319,7 @@ class StdHomeworkScreen extends StatelessWidget {
     return DateTime(date.year, date.month, date.day).difference(today).inDays;
   }
 
-  Widget _homeworkCard(Map<String, dynamic> hw) {
+  Widget _homeworkCard(bool compact, Map<String, dynamic> hw) {
     final subject = (hw['subject'] ?? '').toString();
     final description = (hw['description'] ?? '').toString().trim();
     final color = SubjectColors.of(subject);
@@ -313,20 +335,20 @@ class StdHomeworkScreen extends StatelessWidget {
               Flexible(
                 child: Align(
                   alignment: Alignment.centerRight,
-                  child: _duePill(hw),
+                  child: _duePill(compact, hw),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: compact ? 9 : 12),
           Text(
             (hw['title'] ?? '').toString(),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.textPrimary,
               fontWeight: FontWeight.w800,
-              fontSize: 16,
+              fontSize: compact ? 15 : 16,
               letterSpacing: -0.2,
             ),
           ),
@@ -334,9 +356,9 @@ class StdHomeworkScreen extends StatelessWidget {
             const SizedBox(height: 6),
             Text(
               description,
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.textSecondary,
-                fontSize: 13,
+                fontSize: compact ? 12 : 13,
                 height: 1.45,
               ),
             ),
@@ -346,7 +368,7 @@ class StdHomeworkScreen extends StatelessWidget {
     );
   }
 
-  Widget _duePill(Map<String, dynamic> hw) {
+  Widget _duePill(bool compact, Map<String, dynamic> hw) {
     final dueDate = (hw['dueDate'] ?? '').toString();
     final days = _daysUntil(hw['dueRaw']?.toString());
     final String label;
@@ -371,10 +393,13 @@ class StdHomeworkScreen extends StatelessWidget {
       color = AppColors.homework;
     }
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+      padding: EdgeInsets.symmetric(
+        horizontal: compact ? 8 : 9,
+        vertical: compact ? 4 : 5,
+      ),
       decoration: BoxDecoration(
         color: color.withOpacity(0.10),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(compact ? 16 : 20),
         border: Border.all(color: color.withOpacity(0.20)),
       ),
       child: Row(

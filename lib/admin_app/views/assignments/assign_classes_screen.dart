@@ -27,6 +27,7 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     final controller = _controller;
 
     return Scaffold(
@@ -41,8 +42,13 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
             ),
             child: Column(
               children: [
-                const Padding(
-                  padding: EdgeInsets.fromLTRB(16, 12, 16, 0),
+                Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    compact ? 14 : 16,
+                    compact ? 10 : 12,
+                    compact ? 14 : 16,
+                    0,
+                  ),
                   child: ModernInnerHeader(
                     title: 'Assign Classes',
                     subtitle: 'Each teacher, their own classes ✦',
@@ -98,6 +104,7 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
     Map<String, dynamic> teacher,
     List<String> assigned,
   ) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     final totalAssignments = controller.teachers.fold<int>(
       0,
       (sum, t) => sum + (((t['assignedClasses'] as List?)?.length) ?? 0),
@@ -107,7 +114,12 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
         .length;
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
+      padding: EdgeInsets.fromLTRB(
+        compact ? 14 : 16,
+        compact ? 11 : 14,
+        compact ? 14 : 16,
+        28,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -134,7 +146,7 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: compact ? 12 : 16),
           LayoutBuilder(
             builder: (context, constraints) {
               final selector = StaggeredItem(
@@ -163,12 +175,12 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
                       child: Column(
                         children: [
                           selector,
-                          const SizedBox(height: 16),
+                          SizedBox(height: compact ? 12 : 16),
                           progress,
                         ],
                       ),
                     ),
-                    const SizedBox(width: 16),
+                    SizedBox(width: compact ? 12 : 16),
                     Expanded(flex: 6, child: assignment),
                   ],
                 );
@@ -176,9 +188,9 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
               return Column(
                 children: [
                   selector,
-                  const SizedBox(height: 16),
+                  SizedBox(height: compact ? 12 : 16),
                   assignment,
-                  const SizedBox(height: 16),
+                  SizedBox(height: compact ? 12 : 16),
                   progress,
                 ],
               );
@@ -194,26 +206,32 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
     AdminController controller,
     Map<String, dynamic> teacher,
   ) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     final name = teacher['name']?.toString() ?? '';
     final avatarUrl = teacher['avatarUrl']?.toString() ?? '';
     final subject = teacher['subject']?.toString() ?? '';
     final color = SubjectColors.of(subject);
 
     return Container(
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      padding: EdgeInsets.fromLTRB(
+        compact ? 12 : 14,
+        compact ? 10 : 12,
+        compact ? 12 : 14,
+        compact ? 10 : 12,
+      ),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [AppColors.white, color.withValues(alpha: 0.045)],
         ),
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(compact ? 18 : 22),
         border: Border.all(color: color.withValues(alpha: 0.16)),
         boxShadow: [
           BoxShadow(
             color: color.withValues(alpha: 0.10),
-            blurRadius: 18,
-            offset: const Offset(0, 7),
+            blurRadius: compact ? 12 : 18,
+            offset: Offset(0, compact ? 4 : 7),
           ),
         ],
       ),
@@ -241,9 +259,9 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
                     isExpanded: true,
                     isDense: true,
                     icon: Icon(Icons.keyboard_arrow_down_rounded, color: color),
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AppColors.textPrimary,
-                      fontSize: 15,
+                      fontSize: compact ? 14 : 15,
                       fontWeight: FontWeight.w800,
                     ),
                     items: controller.teachers
@@ -285,6 +303,7 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
     Map<String, dynamic> teacher,
     List<String> assigned,
   ) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     final name = teacher['name']?.toString() ?? '';
     final subject = teacher['subject']?.toString() ?? '';
     final avatarUrl = teacher['avatarUrl']?.toString() ?? '';
@@ -297,13 +316,13 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
           end: Alignment.bottomRight,
           colors: [AppColors.white, color.withValues(alpha: 0.035)],
         ),
-        borderRadius: BorderRadius.circular(26),
+        borderRadius: BorderRadius.circular(compact ? 20 : 26),
         border: Border.all(color: color.withValues(alpha: 0.16)),
         boxShadow: [
           BoxShadow(
-            color: color.withValues(alpha: 0.12),
-            blurRadius: 22,
-            offset: const Offset(0, 9),
+            color: color.withValues(alpha: compact ? 0.08 : 0.12),
+            blurRadius: compact ? 14 : 22,
+            offset: Offset(0, compact ? 6 : 9),
           ),
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.04),
@@ -313,7 +332,7 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
         ],
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(26),
+        borderRadius: BorderRadius.circular(compact ? 20 : 26),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -321,7 +340,7 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
               clipBehavior: Clip.none,
               children: [
                 Container(
-                  height: 68,
+                  height: compact ? 52 : 68,
                   width: double.infinity,
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
@@ -337,7 +356,7 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
                     children: [
                       ..._bandDecor(),
                       Positioned(
-                        top: 16,
+                        top: compact ? 11 : 16,
                         right: 16,
                         child: _bandPill(
                           Icons.check_circle_rounded,
@@ -349,8 +368,8 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
                 ),
                 // Overlapping photo
                 Positioned(
-                  left: 18,
-                  bottom: -28,
+                  left: compact ? 14 : 18,
+                  bottom: compact ? -22 : -28,
                   child: _ringAvatar(name, avatarUrl, color),
                 ),
               ],
@@ -358,11 +377,16 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
             const SizedBox(height: 8),
             // Name and subject sit beside the photo
             Padding(
-              padding: const EdgeInsets.fromLTRB(18, 0, 16, 0),
+              padding: EdgeInsets.fromLTRB(
+                compact ? 14 : 18,
+                0,
+                compact ? 14 : 16,
+                0,
+              ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const SizedBox(width: 70),
+                  SizedBox(width: compact ? 56 : 70),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -371,10 +395,12 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
                           name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppColors.textPrimary,
-                            fontSize: 17,
-                            fontWeight: FontWeight.w800,
+                            fontSize: compact ? 15.5 : 17,
+                            fontWeight: compact
+                                ? FontWeight.w700
+                                : FontWeight.w800,
                             letterSpacing: -0.2,
                           ),
                         ),
@@ -390,7 +416,12 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(18, 16, 16, 18),
+              padding: EdgeInsets.fromLTRB(
+                compact ? 14 : 18,
+                compact ? 12 : 16,
+                compact ? 14 : 16,
+                compact ? 13 : 18,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -409,24 +440,24 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
                         ),
                       ),
                       const SizedBox(width: 9),
-                      const Expanded(
+                      Expanded(
                         child: Text(
                           'Tap a class to assign or remove it',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             color: AppColors.textPrimary,
-                            fontSize: 14.5,
+                            fontSize: compact ? 13.5 : 14.5,
                             fontWeight: FontWeight.w800,
                           ),
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 13),
+                  SizedBox(height: compact ? 10 : 13),
                   Wrap(
-                    spacing: 10,
-                    runSpacing: 10,
+                    spacing: compact ? 8 : 10,
+                    runSpacing: compact ? 8 : 10,
                     children: controller.classes.map((className) {
                       final isAssigned = assigned.contains(className);
                       return _classChip(className, isAssigned, color, () {
@@ -454,12 +485,16 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
     Color color,
     VoidCallback onTap,
   ) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     return PressScale(
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 260),
         curve: Curves.easeOutCubic,
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        padding: EdgeInsets.symmetric(
+          horizontal: compact ? 12 : 14,
+          vertical: 10,
+        ),
         decoration: BoxDecoration(
           gradient: selected
               ? LinearGradient(
@@ -477,7 +512,7 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
           boxShadow: selected
               ? [
                   BoxShadow(
-                    color: color.withValues(alpha: 0.35),
+                    color: color.withValues(alpha: compact ? 0.23 : 0.35),
                     blurRadius: 12,
                     offset: const Offset(0, 5),
                   ),
@@ -505,7 +540,7 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
               label,
               style: TextStyle(
                 color: selected ? Colors.white : AppColors.textPrimary,
-                fontSize: 13,
+                fontSize: compact ? 12 : 13,
                 fontWeight: FontWeight.w800,
               ),
             ),
@@ -523,28 +558,31 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
     List<String> assigned,
     int unassignedTeachers,
   ) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     final total = controller.classes.length;
     final fraction = total == 0 ? 0.0 : assigned.length / total;
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(16, 15, 16, 15),
+      padding: EdgeInsets.fromLTRB(
+        compact ? 14 : 16,
+        compact ? 12 : 15,
+        compact ? 14 : 16,
+        compact ? 12 : 15,
+      ),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            AppColors.white,
-            _assignViolet.withValues(alpha: 0.05),
-          ],
+          colors: [AppColors.white, _assignViolet.withValues(alpha: 0.05)],
         ),
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(compact ? 18 : 22),
         border: Border.all(color: _assignViolet.withValues(alpha: 0.18)),
         boxShadow: [
           BoxShadow(
             color: _assignViolet.withValues(alpha: 0.10),
-            blurRadius: 18,
-            offset: const Offset(0, 7),
+            blurRadius: compact ? 12 : 18,
+            offset: Offset(0, compact ? 4 : 7),
           ),
         ],
       ),
@@ -565,30 +603,32 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
                   borderRadius: BorderRadius.circular(13),
                   boxShadow: [
                     BoxShadow(
-                      color: _assignViolet.withValues(alpha: 0.35),
+                      color: _assignViolet.withValues(
+                        alpha: compact ? 0.23 : 0.35,
+                      ),
                       blurRadius: 10,
                       offset: const Offset(0, 4),
                     ),
                   ],
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.assignment_turned_in_rounded,
                   color: Colors.white,
-                  size: 20,
+                  size: compact ? 18 : 20,
                 ),
               ),
-              const SizedBox(width: 11),
+              SizedBox(width: compact ? 9 : 11),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'Assignment Progress',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: AppColors.textPrimary,
-                        fontSize: 14.5,
+                        fontSize: compact ? 13.5 : 14.5,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
@@ -607,27 +647,25 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
               ),
               Text(
                 '${(fraction * 100).round()}%',
-                style: const TextStyle(
+                style: TextStyle(
                   color: _assignViolet,
-                  fontSize: 17,
+                  fontSize: compact ? 15.5 : 17,
                   fontWeight: FontWeight.w900,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 13),
+          SizedBox(height: compact ? 10 : 13),
           ClipRRect(
             borderRadius: BorderRadius.circular(999),
             child: LinearProgressIndicator(
               value: fraction,
               minHeight: 10,
               backgroundColor: _assignViolet.withValues(alpha: 0.14),
-              valueColor: const AlwaysStoppedAnimation<Color>(
-                _assignViolet,
-              ),
+              valueColor: const AlwaysStoppedAnimation<Color>(_assignViolet),
             ),
           ),
-          const SizedBox(height: 13),
+          SizedBox(height: compact ? 10 : 13),
           if (assigned.isEmpty)
             _infoRow(
               Icons.info_rounded,
@@ -648,7 +686,7 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
                   )
                   .toList(),
             ),
-          const SizedBox(height: 10),
+          SizedBox(height: compact ? 8 : 10),
           _infoRow(
             unassignedTeachers == 0
                 ? Icons.verified_rounded
@@ -670,8 +708,12 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
   // ----------------------------------------------------------
 
   Widget _miniChip(String label, Color color, {IconData? icon}) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+      padding: EdgeInsets.symmetric(
+        horizontal: compact ? 8 : 9,
+        vertical: compact ? 4 : 5,
+      ),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
@@ -679,7 +721,7 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
             color.withValues(alpha: 0.07),
           ],
         ),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(compact ? 16 : 20),
         border: Border.all(color: color.withValues(alpha: 0.20)),
       ),
       child: Row(
@@ -711,6 +753,7 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
     String text, {
     Color color = AppColors.primary,
   }) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 3),
       child: Row(
@@ -738,9 +781,9 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
               text,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.textPrimary,
-                fontSize: 12.5,
+                fontSize: compact ? 12 : 12.5,
                 fontWeight: FontWeight.w500,
               ),
             ),
@@ -752,9 +795,13 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
 
   /// Frosted glass pill sitting on a card's gradient band.
   Widget _bandPill(IconData icon, String label) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     return Container(
       constraints: const BoxConstraints(maxWidth: 150),
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      padding: EdgeInsets.symmetric(
+        horizontal: compact ? 9 : 10,
+        vertical: compact ? 4 : 5,
+      ),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.22),
         borderRadius: BorderRadius.circular(999),
@@ -784,6 +831,7 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
 
   /// Gradient-ringed avatar overlapping the card band.
   Widget _ringAvatar(String name, String avatarUrl, Color color) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     return Container(
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
@@ -795,7 +843,7 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
         ),
         boxShadow: [
           BoxShadow(
-            color: color.withValues(alpha: 0.35),
+            color: color.withValues(alpha: compact ? 0.23 : 0.35),
             blurRadius: 12,
             offset: const Offset(0, 5),
           ),
@@ -808,7 +856,7 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
           color: AppColors.white,
         ),
         child: CircleAvatar(
-          radius: 26,
+          radius: compact ? 21 : 26,
           backgroundColor: color.withValues(alpha: 0.12),
           backgroundImage: avatarUrl.isNotEmpty
               ? NetworkImage(avatarUrl)
@@ -819,7 +867,7 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
                   name.isNotEmpty ? name[0].toUpperCase() : '?',
                   style: TextStyle(
                     color: color,
-                    fontSize: 19,
+                    fontSize: compact ? 17.5 : 19,
                     fontWeight: FontWeight.w800,
                   ),
                 ),

@@ -33,6 +33,7 @@ class ReportScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     final width = MediaQuery.of(context).size.width;
     final wide = width >= kWebBreakpoint;
     return Scaffold(
@@ -40,9 +41,9 @@ class ReportScaffold extends StatelessWidget {
       body: SafeArea(
         child: SingleChildScrollView(
           padding: EdgeInsets.fromLTRB(
-            wide ? 28 : 16,
-            wide ? 22 : 14,
-            wide ? 28 : 16,
+            wide ? 28 : (compact ? 14 : 16),
+            wide ? 22 : (compact ? 11 : 14),
+            wide ? 28 : (compact ? 14 : 16),
             28,
           ),
           child: Center(
@@ -58,7 +59,7 @@ class ReportScaffold extends StatelessWidget {
                     gradientColors: gradientColors,
                     onBack: () => Get.back(),
                   ),
-                  const SizedBox(height: 16),
+                  SizedBox(height: compact ? 12 : 16),
                   child,
                 ],
               ),
@@ -92,6 +93,7 @@ class ReportFilterDropdown<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -133,9 +135,9 @@ class ReportFilterDropdown<T> extends StatelessWidget {
                       Icons.keyboard_arrow_down_rounded,
                       color: AppColors.textSecondary,
                     ),
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AppColors.textPrimary,
-                      fontSize: 13.5,
+                      fontSize: compact ? 12.5 : 13.5,
                       fontWeight: FontWeight.w700,
                       fontFamily: 'Poppins',
                     ),
@@ -169,9 +171,15 @@ class ReportKpiTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     return SoftCard(
       tint: color,
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      padding: EdgeInsets.fromLTRB(
+        compact ? 12 : 14,
+        compact ? 10 : 12,
+        compact ? 12 : 14,
+        compact ? 10 : 12,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
@@ -183,15 +191,12 @@ class ReportKpiTile extends StatelessWidget {
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [
-                  Color.lerp(color, Colors.white, 0.22)!,
-                  color,
-                ],
+                colors: [Color.lerp(color, Colors.white, 0.22)!, color],
               ),
               borderRadius: BorderRadius.circular(11),
               boxShadow: [
                 BoxShadow(
-                  color: color.withOpacity(0.30),
+                  color: color.withOpacity(compact ? 0.2 : 0.3),
                   blurRadius: 10,
                   offset: const Offset(0, 4),
                 ),
@@ -242,13 +247,18 @@ class MoneyCountUp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
+    // KPI numbers step down on mobile (19 -> 17.5).
+    final effectiveStyle = compact && (style.fontSize ?? 0) >= 19
+        ? style.copyWith(fontSize: 17.5)
+        : style;
     final format = NumberFormat('#,##0');
     return TweenAnimationBuilder<int>(
       tween: IntTween(begin: 0, end: amount),
       duration: const Duration(milliseconds: 900),
       curve: Curves.easeOutCubic,
       builder: (context, value, _) =>
-          Text('Rs. ${format.format(value)}', style: style),
+          Text('Rs. ${format.format(value)}', style: effectiveStyle),
     );
   }
 }
@@ -270,6 +280,7 @@ class DownloadPdfButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     final active = enabled && !busy;
     return PressScale(
       onTap: active ? onTap : null,
@@ -277,7 +288,7 @@ class DownloadPdfButton extends StatelessWidget {
         opacity: enabled ? 1 : 0.45,
         duration: const Duration(milliseconds: 200),
         child: Container(
-          height: 54,
+          height: compact ? 48 : 54,
           decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topLeft,
@@ -287,9 +298,9 @@ class DownloadPdfButton extends StatelessWidget {
             borderRadius: BorderRadius.circular(17),
             boxShadow: [
               BoxShadow(
-                color: gradientColors.first.withOpacity(0.35),
-                blurRadius: 18,
-                offset: const Offset(0, 8),
+                color: gradientColors.first.withOpacity(compact ? 0.23 : 0.35),
+                blurRadius: compact ? 12 : 18,
+                offset: Offset(0, compact ? 5 : 8),
               ),
             ],
           ),
@@ -306,17 +317,17 @@ class DownloadPdfButton extends StatelessWidget {
                   ),
                 )
               else
-                const Icon(
+                Icon(
                   Icons.picture_as_pdf_rounded,
                   color: Colors.white,
-                  size: 21,
+                  size: compact ? 19 : 21,
                 ),
               const SizedBox(width: 9),
               Text(
                 busy ? 'Preparing PDF...' : 'Download PDF',
-                style: const TextStyle(
+                style: TextStyle(
                   color: Colors.white,
-                  fontSize: 15,
+                  fontSize: compact ? 14 : 15,
                   fontWeight: FontWeight.w800,
                   letterSpacing: 0.2,
                 ),
@@ -344,6 +355,7 @@ class ReportSectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     return Row(
       children: [
         Container(
@@ -360,9 +372,9 @@ class ReportSectionTitle extends StatelessWidget {
             title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.textPrimary,
-              fontSize: 15,
+              fontSize: compact ? 14 : 15,
               fontWeight: FontWeight.w800,
             ),
           ),
@@ -386,19 +398,19 @@ class ReportStatusPill extends StatelessWidget {
   final String label;
   final Color color;
 
-  const ReportStatusPill({
-    super.key,
-    required this.label,
-    required this.color,
-  });
+  const ReportStatusPill({super.key, required this.label, required this.color});
 
   @override
   Widget build(BuildContext context) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+      padding: EdgeInsets.symmetric(
+        horizontal: compact ? 8 : 9,
+        vertical: compact ? 3 : 4,
+      ),
       decoration: BoxDecoration(
         color: color.withOpacity(0.12),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(compact ? 16 : 20),
         border: Border.all(color: color.withOpacity(0.25)),
       ),
       child: Text(
@@ -438,6 +450,7 @@ class ReportLoading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 56),
       child: Column(
@@ -445,18 +458,15 @@ class ReportLoading extends StatelessWidget {
         children: [
           GentleFloat(
             child: Container(
-              width: 72,
-              height: 72,
+              width: compact ? 60 : 72,
+              height: compact ? 60 : 72,
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [
-                    color.withOpacity(0.16),
-                    color.withOpacity(0.07),
-                  ],
+                  colors: [color.withOpacity(0.16), color.withOpacity(0.07)],
                 ),
-                borderRadius: BorderRadius.circular(24),
+                borderRadius: BorderRadius.circular(compact ? 18 : 24),
                 border: Border.all(color: color.withOpacity(0.20)),
               ),
               child: Center(
@@ -471,12 +481,12 @@ class ReportLoading extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: compact ? 12 : 16),
           Text(
             message,
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.textSecondary,
-              fontSize: 13,
+              fontSize: compact ? 12 : 13,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -491,17 +501,14 @@ class ReportError extends StatelessWidget {
   final String message;
   final VoidCallback onRetry;
 
-  const ReportError({
-    super.key,
-    required this.message,
-    required this.onRetry,
-  });
+  const ReportError({super.key, required this.message, required this.onRetry});
 
   @override
   Widget build(BuildContext context) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     return SoftCard(
       tint: AppColors.notification,
-      padding: const EdgeInsets.all(22),
+      padding: EdgeInsets.all(compact ? 14 : 22),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -510,28 +517,30 @@ class ReportError extends StatelessWidget {
             color: AppColors.notification,
             size: 38,
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: compact ? 9 : 12),
           Text(
             message,
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.textPrimary,
-              fontSize: 13.5,
+              fontSize: compact ? 12.5 : 13.5,
               fontWeight: FontWeight.w600,
               height: 1.45,
             ),
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: compact ? 12 : 16),
           PressScale(
             onTap: onRetry,
             child: Container(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 22, vertical: 11),
+              padding: EdgeInsets.symmetric(
+                horizontal: compact ? 19 : 22,
+                vertical: 11,
+              ),
               decoration: BoxDecoration(
                 gradient: AppColors.welcomeGradient,
                 borderRadius: BorderRadius.circular(14),
               ),
-              child: const Row(
+              child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(Icons.refresh_rounded, color: Colors.white, size: 17),
@@ -540,7 +549,7 @@ class ReportError extends StatelessWidget {
                     'Try Again',
                     style: TextStyle(
                       color: Colors.white,
-                      fontSize: 13.5,
+                      fontSize: compact ? 12.5 : 13.5,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
@@ -585,6 +594,7 @@ class KpiGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     return LayoutBuilder(
       builder: (context, constraints) {
         final perRow = constraints.maxWidth >= 760
@@ -596,21 +606,23 @@ class KpiGrid extends StatelessWidget {
             i,
             i + perRow > tiles.length ? tiles.length : i + perRow,
           );
-          if (rows.isNotEmpty) rows.add(const SizedBox(height: 12));
-          rows.add(Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              for (var j = 0; j < slice.length; j++) ...[
-                if (j > 0) const SizedBox(width: 12),
-                Expanded(child: slice[j]),
+          if (rows.isNotEmpty) rows.add(SizedBox(height: compact ? 9 : 12));
+          rows.add(
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (var j = 0; j < slice.length; j++) ...[
+                  if (j > 0) SizedBox(width: compact ? 10 : 12),
+                  Expanded(child: slice[j]),
+                ],
+                // Keep a short last row the same tile width.
+                for (var j = slice.length; j < perRow; j++) ...[
+                  SizedBox(width: compact ? 10 : 12),
+                  const Expanded(child: SizedBox.shrink()),
+                ],
               ],
-              // Keep a short last row the same tile width.
-              for (var j = slice.length; j < perRow; j++) ...[
-                const SizedBox(width: 12),
-                const Expanded(child: SizedBox.shrink()),
-              ],
-            ],
-          ));
+            ),
+          );
         }
         return Column(children: rows);
       },

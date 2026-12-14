@@ -16,6 +16,7 @@ class ManageTeachersScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     final controller = _controller;
     // Fresh data (incl. profile photos) every time this screen opens.
     Future.microtask(() => controller.refreshLists());
@@ -44,8 +45,13 @@ class ManageTeachersScreen extends StatelessWidget {
             ),
             child: Column(
               children: [
-                const Padding(
-                  padding: EdgeInsets.fromLTRB(16, 12, 16, 0),
+                Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    compact ? 14 : 16,
+                    compact ? 10 : 12,
+                    compact ? 14 : 16,
+                    0,
+                  ),
                   child: ModernInnerHeader(
                     title: 'Teachers',
                     subtitle: 'Our teachers — the pride of our school ✦',
@@ -82,11 +88,12 @@ class ManageTeachersScreen extends StatelessWidget {
                         // single column on mobile. A Wrap of
                         // natural-height cards: no fixed extents,
                         // so cards can never overflow their cell.
-                        final width = constraints.maxWidth - 32;
+                        final width =
+                            constraints.maxWidth - (compact ? 28 : 32);
                         final columns = width >= 1120
                             ? 3
                             : (width >= 760 ? 2 : 1);
-                        const gap = 16.0;
+                        final gap = compact ? 10.0 : 16.0;
                         final cardWidth =
                             (width - (columns - 1) * gap) / columns;
                         return RefreshIndicator(
@@ -94,7 +101,12 @@ class ManageTeachersScreen extends StatelessWidget {
                           color: AppColors.primary,
                           child: SingleChildScrollView(
                             physics: const AlwaysScrollableScrollPhysics(),
-                            padding: const EdgeInsets.fromLTRB(16, 14, 16, 96),
+                            padding: EdgeInsets.fromLTRB(
+                              compact ? 14 : 16,
+                              compact ? 11 : 14,
+                              compact ? 14 : 16,
+                              96,
+                            ),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -125,8 +137,9 @@ class ManageTeachersScreen extends StatelessWidget {
                                     ),
                                   ],
                                 ),
-                                const SizedBox(height: 18),
+                                SizedBox(height: compact ? 12 : 18),
                                 _sectionHeader(
+                                  compact,
                                   'All Teachers',
                                   controller.teachers.length,
                                   AppColors.primary,
@@ -179,6 +192,7 @@ class ManageTeachersScreen extends StatelessWidget {
     AdminController controller,
     Map<String, dynamic> teacher,
   ) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     final assigned =
         (teacher['assignedClasses'] as List?)?.cast<String>() ?? <String>[];
     final name = teacher['name']?.toString() ?? '';
@@ -200,13 +214,13 @@ class ManageTeachersScreen extends StatelessWidget {
             end: Alignment.bottomRight,
             colors: [AppColors.white, color.withValues(alpha: 0.035)],
           ),
-          borderRadius: BorderRadius.circular(26),
+          borderRadius: BorderRadius.circular(compact ? 20 : 26),
           border: Border.all(color: color.withValues(alpha: 0.16)),
           boxShadow: [
             BoxShadow(
-              color: color.withValues(alpha: 0.13),
-              blurRadius: 22,
-              offset: const Offset(0, 9),
+              color: color.withValues(alpha: compact ? 0.08 : 0.13),
+              blurRadius: compact ? 14 : 22,
+              offset: Offset(0, compact ? 6 : 9),
             ),
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.04),
@@ -216,7 +230,7 @@ class ManageTeachersScreen extends StatelessWidget {
           ],
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(26),
+          borderRadius: BorderRadius.circular(compact ? 20 : 26),
           child: Material(
             color: Colors.transparent,
             child: InkWell(
@@ -229,7 +243,7 @@ class ManageTeachersScreen extends StatelessWidget {
                     clipBehavior: Clip.none,
                     children: [
                       Container(
-                        height: 68,
+                        height: compact ? 52 : 68,
                         width: double.infinity,
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
@@ -245,15 +259,16 @@ class ManageTeachersScreen extends StatelessWidget {
                           children: [
                             ..._bandDecor(),
                             Positioned(
-                              top: 16,
+                              top: compact ? 11 : 16,
                               right: 100,
                               child: _bandPill(
+                                compact,
                                 SubjectColors.iconOf(subject),
                                 subject.isNotEmpty ? subject : 'Teacher',
                               ),
                             ),
                             Positioned(
-                              top: 15,
+                              top: compact ? 9 : 15,
                               right: 14,
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
@@ -278,9 +293,9 @@ class ManageTeachersScreen extends StatelessWidget {
                         ),
                       ),
                       Positioned(
-                        left: 18,
-                        bottom: -28,
-                        child: _ringAvatar(name, avatarUrl, color),
+                        left: compact ? 14 : 18,
+                        bottom: compact ? -22 : -28,
+                        child: _ringAvatar(compact, name, avatarUrl, color),
                       ),
                     ],
                   ),
@@ -288,11 +303,16 @@ class ManageTeachersScreen extends StatelessWidget {
                   // Name and email sit beside the photo, with an
                   // assigned-classes count tile on the right.
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(18, 0, 16, 0),
+                    padding: EdgeInsets.fromLTRB(
+                      compact ? 14 : 18,
+                      0,
+                      compact ? 14 : 16,
+                      0,
+                    ),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const SizedBox(width: 70),
+                        SizedBox(width: compact ? 56 : 70),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -301,15 +321,18 @@ class ManageTeachersScreen extends StatelessWidget {
                                 name,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   color: AppColors.textPrimary,
-                                  fontSize: 17,
-                                  fontWeight: FontWeight.w800,
+                                  fontSize: compact ? 15.5 : 17,
+                                  fontWeight: compact
+                                      ? FontWeight.w700
+                                      : FontWeight.w800,
                                   letterSpacing: -0.2,
                                 ),
                               ),
                               if (email.isNotEmpty)
                                 _infoRow(
+                                  compact,
                                   Icons.mail_rounded,
                                   email,
                                   color: color,
@@ -317,11 +340,11 @@ class ManageTeachersScreen extends StatelessWidget {
                             ],
                           ),
                         ),
-                        const SizedBox(width: 10),
+                        SizedBox(width: compact ? 8 : 10),
                         Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 7,
+                          padding: EdgeInsets.symmetric(
+                            horizontal: compact ? 9 : 10,
+                            vertical: compact ? 6 : 7,
                           ),
                           decoration: BoxDecoration(
                             gradient: LinearGradient(
@@ -344,7 +367,7 @@ class ManageTeachersScreen extends StatelessWidget {
                                 '${assigned.length}',
                                 style: TextStyle(
                                   color: color,
-                                  fontSize: 16,
+                                  fontSize: compact ? 15 : 16,
                                   fontWeight: FontWeight.w900,
                                   height: 1,
                                 ),
@@ -365,7 +388,12 @@ class ManageTeachersScreen extends StatelessWidget {
                     ),
                   ),
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(18, 12, 16, 16),
+                    padding: EdgeInsets.fromLTRB(
+                      compact ? 14 : 18,
+                      compact ? 10 : 12,
+                      compact ? 14 : 16,
+                      compact ? 12 : 16,
+                    ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -380,12 +408,14 @@ class ManageTeachersScreen extends StatelessWidget {
                                 SubjectPill(subject: subject),
                               if (qualification.isNotEmpty)
                                 _miniChip(
+                                  compact,
                                   qualification,
                                   AppColors.calendar,
                                   icon: Icons.workspace_premium_rounded,
                                 ),
                               if (experience.isNotEmpty)
                                 _miniChip(
+                                  compact,
                                   '$experience yrs experience',
                                   AppColors.timetable,
                                   icon: Icons.timeline_rounded,
@@ -396,12 +426,12 @@ class ManageTeachersScreen extends StatelessWidget {
                           if (subject.isNotEmpty ||
                               qualification.isNotEmpty ||
                               experience.isNotEmpty)
-                            const SizedBox(height: 12),
+                            SizedBox(height: compact ? 9 : 12),
                           Container(
                             width: double.infinity,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 9,
+                            padding: EdgeInsets.symmetric(
+                              horizontal: compact ? 10 : 12,
+                              vertical: compact ? 7 : 9,
                             ),
                             decoration: BoxDecoration(
                               gradient: LinearGradient(
@@ -420,6 +450,7 @@ class ManageTeachersScreen extends StatelessWidget {
                               children: [
                                 if (phone.isNotEmpty)
                                   _infoRow(
+                                    compact,
                                     Icons.phone_rounded,
                                     phone,
                                     color: AppColors.fees,
@@ -433,6 +464,7 @@ class ManageTeachersScreen extends StatelessWidget {
                                     children: assigned
                                         .map(
                                           (c) => _miniChip(
+                                            compact,
                                             c,
                                             AppColors.primary,
                                             icon: Icons.meeting_room_rounded,
@@ -461,9 +493,15 @@ class ManageTeachersScreen extends StatelessWidget {
   // Shared presentation helpers (this screen only)
   // ----------------------------------------------------------
 
-  Widget _sectionHeader(String title, int count, Color color, {String? hint}) {
+  Widget _sectionHeader(
+    bool compact,
+    String title,
+    int count,
+    Color color, {
+    String? hint,
+  }) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: EdgeInsets.only(bottom: compact ? 9 : 12),
       child: Row(
         children: [
           Container(
@@ -484,9 +522,9 @@ class ManageTeachersScreen extends StatelessWidget {
               title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.textPrimary,
-                fontSize: 15.5,
+                fontSize: compact ? 14.5 : 15.5,
                 fontWeight: FontWeight.w800,
                 letterSpacing: -0.2,
               ),
@@ -494,7 +532,10 @@ class ManageTeachersScreen extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+            padding: EdgeInsets.symmetric(
+              horizontal: compact ? 7 : 8,
+              vertical: 3,
+            ),
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [
@@ -502,7 +543,7 @@ class ManageTeachersScreen extends StatelessWidget {
                   color.withValues(alpha: 0.08),
                 ],
               ),
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(compact ? 16 : 20),
               border: Border.all(color: color.withValues(alpha: 0.22)),
             ),
             child: Text(
@@ -515,7 +556,7 @@ class ManageTeachersScreen extends StatelessWidget {
             ),
           ),
           if (hint != null) ...[
-            const SizedBox(width: 10),
+            SizedBox(width: compact ? 8 : 10),
             Expanded(
               child: Text(
                 hint,
@@ -535,9 +576,12 @@ class ManageTeachersScreen extends StatelessWidget {
     );
   }
 
-  Widget _miniChip(String label, Color color, {IconData? icon}) {
+  Widget _miniChip(bool compact, String label, Color color, {IconData? icon}) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+      padding: EdgeInsets.symmetric(
+        horizontal: compact ? 8 : 9,
+        vertical: compact ? 4 : 5,
+      ),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
@@ -545,7 +589,7 @@ class ManageTeachersScreen extends StatelessWidget {
             color.withValues(alpha: 0.07),
           ],
         ),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(compact ? 16 : 20),
         border: Border.all(color: color.withValues(alpha: 0.20)),
       ),
       child: Row(
@@ -573,6 +617,7 @@ class ManageTeachersScreen extends StatelessWidget {
   }
 
   Widget _infoRow(
+    bool compact,
     IconData icon,
     String text, {
     Color color = AppColors.primary,
@@ -604,9 +649,9 @@ class ManageTeachersScreen extends StatelessWidget {
               text,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.textPrimary,
-                fontSize: 12.5,
+                fontSize: compact ? 12 : 12.5,
                 fontWeight: FontWeight.w500,
               ),
             ),
@@ -617,10 +662,13 @@ class ManageTeachersScreen extends StatelessWidget {
   }
 
   /// Frosted glass pill sitting on a card's gradient band.
-  Widget _bandPill(IconData icon, String label) {
+  Widget _bandPill(bool compact, IconData icon, String label) {
     return Container(
       constraints: const BoxConstraints(maxWidth: 150),
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      padding: EdgeInsets.symmetric(
+        horizontal: compact ? 9 : 10,
+        vertical: compact ? 4 : 5,
+      ),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.22),
         borderRadius: BorderRadius.circular(999),
@@ -672,7 +720,7 @@ class ManageTeachersScreen extends StatelessWidget {
   }
 
   /// Gradient-ringed avatar overlapping the card band.
-  Widget _ringAvatar(String name, String avatarUrl, Color color) {
+  Widget _ringAvatar(bool compact, String name, String avatarUrl, Color color) {
     return Container(
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
@@ -684,7 +732,7 @@ class ManageTeachersScreen extends StatelessWidget {
         ),
         boxShadow: [
           BoxShadow(
-            color: color.withValues(alpha: 0.35),
+            color: color.withValues(alpha: compact ? 0.23 : 0.35),
             blurRadius: 12,
             offset: const Offset(0, 5),
           ),
@@ -697,7 +745,7 @@ class ManageTeachersScreen extends StatelessWidget {
           color: AppColors.white,
         ),
         child: CircleAvatar(
-          radius: 26,
+          radius: compact ? 21 : 26,
           backgroundColor: color.withValues(alpha: 0.12),
           backgroundImage: avatarUrl.isNotEmpty
               ? NetworkImage(avatarUrl)
@@ -708,7 +756,7 @@ class ManageTeachersScreen extends StatelessWidget {
                   name.isNotEmpty ? name[0].toUpperCase() : '?',
                   style: TextStyle(
                     color: color,
-                    fontSize: 19,
+                    fontSize: compact ? 17.5 : 19,
                     fontWeight: FontWeight.w800,
                   ),
                 ),

@@ -21,25 +21,33 @@ class HomeworkClasses extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
         child: _CentredContent(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 14, 20, 16),
+            padding: EdgeInsets.fromLTRB(
+              compact ? 14 : 20,
+              compact ? 11 : 14,
+              compact ? 14 : 20,
+              compact ? 12 : 16,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Container(
-                  constraints: const BoxConstraints(minHeight: 72),
+                  constraints: BoxConstraints(minHeight: compact ? 60 : 72),
                   decoration: BoxDecoration(
                     gradient: AppColors.welcomeGradient,
-                    borderRadius: BorderRadius.circular(22),
+                    borderRadius: BorderRadius.circular(compact ? 18 : 22),
                     boxShadow: [
                       BoxShadow(
-                        color: AppColors.primary.withOpacity(0.22),
-                        blurRadius: 18,
-                        offset: const Offset(0, 8),
+                        color: AppColors.primary.withOpacity(
+                          compact ? 0.14 : 0.22,
+                        ),
+                        blurRadius: compact ? 12 : 18,
+                        offset: Offset(0, compact ? 5 : 8),
                       ),
                     ],
                   ),
@@ -49,16 +57,16 @@ class HomeworkClasses extends StatelessWidget {
 
                       IconButton(
                         onPressed: () => Get.back(),
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.arrow_back_ios_new_rounded,
                           color: Colors.white,
-                          size: 20,
+                          size: compact ? 18 : 20,
                         ),
                       ),
 
                       const SizedBox(width: 4),
 
-                      const Expanded(
+                      Expanded(
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -67,7 +75,7 @@ class HomeworkClasses extends StatelessWidget {
                               'Homework',
                               style: TextStyle(
                                 color: Colors.white,
-                                fontSize: 21,
+                                fontSize: compact ? 18.5 : 21,
                                 fontWeight: FontWeight.w800,
                               ),
                             ),
@@ -86,23 +94,23 @@ class HomeworkClasses extends StatelessWidget {
 
                       Container(
                         margin: const EdgeInsets.only(right: 14),
-                        height: 44,
-                        width: 44,
+                        height: compact ? 40 : 44,
+                        width: compact ? 40 : 44,
                         decoration: BoxDecoration(
                           color: Colors.white.withOpacity(0.18),
                           borderRadius: BorderRadius.circular(14),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.menu_book_rounded,
                           color: Colors.white,
-                          size: 23,
+                          size: compact ? 20 : 23,
                         ),
                       ),
                     ],
                   ),
                 ),
 
-                const SizedBox(height: 16),
+                SizedBox(height: compact ? 12 : 16),
 
                 Obx(
                   () => GlassSummaryBand(
@@ -132,11 +140,11 @@ class HomeworkClasses extends StatelessWidget {
                   ),
                 ),
 
-                const SizedBox(height: 20),
+                SizedBox(height: compact ? 12 : 20),
 
                 Row(
                   children: [
-                    const Expanded(
+                    Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -144,7 +152,7 @@ class HomeworkClasses extends StatelessWidget {
                             'Select a Class',
                             style: TextStyle(
                               color: AppColors.textPrimary,
-                              fontSize: 22,
+                              fontSize: compact ? 19 : 22,
                               fontWeight: FontWeight.w800,
                             ),
                           ),
@@ -153,7 +161,7 @@ class HomeworkClasses extends StatelessWidget {
                             'Choose a class to manage homework',
                             style: TextStyle(
                               color: AppColors.textSecondary,
-                              fontSize: 13,
+                              fontSize: compact ? 12 : 13,
                               fontWeight: FontWeight.w500,
                             ),
                           ),
@@ -162,9 +170,9 @@ class HomeworkClasses extends StatelessWidget {
                     ),
 
                     Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 8,
+                      padding: EdgeInsets.symmetric(
+                        horizontal: compact ? 10 : 12,
+                        vertical: compact ? 6 : 8,
                       ),
                       decoration: BoxDecoration(
                         color: AppColors.homework.withOpacity(0.10),
@@ -184,7 +192,7 @@ class HomeworkClasses extends StatelessWidget {
                   ],
                 ),
 
-                const SizedBox(height: 18),
+                SizedBox(height: compact ? 12 : 18),
 
                 Expanded(
                   child: Obx(() {
@@ -211,7 +219,7 @@ class HomeworkClasses extends StatelessWidget {
                     return _ResponsiveCardList(
                       itemCount: controller.homeworkClasses.length,
                       cardExtent: 76,
-                      spacing: 12,
+                      spacing: compact ? 9 : 12,
                       bottomPadding: 10,
                       itemBuilder: (context, index) {
                         final className = controller.homeworkClasses[index];
@@ -224,21 +232,25 @@ class HomeworkClasses extends StatelessWidget {
                         return StaggeredItem(
                           index: index,
                           child: Container(
-                            height: 76,
+                            height: compact ? 64 : 76,
                             decoration: BoxDecoration(
                               color: AppColors.white,
-                              borderRadius: BorderRadius.circular(21),
+                              borderRadius: BorderRadius.circular(
+                                compact ? 17 : 21,
+                              ),
                               border: Border.all(color: AppColors.border),
                               boxShadow: [
                                 BoxShadow(
                                   color: Colors.black.withOpacity(0.035),
-                                  blurRadius: 14,
-                                  offset: const Offset(0, 6),
+                                  blurRadius: compact ? 9 : 14,
+                                  offset: Offset(0, compact ? 4 : 6),
                                 ),
                               ],
                             ),
                             child: ClipRRect(
-                              borderRadius: BorderRadius.circular(21),
+                              borderRadius: BorderRadius.circular(
+                                compact ? 17 : 21,
+                              ),
                               child: Material(
                                 color: Colors.transparent,
                                 child: InkWell(
@@ -256,8 +268,8 @@ class HomeworkClasses extends StatelessWidget {
                                       const SizedBox(width: 13),
 
                                       Container(
-                                        height: 52,
-                                        width: 52,
+                                        height: compact ? 42 : 52,
+                                        width: compact ? 42 : 52,
                                         decoration: BoxDecoration(
                                           color: color.withOpacity(0.10),
                                           borderRadius: BorderRadius.circular(
@@ -267,7 +279,7 @@ class HomeworkClasses extends StatelessWidget {
                                         child: Icon(
                                           Icons.menu_book_rounded,
                                           color: color,
-                                          size: 25,
+                                          size: compact ? 20 : 25,
                                         ),
                                       ),
 
@@ -284,9 +296,9 @@ class HomeworkClasses extends StatelessWidget {
                                               className,
                                               maxLines: 1,
                                               overflow: TextOverflow.ellipsis,
-                                              style: const TextStyle(
+                                              style: TextStyle(
                                                 color: AppColors.textPrimary,
-                                                fontSize: 16,
+                                                fontSize: compact ? 15 : 16,
                                                 fontWeight: FontWeight.w800,
                                               ),
                                             ),
@@ -329,9 +341,9 @@ class HomeworkClasses extends StatelessWidget {
 
                                       Container(
                                         margin: const EdgeInsets.only(right: 8),
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 9,
-                                          vertical: 5,
+                                        padding: EdgeInsets.symmetric(
+                                          horizontal: compact ? 8 : 9,
+                                          vertical: compact ? 4 : 5,
                                         ),
                                         decoration: BoxDecoration(
                                           color: color.withOpacity(0.10),
@@ -424,6 +436,7 @@ class _ResponsiveCardList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
@@ -445,7 +458,7 @@ class _ResponsiveCardList extends StatelessWidget {
           itemCount: itemCount,
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: columns,
-            crossAxisSpacing: 14,
+            crossAxisSpacing: compact ? 10 : 14,
             mainAxisSpacing: spacing,
             mainAxisExtent: cardExtent,
           ),
@@ -462,17 +475,18 @@ class _LoadingState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           CircularProgressIndicator(color: color),
-          const SizedBox(height: 14),
-          const Text(
+          SizedBox(height: compact ? 11 : 14),
+          Text(
             'Loading...',
             style: TextStyle(
               color: AppColors.textSecondary,
-              fontSize: 13,
+              fontSize: compact ? 12 : 13,
               fontWeight: FontWeight.w600,
             ),
           ),

@@ -55,8 +55,7 @@ class _ClassAttendanceReportScreenState
 
   Future<void> _load() async {
     try {
-      final students =
-          await AttendanceData.classStudents(widget.classInfo);
+      final students = await AttendanceData.classStudents(widget.classInfo);
       final marks = await AttendanceData.marksForClassDate(
         widget.classInfo.id,
         widget.date,
@@ -78,8 +77,7 @@ class _ClassAttendanceReportScreenState
     }
   }
 
-  int _count(String status) =>
-      _marks.values.where((s) => s == status).length;
+  int _count(String status) => _marks.values.where((s) => s == status).length;
 
   int get _unmarked => _students.length - _marks.length < 0
       ? 0
@@ -87,6 +85,7 @@ class _ClassAttendanceReportScreenState
 
   @override
   Widget build(BuildContext context) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -109,10 +108,15 @@ class _ClassAttendanceReportScreenState
                       final columns = width >= 1180
                           ? 3
                           : width >= 760
-                              ? 2
-                              : 1;
+                          ? 2
+                          : 1;
                       return ListView(
-                        padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
+                        padding: EdgeInsets.fromLTRB(
+                          compact ? 14 : 16,
+                          compact ? 11 : 14,
+                          compact ? 14 : 16,
+                          28,
+                        ),
                         children: [
                           ModernInnerHeader(
                             title: '${widget.classInfo.name} Attendance',
@@ -124,11 +128,11 @@ class _ClassAttendanceReportScreenState
                             ],
                             onBack: () => Get.back(),
                           ),
-                          const SizedBox(height: 16),
+                          SizedBox(height: compact ? 12 : 16),
                           _summaryCard(width),
-                          const SizedBox(height: 22),
+                          SizedBox(height: compact ? 14 : 22),
                           _sectionHeader(),
-                          const SizedBox(height: 12),
+                          SizedBox(height: compact ? 9 : 12),
                           if (_students.isEmpty)
                             const SoftCard(
                               tint: AppColors.attendance,
@@ -155,6 +159,7 @@ class _ClassAttendanceReportScreenState
 
   /// Ring + status KPI tiles + animated distribution bar.
   Widget _summaryCard(double width) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     final total = _students.length;
     final present = _count(kStatusPresent);
     final percent = total == 0 ? 0.0 : present / total * 100;
@@ -164,7 +169,12 @@ class _ClassAttendanceReportScreenState
       delay: const Duration(milliseconds: 100),
       child: SoftCard(
         tint: AppColors.attendance,
-        padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+        padding: EdgeInsets.fromLTRB(
+          compact ? 14 : 18,
+          compact ? 12 : 16,
+          compact ? 14 : 18,
+          compact ? 12 : 16,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -172,7 +182,8 @@ class _ClassAttendanceReportScreenState
               children: [
                 Expanded(
                   child: SectionTitle(
-                    text: '${widget.classInfo.name} • ${prettyDate(widget.date)}',
+                    text:
+                        '${widget.classInfo.name} • ${prettyDate(widget.date)}',
                   ),
                 ),
                 _elevatedPill(
@@ -182,7 +193,7 @@ class _ClassAttendanceReportScreenState
                 ),
               ],
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: compact ? 12 : 16),
             Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
@@ -191,7 +202,7 @@ class _ClassAttendanceReportScreenState
                   size: width >= 760 ? 132 : 108,
                   caption: 'Present',
                 ),
-                const SizedBox(width: 16),
+                SizedBox(width: compact ? 12 : 16),
                 Expanded(
                   child: Column(
                     children: [
@@ -217,7 +228,7 @@ class _ClassAttendanceReportScreenState
                 ),
               ],
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: compact ? 12 : 16),
             _distributionBar(),
           ],
         ),
@@ -227,6 +238,7 @@ class _ClassAttendanceReportScreenState
 
   /// Stacked Present/Absent/Leave/Unmarked bar with legend.
   Widget _distributionBar() {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     final segments = <(String, int, Color)>[
       (kStatusPresent, _count(kStatusPresent), statusColor(kStatusPresent)),
       (kStatusAbsent, _count(kStatusAbsent), statusColor(kStatusAbsent)),
@@ -235,7 +247,12 @@ class _ClassAttendanceReportScreenState
     ];
     final total = _students.length;
     return Container(
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      padding: EdgeInsets.fromLTRB(
+        compact ? 12 : 14,
+        compact ? 10 : 12,
+        compact ? 12 : 14,
+        compact ? 10 : 12,
+      ),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
@@ -265,12 +282,19 @@ class _ClassAttendanceReportScreenState
                             for (final (_, count, color) in segments)
                               if (count > 0)
                                 Expanded(
-                                  flex: (count * 1000 * t).round().clamp(1, 1 << 30),
+                                  flex: (count * 1000 * t).round().clamp(
+                                    1,
+                                    1 << 30,
+                                  ),
                                   child: Container(
                                     decoration: BoxDecoration(
                                       gradient: LinearGradient(
                                         colors: [
-                                          Color.lerp(color, Colors.white, 0.22)!,
+                                          Color.lerp(
+                                            color,
+                                            Colors.white,
+                                            0.22,
+                                          )!,
                                           color,
                                         ],
                                       ),
@@ -279,7 +303,10 @@ class _ClassAttendanceReportScreenState
                                 ),
                             if (t < 1)
                               Expanded(
-                                flex: ((1 - t) * 1000).round().clamp(1, 1 << 30),
+                                flex: ((1 - t) * 1000).round().clamp(
+                                  1,
+                                  1 << 30,
+                                ),
                                 child: Container(
                                   color: AppColors.border.withOpacity(0.5),
                                 ),
@@ -290,9 +317,9 @@ class _ClassAttendanceReportScreenState
                     ),
             ),
           ),
-          const SizedBox(height: 10),
+          SizedBox(height: compact ? 8 : 10),
           Wrap(
-            spacing: 14,
+            spacing: compact ? 10 : 14,
             runSpacing: 6,
             children: [
               for (final (label, count, color) in segments)
@@ -307,7 +334,7 @@ class _ClassAttendanceReportScreenState
                         shape: BoxShape.circle,
                         boxShadow: [
                           BoxShadow(
-                            color: color.withOpacity(0.4),
+                            color: color.withOpacity(compact ? 0.26 : 0.4),
                             blurRadius: 5,
                             offset: const Offset(0, 2),
                           ),
@@ -333,6 +360,7 @@ class _ClassAttendanceReportScreenState
   }
 
   Widget _sectionHeader() {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     return Row(
       children: [
         Container(
@@ -348,14 +376,14 @@ class _ClassAttendanceReportScreenState
           ),
         ),
         const SizedBox(width: 9),
-        const Expanded(
+        Expanded(
           child: Text(
             'Students',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               color: AppColors.textPrimary,
-              fontSize: 16,
+              fontSize: compact ? 15 : 16,
               fontWeight: FontWeight.w800,
               letterSpacing: -0.2,
             ),
@@ -379,10 +407,12 @@ class _ClassAttendanceReportScreenState
   }
 
   Widget _studentGrid(double width, int columns) {
-    const gap = 14.0;
+    final compact = MediaQuery.sizeOf(context).width < 600;
+    final gap = compact ? 10.0 : 14.0;
     final inner = width - 32;
-    final cardWidth =
-        columns == 1 ? inner : (inner - gap * (columns - 1)) / columns;
+    final cardWidth = columns == 1
+        ? inner
+        : (inner - gap * (columns - 1)) / columns;
     return Wrap(
       spacing: gap,
       runSpacing: 0,
@@ -393,7 +423,7 @@ class _ClassAttendanceReportScreenState
             child: StaggeredItem(
               index: i,
               child: Padding(
-                padding: const EdgeInsets.only(bottom: 12),
+                padding: EdgeInsets.only(bottom: compact ? 9 : 12),
                 child: _studentRow(_students[i]),
               ),
             ),
@@ -403,16 +433,21 @@ class _ClassAttendanceReportScreenState
   }
 
   Widget _studentRow(StudentInfo student) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     final status = _marks[student.id];
-    final color =
-        status == null ? AppColors.textSecondary : statusColor(status);
+    final color = status == null
+        ? AppColors.textSecondary
+        : statusColor(status);
     return PressScale(
-      onTap: () => Get.to(
-        () => StudentPerformanceScreen(student: student),
-      ),
+      onTap: () => Get.to(() => StudentPerformanceScreen(student: student)),
       child: SoftCard(
         tint: color,
-        padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
+        padding: EdgeInsets.fromLTRB(
+          compact ? 12 : 14,
+          compact ? 10 : 12,
+          12,
+          compact ? 10 : 12,
+        ),
         child: Row(
           children: [
             Stack(
@@ -431,7 +466,7 @@ class _ClassAttendanceReportScreenState
                       border: Border.all(color: Colors.white, width: 2.2),
                       boxShadow: [
                         BoxShadow(
-                          color: color.withOpacity(0.45),
+                          color: color.withOpacity(compact ? 0.29 : 0.45),
                           blurRadius: 6,
                           offset: const Offset(0, 2),
                         ),
@@ -441,7 +476,7 @@ class _ClassAttendanceReportScreenState
                 ),
               ],
             ),
-            const SizedBox(width: 12),
+            SizedBox(width: compact ? 10 : 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -450,9 +485,9 @@ class _ClassAttendanceReportScreenState
                     student.name.isEmpty ? 'Student' : student.name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AppColors.textPrimary,
-                      fontSize: 14.5,
+                      fontSize: compact ? 13.5 : 14.5,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
@@ -495,11 +530,7 @@ class _ClassAttendanceReportScreenState
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(color: color.withOpacity(0.14)),
               ),
-              child: Icon(
-                Icons.chevron_right_rounded,
-                color: color,
-                size: 18,
-              ),
+              child: Icon(Icons.chevron_right_rounded, color: color, size: 18),
             ),
           ],
         ),
@@ -510,20 +541,25 @@ class _ClassAttendanceReportScreenState
   /// Elevated gradient status pill (Present/Absent/Leave, or a
   /// muted Not Marked).
   Widget _elevatedStatusPill(String? status) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     final label = status ?? 'Not Marked';
-    final color =
-        status == null ? AppColors.textSecondary : statusColor(status);
+    final color = status == null
+        ? AppColors.textSecondary
+        : statusColor(status);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      padding: EdgeInsets.symmetric(
+        horizontal: compact ? 9 : 10,
+        vertical: compact ? 4 : 5,
+      ),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [color.withOpacity(0.17), color.withOpacity(0.08)],
         ),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(compact ? 16 : 20),
         border: Border.all(color: color.withOpacity(0.26)),
         boxShadow: [
           BoxShadow(
-            color: color.withOpacity(0.16),
+            color: color.withOpacity(compact ? 0.1 : 0.16),
             blurRadius: 8,
             offset: const Offset(0, 3),
           ),
@@ -533,9 +569,7 @@ class _ClassAttendanceReportScreenState
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(
-            status == null
-                ? Icons.help_outline_rounded
-                : statusIcon(status),
+            status == null ? Icons.help_outline_rounded : statusIcon(status),
             size: 13,
             color: color,
           ),
@@ -554,17 +588,21 @@ class _ClassAttendanceReportScreenState
   }
 
   Widget _elevatedPill(String label, Color color, {IconData? icon}) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+      padding: EdgeInsets.symmetric(
+        horizontal: compact ? 8 : 9,
+        vertical: compact ? 3 : 4,
+      ),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [color.withOpacity(0.15), color.withOpacity(0.07)],
         ),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(compact ? 16 : 20),
         border: Border.all(color: color.withOpacity(0.24)),
         boxShadow: [
           BoxShadow(
-            color: color.withOpacity(0.14),
+            color: color.withOpacity(compact ? 0.09 : 0.14),
             blurRadius: 8,
             offset: const Offset(0, 3),
           ),
@@ -610,9 +648,10 @@ class _StatusKpiTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     final color = statusColor(status);
     return Container(
-      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+      padding: EdgeInsets.fromLTRB(12, compact ? 8 : 10, 12, compact ? 8 : 10),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
@@ -636,7 +675,7 @@ class _StatusKpiTile extends StatelessWidget {
               borderRadius: BorderRadius.circular(11),
               boxShadow: [
                 BoxShadow(
-                  color: color.withOpacity(0.30),
+                  color: color.withOpacity(compact ? 0.2 : 0.3),
                   blurRadius: 8,
                   offset: const Offset(0, 3),
                 ),
@@ -644,7 +683,7 @@ class _StatusKpiTile extends StatelessWidget {
             ),
             child: Icon(statusIcon(status), color: Colors.white, size: 17),
           ),
-          const SizedBox(width: 10),
+          SizedBox(width: compact ? 8 : 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -667,7 +706,7 @@ class _StatusKpiTile extends StatelessWidget {
                       value: value,
                       style: TextStyle(
                         color: color,
-                        fontSize: 16,
+                        fontSize: compact ? 15 : 16,
                         fontWeight: FontWeight.w900,
                       ),
                     ),

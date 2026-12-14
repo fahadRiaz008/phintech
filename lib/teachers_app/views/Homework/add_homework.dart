@@ -119,6 +119,7 @@ class _AddHomeworkState extends State<AddHomework> {
   }
 
   Future<void> _saveHomework() async {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     if (_isSaving) return;
     if (selectedSubject == null) {
       Get.snackbar(
@@ -197,7 +198,7 @@ class _AddHomeworkState extends State<AddHomework> {
       snackPosition: SnackPosition.BOTTOM,
       backgroundColor: AppColors.homework,
       colorText: Colors.white,
-      margin: const EdgeInsets.all(16),
+      margin: EdgeInsets.all(compact ? 13 : 16),
       borderRadius: 14,
     );
   }
@@ -206,12 +207,16 @@ class _AddHomeworkState extends State<AddHomework> {
     required String hint,
     required IconData icon,
   }) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     return InputDecoration(
       hintText: hint,
       prefixIcon: Icon(icon, color: AppColors.homework),
       filled: true,
       fillColor: AppColors.white,
-      hintStyle: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
+      hintStyle: TextStyle(
+        color: AppColors.textSecondary,
+        fontSize: compact ? 12 : 13,
+      ),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
         borderSide: const BorderSide(color: AppColors.border),
@@ -236,6 +241,7 @@ class _AddHomeworkState extends State<AddHomework> {
 
   @override
   Widget build(BuildContext context) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     final isEditing = widget.homework != null;
 
     return Scaffold(
@@ -243,19 +249,26 @@ class _AddHomeworkState extends State<AddHomework> {
       body: SafeArea(
         child: _CentredContent(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 14, 20, 16),
+            padding: EdgeInsets.fromLTRB(
+              compact ? 14 : 20,
+              compact ? 11 : 14,
+              compact ? 14 : 20,
+              compact ? 12 : 16,
+            ),
             child: Column(
               children: [
                 Container(
-                  height: 72,
+                  height: compact ? 60 : 72,
                   decoration: BoxDecoration(
                     gradient: AppColors.welcomeGradient,
-                    borderRadius: BorderRadius.circular(22),
+                    borderRadius: BorderRadius.circular(compact ? 18 : 22),
                     boxShadow: [
                       BoxShadow(
-                        color: AppColors.primary.withOpacity(0.22),
-                        blurRadius: 18,
-                        offset: const Offset(0, 8),
+                        color: AppColors.primary.withOpacity(
+                          compact ? 0.14 : 0.22,
+                        ),
+                        blurRadius: compact ? 12 : 18,
+                        offset: Offset(0, compact ? 5 : 8),
                       ),
                     ],
                   ),
@@ -265,10 +278,10 @@ class _AddHomeworkState extends State<AddHomework> {
 
                       IconButton(
                         onPressed: () => Get.back(),
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.arrow_back_ios_new_rounded,
                           color: Colors.white,
-                          size: 20,
+                          size: compact ? 18 : 20,
                         ),
                       ),
 
@@ -281,9 +294,9 @@ class _AddHomeworkState extends State<AddHomework> {
                           children: [
                             Text(
                               isEditing ? 'Edit Homework' : 'Add Homework',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: Colors.white,
-                                fontSize: 21,
+                                fontSize: compact ? 18.5 : 21,
                                 fontWeight: FontWeight.w800,
                               ),
                             ),
@@ -302,23 +315,23 @@ class _AddHomeworkState extends State<AddHomework> {
 
                       Container(
                         margin: const EdgeInsets.only(right: 14),
-                        height: 44,
-                        width: 44,
+                        height: compact ? 40 : 44,
+                        width: compact ? 40 : 44,
                         decoration: BoxDecoration(
                           color: Colors.white.withOpacity(0.18),
                           borderRadius: BorderRadius.circular(14),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.edit_note_rounded,
                           color: Colors.white,
-                          size: 24,
+                          size: compact ? 20 : 24,
                         ),
                       ),
                     ],
                   ),
                 ),
 
-                const SizedBox(height: 22),
+                SizedBox(height: compact ? 14 : 22),
 
                 Expanded(
                   child: SingleChildScrollView(
@@ -326,12 +339,12 @@ class _AddHomeworkState extends State<AddHomework> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const FadeSlideIn(
+                        FadeSlideIn(
                           child: Text(
                             'Homework Details',
                             style: TextStyle(
                               color: AppColors.textPrimary,
-                              fontSize: 22,
+                              fontSize: compact ? 19 : 22,
                               fontWeight: FontWeight.w800,
                             ),
                           ),
@@ -339,22 +352,22 @@ class _AddHomeworkState extends State<AddHomework> {
 
                         const SizedBox(height: 4),
 
-                        const Text(
+                        Text(
                           'Enter the details for this homework',
                           style: TextStyle(
                             color: AppColors.textSecondary,
-                            fontSize: 13,
+                            fontSize: compact ? 12 : 13,
                             fontWeight: FontWeight.w500,
                           ),
                         ),
 
-                        const SizedBox(height: 20),
+                        SizedBox(height: compact ? 12 : 20),
 
-                        const Text(
+                        Text(
                           'Subject',
                           style: TextStyle(
                             color: AppColors.textPrimary,
-                            fontSize: 13,
+                            fontSize: compact ? 12 : 13,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -376,8 +389,8 @@ class _AddHomeworkState extends State<AddHomework> {
                               child: AnimatedContainer(
                                 duration: const Duration(milliseconds: 240),
                                 curve: Curves.easeOutCubic,
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 13,
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: compact ? 11 : 13,
                                   vertical: 9,
                                 ),
                                 decoration: BoxDecoration(
@@ -392,7 +405,9 @@ class _AddHomeworkState extends State<AddHomework> {
                                   color: selected
                                       ? null
                                       : color.withOpacity(0.08),
-                                  borderRadius: BorderRadius.circular(20),
+                                  borderRadius: BorderRadius.circular(
+                                    compact ? 16 : 20,
+                                  ),
                                   border: Border.all(
                                     color: color.withOpacity(
                                       selected ? 0.4 : 0.20,
@@ -401,7 +416,9 @@ class _AddHomeworkState extends State<AddHomework> {
                                   boxShadow: selected
                                       ? [
                                           BoxShadow(
-                                            color: color.withOpacity(0.32),
+                                            color: color.withOpacity(
+                                              compact ? 0.21 : 0.32,
+                                            ),
                                             blurRadius: 10,
                                             offset: const Offset(0, 4),
                                           ),
@@ -421,7 +438,7 @@ class _AddHomeworkState extends State<AddHomework> {
                                       subject,
                                       style: TextStyle(
                                         color: selected ? Colors.white : color,
-                                        fontSize: 12.5,
+                                        fontSize: compact ? 12 : 12.5,
                                         fontWeight: FontWeight.w800,
                                       ),
                                     ),
@@ -431,13 +448,13 @@ class _AddHomeworkState extends State<AddHomework> {
                             );
                           }).toList(),
                         ),
-                        const SizedBox(height: 18),
+                        SizedBox(height: compact ? 12 : 18),
 
-                        const Text(
+                        Text(
                           'Homework Title',
                           style: TextStyle(
                             color: AppColors.textPrimary,
-                            fontSize: 13,
+                            fontSize: compact ? 12 : 13,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -452,13 +469,13 @@ class _AddHomeworkState extends State<AddHomework> {
                           ),
                         ),
 
-                        const SizedBox(height: 18),
+                        SizedBox(height: compact ? 12 : 18),
 
-                        const Text(
+                        Text(
                           'Description',
                           style: TextStyle(
                             color: AppColors.textPrimary,
-                            fontSize: 13,
+                            fontSize: compact ? 12 : 13,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -474,13 +491,13 @@ class _AddHomeworkState extends State<AddHomework> {
                           ),
                         ),
 
-                        const SizedBox(height: 18),
+                        SizedBox(height: compact ? 12 : 18),
 
-                        const Text(
+                        Text(
                           'Due Date',
                           style: TextStyle(
                             color: AppColors.textPrimary,
-                            fontSize: 13,
+                            fontSize: compact ? 12 : 13,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -492,7 +509,9 @@ class _AddHomeworkState extends State<AddHomework> {
                           child: Container(
                             height: 58,
                             width: double.infinity,
-                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            padding: EdgeInsets.symmetric(
+                              horizontal: compact ? 14 : 16,
+                            ),
                             decoration: BoxDecoration(
                               color: AppColors.white,
                               borderRadius: BorderRadius.circular(16),
@@ -504,7 +523,7 @@ class _AddHomeworkState extends State<AddHomework> {
                                   Icons.calendar_month_rounded,
                                   color: AppColors.homework,
                                 ),
-                                const SizedBox(width: 12),
+                                SizedBox(width: compact ? 10 : 12),
                                 Text(
                                   selectedDate == null
                                       ? 'Select due date'
@@ -513,7 +532,7 @@ class _AddHomeworkState extends State<AddHomework> {
                                     color: selectedDate == null
                                         ? AppColors.textSecondary
                                         : AppColors.textPrimary,
-                                    fontSize: 13,
+                                    fontSize: compact ? 12 : 13,
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
@@ -527,13 +546,13 @@ class _AddHomeworkState extends State<AddHomework> {
                           ),
                         ),
 
-                        const SizedBox(height: 28),
+                        SizedBox(height: compact ? 18 : 28),
 
                         PressScale(
                           onTap: _isSaving ? null : _saveHomework,
                           child: Container(
                             width: double.infinity,
-                            height: 56,
+                            height: compact ? 50 : 56,
                             decoration: BoxDecoration(
                               gradient: const LinearGradient(
                                 begin: Alignment.topLeft,
@@ -543,9 +562,11 @@ class _AddHomeworkState extends State<AddHomework> {
                               borderRadius: BorderRadius.circular(18),
                               boxShadow: [
                                 BoxShadow(
-                                  color: AppColors.homework.withOpacity(0.35),
-                                  blurRadius: 16,
-                                  offset: const Offset(0, 7),
+                                  color: AppColors.homework.withOpacity(
+                                    compact ? 0.23 : 0.35,
+                                  ),
+                                  blurRadius: compact ? 10 : 16,
+                                  offset: Offset(0, compact ? 4 : 7),
                                 ),
                               ],
                             ),
@@ -574,9 +595,9 @@ class _AddHomeworkState extends State<AddHomework> {
                                       : isEditing
                                       ? 'Update Homework'
                                       : 'Publish Homework',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: Colors.white,
-                                    fontSize: 15,
+                                    fontSize: compact ? 14 : 15,
                                     fontWeight: FontWeight.w800,
                                   ),
                                 ),
@@ -585,7 +606,7 @@ class _AddHomeworkState extends State<AddHomework> {
                           ),
                         ),
 
-                        const SizedBox(height: 20),
+                        SizedBox(height: compact ? 12 : 20),
                       ],
                     ),
                   ),

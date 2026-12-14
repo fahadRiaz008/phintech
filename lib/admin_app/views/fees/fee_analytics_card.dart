@@ -18,6 +18,7 @@ class FeeAnalyticsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     var collected = 0;
     var outstanding = 0;
     var paidCount = 0;
@@ -55,48 +56,52 @@ class FeeAnalyticsCard extends StatelessWidget {
     final classNames = byClass.keys.toList()..sort(_classOrder);
     final months = byMonth.keys.toList()
       ..sort((a, b) => _monthDate(a).compareTo(_monthDate(b)));
-    final recentMonths =
-        months.length > 6 ? months.sublist(months.length - 6) : months;
+    final recentMonths = months.length > 6
+        ? months.sublist(months.length - 6)
+        : months;
     var monthMax = 1;
     for (final m in recentMonths) {
       monthMax = math.max(monthMax, byMonth[m]![0] + byMonth[m]![1]);
     }
 
     return Container(
-      padding: const EdgeInsets.all(18),
+      padding: EdgeInsets.all(compact ? 13 : 18),
       decoration: BoxDecoration(
         color: AppColors.white,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(compact ? 18 : 24),
         border: Border.all(color: AppColors.border),
         boxShadow: [
           BoxShadow(
             color: AppColors.textPrimary.withOpacity(0.05),
-            blurRadius: 18,
-            offset: const Offset(0, 6),
+            blurRadius: compact ? 12 : 18,
+            offset: Offset(0, compact ? 4 : 6),
           ),
         ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const FadeSlideIn(
+          FadeSlideIn(
             child: Row(
               children: [
-                Icon(Icons.insights_rounded,
-                    color: AppColors.fees, size: 20),
+                Icon(
+                  Icons.insights_rounded,
+                  color: AppColors.fees,
+                  size: compact ? 18 : 20,
+                ),
                 SizedBox(width: 8),
                 Text(
                   'Fees Analytics',
                   style: TextStyle(
                     color: AppColors.textPrimary,
-                    fontSize: 16,
+                    fontSize: compact ? 15 : 16,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: compact ? 12 : 16),
 
           // Donut + legend stats
           FadeSlideIn(
@@ -104,19 +109,21 @@ class FeeAnalyticsCard extends StatelessWidget {
             child: Row(
               children: [
                 _DonutChart(fraction: fraction),
-                const SizedBox(width: 18),
+                SizedBox(width: compact ? 12 : 18),
                 Expanded(
                   child: Column(
                     children: [
                       _statRow(
+                        compact,
                         AppColors.fees,
                         'Collected',
                         collected,
                         paidCount,
                         'paid',
                       ),
-                      const SizedBox(height: 12),
+                      SizedBox(height: compact ? 9 : 12),
                       _statRow(
+                        compact,
                         AppColors.notification,
                         'Outstanding',
                         outstanding,
@@ -131,21 +138,22 @@ class FeeAnalyticsCard extends StatelessWidget {
           ),
 
           if (classNames.isNotEmpty) ...[
-            const SizedBox(height: 20),
-            const FadeSlideIn(
+            SizedBox(height: compact ? 12 : 20),
+            FadeSlideIn(
               delay: Duration(milliseconds: 220),
               child: Text(
                 'Collection by Class',
                 style: TextStyle(
                   color: AppColors.textPrimary,
-                  fontSize: 13.5,
+                  fontSize: compact ? 12.5 : 13.5,
                   fontWeight: FontWeight.w700,
                 ),
               ),
             ),
-            const SizedBox(height: 10),
+            SizedBox(height: compact ? 8 : 10),
             for (var i = 0; i < classNames.length; i++)
               _classBar(
+                compact,
                 classNames[i],
                 byClass[classNames[i]]![0],
                 byClass[classNames[i]]![1],
@@ -154,27 +162,28 @@ class FeeAnalyticsCard extends StatelessWidget {
           ],
 
           if (recentMonths.length > 1) ...[
-            const SizedBox(height: 20),
-            const FadeSlideIn(
+            SizedBox(height: compact ? 12 : 20),
+            FadeSlideIn(
               delay: Duration(milliseconds: 320),
               child: Text(
                 'Month by Month',
                 style: TextStyle(
                   color: AppColors.textPrimary,
-                  fontSize: 13.5,
+                  fontSize: compact ? 12.5 : 13.5,
                   fontWeight: FontWeight.w700,
                 ),
               ),
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: compact ? 9 : 12),
             SizedBox(
-              height: 132,
+              height: compact ? 112 : 132,
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   for (var i = 0; i < recentMonths.length; i++)
                     Expanded(
                       child: _monthBars(
+                        compact,
                         recentMonths[i],
                         byMonth[recentMonths[i]]![0],
                         byMonth[recentMonths[i]]![1],
@@ -186,13 +195,12 @@ class FeeAnalyticsCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 8),
-            const Row(
+            Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 _LegendDot(color: AppColors.fees, label: 'Collected'),
-                SizedBox(width: 16),
-                _LegendDot(
-                    color: AppColors.notification, label: 'Outstanding'),
+                SizedBox(width: compact ? 12 : 16),
+                _LegendDot(color: AppColors.notification, label: 'Outstanding'),
               ],
             ),
           ],
@@ -202,6 +210,7 @@ class FeeAnalyticsCard extends StatelessWidget {
   }
 
   Widget _statRow(
+    bool compact,
     Color color,
     String label,
     int amount,
@@ -232,9 +241,9 @@ class FeeAnalyticsCard extends StatelessWidget {
                 value: amount,
                 builder: (v) => Text(
                   _money(v),
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.textPrimary,
-                    fontSize: 16,
+                    fontSize: compact ? 15 : 16,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
@@ -253,11 +262,17 @@ class FeeAnalyticsCard extends StatelessWidget {
     );
   }
 
-  Widget _classBar(String className, int collected, int total, int index) {
+  Widget _classBar(
+    bool compact,
+    String className,
+    int collected,
+    int total,
+    int index,
+  ) {
     final fraction = total == 0 ? 0.0 : collected / total;
     final percent = (fraction * 100).round();
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
+      padding: EdgeInsets.only(bottom: compact ? 8 : 10),
       child: Row(
         children: [
           SizedBox(
@@ -304,7 +319,7 @@ class FeeAnalyticsCard extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(width: 10),
+          SizedBox(width: compact ? 8 : 10),
           SizedBox(
             width: 92,
             child: _CountUp(
@@ -327,13 +342,14 @@ class FeeAnalyticsCard extends StatelessWidget {
   }
 
   Widget _monthBars(
+    bool compact,
     String month,
     int collected,
     int outstanding,
     int maxTotal,
     int index,
   ) {
-    const chartHeight = 96.0;
+    final chartHeight = compact ? 78.0 : 96.0;
     Widget bar(int amount, Color color, int delayMs) {
       final h = maxTotal == 0 ? 0.0 : amount / maxTotal * chartHeight;
       return TweenAnimationBuilder<double>(
@@ -460,19 +476,20 @@ class _DonutChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: fraction),
       duration: const Duration(milliseconds: 1100),
       curve: Curves.easeOutCubic,
       builder: (context, t, _) {
         return SizedBox(
-          width: 128,
-          height: 128,
+          width: compact ? 104 : 128,
+          height: compact ? 104 : 128,
           child: Stack(
             alignment: Alignment.center,
             children: [
               CustomPaint(
-                size: const Size(128, 128),
+                size: Size(compact ? 104 : 128, compact ? 104 : 128),
                 painter: _DonutPainter(t),
               ),
               Column(
@@ -480,9 +497,9 @@ class _DonutChart extends StatelessWidget {
                 children: [
                   Text(
                     '${(t * 100).round()}%',
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AppColors.textPrimary,
-                      fontSize: 24,
+                      fontSize: compact ? 20 : 24,
                       fontWeight: FontWeight.w900,
                     ),
                   ),

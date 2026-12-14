@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'animated_widgets.dart';
+import 'glass_polish.dart' show compactMobile;
 
 /// One hadith: Arabic text, Urdu translation and source.
 class Hadith {
@@ -17,99 +18,154 @@ class Hadith {
 /// Thirty short, well-known ahadith (education, character,
 /// prayer, kindness) shown one per day on the dashboards.
 const List<Hadith> kDailyAhadith = [
-  Hadith('طَلَبُ الْعِلْمِ فَرِيضَةٌ عَلَى كُلِّ مُسْلِمٍ',
-      'علم حاصل کرنا ہر مسلمان پر فرض ہے', 'ابن ماجہ'),
-  Hadith('إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ',
-      'اعمال کا دارومدار نیتوں پر ہے', 'صحیح بخاری'),
-  Hadith('خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ',
-      'تم میں بہترین وہ ہے جو قرآن سیکھے اور سکھائے', 'صحیح بخاری'),
   Hadith(
-      'مَنْ سَلَكَ طَرِيقًا يَلْتَمِسُ فِيهِ عِلْمًا سَهَّلَ اللَّهُ لَهُ طَرِيقًا إِلَى الْجَنَّةِ',
-      'جو علم کی تلاش میں راستہ چلے، اللہ اس کے لیے جنت کا راستہ آسان کر دیتا ہے',
-      'صحیح مسلم'),
-  Hadith('الطُّهُورُ شَطْرُ الْإِيمَانِ',
-      'پاکیزگی ایمان کا نصف حصہ ہے', 'صحیح مسلم'),
-  Hadith('الْمُسْلِمُ مَنْ سَلِمَ الْمُسْلِمُونَ مِنْ لِسَانِهِ وَيَدِهِ',
-      'مسلمان وہ ہے جس کی زبان اور ہاتھ سے دوسرے مسلمان محفوظ رہیں',
-      'صحیح بخاری'),
+    'طَلَبُ الْعِلْمِ فَرِيضَةٌ عَلَى كُلِّ مُسْلِمٍ',
+    'علم حاصل کرنا ہر مسلمان پر فرض ہے',
+    'ابن ماجہ',
+  ),
   Hadith(
-      'لَا يُؤْمِنُ أَحَدُكُمْ حَتَّى يُحِبَّ لِأَخِيهِ مَا يُحِبُّ لِنَفْسِهِ',
-      'تم میں سے کوئی مومن نہیں ہو سکتا جب تک اپنے بھائی کے لیے وہی پسند نہ کرے جو اپنے لیے پسند کرتا ہے',
-      'صحیح بخاری'),
+    'إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ',
+    'اعمال کا دارومدار نیتوں پر ہے',
+    'صحیح بخاری',
+  ),
   Hadith(
-      'إِنَّ اللَّهَ يُحِبُّ إِذَا عَمِلَ أَحَدُكُمْ عَمَلًا أَنْ يُتْقِنَهُ',
-      'اللہ پسند کرتا ہے کہ جب تم میں سے کوئی کام کرے تو اسے عمدگی سے کرے',
-      'بیہقی'),
+    'خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ',
+    'تم میں بہترین وہ ہے جو قرآن سیکھے اور سکھائے',
+    'صحیح بخاری',
+  ),
+  Hadith(
+    'مَنْ سَلَكَ طَرِيقًا يَلْتَمِسُ فِيهِ عِلْمًا سَهَّلَ اللَّهُ لَهُ طَرِيقًا إِلَى الْجَنَّةِ',
+    'جو علم کی تلاش میں راستہ چلے، اللہ اس کے لیے جنت کا راستہ آسان کر دیتا ہے',
+    'صحیح مسلم',
+  ),
+  Hadith(
+    'الطُّهُورُ شَطْرُ الْإِيمَانِ',
+    'پاکیزگی ایمان کا نصف حصہ ہے',
+    'صحیح مسلم',
+  ),
+  Hadith(
+    'الْمُسْلِمُ مَنْ سَلِمَ الْمُسْلِمُونَ مِنْ لِسَانِهِ وَيَدِهِ',
+    'مسلمان وہ ہے جس کی زبان اور ہاتھ سے دوسرے مسلمان محفوظ رہیں',
+    'صحیح بخاری',
+  ),
+  Hadith(
+    'لَا يُؤْمِنُ أَحَدُكُمْ حَتَّى يُحِبَّ لِأَخِيهِ مَا يُحِبُّ لِنَفْسِهِ',
+    'تم میں سے کوئی مومن نہیں ہو سکتا جب تک اپنے بھائی کے لیے وہی پسند نہ کرے جو اپنے لیے پسند کرتا ہے',
+    'صحیح بخاری',
+  ),
+  Hadith(
+    'إِنَّ اللَّهَ يُحِبُّ إِذَا عَمِلَ أَحَدُكُمْ عَمَلًا أَنْ يُتْقِنَهُ',
+    'اللہ پسند کرتا ہے کہ جب تم میں سے کوئی کام کرے تو اسے عمدگی سے کرے',
+    'بیہقی',
+  ),
   Hadith('الدِّينُ النَّصِيحَةُ', 'دین خیر خواہی کا نام ہے', 'صحیح مسلم'),
   Hadith(
-      'مَنْ غَدَا إِلَى الْمَسْجِدِ أَوْ رَاحَ أَعَدَّ اللَّهُ لَهُ فِي الْجَنَّةِ نُزُلًا',
-      'جو صبح یا شام مسجد جائے، اللہ جنت میں اس کی مہمانی تیار کرتا ہے',
-      'صحیح بخاری'),
-  Hadith('أَحَبُّ الأَعْمَالِ إِلَى اللَّهِ أَدْوَمُهَا وَإِنْ قَلَّ',
-      'اللہ کو سب سے پسند عمل وہ ہے جو ہمیشہ کیا جائے خواہ تھوڑا ہو',
-      'صحیح بخاری'),
-  Hadith('الْكَلِمَةُ الطَّيِّبَةُ صَدَقَةٌ',
-      'اچھی بات کہنا بھی صدقہ ہے', 'صحیح بخاری'),
-  Hadith('إِنَّمَا بُعِثْتُ لِأُتَمِّمَ مَكَارِمَ الْأَخْلَاقِ',
-      'میں اخلاق کی خوبیوں کو مکمل کرنے کے لیے بھیجا گیا ہوں',
-      'مسند احمد'),
+    'مَنْ غَدَا إِلَى الْمَسْجِدِ أَوْ رَاحَ أَعَدَّ اللَّهُ لَهُ فِي الْجَنَّةِ نُزُلًا',
+    'جو صبح یا شام مسجد جائے، اللہ جنت میں اس کی مہمانی تیار کرتا ہے',
+    'صحیح بخاری',
+  ),
   Hadith(
-      'مَنْ كَانَ يُؤْمِنُ بِاللَّهِ وَالْيَوْمِ الْآخِرِ فَلْيَقُلْ خَيْرًا أَوْ لِيَصْمُتْ',
-      'جو اللہ اور آخرت کے دن پر ایمان رکھتا ہے وہ اچھی بات کہے یا خاموش رہے',
-      'صحیح بخاری'),
+    'أَحَبُّ الأَعْمَالِ إِلَى اللَّهِ أَدْوَمُهَا وَإِنْ قَلَّ',
+    'اللہ کو سب سے پسند عمل وہ ہے جو ہمیشہ کیا جائے خواہ تھوڑا ہو',
+    'صحیح بخاری',
+  ),
+  Hadith(
+    'الْكَلِمَةُ الطَّيِّبَةُ صَدَقَةٌ',
+    'اچھی بات کہنا بھی صدقہ ہے',
+    'صحیح بخاری',
+  ),
+  Hadith(
+    'إِنَّمَا بُعِثْتُ لِأُتَمِّمَ مَكَارِمَ الْأَخْلَاقِ',
+    'میں اخلاق کی خوبیوں کو مکمل کرنے کے لیے بھیجا گیا ہوں',
+    'مسند احمد',
+  ),
+  Hadith(
+    'مَنْ كَانَ يُؤْمِنُ بِاللَّهِ وَالْيَوْمِ الْآخِرِ فَلْيَقُلْ خَيْرًا أَوْ لِيَصْمُتْ',
+    'جو اللہ اور آخرت کے دن پر ایمان رکھتا ہے وہ اچھی بات کہے یا خاموش رہے',
+    'صحیح بخاری',
+  ),
   Hadith('الصَّلَاةُ عِمَادُ الدِّينِ', 'نماز دین کا ستون ہے', 'بیہقی'),
-  Hadith('بَلِّغُوا عَنِّي وَلَوْ آيَةً',
-      'میری طرف سے پہنچا دو خواہ ایک ہی آیت ہو', 'صحیح بخاری'),
   Hadith(
-      'مَنْ يَسَّرَ عَلَى مُعْسِرٍ يَسَّرَ اللَّهُ عَلَيْهِ فِي الدُّنْيَا وَالْآخِرَةِ',
-      'جو کسی تنگ دست پر آسانی کرے، اللہ دنیا و آخرت میں اس پر آسانی کرے گا',
-      'صحیح مسلم'),
-  Hadith('إِنَّ اللَّهَ رَفِيقٌ يُحِبُّ الرِّفْقَ فِي الْأَمْرِ كُلِّهِ',
-      'اللہ نرمی والا ہے اور ہر کام میں نرمی کو پسند کرتا ہے',
-      'صحیح بخاری'),
-  Hadith('الْمَرْءُ مَعَ مَنْ أَحَبَّ',
-      'آدمی اسی کے ساتھ ہوگا جس سے وہ محبت کرتا ہے', 'صحیح بخاری'),
+    'بَلِّغُوا عَنِّي وَلَوْ آيَةً',
+    'میری طرف سے پہنچا دو خواہ ایک ہی آیت ہو',
+    'صحیح بخاری',
+  ),
   Hadith(
-      'لَا تَحَاسَدُوا وَلَا تَبَاغَضُوا وَكُونُوا عِبَادَ اللَّهِ إِخْوَانًا',
-      'حسد نہ کرو، بغض نہ رکھو، اور اللہ کے بندے بھائی بھائی بن کر رہو',
-      'صحیح مسلم'),
-  Hadith('أَفْشُوا السَّلَامَ بَيْنَكُمْ',
-      'آپس میں سلام کو عام کرو', 'صحیح مسلم'),
-  Hadith('مَنْ صَلَّى الْبَرْدَيْنِ دَخَلَ الْجَنَّةَ',
-      'جس نے فجر اور عصر کی نماز پڑھی وہ جنت میں داخل ہوگا',
-      'صحیح بخاری'),
+    'مَنْ يَسَّرَ عَلَى مُعْسِرٍ يَسَّرَ اللَّهُ عَلَيْهِ فِي الدُّنْيَا وَالْآخِرَةِ',
+    'جو کسی تنگ دست پر آسانی کرے، اللہ دنیا و آخرت میں اس پر آسانی کرے گا',
+    'صحیح مسلم',
+  ),
   Hadith(
-      'مَنْ خَرَجَ فِي طَلَبِ الْعِلْمِ فَهُوَ فِي سَبِيلِ اللَّهِ حَتَّى يَرْجِعَ',
-      'جو علم کی تلاش میں نکلے وہ واپسی تک اللہ کے راستے میں ہے',
-      'ترمذی'),
+    'إِنَّ اللَّهَ رَفِيقٌ يُحِبُّ الرِّفْقَ فِي الْأَمْرِ كُلِّهِ',
+    'اللہ نرمی والا ہے اور ہر کام میں نرمی کو پسند کرتا ہے',
+    'صحیح بخاری',
+  ),
   Hadith(
-      'إِنَّ أَحَبَّكُمْ إِلَيَّ وَأَقْرَبَكُمْ مِنِّي مَجْلِسًا يَوْمَ الْقِيَامَةِ أَحَاسِنُكُمْ أَخْلَاقًا',
-      'قیامت کے دن میرے سب سے قریب وہ ہوگا جس کے اخلاق سب سے اچھے ہوں گے',
-      'ترمذی'),
-  Hadith('لَا ضَرَرَ وَلَا ضِرَارَ',
-      'نہ نقصان پہنچاؤ اور نہ نقصان اٹھاؤ', 'ابن ماجہ'),
-  Hadith('الْيَدُ الْعُلْيَا خَيْرٌ مِنَ الْيَدِ السُّفْلَى',
-      'اوپر والا ہاتھ (دینے والا) نیچے والے ہاتھ (لینے والے) سے بہتر ہے',
-      'صحیح بخاری'),
-  Hadith('مَنْ لَمْ يَشْكُرِ النَّاسَ لَمْ يَشْكُرِ اللَّهَ',
-      'جس نے لوگوں کا شکریہ ادا نہ کیا اس نے اللہ کا شکر بھی ادا نہ کیا',
-      'ترمذی'),
-  Hadith('الصِّدْقُ يَهْدِي إِلَى الْبِرِّ',
-      'سچائی نیکی کی طرف رہنمائی کرتی ہے', 'صحیح بخاری'),
+    'الْمَرْءُ مَعَ مَنْ أَحَبَّ',
+    'آدمی اسی کے ساتھ ہوگا جس سے وہ محبت کرتا ہے',
+    'صحیح بخاری',
+  ),
   Hadith(
-      'نِعْمَتَانِ مَغْبُونٌ فِيهِمَا كَثِيرٌ مِنَ النَّاسِ: الصِّحَّةُ وَالْفَرَاغُ',
-      'دو نعمتیں ایسی ہیں جن میں بہت سے لوگ خسارے میں ہیں: صحت اور فراغت',
-      'صحیح بخاری'),
-  Hadith('أَكْمَلُ الْمُؤْمِنِينَ إِيمَانًا أَحْسَنُهُمْ خُلُقًا',
-      'مومنوں میں کامل ایمان والا وہ ہے جس کے اخلاق سب سے اچھے ہوں',
-      'ترمذی'),
+    'لَا تَحَاسَدُوا وَلَا تَبَاغَضُوا وَكُونُوا عِبَادَ اللَّهِ إِخْوَانًا',
+    'حسد نہ کرو، بغض نہ رکھو، اور اللہ کے بندے بھائی بھائی بن کر رہو',
+    'صحیح مسلم',
+  ),
+  Hadith(
+    'أَفْشُوا السَّلَامَ بَيْنَكُمْ',
+    'آپس میں سلام کو عام کرو',
+    'صحیح مسلم',
+  ),
+  Hadith(
+    'مَنْ صَلَّى الْبَرْدَيْنِ دَخَلَ الْجَنَّةَ',
+    'جس نے فجر اور عصر کی نماز پڑھی وہ جنت میں داخل ہوگا',
+    'صحیح بخاری',
+  ),
+  Hadith(
+    'مَنْ خَرَجَ فِي طَلَبِ الْعِلْمِ فَهُوَ فِي سَبِيلِ اللَّهِ حَتَّى يَرْجِعَ',
+    'جو علم کی تلاش میں نکلے وہ واپسی تک اللہ کے راستے میں ہے',
+    'ترمذی',
+  ),
+  Hadith(
+    'إِنَّ أَحَبَّكُمْ إِلَيَّ وَأَقْرَبَكُمْ مِنِّي مَجْلِسًا يَوْمَ الْقِيَامَةِ أَحَاسِنُكُمْ أَخْلَاقًا',
+    'قیامت کے دن میرے سب سے قریب وہ ہوگا جس کے اخلاق سب سے اچھے ہوں گے',
+    'ترمذی',
+  ),
+  Hadith(
+    'لَا ضَرَرَ وَلَا ضِرَارَ',
+    'نہ نقصان پہنچاؤ اور نہ نقصان اٹھاؤ',
+    'ابن ماجہ',
+  ),
+  Hadith(
+    'الْيَدُ الْعُلْيَا خَيْرٌ مِنَ الْيَدِ السُّفْلَى',
+    'اوپر والا ہاتھ (دینے والا) نیچے والے ہاتھ (لینے والے) سے بہتر ہے',
+    'صحیح بخاری',
+  ),
+  Hadith(
+    'مَنْ لَمْ يَشْكُرِ النَّاسَ لَمْ يَشْكُرِ اللَّهَ',
+    'جس نے لوگوں کا شکریہ ادا نہ کیا اس نے اللہ کا شکر بھی ادا نہ کیا',
+    'ترمذی',
+  ),
+  Hadith(
+    'الصِّدْقُ يَهْدِي إِلَى الْبِرِّ',
+    'سچائی نیکی کی طرف رہنمائی کرتی ہے',
+    'صحیح بخاری',
+  ),
+  Hadith(
+    'نِعْمَتَانِ مَغْبُونٌ فِيهِمَا كَثِيرٌ مِنَ النَّاسِ: الصِّحَّةُ وَالْفَرَاغُ',
+    'دو نعمتیں ایسی ہیں جن میں بہت سے لوگ خسارے میں ہیں: صحت اور فراغت',
+    'صحیح بخاری',
+  ),
+  Hadith(
+    'أَكْمَلُ الْمُؤْمِنِينَ إِيمَانًا أَحْسَنُهُمْ خُلُقًا',
+    'مومنوں میں کامل ایمان والا وہ ہے جس کے اخلاق سب سے اچھے ہوں',
+    'ترمذی',
+  ),
 ];
 
 /// Today's hadith — rotates daily through [kDailyAhadith].
 Hadith hadithOfTheDay([DateTime? date]) {
   final now = date ?? DateTime.now();
-  final dayOfYear =
-      now.difference(DateTime(now.year)).inDays;
+  final dayOfYear = now.difference(DateTime(now.year)).inDays;
   return kDailyAhadith[dayOfYear % kDailyAhadith.length];
 }
 
@@ -147,8 +203,7 @@ class DailyHadithStrip extends StatelessWidget {
               ),
               const Padding(
                 padding: EdgeInsets.symmetric(horizontal: 8),
-                child: Icon(Icons.auto_awesome_rounded,
-                    color: _gold, size: 13),
+                child: Icon(Icons.auto_awesome_rounded, color: _gold, size: 13),
               ),
               Expanded(
                 child: Container(
@@ -255,6 +310,9 @@ class _HadithBannerCardState extends State<HadithBannerCard>
 
   @override
   Widget build(BuildContext context) {
+    // Mobile (<600): no count/date pills, smaller logo, tighter
+    // padding — the hadith gets the full card. >=600 unchanged.
+    final compact = compactMobile(context);
     final hadith = widget.hadith ?? hadithOfTheDay();
     return Container(
       width: double.infinity,
@@ -323,7 +381,9 @@ class _HadithBannerCardState extends State<HadithBannerCard>
                 child: RepaintBoundary(child: _BannerSideDesigns()),
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+                padding: compact
+                    ? const EdgeInsets.fromLTRB(14, 12, 14, 12)
+                    : const EdgeInsets.fromLTRB(16, 14, 16, 14),
                 child: Column(
                   children: [
                     // Corners: logo one side, live counts the other
@@ -332,8 +392,8 @@ class _HadithBannerCardState extends State<HadithBannerCard>
                       children: [
                         GentleFloat(
                           child: Container(
-                            width: 52,
-                            height: 52,
+                            width: compact ? 44 : 52,
+                            height: compact ? 44 : 52,
                             padding: const EdgeInsets.all(5),
                             decoration: BoxDecoration(
                               color: Colors.white,
@@ -350,26 +410,28 @@ class _HadithBannerCardState extends State<HadithBannerCard>
                               'assets/images/phintech_logo.jpeg',
                               fit: BoxFit.contain,
                               errorBuilder: (context, error, stackTrace) =>
-                                  const Icon(
-                                Icons.school_rounded,
-                                color: Color(0xFF0E7C86),
-                                size: 28,
-                              ),
+                                  Icon(
+                                    Icons.school_rounded,
+                                    color: const Color(0xFF0E7C86),
+                                    size: compact ? 24 : 28,
+                                  ),
                             ),
                           ),
                         ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Wrap(
-                            alignment: WrapAlignment.end,
-                            spacing: 6,
-                            runSpacing: 6,
-                            children: [
-                              for (final stat in widget.stats)
-                                _statPill(stat),
-                            ],
+                        if (!compact) ...[
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Wrap(
+                              alignment: WrapAlignment.end,
+                              spacing: 6,
+                              runSpacing: 6,
+                              children: [
+                                for (final stat in widget.stats)
+                                  _statPill(stat),
+                              ],
+                            ),
                           ),
-                        ),
+                        ],
                       ],
                     ),
                     // The hadith, centred
@@ -383,92 +445,96 @@ class _HadithBannerCardState extends State<HadithBannerCard>
                               child: SizedBox(
                                 width: constraints.maxWidth,
                                 child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 12, vertical: 4),
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withOpacity(0.14),
-                                  borderRadius: BorderRadius.circular(20),
-                                  border: Border.all(
-                                    color: _gold.withOpacity(0.45),
-                                  ),
-                                ),
-                                child: const Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    Icon(
-                                      Icons.auto_awesome_rounded,
-                                      color: _gold,
-                                      size: 12,
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 12,
+                                        vertical: 4,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: Colors.white.withOpacity(0.14),
+                                        borderRadius: BorderRadius.circular(20),
+                                        border: Border.all(
+                                          color: _gold.withOpacity(0.45),
+                                        ),
+                                      ),
+                                      child: const Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Icon(
+                                            Icons.auto_awesome_rounded,
+                                            color: _gold,
+                                            size: 12,
+                                          ),
+                                          SizedBox(width: 6),
+                                          Text(
+                                            'Lesson of the Day',
+                                            style: TextStyle(
+                                              color: _gold,
+                                              fontSize: 11,
+                                              fontWeight: FontWeight.w700,
+                                              letterSpacing: 1.2,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
                                     ),
-                                    SizedBox(width: 6),
+                                    const SizedBox(height: 8),
+                                    ShaderMask(
+                                      shaderCallback: (bounds) =>
+                                          const LinearGradient(
+                                            begin: Alignment.topCenter,
+                                            end: Alignment.bottomCenter,
+                                            colors: [
+                                              Color(0xFFFFF6D8),
+                                              Color(0xFFFFE3A3),
+                                              Color(0xFFF5C15D),
+                                              Color(0xFFE8A33D),
+                                            ],
+                                          ).createShader(bounds),
+                                      child: Text(
+                                        hadith.arabic,
+                                        textAlign: TextAlign.center,
+                                        textDirection: TextDirection.rtl,
+                                        style: GoogleFonts.amiri(
+                                          color: Colors.white,
+                                          fontSize: 25,
+                                          height: 1.6,
+                                          fontWeight: FontWeight.w700,
+                                          shadows: [
+                                            Shadow(
+                                              color: Colors.black.withOpacity(
+                                                0.18,
+                                              ),
+                                              blurRadius: 10,
+                                              offset: const Offset(0, 3),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
                                     Text(
-                                      'Lesson of the Day',
-                                      style: TextStyle(
-                                        color: _gold,
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.w700,
-                                        letterSpacing: 1.2,
+                                      hadith.urdu,
+                                      textAlign: TextAlign.center,
+                                      textDirection: TextDirection.rtl,
+                                      style: GoogleFonts.notoNastaliqUrdu(
+                                        color: Colors.white.withOpacity(0.96),
+                                        fontSize: 13,
+                                        height: 2.0,
+                                      ),
+                                    ),
+                                    Text(
+                                      '— ${hadith.source}',
+                                      textAlign: TextAlign.center,
+                                      textDirection: TextDirection.rtl,
+                                      style: GoogleFonts.notoNastaliqUrdu(
+                                        color: _gold.withOpacity(0.85),
+                                        fontSize: 10.5,
+                                        height: 1.8,
                                       ),
                                     ),
                                   ],
-                                ),
-                              ),
-                              const SizedBox(height: 8),
-                              ShaderMask(
-                                shaderCallback: (bounds) =>
-                                    const LinearGradient(
-                                  begin: Alignment.topCenter,
-                                  end: Alignment.bottomCenter,
-                                  colors: [
-                                    Color(0xFFFFF6D8),
-                                    Color(0xFFFFE3A3),
-                                    Color(0xFFF5C15D),
-                                    Color(0xFFE8A33D),
-                                  ],
-                                ).createShader(bounds),
-                                child: Text(
-                                  hadith.arabic,
-                                  textAlign: TextAlign.center,
-                                  textDirection: TextDirection.rtl,
-                                  style: GoogleFonts.amiri(
-                                    color: Colors.white,
-                                  fontSize: 25,
-                                  height: 1.6,
-                                  fontWeight: FontWeight.w700,
-                                  shadows: [
-                                    Shadow(
-                                      color: Colors.black.withOpacity(0.18),
-                                      blurRadius: 10,
-                                      offset: const Offset(0, 3),
-                                    ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                              Text(
-                                hadith.urdu,
-                                textAlign: TextAlign.center,
-                                textDirection: TextDirection.rtl,
-                                style: GoogleFonts.notoNastaliqUrdu(
-                                  color: Colors.white.withOpacity(0.96),
-                                  fontSize: 13,
-                                  height: 2.0,
-                                ),
-                              ),
-                              Text(
-                                '— ${hadith.source}',
-                                textAlign: TextAlign.center,
-                                textDirection: TextDirection.rtl,
-                                style: GoogleFonts.notoNastaliqUrdu(
-                                  color: _gold.withOpacity(0.85),
-                                  fontSize: 10.5,
-                                  height: 1.8,
-                                ),
-                              ),
-                                ],
                                 ),
                               ),
                             ),
@@ -659,7 +725,7 @@ class _BannerSideDesigns extends StatelessWidget {
   }
 
   List<({double dx, double dy, double size, bool fromRight, double phase})>
-      _dots(bool wide) {
+  _dots(bool wide) {
     const base = [
       (dx: 18.0, dy: 96.0, size: 11.0, fromRight: false, phase: 0.1),
       (dx: 22.0, dy: 150.0, size: 8.0, fromRight: true, phase: 0.45),
@@ -699,8 +765,7 @@ class _Drift extends StatefulWidget {
   State<_Drift> createState() => _DriftState();
 }
 
-class _DriftState extends State<_Drift>
-    with SingleTickerProviderStateMixin {
+class _DriftState extends State<_Drift> with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
 
   @override
@@ -725,8 +790,7 @@ class _DriftState extends State<_Drift>
         animation: _controller,
         child: widget.child,
         builder: (context, child) {
-          final angle =
-              (_controller.value + widget.phase) * 2 * math.pi;
+          final angle = (_controller.value + widget.phase) * 2 * math.pi;
           final dx = math.sin(angle) * 7;
           final dy = math.cos(angle) * 9;
           Widget result = Transform.translate(
@@ -751,8 +815,18 @@ String todayDateLabel([DateTime? date]) {
   final now = date ?? DateTime.now();
   const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   const months = [
-    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
   ];
   return '${days[now.weekday - 1]}, ${now.day} '
       '${months[now.month - 1]} ${now.year}';

@@ -18,6 +18,7 @@ class ClassStudentsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     final currentDate = DateTime.now();
     final formattedDate = DateFormat('EEEE, dd MMMM yyyy').format(currentDate);
 
@@ -26,22 +27,27 @@ class ClassStudentsScreen extends StatelessWidget {
       body: SafeArea(
         child: _CentredContent(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
+            padding: EdgeInsets.fromLTRB(
+              compact ? 14 : 18,
+              compact ? 12 : 16,
+              compact ? 14 : 18,
+              compact ? 13 : 18,
+            ),
             child: Column(
               children: [
                 Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 12,
+                  padding: EdgeInsets.symmetric(
+                    horizontal: compact ? 12 : 14,
+                    vertical: compact ? 10 : 12,
                   ),
                   decoration: BoxDecoration(
                     color: Colors.white,
-                    borderRadius: BorderRadius.circular(24),
+                    borderRadius: BorderRadius.circular(compact ? 18 : 24),
                     boxShadow: [
                       BoxShadow(
                         color: AppColors.primary.withOpacity(0.07),
-                        blurRadius: 20,
-                        offset: const Offset(0, 8),
+                        blurRadius: compact ? 13 : 20,
+                        offset: Offset(0, compact ? 5 : 8),
                       ),
                     ],
                   ),
@@ -50,20 +56,20 @@ class ClassStudentsScreen extends StatelessWidget {
                       GestureDetector(
                         onTap: () => Get.back(),
                         child: Container(
-                          height: 44,
-                          width: 44,
+                          height: compact ? 40 : 44,
+                          width: compact ? 40 : 44,
                           decoration: BoxDecoration(
                             color: AppColors.background,
                             borderRadius: BorderRadius.circular(15),
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.arrow_back_rounded,
                             color: AppColors.textPrimary,
-                            size: 22,
+                            size: compact ? 19 : 22,
                           ),
                         ),
                       ),
-                      const SizedBox(width: 12),
+                      SizedBox(width: compact ? 10 : 12),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -79,9 +85,9 @@ class ClassStudentsScreen extends StatelessWidget {
                             const SizedBox(height: 2),
                             Text(
                               className,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: AppColors.textPrimary,
-                                fontSize: 20,
+                                fontSize: compact ? 18 : 20,
                                 fontWeight: FontWeight.w800,
                               ),
                             ),
@@ -89,23 +95,23 @@ class ClassStudentsScreen extends StatelessWidget {
                         ),
                       ),
                       Container(
-                        height: 44,
-                        width: 44,
+                        height: compact ? 40 : 44,
+                        width: compact ? 40 : 44,
                         decoration: BoxDecoration(
                           color: AppColors.primary.withOpacity(0.10),
                           borderRadius: BorderRadius.circular(15),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.groups_rounded,
                           color: AppColors.primary,
-                          size: 23,
+                          size: compact ? 20 : 23,
                         ),
                       ),
                     ],
                   ),
                 ),
 
-                const SizedBox(height: 16),
+                SizedBox(height: compact ? 12 : 16),
 
                 Obx(
                   () => GlassSummaryBand(
@@ -140,23 +146,23 @@ class ClassStudentsScreen extends StatelessWidget {
                   ),
                 ),
 
-                const SizedBox(height: 18),
+                SizedBox(height: compact ? 12 : 18),
 
                 Row(
                   children: [
-                    const Text(
+                    Text(
                       'Class Students',
                       style: TextStyle(
                         color: AppColors.textPrimary,
-                        fontSize: 19,
+                        fontSize: compact ? 17.5 : 19,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
                     const Spacer(),
                     Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 6,
+                      padding: EdgeInsets.symmetric(
+                        horizontal: compact ? 9 : 10,
+                        vertical: compact ? 5 : 6,
                       ),
                       decoration: BoxDecoration(
                         color: AppColors.primary.withOpacity(0.08),
@@ -176,7 +182,7 @@ class ClassStudentsScreen extends StatelessWidget {
                   ],
                 ),
 
-                const SizedBox(height: 14),
+                SizedBox(height: compact ? 11 : 14),
 
                 Expanded(
                   child: Obx(() {
@@ -203,7 +209,7 @@ class ClassStudentsScreen extends StatelessWidget {
                     return _ResponsiveCardList(
                       itemCount: controller.students.length,
                       cardExtent: 80,
-                      spacing: 10,
+                      spacing: compact ? 8 : 10,
                       bottomPadding: 8,
                       itemBuilder: (context, index) {
                         final student = controller.students[index];
@@ -215,14 +221,16 @@ class ClassStudentsScreen extends StatelessWidget {
                         return StaggeredItem(
                           index: index,
                           child: Container(
-                            height: 80,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 13,
+                            height: compact ? 68 : 80,
+                            padding: EdgeInsets.symmetric(
+                              horizontal: compact ? 11 : 13,
                               vertical: 10,
                             ),
                             decoration: BoxDecoration(
                               color: Colors.white,
-                              borderRadius: BorderRadius.circular(20),
+                              borderRadius: BorderRadius.circular(
+                                compact ? 16 : 20,
+                              ),
                               border: Border.all(color: AppColors.border),
                               boxShadow: [
                                 BoxShadow(
@@ -235,8 +243,8 @@ class ClassStudentsScreen extends StatelessWidget {
                             child: Row(
                               children: [
                                 Container(
-                                  height: 50,
-                                  width: 50,
+                                  height: compact ? 42 : 50,
+                                  width: compact ? 42 : 50,
                                   decoration: BoxDecoration(
                                     gradient: AppColors.welcomeGradient,
                                     borderRadius: BorderRadius.circular(16),
@@ -249,9 +257,9 @@ class ClassStudentsScreen extends StatelessWidget {
                                                 : name
                                                       .substring(0, 1)
                                                       .toUpperCase(),
-                                            style: const TextStyle(
+                                            style: TextStyle(
                                               color: Colors.white,
-                                              fontSize: 19,
+                                              fontSize: compact ? 17.5 : 19,
                                               fontWeight: FontWeight.w800,
                                             ),
                                           ),
@@ -271,9 +279,11 @@ class ClassStudentsScreen extends StatelessWidget {
                                                         : name
                                                               .substring(0, 1)
                                                               .toUpperCase(),
-                                                    style: const TextStyle(
+                                                    style: TextStyle(
                                                       color: Colors.white,
-                                                      fontSize: 19,
+                                                      fontSize: compact
+                                                          ? 17.5
+                                                          : 19,
                                                       fontWeight:
                                                           FontWeight.w800,
                                                     ),
@@ -283,7 +293,7 @@ class ClassStudentsScreen extends StatelessWidget {
                                         ),
                                 ),
 
-                                const SizedBox(width: 12),
+                                SizedBox(width: compact ? 10 : 12),
 
                                 Expanded(
                                   child: Column(
@@ -295,9 +305,9 @@ class ClassStudentsScreen extends StatelessWidget {
                                         name,
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           color: AppColors.textPrimary,
-                                          fontSize: 14,
+                                          fontSize: compact ? 13.5 : 14,
                                           fontWeight: FontWeight.w800,
                                         ),
                                       ),
@@ -334,8 +344,8 @@ class ClassStudentsScreen extends StatelessWidget {
                                     ),
                                   ),
                                   child: Container(
-                                    height: 44,
-                                    width: 44,
+                                    height: compact ? 40 : 44,
+                                    width: compact ? 40 : 44,
                                     decoration: BoxDecoration(
                                       color: AppColors.attendance.withOpacity(
                                         0.10,
@@ -347,10 +357,10 @@ class ClassStudentsScreen extends StatelessWidget {
                                         ),
                                       ),
                                     ),
-                                    child: const Icon(
+                                    child: Icon(
                                       Icons.insights_rounded,
                                       color: AppColors.attendance,
-                                      size: 21,
+                                      size: compact ? 19 : 21,
                                     ),
                                   ),
                                 ),
@@ -387,8 +397,8 @@ class ClassStudentsScreen extends StatelessWidget {
                                       duration: const Duration(
                                         milliseconds: 200,
                                       ),
-                                      height: 44,
-                                      width: 44,
+                                      height: compact ? 40 : 44,
+                                      width: compact ? 40 : 44,
                                       decoration: BoxDecoration(
                                         color: statusColor.withOpacity(0.10),
                                         borderRadius: BorderRadius.circular(14),
@@ -399,7 +409,7 @@ class ClassStudentsScreen extends StatelessWidget {
                                       child: Icon(
                                         icon,
                                         color: statusColor,
-                                        size: 21,
+                                        size: compact ? 19 : 21,
                                       ),
                                     ),
                                   );
@@ -456,6 +466,7 @@ class _ResponsiveCardList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
@@ -477,7 +488,7 @@ class _ResponsiveCardList extends StatelessWidget {
           itemCount: itemCount,
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: columns,
-            crossAxisSpacing: 14,
+            crossAxisSpacing: compact ? 10 : 14,
             mainAxisSpacing: spacing,
             mainAxisExtent: cardExtent,
           ),
@@ -494,17 +505,18 @@ class _LoadingState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           CircularProgressIndicator(color: color),
-          const SizedBox(height: 14),
-          const Text(
+          SizedBox(height: compact ? 11 : 14),
+          Text(
             'Loading...',
             style: TextStyle(
               color: AppColors.textSecondary,
-              fontSize: 13,
+              fontSize: compact ? 12 : 13,
               fontWeight: FontWeight.w600,
             ),
           ),

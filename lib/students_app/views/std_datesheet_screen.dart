@@ -14,9 +14,10 @@ class StdDateSheetScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     final controller = Get.put(StdDateSheetController());
     final width = MediaQuery.of(context).size.width;
-    final horizontal = width >= 1024 ? 28.0 : (width < 400 ? 16.0 : 20.0);
+    final horizontal = width >= 1024 ? 28.0 : (width < 600 ? 14.0 : 20.0);
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -36,10 +37,10 @@ class StdDateSheetScreen extends StatelessWidget {
                     gradientColors: _gradient,
                     onBack: () => Get.back(),
                   ),
-                  const SizedBox(height: 16),
-                  _classCard(controller),
-                  const SizedBox(height: 16),
-                  Expanded(child: Obx(() => _body(controller, width))),
+                  SizedBox(height: compact ? 12 : 16),
+                  _classCard(compact, controller),
+                  SizedBox(height: compact ? 12 : 16),
+                  Expanded(child: Obx(() => _body(compact, controller, width))),
                 ],
               ),
             ),
@@ -52,9 +53,12 @@ class StdDateSheetScreen extends StatelessWidget {
   /// Own-class card. A dropdown only appears if more than one
   /// class is ever available; normally it simply names the
   /// student's class.
-  Widget _classCard(StdDateSheetController controller) {
+  Widget _classCard(bool compact, StdDateSheetController controller) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      padding: EdgeInsets.symmetric(
+        horizontal: compact ? 12 : 14,
+        vertical: 10,
+      ),
       decoration: BoxDecoration(
         color: AppColors.white,
         borderRadius: BorderRadius.circular(18),
@@ -82,16 +86,16 @@ class StdDateSheetScreen extends StatelessWidget {
               size: 19,
             ),
           ),
-          const SizedBox(width: 12),
-          const Text(
+          SizedBox(width: compact ? 10 : 12),
+          Text(
             'Class',
             style: TextStyle(
               color: AppColors.textPrimary,
-              fontSize: 13,
+              fontSize: compact ? 12 : 13,
               fontWeight: FontWeight.w700,
             ),
           ),
-          const SizedBox(width: 12),
+          SizedBox(width: compact ? 10 : 12),
           Expanded(
             child: Obx(() {
               if (controller.classes.length > 1) {
@@ -111,9 +115,9 @@ class StdDateSheetScreen extends StatelessWidget {
                       Icons.keyboard_arrow_down_rounded,
                       color: AppColors.datesheet,
                     ),
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AppColors.textPrimary,
-                      fontSize: 13,
+                      fontSize: compact ? 12 : 13,
                       fontWeight: FontWeight.w700,
                     ),
                     items: controller.classes
@@ -136,9 +140,9 @@ class StdDateSheetScreen extends StatelessWidget {
                 textAlign: TextAlign.end,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppColors.textPrimary,
-                  fontSize: 13,
+                  fontSize: compact ? 12 : 13,
                   fontWeight: FontWeight.w800,
                 ),
               );
@@ -149,19 +153,23 @@ class StdDateSheetScreen extends StatelessWidget {
     );
   }
 
-  Widget _body(StdDateSheetController controller, double viewportWidth) {
+  Widget _body(
+    bool compact,
+    StdDateSheetController controller,
+    double viewportWidth,
+  ) {
     if (controller.isLoading.value) {
-      return const Center(
+      return Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             CircularProgressIndicator(color: AppColors.datesheet),
-            SizedBox(height: 14),
+            SizedBox(height: compact ? 11 : 14),
             Text(
               'Loading your date sheet…',
               style: TextStyle(
                 color: AppColors.textSecondary,
-                fontSize: 13,
+                fontSize: compact ? 12 : 13,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -174,7 +182,7 @@ class StdDateSheetScreen extends StatelessWidget {
         controller.dateSheet.isEmpty) {
       return _scrollableState(
         controller,
-        _errorState(controller.errorMessage.value, controller.refresh),
+        _errorState(compact, controller.errorMessage.value, controller.refresh),
       );
     }
 
@@ -214,7 +222,7 @@ class StdDateSheetScreen extends StatelessWidget {
         physics: const AlwaysScrollableScrollPhysics(
           parent: BouncingScrollPhysics(),
         ),
-        padding: const EdgeInsets.only(bottom: 10),
+        padding: EdgeInsets.only(bottom: compact ? 8 : 10),
         children: [
           GlassSummaryBand(
             title: 'Exam Overview',
@@ -240,20 +248,24 @@ class StdDateSheetScreen extends StatelessWidget {
             ],
           ),
           if (nextExam != null) ...[
-            const SizedBox(height: 14),
-            _nextExamBanner(nextExam),
+            SizedBox(height: compact ? 11 : 14),
+            _nextExamBanner(compact, nextExam),
           ],
-          const SizedBox(height: 18),
-          _sectionRow('All exams', '${list.length}'),
-          const SizedBox(height: 12),
-          _cardGrid(list, viewportWidth),
+          SizedBox(height: compact ? 12 : 18),
+          _sectionRow(compact, 'All exams', '${list.length}'),
+          SizedBox(height: compact ? 9 : 12),
+          _cardGrid(compact, list, viewportWidth),
         ],
       ),
     );
   }
 
   /// One column on phones, two from 760px, three from 1120px.
-  Widget _cardGrid(List<Map<String, String>> list, double viewportWidth) {
+  Widget _cardGrid(
+    bool compact,
+    List<Map<String, String>> list,
+    double viewportWidth,
+  ) {
     final cols = viewportWidth >= 1120
         ? 3
         : viewportWidth >= 760
@@ -266,8 +278,8 @@ class StdDateSheetScreen extends StatelessWidget {
             StaggeredItem(
               index: i,
               child: Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: _examCard(list[i]),
+                padding: EdgeInsets.only(bottom: compact ? 9 : 12),
+                child: _examCard(compact, list[i]),
               ),
             ),
         ],
@@ -275,7 +287,7 @@ class StdDateSheetScreen extends StatelessWidget {
     }
     return LayoutBuilder(
       builder: (context, constraints) {
-        const gap = 14.0;
+        final gap = compact ? 10.0 : 14.0;
         final cardWidth = (constraints.maxWidth - gap * (cols - 1)) / cols;
         return Wrap(
           spacing: gap,
@@ -284,7 +296,10 @@ class StdDateSheetScreen extends StatelessWidget {
             for (var i = 0; i < list.length; i++)
               SizedBox(
                 width: cardWidth,
-                child: StaggeredItem(index: i, child: _examCard(list[i])),
+                child: StaggeredItem(
+                  index: i,
+                  child: _examCard(compact, list[i]),
+                ),
               ),
           ],
         );
@@ -316,7 +331,11 @@ class StdDateSheetScreen extends StatelessWidget {
     );
   }
 
-  Widget _errorState(String message, Future<void> Function() onRetry) {
+  Widget _errorState(
+    bool compact,
+    String message,
+    Future<void> Function() onRetry,
+  ) {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -335,12 +354,15 @@ class StdDateSheetScreen extends StatelessWidget {
             backgroundColor: AppColors.datesheet,
             foregroundColor: Colors.white,
             elevation: 0,
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+            padding: EdgeInsets.symmetric(
+              horizontal: compact ? 17 : 20,
+              vertical: compact ? 10 : 12,
+            ),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(14),
             ),
-            textStyle: const TextStyle(
-              fontSize: 13,
+            textStyle: TextStyle(
+              fontSize: compact ? 12 : 13,
               fontWeight: FontWeight.w800,
             ),
           ),
@@ -349,7 +371,7 @@ class StdDateSheetScreen extends StatelessWidget {
     );
   }
 
-  Widget _sectionRow(String title, String count) {
+  Widget _sectionRow(bool compact, String title, String count) {
     return Row(
       children: [
         Expanded(
@@ -357,19 +379,22 @@ class StdDateSheetScreen extends StatelessWidget {
             title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.textPrimary,
-              fontSize: 17,
-              fontWeight: FontWeight.w800,
+              fontSize: compact ? 15.5 : 17,
+              fontWeight: compact ? FontWeight.w700 : FontWeight.w800,
               letterSpacing: -0.2,
             ),
           ),
         ),
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+          padding: EdgeInsets.symmetric(
+            horizontal: compact ? 9 : 10,
+            vertical: compact ? 4 : 5,
+          ),
           decoration: BoxDecoration(
             color: AppColors.datesheet.withOpacity(0.12),
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(compact ? 16 : 20),
           ),
           child: Text(
             count,
@@ -401,18 +426,23 @@ class StdDateSheetScreen extends StatelessWidget {
     return 'In $days days';
   }
 
-  Widget _nextExamBanner(Map<String, String> exam) {
+  Widget _nextExamBanner(bool compact, Map<String, String> exam) {
     final subject = exam['subject'] ?? '';
     final color = SubjectColors.of(subject);
     final days = _daysUntil(exam['dateRaw']);
     return SoftCard(
       tint: AppColors.datesheet,
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+      padding: EdgeInsets.fromLTRB(
+        compact ? 14 : 16,
+        compact ? 11 : 14,
+        compact ? 14 : 16,
+        compact ? 11 : 14,
+      ),
       child: Row(
         children: [
           Container(
-            height: 46,
-            width: 46,
+            height: compact ? 40 : 46,
+            width: compact ? 40 : 46,
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
@@ -422,19 +452,19 @@ class StdDateSheetScreen extends StatelessWidget {
               borderRadius: BorderRadius.circular(14),
               boxShadow: [
                 BoxShadow(
-                  color: AppColors.datesheet.withOpacity(0.32),
+                  color: AppColors.datesheet.withOpacity(compact ? 0.21 : 0.32),
                   blurRadius: 10,
                   offset: const Offset(0, 4),
                 ),
               ],
             ),
-            child: const Icon(
+            child: Icon(
               Icons.flag_rounded,
               color: Colors.white,
-              size: 22,
+              size: compact ? 19 : 22,
             ),
           ),
-          const SizedBox(width: 14),
+          SizedBox(width: compact ? 11 : 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -455,7 +485,7 @@ class StdDateSheetScreen extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: color,
-                    fontSize: 16,
+                    fontSize: compact ? 15 : 16,
                     fontWeight: FontWeight.w800,
                     letterSpacing: -0.2,
                   ),
@@ -477,12 +507,15 @@ class StdDateSheetScreen extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: 10),
+          SizedBox(width: compact ? 8 : 10),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            padding: EdgeInsets.symmetric(
+              horizontal: compact ? 9 : 10,
+              vertical: compact ? 5 : 6,
+            ),
             decoration: BoxDecoration(
               color: AppColors.datesheet.withOpacity(0.12),
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(compact ? 16 : 20),
             ),
             child: Text(
               _countdownLabel(days),
@@ -498,7 +531,7 @@ class StdDateSheetScreen extends StatelessWidget {
     );
   }
 
-  Widget _examCard(Map<String, String> exam) {
+  Widget _examCard(bool compact, Map<String, String> exam) {
     final subject = exam['subject'] ?? '';
     final color = SubjectColors.of(subject);
     final dateParts = (exam['date'] ?? '').split(' ');
@@ -511,14 +544,19 @@ class StdDateSheetScreen extends StatelessWidget {
     ].join(' • ');
     return SoftCard(
       tint: color,
-      padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+      padding: EdgeInsets.fromLTRB(
+        compact ? 12 : 14,
+        compact ? 11 : 14,
+        compact ? 12 : 14,
+        compact ? 11 : 14,
+      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Date block in subject colour
           Container(
             width: 58,
-            padding: const EdgeInsets.symmetric(vertical: 10),
+            padding: EdgeInsets.symmetric(vertical: compact ? 8 : 10),
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
@@ -528,7 +566,7 @@ class StdDateSheetScreen extends StatelessWidget {
               borderRadius: BorderRadius.circular(16),
               boxShadow: [
                 BoxShadow(
-                  color: color.withOpacity(0.32),
+                  color: color.withOpacity(compact ? 0.21 : 0.32),
                   blurRadius: 10,
                   offset: const Offset(0, 4),
                 ),
@@ -538,10 +576,10 @@ class StdDateSheetScreen extends StatelessWidget {
               children: [
                 Text(
                   dateParts.isNotEmpty ? dateParts[0] : '',
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.w900,
-                    fontSize: 19,
+                    fontSize: compact ? 17.5 : 19,
                     height: 1.1,
                   ),
                 ),
@@ -557,7 +595,7 @@ class StdDateSheetScreen extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: 14),
+          SizedBox(width: compact ? 11 : 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -567,9 +605,9 @@ class StdDateSheetScreen extends StatelessWidget {
                     Flexible(child: SubjectPill(subject: subject)),
                     const SizedBox(width: 8),
                     Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 4,
+                      padding: EdgeInsets.symmetric(
+                        horizontal: compact ? 7 : 8,
+                        vertical: compact ? 3 : 4,
                       ),
                       decoration: BoxDecoration(
                         color:
@@ -577,7 +615,7 @@ class StdDateSheetScreen extends StatelessWidget {
                                     ? AppColors.textSecondary
                                     : AppColors.datesheet)
                                 .withOpacity(0.10),
-                        borderRadius: BorderRadius.circular(20),
+                        borderRadius: BorderRadius.circular(compact ? 16 : 20),
                       ),
                       child: Text(
                         _countdownLabel(days),

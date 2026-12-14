@@ -23,6 +23,7 @@ class SchoolOverviewScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     final controller = _controller;
 
     return Scaffold(
@@ -40,7 +41,12 @@ class SchoolOverviewScreen extends StatelessWidget {
                 builder: (context, constraints) {
                   final isWide = constraints.maxWidth >= 1024;
                   return ListView(
-                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
+                    padding: EdgeInsets.fromLTRB(
+                      compact ? 14 : 16,
+                      compact ? 11 : 14,
+                      compact ? 14 : 16,
+                      28,
+                    ),
                     children: [
                       ModernInnerHeader(
                         title: 'Events & Exams',
@@ -52,14 +58,16 @@ class SchoolOverviewScreen extends StatelessWidget {
                         ],
                         onBack: () => Get.back(),
                       ),
-                      const SizedBox(height: 16),
-                      _kpiRow(controller),
-                      const SizedBox(height: 22),
+                      SizedBox(height: compact ? 12 : 16),
+                      _kpiRow(compact, controller),
+                      SizedBox(height: compact ? 14 : 22),
                       if (isWide)
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Expanded(child: _eventsSection(context, controller)),
+                            Expanded(
+                              child: _eventsSection(context, controller),
+                            ),
                             const SizedBox(width: 22),
                             Expanded(child: _examsSection(context, controller)),
                           ],
@@ -83,7 +91,7 @@ class SchoolOverviewScreen extends StatelessWidget {
   // ---------------------------------------------------------------------------
   // KPI tiles: count-up numbers + animated share bars
   // ---------------------------------------------------------------------------
-  Widget _kpiRow(AdminController controller) {
+  Widget _kpiRow(bool compact, AdminController controller) {
     final events = controller.events.length;
     final exams = controller.exams.length;
     final total = events + exams;
@@ -100,7 +108,7 @@ class SchoolOverviewScreen extends StatelessWidget {
             delay: 0,
           ),
         ),
-        const SizedBox(width: 10),
+        SizedBox(width: compact ? 8 : 10),
         Expanded(
           child: _KpiTile(
             icon: Icons.description_rounded,
@@ -111,7 +119,7 @@ class SchoolOverviewScreen extends StatelessWidget {
             delay: 1,
           ),
         ),
-        const SizedBox(width: 10),
+        SizedBox(width: compact ? 8 : 10),
         Expanded(
           child: _KpiTile(
             icon: Icons.upcoming_rounded,
@@ -130,10 +138,12 @@ class SchoolOverviewScreen extends StatelessWidget {
   // Sections
   // ---------------------------------------------------------------------------
   Widget _eventsSection(BuildContext context, AdminController controller) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _sectionHeader(
+          compact,
           title: 'Upcoming Events',
           count: controller.events.length,
           color: AppColors.calendar,
@@ -141,7 +151,7 @@ class SchoolOverviewScreen extends StatelessWidget {
           addIcon: Icons.event_rounded,
           onAdd: () => _showEventForm(context, controller),
         ),
-        const SizedBox(height: 12),
+        SizedBox(height: compact ? 9 : 12),
         if (controller.events.isEmpty)
           const SoftCard(
             tint: AppColors.calendar,
@@ -156,6 +166,7 @@ class SchoolOverviewScreen extends StatelessWidget {
           StaggeredItem(
             index: i,
             child: _timelineRow(
+              compact,
               dateRaw: controller.events[i]['dateRaw'] ?? '',
               color: AppColors.calendar,
               isLast: i == controller.events.length - 1,
@@ -167,10 +178,12 @@ class SchoolOverviewScreen extends StatelessWidget {
   }
 
   Widget _examsSection(BuildContext context, AdminController controller) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _sectionHeader(
+          compact,
           title: 'Exams / Date Sheet',
           count: controller.exams.length,
           color: AppColors.datesheet,
@@ -178,7 +191,7 @@ class SchoolOverviewScreen extends StatelessWidget {
           addIcon: Icons.description_rounded,
           onAdd: () => _showExamForm(context, controller),
         ),
-        const SizedBox(height: 12),
+        SizedBox(height: compact ? 9 : 12),
         if (controller.exams.isEmpty)
           const SoftCard(
             tint: AppColors.datesheet,
@@ -193,6 +206,7 @@ class SchoolOverviewScreen extends StatelessWidget {
           StaggeredItem(
             index: i,
             child: _timelineRow(
+              compact,
               dateRaw: controller.exams[i]['dateRaw'] ?? '',
               color: SubjectColors.of(controller.exams[i]['subject']),
               isLast: i == controller.exams.length - 1,
@@ -203,7 +217,8 @@ class SchoolOverviewScreen extends StatelessWidget {
     );
   }
 
-  Widget _sectionHeader({
+  Widget _sectionHeader(
+    bool compact, {
     required String title,
     required int count,
     required Color color,
@@ -231,9 +246,9 @@ class SchoolOverviewScreen extends StatelessWidget {
             title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.textPrimary,
-              fontSize: 16,
+              fontSize: compact ? 15 : 16,
               fontWeight: FontWeight.w800,
               letterSpacing: -0.2,
             ),
@@ -241,12 +256,15 @@ class SchoolOverviewScreen extends StatelessWidget {
         ),
         const SizedBox(width: 8),
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
+          padding: EdgeInsets.symmetric(
+            horizontal: compact ? 7 : 8,
+            vertical: 2.5,
+          ),
           decoration: BoxDecoration(
             gradient: LinearGradient(
               colors: [color.withOpacity(0.16), color.withOpacity(0.08)],
             ),
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(compact ? 16 : 20),
             border: Border.all(color: color.withOpacity(0.22)),
           ),
           child: Text(
@@ -262,7 +280,10 @@ class SchoolOverviewScreen extends StatelessWidget {
         PressScale(
           onTap: onAdd,
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            padding: EdgeInsets.symmetric(
+              horizontal: compact ? 12 : 14,
+              vertical: 10,
+            ),
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
@@ -272,7 +293,7 @@ class SchoolOverviewScreen extends StatelessWidget {
               borderRadius: BorderRadius.circular(14),
               boxShadow: [
                 BoxShadow(
-                  color: color.withOpacity(0.34),
+                  color: color.withOpacity(compact ? 0.22 : 0.34),
                   blurRadius: 12,
                   offset: const Offset(0, 5),
                 ),
@@ -285,9 +306,9 @@ class SchoolOverviewScreen extends StatelessWidget {
                 const SizedBox(width: 6),
                 Text(
                   addLabel,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: Colors.white,
-                    fontSize: 12.5,
+                    fontSize: compact ? 12 : 12.5,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
@@ -301,25 +322,25 @@ class SchoolOverviewScreen extends StatelessWidget {
 
   /// Timeline rail: gradient date badge, glowing node and a
   /// fading connector line running into the next card.
-  Widget _timelineRow({
+  Widget _timelineRow(
+    bool compact, {
     required String dateRaw,
     required Color color,
     required bool isLast,
     required Widget child,
   }) {
     final date = DateTime.tryParse(dateRaw);
-    final isToday =
-        date != null && DateUtils.isSameDay(date, DateTime.now());
+    final isToday = date != null && DateUtils.isSameDay(date, DateTime.now());
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SizedBox(
-            width: 52,
+            width: compact ? 42 : 52,
             child: Column(
               children: [
                 Container(
-                  width: 48,
+                  width: compact ? 42 : 48,
                   padding: const EdgeInsets.symmetric(vertical: 7),
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
@@ -327,10 +348,7 @@ class SchoolOverviewScreen extends StatelessWidget {
                       end: Alignment.bottomRight,
                       colors: isToday
                           ? [color, color.withOpacity(0.7)]
-                          : [
-                              color.withOpacity(0.14),
-                              color.withOpacity(0.06),
-                            ],
+                          : [color.withOpacity(0.14), color.withOpacity(0.06)],
                     ),
                     borderRadius: BorderRadius.circular(15),
                     border: Border.all(
@@ -351,7 +369,7 @@ class SchoolOverviewScreen extends StatelessWidget {
                         date == null ? '—' : '${date.day}',
                         style: TextStyle(
                           color: isToday ? Colors.white : color,
-                          fontSize: 17,
+                          fontSize: compact ? 15.5 : 17,
                           fontWeight: FontWeight.w900,
                           height: 1.05,
                         ),
@@ -390,7 +408,7 @@ class SchoolOverviewScreen extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: 10),
+          SizedBox(width: compact ? 8 : 10),
           Expanded(
             child: Padding(
               padding: EdgeInsets.only(bottom: isLast ? 0 : 12),
@@ -410,17 +428,23 @@ class SchoolOverviewScreen extends StatelessWidget {
     AdminController controller,
     Map<String, String> event,
   ) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     final className = event['className'] ?? '';
     final type = event['type'] ?? '';
     final color = _eventTypeColor(type);
     return SoftCard(
       tint: color,
-      padding: const EdgeInsets.fromLTRB(14, 13, 10, 13),
+      padding: EdgeInsets.fromLTRB(
+        compact ? 12 : 14,
+        compact ? 10 : 13,
+        10,
+        compact ? 10 : 13,
+      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _gradientIconTile(_eventTypeIcon(type), color),
-          const SizedBox(width: 12),
+          _gradientIconTile(compact, _eventTypeIcon(type), color),
+          SizedBox(width: compact ? 10 : 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -432,9 +456,9 @@ class SchoolOverviewScreen extends StatelessWidget {
                         event['title'] ?? '',
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AppColors.textPrimary,
-                          fontSize: 15,
+                          fontSize: compact ? 14 : 15,
                           fontWeight: FontWeight.w800,
                           height: 1.2,
                         ),
@@ -442,7 +466,7 @@ class SchoolOverviewScreen extends StatelessWidget {
                     ),
                     if (type.isNotEmpty) ...[
                       const SizedBox(width: 8),
-                      _elevatedPill(type, color),
+                      _elevatedPill(compact, type, color),
                     ],
                   ],
                 ),
@@ -465,6 +489,7 @@ class SchoolOverviewScreen extends StatelessWidget {
                 ],
                 const SizedBox(height: 8),
                 _elevatedPill(
+                  compact,
                   className.isEmpty ? 'Whole School' : className,
                   AppColors.primary,
                   icon: Icons.groups_rounded,
@@ -473,8 +498,7 @@ class SchoolOverviewScreen extends StatelessWidget {
             ),
           ),
           _cardActions(
-            onEdit: () =>
-                _showEventForm(context, controller, existing: event),
+            onEdit: () => _showEventForm(context, controller, existing: event),
             onDelete: () => _confirmDelete(
               'Delete Event',
               event['title'] ?? '',
@@ -491,17 +515,23 @@ class SchoolOverviewScreen extends StatelessWidget {
     AdminController controller,
     Map<String, String> exam,
   ) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     final subject = exam['subject'] ?? '';
     final color = SubjectColors.of(subject);
     final type = exam['type'] ?? '';
     return SoftCard(
       tint: color,
-      padding: const EdgeInsets.fromLTRB(14, 13, 10, 13),
+      padding: EdgeInsets.fromLTRB(
+        compact ? 12 : 14,
+        compact ? 10 : 13,
+        10,
+        compact ? 10 : 13,
+      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _gradientIconTile(SubjectColors.iconOf(subject), color),
-          const SizedBox(width: 12),
+          _gradientIconTile(compact, SubjectColors.iconOf(subject), color),
+          SizedBox(width: compact ? 10 : 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -513,9 +543,9 @@ class SchoolOverviewScreen extends StatelessWidget {
                         subject,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AppColors.textPrimary,
-                          fontSize: 15,
+                          fontSize: compact ? 14 : 15,
                           fontWeight: FontWeight.w800,
                         ),
                       ),
@@ -523,6 +553,7 @@ class SchoolOverviewScreen extends StatelessWidget {
                     if (type.isNotEmpty) ...[
                       const SizedBox(width: 8),
                       _elevatedPill(
+                        compact,
                         type,
                         AppColors.datesheet,
                         icon: type == 'Practical'
@@ -595,10 +626,10 @@ class SchoolOverviewScreen extends StatelessWidget {
     }
   }
 
-  Widget _gradientIconTile(IconData icon, Color color) {
+  Widget _gradientIconTile(bool compact, IconData icon, Color color) {
     return Container(
-      height: 46,
-      width: 46,
+      height: compact ? 40 : 46,
+      width: compact ? 40 : 46,
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
@@ -608,13 +639,13 @@ class SchoolOverviewScreen extends StatelessWidget {
         borderRadius: BorderRadius.circular(15),
         boxShadow: [
           BoxShadow(
-            color: color.withOpacity(0.34),
+            color: color.withOpacity(compact ? 0.22 : 0.34),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
         ],
       ),
-      child: Icon(icon, color: Colors.white, size: 22),
+      child: Icon(icon, color: Colors.white, size: compact ? 19 : 22),
     );
   }
 
@@ -640,18 +671,26 @@ class SchoolOverviewScreen extends StatelessWidget {
     );
   }
 
-  Widget _elevatedPill(String label, Color color, {IconData? icon}) {
+  Widget _elevatedPill(
+    bool compact,
+    String label,
+    Color color, {
+    IconData? icon,
+  }) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+      padding: EdgeInsets.symmetric(
+        horizontal: compact ? 8 : 9,
+        vertical: compact ? 3 : 4,
+      ),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [color.withOpacity(0.16), color.withOpacity(0.08)],
         ),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(compact ? 16 : 20),
         border: Border.all(color: color.withOpacity(0.24)),
         boxShadow: [
           BoxShadow(
-            color: color.withOpacity(0.14),
+            color: color.withOpacity(compact ? 0.09 : 0.14),
             blurRadius: 8,
             offset: const Offset(0, 3),
           ),
@@ -743,8 +782,13 @@ class SchoolOverviewScreen extends StatelessWidget {
   static String _fmtTime(String raw) {
     final parts = raw.split(':');
     if (parts.length < 2) return raw;
-    final dt = DateTime(2000, 1, 1, int.tryParse(parts[0]) ?? 0,
-        int.tryParse(parts[1]) ?? 0);
+    final dt = DateTime(
+      2000,
+      1,
+      1,
+      int.tryParse(parts[0]) ?? 0,
+      int.tryParse(parts[1]) ?? 0,
+    );
     return DateFormat('hh:mm a').format(dt);
   }
 
@@ -774,7 +818,8 @@ class SchoolOverviewScreen extends StatelessWidget {
         );
         if (picked != null) {
           setDialogState(
-              () => onPicked(DateFormat('yyyy-MM-dd').format(picked)));
+            () => onPicked(DateFormat('yyyy-MM-dd').format(picked)),
+          );
         }
       },
     );
@@ -802,8 +847,10 @@ class SchoolOverviewScreen extends StatelessWidget {
                 minute: int.tryParse(parts[1]) ?? 0,
               )
             : const TimeOfDay(hour: 9, minute: 0);
-        final picked =
-            await showTimePicker(context: context, initialTime: initial);
+        final picked = await showTimePicker(
+          context: context,
+          initialTime: initial,
+        );
         if (picked != null) {
           setDialogState(() => onPicked(_timeRaw(picked)));
         }
@@ -816,12 +863,12 @@ class SchoolOverviewScreen extends StatelessWidget {
     AdminController controller, {
     Map<String, String>? existing,
   }) {
-    final titleCtrl =
-        TextEditingController(text: existing?['title'] ?? '');
-    final locationCtrl =
-        TextEditingController(text: existing?['location'] ?? '');
-    String dateRaw = existing?['dateRaw'] ??
-        DateFormat('yyyy-MM-dd').format(DateTime.now());
+    final titleCtrl = TextEditingController(text: existing?['title'] ?? '');
+    final locationCtrl = TextEditingController(
+      text: existing?['location'] ?? '',
+    );
+    String dateRaw =
+        existing?['dateRaw'] ?? DateFormat('yyyy-MM-dd').format(DateTime.now());
     String startRaw = existing?['startRaw'] ?? '';
     String endRaw = existing?['endRaw'] ?? '';
     String type = existing?['type'] ?? 'Meeting';
@@ -844,18 +891,33 @@ class SchoolOverviewScreen extends StatelessWidget {
                     controller: titleCtrl,
                     decoration: const InputDecoration(labelText: 'Title'),
                   ),
-                  _dateField(dialogContext, 'Date', dateRaw, (v) => dateRaw = v,
-                      setDialogState),
+                  _dateField(
+                    dialogContext,
+                    'Date',
+                    dateRaw,
+                    (v) => dateRaw = v,
+                    setDialogState,
+                  ),
                   Row(
                     children: [
                       Expanded(
-                        child: _timeField(dialogContext, 'Start (optional)',
-                            startRaw, (v) => startRaw = v, setDialogState),
+                        child: _timeField(
+                          dialogContext,
+                          'Start (optional)',
+                          startRaw,
+                          (v) => startRaw = v,
+                          setDialogState,
+                        ),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: _timeField(dialogContext, 'End (optional)',
-                            endRaw, (v) => endRaw = v, setDialogState),
+                        child: _timeField(
+                          dialogContext,
+                          'End (optional)',
+                          endRaw,
+                          (v) => endRaw = v,
+                          setDialogState,
+                        ),
                       ),
                     ],
                   ),
@@ -869,9 +931,13 @@ class SchoolOverviewScreen extends StatelessWidget {
                     decoration: const InputDecoration(labelText: 'Type'),
                     items: const [
                       DropdownMenuItem(
-                          value: 'Meeting', child: Text('Meeting')),
+                        value: 'Meeting',
+                        child: Text('Meeting'),
+                      ),
                       DropdownMenuItem(
-                          value: 'Holiday', child: Text('Holiday')),
+                        value: 'Holiday',
+                        child: Text('Holiday'),
+                      ),
                       DropdownMenuItem(value: 'Exam', child: Text('Exam')),
                       DropdownMenuItem(value: 'Other', child: Text('Other')),
                     ],
@@ -891,10 +957,8 @@ class SchoolOverviewScreen extends StatelessWidget {
                         child: Text('Whole School'),
                       ),
                       ...controller.classes.map(
-                        (c) => DropdownMenuItem<String>(
-                          value: c,
-                          child: Text(c),
-                        ),
+                        (c) =>
+                            DropdownMenuItem<String>(value: c, child: Text(c)),
                       ),
                     ],
                     onChanged: (value) {
@@ -950,16 +1014,16 @@ class SchoolOverviewScreen extends StatelessWidget {
     AdminController controller, {
     Map<String, String>? existing,
   }) {
-    final subjectCtrl =
-        TextEditingController(text: existing?['subject'] ?? '');
+    final subjectCtrl = TextEditingController(text: existing?['subject'] ?? '');
     final roomCtrl = TextEditingController(text: existing?['room'] ?? '');
-    String dateRaw = existing?['dateRaw'] ??
-        DateFormat('yyyy-MM-dd').format(DateTime.now());
+    String dateRaw =
+        existing?['dateRaw'] ?? DateFormat('yyyy-MM-dd').format(DateTime.now());
     String startRaw = existing?['startRaw'] ?? '09:00:00';
     String endRaw = existing?['endRaw'] ?? '11:00:00';
     String type = existing?['type'] ?? 'Written';
     if (!['Written', 'Practical'].contains(type)) type = 'Written';
-    String className = existing?['className'] ??
+    String className =
+        existing?['className'] ??
         (controller.classes.isNotEmpty ? controller.classes.first : '');
     if (!controller.classes.contains(className) &&
         controller.classes.isNotEmpty) {
@@ -998,18 +1062,33 @@ class SchoolOverviewScreen extends StatelessWidget {
                       }
                     },
                   ),
-                  _dateField(dialogContext, 'Exam Date', dateRaw,
-                      (v) => dateRaw = v, setDialogState),
+                  _dateField(
+                    dialogContext,
+                    'Exam Date',
+                    dateRaw,
+                    (v) => dateRaw = v,
+                    setDialogState,
+                  ),
                   Row(
                     children: [
                       Expanded(
-                        child: _timeField(dialogContext, 'Start Time',
-                            startRaw, (v) => startRaw = v, setDialogState),
+                        child: _timeField(
+                          dialogContext,
+                          'Start Time',
+                          startRaw,
+                          (v) => startRaw = v,
+                          setDialogState,
+                        ),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: _timeField(dialogContext, 'End Time', endRaw,
-                            (v) => endRaw = v, setDialogState),
+                        child: _timeField(
+                          dialogContext,
+                          'End Time',
+                          endRaw,
+                          (v) => endRaw = v,
+                          setDialogState,
+                        ),
                       ),
                     ],
                   ),
@@ -1023,9 +1102,13 @@ class SchoolOverviewScreen extends StatelessWidget {
                     decoration: const InputDecoration(labelText: 'Type'),
                     items: const [
                       DropdownMenuItem(
-                          value: 'Written', child: Text('Written')),
+                        value: 'Written',
+                        child: Text('Written'),
+                      ),
                       DropdownMenuItem(
-                          value: 'Practical', child: Text('Practical')),
+                        value: 'Practical',
+                        child: Text('Practical'),
+                      ),
                     ],
                     onChanged: (value) {
                       if (value != null) setDialogState(() => type = value);
@@ -1097,23 +1180,29 @@ class _KpiTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     return FadeSlideIn(
       delay: Duration(milliseconds: 90 + delay * 90),
       child: Container(
-        padding: const EdgeInsets.fromLTRB(13, 13, 13, 12),
+        padding: EdgeInsets.fromLTRB(
+          compact ? 12 : 13,
+          compact ? 10 : 13,
+          compact ? 12 : 13,
+          compact ? 10 : 12,
+        ),
         decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [Colors.white, color.withOpacity(0.07)],
           ),
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(compact ? 16 : 20),
           border: Border.all(color: color.withOpacity(0.16)),
           boxShadow: [
             BoxShadow(
-              color: color.withOpacity(0.12),
-              blurRadius: 16,
-              offset: const Offset(0, 7),
+              color: color.withOpacity(compact ? 0.08 : 0.12),
+              blurRadius: compact ? 10 : 16,
+              offset: Offset(0, compact ? 4 : 7),
             ),
           ],
         ),
@@ -1134,7 +1223,7 @@ class _KpiTile extends StatelessWidget {
                     borderRadius: BorderRadius.circular(11),
                     boxShadow: [
                       BoxShadow(
-                        color: color.withOpacity(0.32),
+                        color: color.withOpacity(compact ? 0.21 : 0.32),
                         blurRadius: 8,
                         offset: const Offset(0, 3),
                       ),
@@ -1161,9 +1250,9 @@ class _KpiTile extends StatelessWidget {
             const SizedBox(height: 9),
             CountUpText(
               value: value,
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.textPrimary,
-                fontSize: 24,
+                fontSize: compact ? 20 : 24,
                 fontWeight: FontWeight.w900,
                 letterSpacing: -0.5,
                 height: 1,

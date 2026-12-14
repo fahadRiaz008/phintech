@@ -35,6 +35,7 @@ class CalendarScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     return Scaffold(
       backgroundColor: AppColors.background,
       floatingActionButton: FloatingActionButton.extended(
@@ -58,18 +59,18 @@ class CalendarScreen extends StatelessWidget {
                 constraints: const BoxConstraints(maxWidth: 1280),
                 child: Padding(
                   padding: EdgeInsets.fromLTRB(
-                    wide ? 28 : 20,
+                    wide ? 28 : (compact ? 14 : 20),
                     12,
-                    wide ? 28 : 20,
+                    wide ? 28 : (compact ? 14 : 20),
                     12,
                   ),
                   child: Column(
                     children: [
-                      _buildHeader(),
+                      _buildHeader(compact),
                       Obx(
                         () => controller.isLoading.value
-                            ? const Padding(
-                                padding: EdgeInsets.only(top: 10),
+                            ? Padding(
+                                padding: EdgeInsets.only(top: compact ? 8 : 10),
                                 child: ClipRRect(
                                   borderRadius: BorderRadius.all(
                                     Radius.circular(8),
@@ -81,7 +82,7 @@ class CalendarScreen extends StatelessWidget {
                                   ),
                                 ),
                               )
-                            : const SizedBox(height: 10),
+                            : SizedBox(height: compact ? 8 : 10),
                       ),
                       Expanded(
                         child: RefreshIndicator(
@@ -109,6 +110,7 @@ class CalendarScreen extends StatelessWidget {
   }
 
   Widget _buildBody(BuildContext context, {required bool twoColumn}) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     final summary = GlassSummaryBand(
       title: 'School Calendar',
       subtitle: 'Events, holidays & exams in one place',
@@ -142,10 +144,10 @@ class CalendarScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             summary,
-            const SizedBox(height: 12),
-            _buildCalendarCard(),
-            const SizedBox(height: 10),
-            _buildSelectedDateHeader(),
+            SizedBox(height: compact ? 9 : 12),
+            _buildCalendarCard(compact),
+            SizedBox(height: compact ? 8 : 10),
+            _buildSelectedDateHeader(compact),
             const SizedBox(height: 8),
             _buildEvents(context),
           ],
@@ -160,33 +162,33 @@ class CalendarScreen extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           summary,
-          const SizedBox(height: 14),
+          SizedBox(height: compact ? 11 : 14),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(flex: 3, child: _buildCalendarCard()),
-              const SizedBox(width: 18),
+              Expanded(flex: 3, child: _buildCalendarCard(compact)),
+              SizedBox(width: compact ? 12 : 18),
               Expanded(
                 flex: 2,
                 child: Container(
-                  padding: const EdgeInsets.all(18),
+                  padding: EdgeInsets.all(compact ? 13 : 18),
                   decoration: BoxDecoration(
                     color: AppColors.white,
-                    borderRadius: BorderRadius.circular(21),
+                    borderRadius: BorderRadius.circular(compact ? 17 : 21),
                     border: Border.all(color: AppColors.border),
                     boxShadow: [
                       BoxShadow(
                         color: AppColors.calendar.withOpacity(0.07),
-                        blurRadius: 16,
-                        offset: const Offset(0, 6),
+                        blurRadius: compact ? 10 : 16,
+                        offset: Offset(0, compact ? 4 : 6),
                       ),
                     ],
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _buildSelectedDateHeader(),
-                      const SizedBox(height: 12),
+                      _buildSelectedDateHeader(compact),
+                      SizedBox(height: compact ? 9 : 12),
                       _buildEvents(context),
                     ],
                   ),
@@ -263,17 +265,17 @@ class CalendarScreen extends StatelessWidget {
   // Pieces
   // -------------------------------------------------------------------
 
-  Widget _buildHeader() {
+  Widget _buildHeader(bool compact) {
     return Container(
-      height: 64,
+      height: compact ? 54 : 64,
       width: double.infinity,
       decoration: BoxDecoration(
         gradient: AppColors.welcomeGradient,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(compact ? 16 : 20),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primary.withOpacity(0.20),
-            blurRadius: 15,
+            color: AppColors.primary.withOpacity(compact ? 0.13 : 0.2),
+            blurRadius: compact ? 10 : 15,
             offset: const Offset(0, 5),
           ),
         ],
@@ -290,7 +292,7 @@ class CalendarScreen extends StatelessWidget {
               size: 18,
             ),
           ),
-          const Expanded(
+          Expanded(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -301,7 +303,7 @@ class CalendarScreen extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: AppColors.white,
-                    fontSize: 18,
+                    fontSize: compact ? 16.5 : 18,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
@@ -331,10 +333,10 @@ class CalendarScreen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(13),
                   border: Border.all(color: Colors.white.withOpacity(0.20)),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.refresh_rounded,
                   color: AppColors.white,
-                  size: 20,
+                  size: compact ? 18 : 20,
                 ),
               ),
             ),
@@ -348,10 +350,10 @@ class CalendarScreen extends StatelessWidget {
               color: Colors.white.withOpacity(0.14),
               borderRadius: BorderRadius.circular(13),
             ),
-            child: const Icon(
+            child: Icon(
               Icons.calendar_month_rounded,
               color: AppColors.white,
-              size: 23,
+              size: compact ? 20 : 23,
             ),
           ),
         ],
@@ -359,7 +361,7 @@ class CalendarScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildCalendarCard() {
+  Widget _buildCalendarCard(bool compact) {
     final month = controller.displayedMonth.value;
     final selected = controller.selectedDate.value;
 
@@ -370,15 +372,20 @@ class CalendarScreen extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      padding: EdgeInsets.fromLTRB(
+        compact ? 12 : 14,
+        compact ? 10 : 12,
+        compact ? 12 : 14,
+        compact ? 10 : 12,
+      ),
       decoration: BoxDecoration(
         color: AppColors.white,
-        borderRadius: BorderRadius.circular(21),
+        borderRadius: BorderRadius.circular(compact ? 17 : 21),
         border: Border.all(color: AppColors.border),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.03),
-            blurRadius: 14,
+            blurRadius: compact ? 9 : 14,
             offset: const Offset(0, 5),
           ),
         ],
@@ -400,7 +407,7 @@ class CalendarScreen extends StatelessWidget {
                   size: 19,
                 ),
               ),
-              const SizedBox(width: 10),
+              SizedBox(width: compact ? 8 : 10),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -409,9 +416,9 @@ class CalendarScreen extends StatelessWidget {
                       monthName(month.month),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AppColors.textPrimary,
-                        fontSize: 16,
+                        fontSize: compact ? 15 : 16,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
@@ -426,17 +433,19 @@ class CalendarScreen extends StatelessWidget {
                 ),
               ),
               _monthNavButton(
+                compact,
                 icon: Icons.chevron_left_rounded,
                 onTap: controller.previousMonth,
               ),
               const SizedBox(width: 6),
               _monthNavButton(
+                compact,
                 icon: Icons.chevron_right_rounded,
                 onTap: controller.nextMonth,
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          SizedBox(height: compact ? 8 : 10),
           Row(
             children: weekdays.map((day) {
               return Expanded(
@@ -520,7 +529,9 @@ class CalendarScreen extends StatelessWidget {
                     boxShadow: isSelected
                         ? [
                             BoxShadow(
-                              color: AppColors.calendar.withOpacity(0.38),
+                              color: AppColors.calendar.withOpacity(
+                                compact ? 0.25 : 0.38,
+                              ),
                               blurRadius: 10,
                               offset: const Offset(0, 4),
                             ),
@@ -573,11 +584,11 @@ class CalendarScreen extends StatelessWidget {
               );
             },
           ),
-          const SizedBox(height: 10),
+          SizedBox(height: compact ? 8 : 10),
           Row(
             children: [
               _legendDot(AppColors.calendar, 'Event'),
-              const SizedBox(width: 14),
+              SizedBox(width: compact ? 11 : 14),
               _legendDot(AppColors.datesheet, 'Exam'),
               const Spacer(),
               GestureDetector(
@@ -617,7 +628,8 @@ class CalendarScreen extends StatelessWidget {
     );
   }
 
-  Widget _monthNavButton({
+  Widget _monthNavButton(
+    bool compact, {
     required IconData icon,
     required VoidCallback onTap,
   }) {
@@ -630,7 +642,11 @@ class CalendarScreen extends StatelessWidget {
           color: AppColors.background,
           borderRadius: BorderRadius.circular(9),
         ),
-        child: Icon(icon, color: AppColors.textPrimary, size: 20),
+        child: Icon(
+          icon,
+          color: AppColors.textPrimary,
+          size: compact ? 18 : 20,
+        ),
       ),
     );
   }
@@ -665,7 +681,7 @@ class CalendarScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildSelectedDateHeader() {
+  Widget _buildSelectedDateHeader(bool compact) {
     final date = controller.selectedDate.value;
     final events = controller.getEventsForDate(date);
 
@@ -675,11 +691,11 @@ class CalendarScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
+              Text(
                 'Selected Date',
                 style: TextStyle(
                   color: AppColors.textPrimary,
-                  fontSize: 15,
+                  fontSize: compact ? 14 : 15,
                   fontWeight: FontWeight.w800,
                 ),
               ),
@@ -696,7 +712,10 @@ class CalendarScreen extends StatelessWidget {
           ),
         ),
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+          padding: EdgeInsets.symmetric(
+            horizontal: compact ? 8 : 9,
+            vertical: compact ? 5 : 6,
+          ),
           decoration: BoxDecoration(
             color: events.isEmpty
                 ? AppColors.background
@@ -719,6 +738,7 @@ class CalendarScreen extends StatelessWidget {
   }
 
   Widget _buildEvents(BuildContext context) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     final date = controller.selectedDate.value;
     final events = controller.getEventsForDate(date);
 
@@ -732,8 +752,8 @@ class CalendarScreen extends StatelessWidget {
     }
 
     if (events.isEmpty) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(vertical: 10),
+      return Padding(
+        padding: EdgeInsets.symmetric(vertical: compact ? 8 : 10),
         child: GlassEmptyState(
           icon: Icons.event_available_rounded,
           title: 'No events for this date',
@@ -780,13 +800,13 @@ class CalendarScreen extends StatelessWidget {
               children: [
                 Container(
                   width: 4,
-                  height: 52,
+                  height: compact ? 42 : 52,
                   decoration: BoxDecoration(
                     color: color,
                     borderRadius: BorderRadius.circular(8),
                   ),
                 ),
-                const SizedBox(width: 10),
+                SizedBox(width: compact ? 8 : 10),
                 Container(
                   height: 38,
                   width: 38,
@@ -802,7 +822,7 @@ class CalendarScreen extends StatelessWidget {
                     size: 19,
                   ),
                 ),
-                const SizedBox(width: 10),
+                SizedBox(width: compact ? 8 : 10),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -879,9 +899,9 @@ class CalendarScreen extends StatelessWidget {
                       const SizedBox(height: 6),
                     ],
                     Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 7,
-                        vertical: 4,
+                      padding: EdgeInsets.symmetric(
+                        horizontal: compact ? 6 : 7,
+                        vertical: compact ? 3 : 4,
                       ),
                       decoration: BoxDecoration(
                         color: color.withOpacity(0.08),

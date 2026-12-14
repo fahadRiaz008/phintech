@@ -12,6 +12,7 @@ class ClassesScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     final List<Color> colors = [
       AppColors.primary,
       AppColors.homework,
@@ -26,24 +27,31 @@ class ClassesScreen extends StatelessWidget {
       body: SafeArea(
         child: _CentredContent(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 14, 20, 16),
+            padding: EdgeInsets.fromLTRB(
+              compact ? 14 : 20,
+              compact ? 11 : 14,
+              compact ? 14 : 20,
+              compact ? 12 : 16,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Container(
-                  constraints: const BoxConstraints(minHeight: 72),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 10,
+                  constraints: BoxConstraints(minHeight: compact ? 60 : 72),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: compact ? 10 : 12,
+                    vertical: compact ? 8 : 10,
                   ),
                   decoration: BoxDecoration(
                     gradient: AppColors.welcomeGradient,
-                    borderRadius: BorderRadius.circular(22),
+                    borderRadius: BorderRadius.circular(compact ? 18 : 22),
                     boxShadow: [
                       BoxShadow(
-                        color: AppColors.primary.withOpacity(0.22),
-                        blurRadius: 18,
-                        offset: const Offset(0, 8),
+                        color: AppColors.primary.withOpacity(
+                          compact ? 0.14 : 0.22,
+                        ),
+                        blurRadius: compact ? 12 : 18,
+                        offset: Offset(0, compact ? 5 : 8),
                       ),
                     ],
                   ),
@@ -54,8 +62,8 @@ class ClassesScreen extends StatelessWidget {
                           Get.back();
                         },
                         child: Container(
-                          height: 46,
-                          width: 46,
+                          height: compact ? 40 : 46,
+                          width: compact ? 40 : 46,
                           decoration: BoxDecoration(
                             color: Colors.white.withOpacity(0.16),
                             borderRadius: BorderRadius.circular(15),
@@ -63,17 +71,17 @@ class ClassesScreen extends StatelessWidget {
                               color: Colors.white.withOpacity(0.20),
                             ),
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.arrow_back_rounded,
                             color: Colors.white,
-                            size: 23,
+                            size: compact ? 20 : 23,
                           ),
                         ),
                       ),
 
-                      const SizedBox(width: 12),
+                      SizedBox(width: compact ? 10 : 12),
 
-                      const Expanded(
+                      Expanded(
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -82,7 +90,7 @@ class ClassesScreen extends StatelessWidget {
                               'Classes',
                               style: TextStyle(
                                 color: Colors.white,
-                                fontSize: 19,
+                                fontSize: compact ? 17.5 : 19,
                                 fontWeight: FontWeight.w800,
                                 letterSpacing: -0.3,
                               ),
@@ -101,8 +109,8 @@ class ClassesScreen extends StatelessWidget {
                       ),
 
                       Container(
-                        height: 46,
-                        width: 46,
+                        height: compact ? 40 : 46,
+                        width: compact ? 40 : 46,
                         decoration: BoxDecoration(
                           color: Colors.white.withOpacity(0.16),
                           borderRadius: BorderRadius.circular(15),
@@ -110,17 +118,17 @@ class ClassesScreen extends StatelessWidget {
                             color: Colors.white.withOpacity(0.20),
                           ),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.school_rounded,
                           color: Colors.white,
-                          size: 23,
+                          size: compact ? 20 : 23,
                         ),
                       ),
                     ],
                   ),
                 ),
 
-                const SizedBox(height: 16),
+                SizedBox(height: compact ? 12 : 16),
 
                 Obx(
                   () => GlassSummaryBand(
@@ -146,12 +154,12 @@ class ClassesScreen extends StatelessWidget {
                   ),
                 ),
 
-                const SizedBox(height: 20),
+                SizedBox(height: compact ? 12 : 20),
 
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    const Expanded(
+                    Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -159,7 +167,7 @@ class ClassesScreen extends StatelessWidget {
                             'Select a Class',
                             style: TextStyle(
                               color: AppColors.textPrimary,
-                              fontSize: 23,
+                              fontSize: compact ? 20 : 23,
                               fontWeight: FontWeight.w800,
                               letterSpacing: -0.4,
                             ),
@@ -178,9 +186,9 @@ class ClassesScreen extends StatelessWidget {
                     ),
 
                     Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 11,
-                        vertical: 7,
+                      padding: EdgeInsets.symmetric(
+                        horizontal: compact ? 10 : 11,
+                        vertical: compact ? 6 : 7,
                       ),
                       decoration: BoxDecoration(
                         color: AppColors.primary.withOpacity(0.08),
@@ -214,7 +222,7 @@ class ClassesScreen extends StatelessWidget {
                   ],
                 ),
 
-                const SizedBox(height: 18),
+                SizedBox(height: compact ? 12 : 18),
 
                 Expanded(
                   child: Obx(() {
@@ -240,7 +248,7 @@ class ClassesScreen extends StatelessWidget {
                     return _ResponsiveCardList(
                       itemCount: controller.classes.length,
                       cardExtent: 76,
-                      spacing: 12,
+                      spacing: compact ? 9 : 12,
                       bottomPadding: 10,
                       itemBuilder: (context, index) {
                         final className = controller.classes[index];
@@ -255,17 +263,19 @@ class ClassesScreen extends StatelessWidget {
                               );
                             },
                             child: Container(
-                              height: 76,
+                              height: compact ? 64 : 76,
                               decoration: BoxDecoration(
                                 color: Colors.white,
-                                borderRadius: BorderRadius.circular(21),
+                                borderRadius: BorderRadius.circular(
+                                  compact ? 17 : 21,
+                                ),
                                 border: Border.all(color: AppColors.border),
                                 boxShadow: [
                                   BoxShadow(
                                     color: color.withOpacity(0.07),
-                                    blurRadius: 16,
+                                    blurRadius: compact ? 10 : 16,
                                     spreadRadius: -2,
-                                    offset: const Offset(0, 7),
+                                    offset: Offset(0, compact ? 4 : 7),
                                   ),
                                 ],
                               ),
@@ -273,8 +283,8 @@ class ClassesScreen extends StatelessWidget {
                                 children: [
                                   Positioned(
                                     left: 0,
-                                    top: 17,
-                                    bottom: 17,
+                                    top: compact ? 14 : 17,
+                                    bottom: compact ? 14 : 17,
                                     child: Container(
                                       width: 4,
                                       decoration: BoxDecoration(
@@ -288,17 +298,17 @@ class ClassesScreen extends StatelessWidget {
                                   ),
 
                                   Padding(
-                                    padding: const EdgeInsets.fromLTRB(
-                                      16,
-                                      11,
+                                    padding: EdgeInsets.fromLTRB(
+                                      compact ? 14 : 16,
+                                      compact ? 9 : 11,
                                       12,
-                                      11,
+                                      compact ? 9 : 11,
                                     ),
                                     child: Row(
                                       children: [
                                         Container(
-                                          height: 52,
-                                          width: 52,
+                                          height: compact ? 42 : 52,
+                                          width: compact ? 42 : 52,
                                           decoration: BoxDecoration(
                                             color: color.withOpacity(0.09),
                                             borderRadius: BorderRadius.circular(
@@ -308,11 +318,11 @@ class ClassesScreen extends StatelessWidget {
                                           child: Icon(
                                             Icons.groups_rounded,
                                             color: color,
-                                            size: 25,
+                                            size: compact ? 20 : 25,
                                           ),
                                         ),
 
-                                        const SizedBox(width: 14),
+                                        SizedBox(width: compact ? 11 : 14),
 
                                         Expanded(
                                           child: Column(
@@ -325,9 +335,9 @@ class ClassesScreen extends StatelessWidget {
                                                 className,
                                                 maxLines: 1,
                                                 overflow: TextOverflow.ellipsis,
-                                                style: const TextStyle(
+                                                style: TextStyle(
                                                   color: AppColors.textPrimary,
-                                                  fontSize: 16,
+                                                  fontSize: compact ? 15 : 16,
                                                   fontWeight: FontWeight.w800,
                                                   letterSpacing: -0.2,
                                                 ),
@@ -438,6 +448,7 @@ class _ResponsiveCardList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
@@ -459,7 +470,7 @@ class _ResponsiveCardList extends StatelessWidget {
           itemCount: itemCount,
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: columns,
-            crossAxisSpacing: 14,
+            crossAxisSpacing: compact ? 10 : 14,
             mainAxisSpacing: spacing,
             mainAxisExtent: cardExtent,
           ),
@@ -476,17 +487,18 @@ class _LoadingState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           CircularProgressIndicator(color: color),
-          const SizedBox(height: 14),
-          const Text(
+          SizedBox(height: compact ? 11 : 14),
+          Text(
             'Loading...',
             style: TextStyle(
               color: AppColors.textSecondary,
-              fontSize: 13,
+              fontSize: compact ? 12 : 13,
               fontWeight: FontWeight.w600,
             ),
           ),

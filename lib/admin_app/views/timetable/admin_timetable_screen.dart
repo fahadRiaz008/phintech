@@ -95,8 +95,7 @@ class _AdminTimetableScreenState extends State<AdminTimetableScreen> {
       ]);
       final classes = results[0] as List<ClassInfo>;
       final teachers = results[1] as List<TeacherInfo>;
-      final classId = (_classId != null &&
-              classes.any((c) => c.id == _classId))
+      final classId = (_classId != null && classes.any((c) => c.id == _classId))
           ? _classId
           : (classes.isEmpty ? null : classes.first.id);
       final entries = classId == null
@@ -248,6 +247,7 @@ class _AdminTimetableScreenState extends State<AdminTimetableScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     return Scaffold(
       backgroundColor: AppColors.background,
       floatingActionButton: FloatingActionButton.extended(
@@ -273,21 +273,19 @@ class _AdminTimetableScreenState extends State<AdminTimetableScreen> {
                 constraints: const BoxConstraints(maxWidth: 1280),
                 child: Padding(
                   padding: EdgeInsets.fromLTRB(
-                    wide ? 28 : 20,
+                    wide ? 28 : (compact ? 14 : 20),
                     12,
-                    wide ? 28 : 20,
+                    wide ? 28 : (compact ? 14 : 20),
                     12,
                   ),
                   child: Column(
                     children: [
                       _buildHeader(),
                       if (_loading || _saving)
-                        const Padding(
-                          padding: EdgeInsets.only(top: 10),
+                        Padding(
+                          padding: EdgeInsets.only(top: compact ? 8 : 10),
                           child: ClipRRect(
-                            borderRadius: BorderRadius.all(
-                              Radius.circular(8),
-                            ),
+                            borderRadius: BorderRadius.all(Radius.circular(8)),
                             child: LinearProgressIndicator(
                               minHeight: 3,
                               color: AppColors.timetable,
@@ -296,7 +294,7 @@ class _AdminTimetableScreenState extends State<AdminTimetableScreen> {
                           ),
                         )
                       else
-                        const SizedBox(height: 12),
+                        SizedBox(height: compact ? 9 : 12),
                       Expanded(
                         child: RefreshIndicator(
                           color: AppColors.timetable,
@@ -305,10 +303,7 @@ class _AdminTimetableScreenState extends State<AdminTimetableScreen> {
                             physics: const AlwaysScrollableScrollPhysics(
                               parent: BouncingScrollPhysics(),
                             ),
-                            child: _buildBody(
-                              wide: wide,
-                              twoColumn: twoColumn,
-                            ),
+                            child: _buildBody(wide: wide, twoColumn: twoColumn),
                           ),
                         ),
                       ),
@@ -324,6 +319,7 @@ class _AdminTimetableScreenState extends State<AdminTimetableScreen> {
   }
 
   Widget _buildBody({required bool wide, required bool twoColumn}) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     if (_error != null && _classes.isEmpty) {
       return Padding(
         padding: const EdgeInsets.only(top: 40, bottom: 92),
@@ -335,7 +331,7 @@ class _AdminTimetableScreenState extends State<AdminTimetableScreen> {
               subtitle: _error,
               color: AppColors.timetable,
             ),
-            const SizedBox(height: 14),
+            SizedBox(height: compact ? 11 : 14),
             FilledButton.icon(
               onPressed: _load,
               style: FilledButton.styleFrom(
@@ -378,11 +374,11 @@ class _AdminTimetableScreenState extends State<AdminTimetableScreen> {
             ),
           ],
         ),
-        const SizedBox(height: 14),
+        SizedBox(height: compact ? 11 : 14),
         _buildClassFilter(),
-        const SizedBox(height: 12),
+        SizedBox(height: compact ? 9 : 12),
         _buildDaySelector(),
-        const SizedBox(height: 14),
+        SizedBox(height: compact ? 11 : 14),
         _buildScheduleHeader(schedule.length),
         const SizedBox(height: 9),
         _buildSchedule(schedule),
@@ -401,7 +397,7 @@ class _AdminTimetableScreenState extends State<AdminTimetableScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(flex: 5, child: mainColumn),
-          const SizedBox(width: 18),
+          SizedBox(width: compact ? 12 : 18),
           SizedBox(width: 320, child: _buildWeekOverview()),
         ],
       ),
@@ -409,16 +405,17 @@ class _AdminTimetableScreenState extends State<AdminTimetableScreen> {
   }
 
   Widget _buildHeader() {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     return Container(
-      height: 64,
+      height: compact ? 54 : 64,
       width: double.infinity,
       decoration: BoxDecoration(
         gradient: AppColors.welcomeGradient,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(compact ? 16 : 20),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primary.withOpacity(0.20),
-            blurRadius: 15,
+            color: AppColors.primary.withOpacity(compact ? 0.13 : 0.2),
+            blurRadius: compact ? 10 : 15,
             offset: const Offset(0, 5),
           ),
         ],
@@ -433,7 +430,7 @@ class _AdminTimetableScreenState extends State<AdminTimetableScreen> {
               size: 18,
             ),
           ),
-          const Expanded(
+          Expanded(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -444,7 +441,7 @@ class _AdminTimetableScreenState extends State<AdminTimetableScreen> {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: AppColors.white,
-                    fontSize: 18,
+                    fontSize: compact ? 16.5 : 18,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
@@ -474,10 +471,10 @@ class _AdminTimetableScreenState extends State<AdminTimetableScreen> {
                   borderRadius: BorderRadius.circular(13),
                   border: Border.all(color: Colors.white.withOpacity(0.20)),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.refresh_rounded,
                   color: AppColors.white,
-                  size: 20,
+                  size: compact ? 18 : 20,
                 ),
               ),
             ),
@@ -491,10 +488,10 @@ class _AdminTimetableScreenState extends State<AdminTimetableScreen> {
               color: Colors.white.withOpacity(0.14),
               borderRadius: BorderRadius.circular(13),
             ),
-            child: const Icon(
+            child: Icon(
               Icons.schedule_rounded,
               color: AppColors.white,
-              size: 23,
+              size: compact ? 20 : 23,
             ),
           ),
         ],
@@ -503,6 +500,7 @@ class _AdminTimetableScreenState extends State<AdminTimetableScreen> {
   }
 
   Widget _buildClassFilter() {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     if (_classes.isEmpty) return const SizedBox.shrink();
     return SizedBox(
       height: 40,
@@ -519,14 +517,14 @@ class _AdminTimetableScreenState extends State<AdminTimetableScreen> {
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 240),
               curve: Curves.easeOutCubic,
-              padding: const EdgeInsets.symmetric(horizontal: 15),
+              padding: EdgeInsets.symmetric(horizontal: compact ? 13 : 15),
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 gradient: selected
                     ? const LinearGradient(colors: _gradient)
                     : null,
                 color: selected ? null : AppColors.white,
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(compact ? 16 : 20),
                 border: Border.all(
                   color: selected
                       ? AppColors.timetable.withOpacity(0.4)
@@ -535,7 +533,9 @@ class _AdminTimetableScreenState extends State<AdminTimetableScreen> {
                 boxShadow: selected
                     ? [
                         BoxShadow(
-                          color: AppColors.timetable.withOpacity(0.32),
+                          color: AppColors.timetable.withOpacity(
+                            compact ? 0.21 : 0.32,
+                          ),
                           blurRadius: 10,
                           offset: const Offset(0, 4),
                         ),
@@ -548,9 +548,7 @@ class _AdminTimetableScreenState extends State<AdminTimetableScreen> {
                   Icon(
                     Icons.groups_rounded,
                     size: 15,
-                    color: selected
-                        ? AppColors.white
-                        : AppColors.textSecondary,
+                    color: selected ? AppColors.white : AppColors.textSecondary,
                   ),
                   const SizedBox(width: 6),
                   Text(
@@ -573,18 +571,19 @@ class _AdminTimetableScreenState extends State<AdminTimetableScreen> {
   }
 
   Widget _buildDaySelector() {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         color: AppColors.white,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(compact ? 18 : 22),
         border: Border.all(color: AppColors.border),
         boxShadow: [
           BoxShadow(
             color: AppColors.timetable.withOpacity(0.08),
-            blurRadius: 14,
-            offset: const Offset(0, 6),
+            blurRadius: compact ? 9 : 14,
+            offset: Offset(0, compact ? 4 : 6),
           ),
         ],
       ),
@@ -606,6 +605,7 @@ class _AdminTimetableScreenState extends State<AdminTimetableScreen> {
   }
 
   Widget _buildScheduleHeader(int count) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     return Row(
       children: [
         Expanded(
@@ -614,10 +614,10 @@ class _AdminTimetableScreenState extends State<AdminTimetableScreen> {
             children: [
               Text(
                 kWeekDays[_day - 1],
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppColors.textPrimary,
-                  fontSize: 17,
-                  fontWeight: FontWeight.w800,
+                  fontSize: compact ? 15.5 : 17,
+                  fontWeight: compact ? FontWeight.w700 : FontWeight.w800,
                 ),
               ),
               const SizedBox(height: 2),
@@ -633,7 +633,10 @@ class _AdminTimetableScreenState extends State<AdminTimetableScreen> {
           ),
         ),
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          padding: EdgeInsets.symmetric(
+            horizontal: compact ? 9 : 10,
+            vertical: compact ? 5 : 6,
+          ),
           decoration: BoxDecoration(
             color: AppColors.timetable.withOpacity(0.10),
             borderRadius: BorderRadius.circular(9),
@@ -652,6 +655,7 @@ class _AdminTimetableScreenState extends State<AdminTimetableScreen> {
   }
 
   Widget _buildSchedule(List<TimetableEntry> schedule) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     if (_loading && schedule.isEmpty) {
       return const Padding(
         padding: EdgeInsets.symmetric(vertical: 44),
@@ -661,8 +665,8 @@ class _AdminTimetableScreenState extends State<AdminTimetableScreen> {
       );
     }
     if (_classes.isEmpty) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(vertical: 18),
+      return Padding(
+        padding: EdgeInsets.symmetric(vertical: compact ? 13 : 18),
         child: GlassEmptyState(
           icon: Icons.groups_rounded,
           title: 'No classes yet',
@@ -675,7 +679,7 @@ class _AdminTimetableScreenState extends State<AdminTimetableScreen> {
     }
     if (schedule.isEmpty) {
       return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 18),
+        padding: EdgeInsets.symmetric(vertical: compact ? 13 : 18),
         child: GlassEmptyState(
           icon: Icons.event_busy_rounded,
           title: 'No periods scheduled',
@@ -718,20 +722,21 @@ class _AdminTimetableScreenState extends State<AdminTimetableScreen> {
 
   /// Wide-web side panel: per-day period counts for the week.
   Widget _buildWeekOverview() {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     final counts = [for (var day = 1; day <= 5; day++) _countForDay(day)];
     final maxCount = counts.fold(0, (a, b) => a > b ? a : b);
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(18),
+      padding: EdgeInsets.all(compact ? 13 : 18),
       decoration: BoxDecoration(
         color: AppColors.white,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(compact ? 18 : 22),
         border: Border.all(color: AppColors.border),
         boxShadow: [
           BoxShadow(
             color: AppColors.timetable.withOpacity(0.08),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
+            blurRadius: compact ? 10 : 16,
+            offset: Offset(0, compact ? 4 : 6),
           ),
         ],
       ),
@@ -753,16 +758,16 @@ class _AdminTimetableScreenState extends State<AdminTimetableScreen> {
                   size: 19,
                 ),
               ),
-              const SizedBox(width: 11),
+              SizedBox(width: compact ? 9 : 11),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'Week Overview',
                       style: TextStyle(
                         color: AppColors.textPrimary,
-                        fontSize: 15,
+                        fontSize: compact ? 14 : 15,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
@@ -782,15 +787,18 @@ class _AdminTimetableScreenState extends State<AdminTimetableScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: compact ? 12 : 16),
           for (var day = 1; day <= 5; day++) ...[
             _weekDayRow(day, counts[day - 1], maxCount),
-            if (day < 5) const SizedBox(height: 10),
+            if (day < 5) SizedBox(height: compact ? 8 : 10),
           ],
-          const SizedBox(height: 16),
+          SizedBox(height: compact ? 12 : 16),
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            padding: EdgeInsets.symmetric(
+              horizontal: compact ? 12 : 14,
+              vertical: compact ? 10 : 12,
+            ),
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [
@@ -799,9 +807,7 @@ class _AdminTimetableScreenState extends State<AdminTimetableScreen> {
                 ],
               ),
               borderRadius: BorderRadius.circular(15),
-              border: Border.all(
-                color: AppColors.timetable.withOpacity(0.20),
-              ),
+              border: Border.all(color: AppColors.timetable.withOpacity(0.20)),
             ),
             child: Row(
               children: [
@@ -823,9 +829,9 @@ class _AdminTimetableScreenState extends State<AdminTimetableScreen> {
                 ),
                 CountUpText(
                   value: _entries.length,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.timetable,
-                    fontSize: 17,
+                    fontSize: compact ? 15.5 : 17,
                     fontWeight: FontWeight.w900,
                   ),
                 ),
@@ -838,6 +844,7 @@ class _AdminTimetableScreenState extends State<AdminTimetableScreen> {
   }
 
   Widget _weekDayRow(int day, int count, int maxCount) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     final selected = _day == day;
     final fraction = maxCount == 0 ? 0.0 : count / maxCount;
     return PressScale(
@@ -845,7 +852,10 @@ class _AdminTimetableScreenState extends State<AdminTimetableScreen> {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 240),
         curve: Curves.easeOutCubic,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        padding: EdgeInsets.symmetric(
+          horizontal: compact ? 10 : 12,
+          vertical: compact ? 8 : 10,
+        ),
         decoration: BoxDecoration(
           color: selected
               ? AppColors.timetable.withOpacity(0.09)
@@ -891,7 +901,7 @@ class _AdminTimetableScreenState extends State<AdminTimetableScreen> {
                 ],
               ),
             ),
-            const SizedBox(width: 10),
+            SizedBox(width: compact ? 8 : 10),
             Expanded(
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(6),
@@ -903,9 +913,12 @@ class _AdminTimetableScreenState extends State<AdminTimetableScreen> {
                 ),
               ),
             ),
-            const SizedBox(width: 10),
+            SizedBox(width: compact ? 8 : 10),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              padding: EdgeInsets.symmetric(
+                horizontal: compact ? 7 : 8,
+                vertical: compact ? 3 : 4,
+              ),
               decoration: BoxDecoration(
                 color: AppColors.timetable.withOpacity(0.10),
                 borderRadius: BorderRadius.circular(8),

@@ -27,6 +27,17 @@ void main() {
     await Get.deleteAll(force: true);
   });
 
+  group('reports colour scheme is the main theme', () {
+    test('primary is the reports teal family', () {
+      expect(AppColors.primary, const Color(0xFF0E7C86));
+      expect(AppColors.primary, AppColors.reports);
+      expect(AppColors.primaryDark, const Color(0xFF155E75));
+      expect(AppColors.background, const Color(0xFFF7F8FC));
+      expect(AppColors.welcomeGradient.colors,
+          [const Color(0xFF0E7C86), const Color(0xFF155E75)]);
+    });
+  });
+
   group('no orange in the palette', () {
     test('timetable colour is violet, not orange', () {
       expect(AppColors.timetable, const Color(0xFF7C5CFC));

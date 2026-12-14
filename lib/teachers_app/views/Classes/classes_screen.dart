@@ -129,7 +129,7 @@ class ClassesScreen extends StatelessWidget {
                     icon: Icons.groups_rounded,
                     gradientColors: const [
                       AppColors.primary,
-                      Color(0xFF777AF5),
+                      Color(0xFF12808C),
                     ],
                     stats: [
                       GlassStat(

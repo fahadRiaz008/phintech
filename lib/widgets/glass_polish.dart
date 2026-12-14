@@ -452,7 +452,7 @@ class _ModernDashboardHeaderState extends State<ModernDashboardHeader>
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              Color(0xFF5B5FEF),
+              Color(0xFF0E7C86),
               Color(0xFF7C5CFC),
               Color(0xFF168AAD),
               Color(0xFFF5C15D),
@@ -478,7 +478,7 @@ class _ModernDashboardHeaderState extends State<ModernDashboardHeader>
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [Colors.white, Color(0xFFF4F5FF)],
+                colors: [Colors.white, Color(0xFFEAF4F4)],
               ),
             ),
             child: Stack(
@@ -487,7 +487,7 @@ class _ModernDashboardHeaderState extends State<ModernDashboardHeader>
                 Positioned(
                   top: -46,
                   right: 52,
-                  child: _glowBlob(110, const Color(0xFF5B5FEF), 0.10),
+                  child: _glowBlob(110, const Color(0xFF0E7C86), 0.10),
                 ),
                 Positioned(
                   bottom: -52,
@@ -591,7 +591,7 @@ class _ModernDashboardHeaderState extends State<ModernDashboardHeader>
                                     decoration: BoxDecoration(
                                       gradient: const LinearGradient(
                                         colors: [
-                                          Color(0xFF5B5FEF),
+                                          Color(0xFF0E7C86),
                                           Color(0xFF7C5CFC),
                                         ],
                                       ),
@@ -715,7 +715,7 @@ class _ModernDashboardHeaderState extends State<ModernDashboardHeader>
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: [
-                  Color(0xFF5B5FEF),
+                  Color(0xFF0E7C86),
                   Color(0xFF7C5CFC),
                   Color(0xFF168AAD),
                   Color(0xFFF5C15D),
@@ -799,9 +799,9 @@ class _ModernDashboardHeaderState extends State<ModernDashboardHeader>
           center: Alignment(-0.35, -0.45),
           radius: 1.15,
           colors: [
-            Color(0xFF8B8FF7),
-            Color(0xFF5B5FEF),
-            Color(0xFF474BC7),
+            Color(0xFF45A8B2),
+            Color(0xFF0E7C86),
+            Color(0xFF155E75),
           ],
         ),
       ),
@@ -934,7 +934,7 @@ class _HeaderActionButtonState extends State<_HeaderActionButton> {
 /// appears so students/teachers recognise it at a glance.
 class SubjectColors {
   static const Map<String, Color> _map = {
-    'english': Color(0xFF5B5FEF),
+    'english': Color(0xFF0E7C86),
     'mathematics': Color(0xFF168AAD),
     'maths': Color(0xFF168AAD),
     'math': Color(0xFF168AAD),
@@ -1071,7 +1071,7 @@ class ModernInnerHeader extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.icon,
-    this.gradientColors = const [Color(0xFF5B5FEF), Color(0xFF777AF5)],
+    this.gradientColors = const [Color(0xFF0E7C86), Color(0xFF12808C)],
     this.onBack,
   });
 

@@ -10,8 +10,8 @@ import 'package:phintech/widgets/web_layout.dart';
 class LoginView extends StatelessWidget {
   const LoginView({super.key});
 
-  static const purple = AppColors.primary;
-  static const violet = Color(0xFF777AF5); // welcomeGradient end
+  static const teal = AppColors.primary;
+  static const tealLight = Color(0xFF12808C); // lighter teal gradient partner
   static const dark = AppColors.textPrimary;
   static const muted = AppColors.textSecondary;
   static const bg = AppColors.background;
@@ -30,7 +30,7 @@ class LoginView extends StatelessWidget {
             top: -120,
             right: -90,
             child: GentleFloat(
-                child: _aurora(320, const Color(0xFF5B5FEF), 0.20)),
+                child: _aurora(320, const Color(0xFF0E7C86), 0.20)),
           ),
           Positioned(
             top: 240,
@@ -95,14 +95,14 @@ class LoginView extends StatelessWidget {
                                 begin: Alignment.topLeft,
                                 end: Alignment.bottomRight,
                                 colors: [
-                                  Color(0xFF5B5FEF),
+                                  Color(0xFF0E7C86),
                                   Color(0xFF168AAD),
                                   Color(0xFFF5C15D),
                                 ],
                               ),
                               boxShadow: [
                                 BoxShadow(
-                                  color: violet.withAlpha(70),
+                                  color: tealLight.withAlpha(70),
                                   blurRadius: 18,
                                   offset: const Offset(0, 7),
                                 ),
@@ -122,7 +122,7 @@ class LoginView extends StatelessWidget {
                                 errorBuilder: (context, error, stackTrace) =>
                                     const Icon(
                                   Icons.school_rounded,
-                                  color: purple,
+                                  color: teal,
                                   size: 26,
                                 ),
                               ),
@@ -148,7 +148,7 @@ class LoginView extends StatelessWidget {
                                 fontSize: 10,
                                 fontWeight: FontWeight.w700,
                                 letterSpacing: 2.4,
-                                color: purple,
+                                color: teal,
                               ),
                             ),
                           ],
@@ -196,7 +196,7 @@ class LoginView extends StatelessWidget {
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                           colors: [
-                            Color(0xFF5B5FEF),
+                            Color(0xFF0E7C86),
                             Color(0xFF7C5CFC),
                             Color(0xFF168AAD),
                           ],
@@ -204,7 +204,7 @@ class LoginView extends StatelessWidget {
                         borderRadius: BorderRadius.circular(28),
                         boxShadow: [
                           BoxShadow(
-                            color: purple.withAlpha(45),
+                            color: teal.withAlpha(45),
                             blurRadius: 25,
                             offset: const Offset(0, 12),
                           ),
@@ -567,7 +567,7 @@ class LoginView extends StatelessWidget {
               color: muted,
               fontWeight: FontWeight.w500,
             ),
-            prefixIcon: Icon(icon, color: purple, size: 20),
+            prefixIcon: Icon(icon, color: teal, size: 20),
             suffixIcon: suffix,
             filled: true,
             fillColor: bg,
@@ -578,7 +578,7 @@ class LoginView extends StatelessWidget {
             ),
             border: border(AppColors.border),
             enabledBorder: border(AppColors.border),
-            focusedBorder: border(purple, 1.6),
+            focusedBorder: border(teal, 1.6),
           ),
         ),
       ],
@@ -602,7 +602,7 @@ class LoginView extends StatelessWidget {
               begin: Alignment.centerLeft,
               end: Alignment.centerRight,
               colors: [
-                Color(0xFF5B5FEF),
+                Color(0xFF0E7C86),
                 Color(0xFF7C5CFC),
                 Color(0xFF168AAD),
               ],
@@ -672,7 +672,7 @@ class LoginView extends StatelessWidget {
           decoration: BoxDecoration(
             gradient: selected
                 ? const LinearGradient(
-                    colors: [purple, violet],
+                    colors: [teal, tealLight],
                   )
                 : null,
             borderRadius: BorderRadius.circular(12),

@@ -114,7 +114,7 @@ class ClassStudentsScreen extends StatelessWidget {
                     icon: Icons.calendar_month_rounded,
                     gradientColors: const [
                       AppColors.primary,
-                      Color(0xFF777AF5),
+                      Color(0xFF12808C),
                     ],
                     stats: [
                       GlassStat(

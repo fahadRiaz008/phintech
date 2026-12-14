@@ -21,7 +21,7 @@ void main() {
                     title: 'Teaching Staff',
                     subtitle: 'Our teachers — the pride of our school',
                     icon: Icons.person_rounded,
-                    gradientColors: [AppColors.primary, Color(0xFF777AF5)],
+                    gradientColors: [AppColors.primary, Color(0xFF12808C)],
                     stats: [
                       GlassStat(
                         icon: Icons.people_rounded,

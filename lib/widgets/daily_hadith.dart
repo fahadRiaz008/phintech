@@ -262,7 +262,7 @@ class _HadithBannerCardState extends State<HadithBannerCard>
         borderRadius: BorderRadius.circular(26),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF5B5FEF).withOpacity(0.32),
+            color: const Color(0xFF0E7C86).withOpacity(0.32),
             blurRadius: 24,
             spreadRadius: -6,
             offset: const Offset(0, 12),
@@ -275,15 +275,15 @@ class _HadithBannerCardState extends State<HadithBannerCard>
           animation: _flow,
           builder: (context, child) {
             final t = 0.5 + 0.5 * math.sin(_flow.value * 2 * math.pi);
-            // Liquid gradient: deep indigo flowing into violet
-            // with a hint of teal, slowly breathing back and forth.
+            // Liquid gradient: deep teal flowing into teal
+            // and blue-teal, slowly breathing back and forth.
             final topLeft = Color.lerp(
-              const Color(0xFF474BC7),
-              const Color(0xFF5B5FEF),
+              const Color(0xFF155E75),
+              const Color(0xFF0E7C86),
               t,
             )!;
             final bottomRight = Color.lerp(
-              const Color(0xFF777AF5),
+              const Color(0xFF12808C),
               const Color(0xFF168AAD),
               t,
             )!;
@@ -352,7 +352,7 @@ class _HadithBannerCardState extends State<HadithBannerCard>
                               errorBuilder: (context, error, stackTrace) =>
                                   const Icon(
                                 Icons.school_rounded,
-                                color: Color(0xFF5B5FEF),
+                                color: Color(0xFF0E7C86),
                                 size: 28,
                               ),
                             ),

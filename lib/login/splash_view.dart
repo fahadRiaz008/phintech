@@ -8,8 +8,8 @@ import 'login_view.dart';
 class SplashView extends StatefulWidget {
   const SplashView({super.key});
 
-  static const purple = AppColors.primary;
-  static const violet = Color(0xFF777AF5); // welcomeGradient end
+  static const teal = AppColors.primary;
+  static const tealLight = Color(0xFF12808C); // lighter teal gradient partner
 
   @override
   State<SplashView> createState() => _SplashViewState();
@@ -38,7 +38,7 @@ class _SplashViewState extends State<SplashView> {
 
   @override
   Widget build(BuildContext context) {
-    const purple = SplashView.purple;
+    const teal = SplashView.teal;
 
     return Scaffold(
       body: Container(
@@ -86,7 +86,7 @@ class _SplashViewState extends State<SplashView> {
                       errorBuilder: (context, error, stackTrace) => const Icon(
                         Icons.school_rounded,
                         size: 60,
-                        color: purple,
+                        color: teal,
                       ),
                     ),
                   ),

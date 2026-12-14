@@ -17,12 +17,12 @@ import 'package:phintech/widgets/reports_data.dart';
 /// Poppins is embedded the same way as the fee bill so names with
 /// non-English characters render correctly.
 
-const _indigo = PdfColor.fromInt(0xFF5B5FEF);
-const _indigoDark = PdfColor.fromInt(0xFF474BC7);
+const _teal = PdfColor.fromInt(0xFF0E7C86);
+const _tealDark = PdfColor.fromInt(0xFF155E75);
 const _ink = PdfColor.fromInt(0xFF171A2C);
 const _grey = PdfColor.fromInt(0xFF858A9A);
 const _line = PdfColor.fromInt(0xFFE9EAF1);
-const _tint = PdfColor.fromInt(0xFFF0F1FE);
+const _tint = PdfColor.fromInt(0xFFE6F2F3);
 const _zebra = PdfColor.fromInt(0xFFF7F8FC);
 
 class ReportPdfColumn {
@@ -59,7 +59,7 @@ Future<Uint8List> buildReportPdf({
   required List<List<String>> rows,
   List<String>? totalsRow,
   String emptyNote = 'No records found for the selected filters.',
-  PdfColor accent = _indigo,
+  PdfColor accent = _teal,
 }) async {
   pw.ImageProvider? logo;
   try {
@@ -86,7 +86,7 @@ Future<Uint8List> buildReportPdf({
       padding: const pw.EdgeInsets.fromLTRB(16, 12, 16, 12),
       decoration: pw.BoxDecoration(
         gradient: const pw.LinearGradient(
-          colors: [_indigo, _indigoDark],
+          colors: [_teal, _tealDark],
           begin: pw.Alignment.topLeft,
           end: pw.Alignment.bottomRight,
         ),
@@ -123,7 +123,7 @@ Future<Uint8List> buildReportPdf({
                   'School Learning Management System',
                   style: const pw.TextStyle(
                     fontSize: 9.5,
-                    color: PdfColor.fromInt(0xFFD9DAFC),
+                    color: PdfColor.fromInt(0xFFBFE0E3),
                   ),
                 ),
               ],
@@ -146,7 +146,7 @@ Future<Uint8List> buildReportPdf({
                 subtitle,
                 style: const pw.TextStyle(
                   fontSize: 9.5,
-                  color: PdfColor.fromInt(0xFFD9DAFC),
+                  color: PdfColor.fromInt(0xFFBFE0E3),
                 ),
               ),
             ],
@@ -269,7 +269,7 @@ Future<Uint8List> buildReportPdf({
                   c < totalsRow.length ? totalsRow[c] : '',
                   columns[c],
                   bold: true,
-                  color: _indigoDark,
+                  color: _tealDark,
                 ),
             ],
           ),

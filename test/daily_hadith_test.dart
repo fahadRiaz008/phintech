@@ -52,7 +52,7 @@ void main() {
       await tester.pumpWidget(
         const MaterialApp(
           home: Scaffold(
-            backgroundColor: Color(0xFF5B5FEF),
+            backgroundColor: Color(0xFF0E7C86),
             body: Padding(
               padding: EdgeInsets.all(16),
               child: DailyHadithStrip(),

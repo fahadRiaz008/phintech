@@ -108,7 +108,7 @@ class _CustomInputFieldState extends State<CustomInputField> {
                   ? const LinearGradient(
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
-                      colors: [Color(0xFF5B5FEF), Color(0xFF168AAD)],
+                      colors: [Color(0xFF0E7C86), Color(0xFF168AAD)],
                     )
                   : null,
               color: _focused ? null : AppColors.primary.withOpacity(0.09),

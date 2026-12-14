@@ -37,12 +37,12 @@ Future<Uint8List> buildFeeBillPdf({
     logo = null;
   }
 
-  const indigo = PdfColor.fromInt(0xFF5B5FEF);
-  const indigoDark = PdfColor.fromInt(0xFF474BC7);
+  const teal = PdfColor.fromInt(0xFF0E7C86);
+  const tealDark = PdfColor.fromInt(0xFF155E75);
   const ink = PdfColor.fromInt(0xFF171A2C);
   const grey = PdfColor.fromInt(0xFF858A9A);
   const line = PdfColor.fromInt(0xFFE9EAF1);
-  const tint = PdfColor.fromInt(0xFFF0F1FE);
+  const tint = PdfColor.fromInt(0xFFE6F2F3);
 
   final statusColor = statusLabel == 'PAID'
       ? const PdfColor.fromInt(0xFF2E9E5B)
@@ -130,7 +130,7 @@ Future<Uint8List> buildFeeBillPdf({
               padding: const pw.EdgeInsets.all(18),
               decoration: pw.BoxDecoration(
                 gradient: const pw.LinearGradient(
-                  colors: [indigo, indigoDark],
+                  colors: [teal, tealDark],
                   begin: pw.Alignment.topLeft,
                   end: pw.Alignment.bottomRight,
                 ),
@@ -168,7 +168,7 @@ Future<Uint8List> buildFeeBillPdf({
                           'School Learning Management System',
                           style: const pw.TextStyle(
                             fontSize: 10.5,
-                            color: PdfColor.fromInt(0xFFD9DAFC),
+                            color: PdfColor.fromInt(0xFFBFE0E3),
                           ),
                         ),
                       ],
@@ -191,7 +191,7 @@ Future<Uint8List> buildFeeBillPdf({
                         voucherNo,
                         style: const pw.TextStyle(
                           fontSize: 10,
-                          color: PdfColor.fromInt(0xFFD9DAFC),
+                          color: PdfColor.fromInt(0xFFBFE0E3),
                         ),
                       ),
                     ],
@@ -215,7 +215,7 @@ Future<Uint8List> buildFeeBillPdf({
                     'STUDENT DETAILS',
                     style: pw.TextStyle(
                       fontSize: 10,
-                      color: indigo,
+                      color: teal,
                       fontWeight: pw.FontWeight.bold,
                       letterSpacing: 1.2,
                     ),
@@ -255,7 +255,7 @@ Future<Uint8List> buildFeeBillPdf({
                           'DESCRIPTION',
                           style: pw.TextStyle(
                             fontSize: 9.5,
-                            color: indigo,
+                            color: teal,
                             fontWeight: pw.FontWeight.bold,
                             letterSpacing: 1,
                           ),
@@ -264,7 +264,7 @@ Future<Uint8List> buildFeeBillPdf({
                           'AMOUNT',
                           style: pw.TextStyle(
                             fontSize: 9.5,
-                            color: indigo,
+                            color: teal,
                             fontWeight: pw.FontWeight.bold,
                             letterSpacing: 1,
                           ),
@@ -281,7 +281,7 @@ Future<Uint8List> buildFeeBillPdf({
                     padding: const pw.EdgeInsets.symmetric(
                         horizontal: 14, vertical: 12),
                     decoration: const pw.BoxDecoration(
-                      color: indigo,
+                      color: teal,
                       borderRadius: pw.BorderRadius.vertical(
                           bottom: pw.Radius.circular(12)),
                     ),

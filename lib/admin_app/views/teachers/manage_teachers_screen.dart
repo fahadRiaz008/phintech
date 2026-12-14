@@ -50,7 +50,7 @@ class ManageTeachersScreen extends StatelessWidget {
                     title: 'Teachers',
                     subtitle: 'Our teachers — the pride of our school ✦',
                     icon: Icons.person_rounded,
-                    gradientColors: [AppColors.primary, Color(0xFF777AF5)],
+                    gradientColors: [AppColors.primary, Color(0xFF12808C)],
                     onBack: _goBack,
                   ),
                 ),
@@ -105,7 +105,7 @@ class ManageTeachersScreen extends StatelessWidget {
                                   icon: Icons.person_rounded,
                                   gradientColors: const [
                                     AppColors.primary,
-                                    Color(0xFF777AF5),
+                                    Color(0xFF12808C),
                                   ],
                                   stats: [
                                     GlassStat(

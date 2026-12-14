@@ -1,30 +1,41 @@
 import 'package:flutter/material.dart';
 
+/// Phintech theme — the Reports colour scheme, now project-wide
+/// (Fahad, 2026-12-14): teal-led with violet / pink / green / red
+/// accents on a soft blue-grey background. No orange anywhere.
 class AppColors {
-  static const Color primary = Color(0xFF5B5FEF);
-  static const Color primaryDark = Color(0xFF474BC7);
+  /// Reports teal — the main brand colour.
+  static const Color primary = Color(0xFF0E7C86);
 
-  static const Color background = Color(0xFFF6F7FB);
+  /// Deep teal — gradient partner / dark variant of [primary].
+  static const Color primaryDark = Color(0xFF155E75);
+
+  /// Lighter teal for gradient ends and glows.
+  static const Color primaryLight = Color(0xFF12808C);
+
+  static const Color background = Color(0xFFF7F8FC);
   static const Color white = Colors.white;
 
   static const Color textPrimary = Color(0xFF171A2C);
   static const Color textSecondary = Color(0xFF858A9A);
   static const Color border = Color(0xFFE9EAF1);
 
-  static const Color classes = Color(0xFF5B5FEF);
-  static const Color homework = Color(0xFF00A896);
-  static const Color calendar = Color(0xFF168AAD);
-  static const Color timetable = Color(0xFF7C5CFC);
-  static const Color datesheet = Color(0xFFE76F9A);
+  // Feature colours, harmonised with the teal-led scheme.
+  static const Color classes = Color(0xFF6D28D9); // deep violet
+  static const Color homework = Color(0xFF00A896); // teal-green
+  static const Color calendar = Color(0xFF168AAD); // blue-teal
+  static const Color timetable = Color(0xFF7C5CFC); // violet
+  static const Color datesheet = Color(0xFFE76F9A); // soft pink
 
-  static const Color notification = Color(0xFFFF5364);
-  static const Color fees = Color(0xFF2E9E5B);
-  static const Color attendance = Color(0xFF8B5CF6);
-  static const Color results = Color(0xFFDB2777);
-  static const Color reports = Color(0xFF0E7C86);
+  static const Color notification = Color(0xFFE5484D); // reports red
+  static const Color fees = Color(0xFF2E9E5B); // reports green
+  static const Color attendance = Color(0xFF8B5CF6); // reports violet
+  static const Color results = Color(0xFFDB2777); // reports pink
+  static const Color reports = Color(0xFF0E7C86); // = primary teal
 
+  /// Teal → deep teal, exactly the Reports header band gradient.
   static const LinearGradient welcomeGradient = LinearGradient(
-    colors: [Color(0xFF5B5FEF), Color(0xFF777AF5)],
+    colors: [Color(0xFF0E7C86), Color(0xFF155E75)],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );

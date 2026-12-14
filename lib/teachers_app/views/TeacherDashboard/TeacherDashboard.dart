@@ -433,7 +433,6 @@ class TeacherDashboard extends StatelessWidget {
       roleIcon: Icons.co_present_rounded,
       showMenu: showMenu,
       avatarUrl: auth.avatarUrl,
-      onChangePassword: auth.showChangePasswordDialog,
       onNotifications: auth.showNotifications,
     );
   }

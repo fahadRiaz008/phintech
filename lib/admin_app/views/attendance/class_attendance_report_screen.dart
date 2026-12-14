@@ -370,7 +370,11 @@ class _ClassAttendanceReportScreenState
             gradient: const LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [AppColors.attendance, AppColors.primary],
+              colors: [
+                          AppColors.attendanceDeep,
+                          AppColors.attendance,
+                          AppColors.primary,
+                        ],
             ),
             borderRadius: BorderRadius.circular(4),
           ),

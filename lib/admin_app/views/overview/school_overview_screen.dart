@@ -14,12 +14,46 @@ import '../../controllers/admin_controller.dart';
 /// events in calendar teal, exams in datesheet pink with subject
 /// colour-coding. On web the two lists sit side by side so the
 /// wide screen is fully used; mobile stays a single rich column.
-class SchoolOverviewScreen extends StatelessWidget {
-  const SchoolOverviewScreen({super.key});
+class SchoolOverviewScreen extends StatefulWidget {
+  /// Test hooks: when provided, the screen renders these rows
+  /// without touching Supabase.
+  final List<Map<String, String>>? initialEvents;
+  final List<Map<String, String>>? initialExams;
 
-  AdminController get _controller => Get.isRegistered<AdminController>()
-      ? Get.find<AdminController>()
-      : Get.put(AdminController());
+  const SchoolOverviewScreen({
+    super.key,
+    this.initialEvents,
+    this.initialExams,
+  });
+
+  @override
+  State<SchoolOverviewScreen> createState() => _SchoolOverviewScreenState();
+}
+
+class _SchoolOverviewScreenState extends State<SchoolOverviewScreen> {
+  late final AdminController _controller;
+
+  bool get _testMode =>
+      widget.initialEvents != null || widget.initialExams != null;
+
+  @override
+  void initState() {
+    super.initState();
+    if (_testMode) {
+      _controller = AdminController();
+      _controller.events.assignAll(widget.initialEvents ?? const []);
+      _controller.exams.assignAll(widget.initialExams ?? const []);
+      _controller.classes.assignAll(const ['Class 5', 'Class 6']);
+    } else {
+      _controller = Get.isRegistered<AdminController>()
+          ? Get.find<AdminController>()
+          : Get.put(AdminController());
+      // Always reload on open: previously this tab only ever
+      // showed whatever the one-time login load fetched, so a
+      // failed/stale load left it empty forever.
+      Future.microtask(_controller.loadEventsAndExams);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -36,18 +70,24 @@ class SchoolOverviewScreen extends StatelessWidget {
                   ? 1280
                   : 980,
             ),
-            child: Obx(
-              () => LayoutBuilder(
-                builder: (context, constraints) {
-                  final isWide = constraints.maxWidth >= 1024;
-                  return ListView(
-                    padding: EdgeInsets.fromLTRB(
-                      compact ? 14 : 16,
-                      compact ? 11 : 14,
-                      compact ? 14 : 16,
-                      28,
-                    ),
-                    children: [
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final isWide = constraints.maxWidth >= 1024;
+                return Obx(
+                  () => RefreshIndicator(
+                    color: AppColors.calendar,
+                    onRefresh: _testMode
+                        ? () async {}
+                        : controller.loadEventsAndExams,
+                    child: ListView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      padding: EdgeInsets.fromLTRB(
+                        compact ? 14 : 16,
+                        compact ? 11 : 14,
+                        compact ? 14 : 16,
+                        28,
+                      ),
+                      children: [
                       ModernInnerHeader(
                         title: 'Events & Exams',
                         subtitle: 'Everything coming up at school',
@@ -60,6 +100,7 @@ class SchoolOverviewScreen extends StatelessWidget {
                       ),
                       SizedBox(height: compact ? 12 : 16),
                       _kpiRow(compact, controller),
+                      _statusBanner(compact, controller),
                       SizedBox(height: compact ? 14 : 22),
                       if (isWide)
                         Row(
@@ -77,10 +118,11 @@ class SchoolOverviewScreen extends StatelessWidget {
                         const SizedBox(height: 24),
                         _examsSection(context, controller),
                       ],
-                    ],
-                  );
-                },
-              ),
+                      ],
+                    ),
+                  ),
+                );
+              },
             ),
           ),
         ),
@@ -91,6 +133,100 @@ class SchoolOverviewScreen extends StatelessWidget {
   // ---------------------------------------------------------------------------
   // KPI tiles: count-up numbers + animated share bars
   // ---------------------------------------------------------------------------
+
+  /// Loading / error strip: a failed load now says so with a
+  /// Retry button instead of silently showing empty lists.
+  Widget _statusBanner(bool compact, AdminController controller) {
+    if (controller.eventsExamsLoading.value &&
+        controller.events.isEmpty &&
+        controller.exams.isEmpty) {
+      return Padding(
+        padding: EdgeInsets.only(top: compact ? 12 : 16),
+        child: const Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            SizedBox(
+              height: 18,
+              width: 18,
+              child: CircularProgressIndicator(
+                strokeWidth: 2.4,
+                color: AppColors.calendar,
+              ),
+            ),
+            SizedBox(width: 10),
+            Text(
+              'Loading events & exams...',
+              style: TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 12.5,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+    final error = controller.eventsExamsError.value;
+    if (error.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: EdgeInsets.only(top: compact ? 12 : 16),
+      child: SoftCard(
+        tint: AppColors.notification,
+        padding: EdgeInsets.fromLTRB(
+          compact ? 12 : 14,
+          compact ? 10 : 12,
+          compact ? 12 : 14,
+          compact ? 10 : 12,
+        ),
+        child: Row(
+          children: [
+            const Icon(
+              Icons.cloud_off_rounded,
+              color: AppColors.notification,
+              size: 20,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                error,
+                style: const TextStyle(
+                  color: AppColors.textPrimary,
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                  height: 1.35,
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+            PressScale(
+              onTap: controller.loadEventsAndExams,
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 9,
+                ),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [AppColors.calendar, AppColors.primary],
+                  ),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Text(
+                  'Retry',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _kpiRow(bool compact, AdminController controller) {
     final events = controller.events.length;
     final exams = controller.exams.length;
@@ -876,6 +1012,9 @@ class SchoolOverviewScreen extends StatelessWidget {
       type = 'Other';
     }
     String className = existing?['className'] ?? '';
+    if (className.isNotEmpty && !controller.classes.contains(className)) {
+      className = '';
+    }
 
     Get.dialog(
       AlertDialog(
@@ -977,7 +1116,7 @@ class SchoolOverviewScreen extends StatelessWidget {
               backgroundColor: AppColors.primary,
               foregroundColor: AppColors.white,
             ),
-            onPressed: () {
+            onPressed: () async {
               if (titleCtrl.text.trim().isEmpty) {
                 Get.snackbar(
                   'Required',
@@ -995,12 +1134,10 @@ class SchoolOverviewScreen extends StatelessWidget {
                 'type': type,
                 'className': className,
               };
-              if (existing == null) {
-                controller.addEvent(data);
-              } else {
-                controller.updateEvent(existing, data);
-              }
-              Get.back();
+              final saved = existing == null
+                  ? await controller.addEvent(data)
+                  : await controller.updateEvent(existing, data);
+              if (saved) Get.back();
             },
             child: const Text('Save'),
           ),
@@ -1126,7 +1263,7 @@ class SchoolOverviewScreen extends StatelessWidget {
               backgroundColor: AppColors.primary,
               foregroundColor: AppColors.white,
             ),
-            onPressed: () {
+            onPressed: () async {
               if (subjectCtrl.text.trim().isEmpty || className.isEmpty) {
                 Get.snackbar(
                   'Required',
@@ -1144,12 +1281,10 @@ class SchoolOverviewScreen extends StatelessWidget {
                 'room': roomCtrl.text.trim(),
                 'type': type,
               };
-              if (existing == null) {
-                controller.addExam(data);
-              } else {
-                controller.updateExam(existing, data);
-              }
-              Get.back();
+              final saved = existing == null
+                  ? await controller.addExam(data)
+                  : await controller.updateExam(existing, data);
+              if (saved) Get.back();
             },
             child: const Text('Save'),
           ),

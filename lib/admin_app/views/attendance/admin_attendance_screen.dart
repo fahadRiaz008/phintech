@@ -31,6 +31,15 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
   DateTime _date = DateTime.now();
   List<ClassDaySummary> _summary = const [];
   bool _loading = true;
+  final _searchCtrl = TextEditingController();
+  String _query = '';
+  String _filter = 'All';
+
+  @override
+  void dispose() {
+    _searchCtrl.dispose();
+    super.dispose();
+  }
 
   bool get _testMode => widget.initialSummary != null;
 
@@ -121,6 +130,7 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
                               subtitle: 'Daily report of the whole school',
                               icon: Icons.fact_check_rounded,
                               gradientColors: const [
+                                AppColors.attendanceDeep,
                                 AppColors.attendance,
                                 AppColors.primary,
                               ],
@@ -130,9 +140,15 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
                             _dateRow(),
                             SizedBox(height: compact ? 11 : 14),
                             _overallCard(width),
+                            SizedBox(height: compact ? 11 : 14),
+                            _insightsRow(),
                             SizedBox(height: compact ? 14 : 22),
                             _sectionHeader(),
                             SizedBox(height: compact ? 9 : 12),
+                            if (_summary.isNotEmpty) ...[
+                              _searchAndFilters(),
+                              SizedBox(height: compact ? 11 : 14),
+                            ],
                             if (_summary.isEmpty)
                               const SoftCard(
                                 tint: AppColors.attendance,
@@ -142,6 +158,17 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
                                   subtitle:
                                       'Classes will appear here once they are set up.',
                                   color: AppColors.attendance,
+                                ),
+                              )
+                            else if (_filteredSummary.isEmpty)
+                              SoftCard(
+                                tint: AppColors.attendance,
+                                child: GlassEmptyState(
+                                  icon: Icons.search_off_rounded,
+                                  title: 'No classes match',
+                                  subtitle:
+                                      'Try a different search or filter.',
+                                  color: AppColors.attendanceDeep,
                                 ),
                               )
                             else
@@ -182,7 +209,11 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
           title: 'Attendance',
           subtitle: 'Daily report of the whole school',
           icon: Icons.fact_check_rounded,
-          gradientColors: const [AppColors.attendance, AppColors.primary],
+          gradientColors: const [
+          AppColors.attendanceDeep,
+          AppColors.attendance,
+          AppColors.primary,
+        ],
           onBack: () => Get.back(),
         ),
         SizedBox(height: compact ? 12 : 16),
@@ -213,77 +244,397 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
     );
   }
 
+  bool get _isToday =>
+      _date.year == DateTime.now().year &&
+      _date.month == DateTime.now().month &&
+      _date.day == DateTime.now().day;
+
+  void _changeDate(DateTime date) {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final picked = DateTime(date.year, date.month, date.day);
+    if (picked.isAfter(today)) return;
+    setState(() => _date = picked);
+    if (_testMode) return;
+    final cached = AttendanceData.cachedSchoolSummary(picked);
+    if (cached != null) {
+      setState(() => _summary = cached);
+      _load(silent: true);
+    } else {
+      _load();
+    }
+  }
+
+  /// Obvious date navigation: previous / next day arrows around
+  /// the date picker, plus a one-tap "Today" when browsing
+  /// history. Next is disabled on today (no future attendance).
   Widget _dateRow() {
     final compact = MediaQuery.sizeOf(context).width < 600;
-    final marked = _markedClasses;
-    final total = _summary.length;
+
+    Widget arrow(IconData icon, VoidCallback? onTap, String tooltip) {
+      return Tooltip(
+        message: tooltip,
+        child: PressScale(
+          onTap: onTap ?? () {},
+          child: Container(
+            height: compact ? 40 : 44,
+            width: compact ? 40 : 44,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: onTap == null
+                    ? [AppColors.border, AppColors.border]
+                    : [AppColors.attendanceDeep, AppColors.attendance],
+              ),
+              borderRadius: BorderRadius.circular(14),
+              boxShadow: onTap == null
+                  ? null
+                  : [
+                      BoxShadow(
+                        color: AppColors.attendance.withOpacity(0.30),
+                        blurRadius: 10,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+            ),
+            child: Icon(
+              icon,
+              color: onTap == null ? AppColors.textSecondary : Colors.white,
+              size: 20,
+            ),
+          ),
+        ),
+      );
+    }
+
     return FadeSlideIn(
       delay: const Duration(milliseconds: 80),
       child: Row(
         children: [
+          arrow(
+            Icons.chevron_left_rounded,
+            () => _changeDate(_date.subtract(const Duration(days: 1))),
+            'Previous day',
+          ),
+          SizedBox(width: compact ? 8 : 10),
           Expanded(
             child: DateSelectorButton(
               date: _date,
-              onChanged: (date) {
-                setState(() => _date = date);
-                if (_testMode) return;
-                final cached = AttendanceData.cachedSchoolSummary(date);
-                if (cached != null) {
-                  setState(() => _summary = cached);
-                  _load(silent: true);
-                } else {
-                  _load();
-                }
-              },
+              color: AppColors.attendanceDeep,
+              onChanged: _changeDate,
             ),
           ),
           SizedBox(width: compact ? 8 : 10),
-          Container(
-            padding: EdgeInsets.symmetric(
-              horizontal: compact ? 10 : 12,
-              vertical: compact ? 8 : 10,
-            ),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  AppColors.attendance.withOpacity(0.15),
-                  AppColors.attendance.withOpacity(0.07),
-                ],
-              ),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppColors.attendance.withOpacity(0.24)),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.attendance.withOpacity(
-                    compact ? 0.09 : 0.14,
+          arrow(
+            Icons.chevron_right_rounded,
+            _isToday
+                ? null
+                : () => _changeDate(_date.add(const Duration(days: 1))),
+            'Next day',
+          ),
+          if (!_isToday) ...[
+            SizedBox(width: compact ? 8 : 10),
+            PressScale(
+              onTap: () => _changeDate(DateTime.now()),
+              child: Container(
+                height: compact ? 40 : 44,
+                padding: EdgeInsets.symmetric(
+                  horizontal: compact ? 12 : 14,
+                ),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: AppColors.primary.withOpacity(0.10),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: AppColors.primary.withOpacity(0.28),
                   ),
-                  blurRadius: 10,
-                  offset: const Offset(0, 4),
                 ),
-              ],
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(
-                  Icons.fact_check_rounded,
-                  size: 16,
-                  color: AppColors.attendance,
-                ),
-                const SizedBox(width: 6),
-                Text(
-                  '$marked/$total marked',
+                child: Text(
+                  'Today',
                   style: TextStyle(
-                    color: AppColors.attendance,
-                    fontSize: compact ? 12 : 12.5,
+                    color: AppColors.primary,
+                    fontSize: compact ? 12.5 : 13,
                     fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  ClassDaySummary? get _bestClass {
+    final marked = _summary.where((c) => c.isMarked).toList()
+      ..sort((a, b) => b.presentPercent.compareTo(a.presentPercent));
+    return marked.isEmpty ? null : marked.first;
+  }
+
+  ClassDaySummary? get _attentionClass {
+    final marked = _summary.where((c) => c.isMarked).toList()
+      ..sort((a, b) => a.presentPercent.compareTo(b.presentPercent));
+    if (marked.isNotEmpty && marked.first.presentPercent < 85) {
+      return marked.first;
+    }
+    final unmarked = _summary.where((c) => !c.isMarked).toList();
+    return unmarked.isEmpty ? null : unmarked.first;
+  }
+
+  /// Quick insights: best class today + the class that needs
+  /// attention (lowest % or still unmarked). Tap opens its report.
+  Widget _insightsRow() {
+    final compact = MediaQuery.sizeOf(context).width < 600;
+    if (_summary.isEmpty) return const SizedBox.shrink();
+    final best = _bestClass;
+    final attention = _attentionClass;
+    final unmarked = _summary.length - _markedClasses;
+
+    Widget card({
+      required IconData icon,
+      required String label,
+      required String value,
+      required String detail,
+      required Color color,
+      ClassDaySummary? target,
+    }) {
+      return Expanded(
+        child: PressScale(
+          onTap: target == null
+              ? () {}
+              : () => Get.to(
+                  () => ClassAttendanceReportScreen(
+                    classInfo: target.classInfo,
+                    date: _date,
+                  ),
+                ),
+          child: SoftCard(
+            tint: color,
+            padding: EdgeInsets.fromLTRB(
+              compact ? 12 : 14,
+              compact ? 10 : 12,
+              compact ? 12 : 14,
+              compact ? 10 : 12,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      height: 30,
+                      width: 30,
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [color, color.withOpacity(0.68)],
+                        ),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Icon(icon, color: Colors.white, size: 16),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 0.4,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  value,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: compact ? 15 : 16.5,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: -0.3,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  detail,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
+                    height: 1.3,
                   ),
                 ),
               ],
             ),
           ),
+        ),
+      );
+    }
+
+    return FadeSlideIn(
+      delay: const Duration(milliseconds: 200),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          card(
+            icon: Icons.emoji_events_rounded,
+            label: 'BEST CLASS',
+            value: best == null ? '—' : best.classInfo.name,
+            detail: best == null
+                ? 'No class has marked attendance yet'
+                : '${best.presentPercent.round()}% present • '
+                      '${best.present}/${best.totalStudents} students',
+            color: AppColors.fees,
+            target: best,
+          ),
+          SizedBox(width: compact ? 9 : 12),
+          card(
+            icon: Icons.priority_high_rounded,
+            label: 'NEEDS ATTENTION',
+            value: attention == null
+                ? 'All good'
+                : attention.classInfo.name,
+            detail: attention == null
+                ? 'Every class is marked and healthy'
+                : attention.isMarked
+                ? '${attention.presentPercent.round()}% present • '
+                      '${attention.absent} absent'
+                : unmarked == 1
+                ? 'Not marked yet'
+                : 'Not marked yet • $unmarked classes pending',
+            color: AppColors.notification,
+            target: attention,
+          ),
         ],
       ),
+    );
+  }
+
+  List<ClassDaySummary> get _filteredSummary {
+    final q = _query.trim().toLowerCase();
+    return _summary.where((c) {
+      if (_filter == 'Marked' && !c.isMarked) return false;
+      if (_filter == 'Not marked' && c.isMarked) return false;
+      if (q.isNotEmpty && !c.classInfo.name.toLowerCase().contains(q)) {
+        return false;
+      }
+      return true;
+    }).toList();
+  }
+
+  /// Search + quick filter chips above the class list.
+  Widget _searchAndFilters() {
+    final compact = MediaQuery.sizeOf(context).width < 600;
+    Widget chip(String label) {
+      final selected = _filter == label;
+      return PressScale(
+        onTap: () => setState(() => _filter = label),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          padding: EdgeInsets.symmetric(
+            horizontal: compact ? 12 : 14,
+            vertical: compact ? 7 : 8,
+          ),
+          decoration: BoxDecoration(
+            gradient: selected ? AppColors.attendanceGradient : null,
+            color: selected ? null : AppColors.white,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: selected
+                  ? AppColors.attendanceDeep
+                  : AppColors.border,
+            ),
+            boxShadow: selected
+                ? [
+                    BoxShadow(
+                      color: AppColors.attendance.withOpacity(0.28),
+                      blurRadius: 9,
+                      offset: const Offset(0, 3),
+                    ),
+                  ]
+                : null,
+          ),
+          child: Text(
+            label,
+            style: TextStyle(
+              color: selected ? Colors.white : AppColors.textPrimary,
+              fontSize: compact ? 12 : 12.5,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          decoration: BoxDecoration(
+            color: AppColors.white,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: AppColors.attendance.withOpacity(0.28),
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.attendance.withOpacity(0.07),
+                blurRadius: 10,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: TextField(
+            controller: _searchCtrl,
+            onChanged: (v) => setState(() => _query = v),
+            decoration: InputDecoration(
+              hintText: 'Search classes...',
+              hintStyle: const TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+              ),
+              prefixIcon: const Icon(
+                Icons.search_rounded,
+                color: AppColors.attendanceDeep,
+                size: 20,
+              ),
+              suffixIcon: _query.isEmpty
+                  ? null
+                  : IconButton(
+                      icon: const Icon(
+                        Icons.close_rounded,
+                        color: AppColors.textSecondary,
+                        size: 18,
+                      ),
+                      onPressed: () {
+                        _searchCtrl.clear();
+                        setState(() => _query = '');
+                      },
+                    ),
+              border: InputBorder.none,
+              contentPadding: const EdgeInsets.symmetric(vertical: 13),
+            ),
+          ),
+        ),
+        SizedBox(height: compact ? 9 : 11),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [chip('All'), chip('Marked'), chip('Not marked')],
+        ),
+      ],
     );
   }
 
@@ -294,13 +645,9 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
         Container(
           width: 4,
           height: 20,
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [AppColors.attendance, AppColors.primary],
-            ),
-            borderRadius: BorderRadius.circular(4),
+          decoration: const BoxDecoration(
+            gradient: AppColors.attendanceGradient,
+            borderRadius: BorderRadius.all(Radius.circular(4)),
           ),
         ),
         const SizedBox(width: 9),
@@ -333,9 +680,9 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
             border: Border.all(color: AppColors.attendance.withOpacity(0.22)),
           ),
           child: Text(
-            '${_summary.length} classes',
+            '${_filteredSummary.length} of ${_summary.length} classes',
             style: const TextStyle(
-              color: AppColors.attendance,
+              color: AppColors.attendanceDeep,
               fontSize: 11,
               fontWeight: FontWeight.w800,
             ),
@@ -345,18 +692,34 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
     );
   }
 
-  /// Overall card: % ring beside Present/Absent/Leave KPI tiles,
-  /// then a marked-classes progress bar. On wide screens the
-  /// tiles spread out beside a bigger ring.
+  /// Overall card, refreshed: a bigger deep-violet % ring with a
+  /// plain-language insight beside it, a clear Present / Absent /
+  /// Leave legend row of KPI tiles, then the marked-classes
+  /// progress strip.
   Widget _overallCard(double width) {
     final compact = MediaQuery.sizeOf(context).width < 600;
     final percent = _totalStudents == 0 ? 0.0 : _present / _totalStudents * 100;
     final markedPercent = _summary.isEmpty
         ? 0.0
         : _markedClasses / _summary.length * 100;
-    final ringSize = width >= 760 ? 140.0 : 116.0;
+    final ringSize = width >= 760 ? 152.0 : 124.0;
 
     double share(int v) => _totalStudents == 0 ? 0 : v / _totalStudents * 100;
+
+    final insight = _markedClasses == 0
+        ? 'Attendance not marked yet'
+        : percent >= 90
+        ? 'Excellent attendance'
+        : percent >= 75
+        ? 'Good attendance'
+        : percent >= 50
+        ? 'Attendance needs a push'
+        : 'Low attendance today';
+    final insightDetail = _totalStudents == 0
+        ? 'No students admitted yet'
+        : '$_present of $_totalStudents students are present'
+              '${_absent > 0 ? ', $_absent absent' : ''}'
+              '${_leave > 0 ? ', $_leave on leave' : ''}.';
 
     return FadeSlideIn(
       delay: const Duration(milliseconds: 140),
@@ -374,7 +737,10 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
             Row(
               children: [
                 Expanded(
-                  child: SectionTitle(text: 'Overall • ${prettyDate(_date)}'),
+                  child: SectionTitle(
+                    text: 'Overall • ${prettyDate(_date)}',
+                    color: AppColors.attendanceDeep,
+                  ),
                 ),
                 _elevatedPill(
                   '$_totalStudents students',
@@ -390,30 +756,73 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
                 PercentRing(
                   percent: percent,
                   size: ringSize,
+                  color: AppColors.attendanceDeep,
                   caption: 'Present',
                 ),
-                SizedBox(width: compact ? 12 : 16),
+                SizedBox(width: compact ? 14 : 20),
                 Expanded(
                   child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _StatusKpiTile(
-                        status: kStatusPresent,
-                        value: _present,
-                        percent: share(_present),
+                      Text(
+                        insight,
+                        style: TextStyle(
+                          color: AppColors.textPrimary,
+                          fontSize: compact ? 16.5 : 19,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: -0.3,
+                          height: 1.2,
+                        ),
                       ),
-                      const SizedBox(height: 9),
-                      _StatusKpiTile(
-                        status: kStatusAbsent,
-                        value: _absent,
-                        percent: share(_absent),
+                      const SizedBox(height: 5),
+                      Text(
+                        insightDetail,
+                        style: TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: compact ? 12 : 13,
+                          fontWeight: FontWeight.w600,
+                          height: 1.4,
+                        ),
                       ),
-                      const SizedBox(height: 9),
-                      _StatusKpiTile(
-                        status: kStatusLeave,
-                        value: _leave,
-                        percent: share(_leave),
+                      const SizedBox(height: 10),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        children: [
+                          _legendChip(kStatusPresent, _present),
+                          _legendChip(kStatusAbsent, _absent),
+                          _legendChip(kStatusLeave, _leave),
+                        ],
                       ),
                     ],
+                  ),
+                ),
+              ],
+            ),
+            SizedBox(height: compact ? 12 : 16),
+            Row(
+              children: [
+                Expanded(
+                  child: _StatusKpiTile(
+                    status: kStatusPresent,
+                    value: _present,
+                    percent: share(_present),
+                  ),
+                ),
+                SizedBox(width: compact ? 8 : 10),
+                Expanded(
+                  child: _StatusKpiTile(
+                    status: kStatusAbsent,
+                    value: _absent,
+                    percent: share(_absent),
+                  ),
+                ),
+                SizedBox(width: compact ? 8 : 10),
+                Expanded(
+                  child: _StatusKpiTile(
+                    status: kStatusLeave,
+                    value: _leave,
+                    percent: share(_leave),
                   ),
                 ),
               ],
@@ -429,13 +838,13 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: [
-                    AppColors.attendance.withOpacity(0.09),
+                    AppColors.attendance.withOpacity(0.10),
                     AppColors.primary.withOpacity(0.05),
                   ],
                 ),
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
-                  color: AppColors.attendance.withOpacity(0.16),
+                  color: AppColors.attendance.withOpacity(0.18),
                 ),
               ),
               child: Column(
@@ -446,7 +855,7 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
                       const Icon(
                         Icons.fact_check_rounded,
                         size: 16,
-                        color: AppColors.attendance,
+                        color: AppColors.attendanceDeep,
                       ),
                       const SizedBox(width: 7),
                       Expanded(
@@ -467,7 +876,7 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
                       Text(
                         '${markedPercent.round()}%',
                         style: TextStyle(
-                          color: AppColors.attendance,
+                          color: AppColors.attendanceDeep,
                           fontSize: compact ? 14 : 15,
                           fontWeight: FontWeight.w900,
                         ),
@@ -477,7 +886,7 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
                   const SizedBox(height: 9),
                   AnimatedPercentBar(
                     percent: markedPercent,
-                    color: AppColors.attendance,
+                    color: AppColors.attendanceDeep,
                     height: 8,
                   ),
                 ],
@@ -488,6 +897,38 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
       ),
     );
   }
+
+  Widget _legendChip(String status, int value) {
+    final color = statusColor(status);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.10),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: color.withOpacity(0.24)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            height: 7,
+            width: 7,
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+          ),
+          const SizedBox(width: 5),
+          Text(
+            '$status $value',
+            style: TextStyle(
+              color: color,
+              fontSize: 10.5,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
 
   Widget _classGrid(double width, int columns) {
     final compact = MediaQuery.sizeOf(context).width < 600;
@@ -500,14 +941,14 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
       spacing: gap,
       runSpacing: 0,
       children: [
-        for (var i = 0; i < _summary.length; i++)
+        for (var i = 0; i < _filteredSummary.length; i++)
           SizedBox(
             width: cardWidth,
             child: StaggeredItem(
               index: i,
               child: Padding(
                 padding: EdgeInsets.only(bottom: compact ? 9 : 12),
-                child: _classRow(_summary[i]),
+                child: _classRow(_filteredSummary[i]),
               ),
             ),
           ),
@@ -525,7 +966,7 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
         : percent >= 85
         ? AppColors.fees
         : percent >= 65
-        ? const Color(0xFF8B5CF6)
+        ? AppColors.calendar
         : AppColors.notification;
     return PressScale(
       onTap: () => Get.to(
@@ -548,11 +989,7 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
                   width: compact ? 40 : 44,
                   height: compact ? 40 : 44,
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [AppColors.attendance, AppColors.primary],
-                    ),
+                    gradient: AppColors.attendanceGradient,
                     borderRadius: BorderRadius.circular(14),
                     boxShadow: [
                       BoxShadow(
@@ -637,7 +1074,7 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
                 else
                   _elevatedPill(
                     'Not marked yet',
-                    const Color(0xFF8B5CF6),
+                    AppColors.attendanceDeep,
                     icon: Icons.schedule_rounded,
                   ),
                 Icon(
@@ -748,8 +1185,9 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
   }
 }
 
-/// Present/Absent/Leave KPI tile: status icon tile, count-up and
-/// an animated share-of-school mini bar.
+/// Present/Absent/Leave KPI tile: status icon, big count-up,
+/// label and an animated share-of-school mini bar. Three sit
+/// side by side as the overall card's legend row.
 class _StatusKpiTile extends StatelessWidget {
   final String status;
   final int value;
@@ -766,72 +1204,85 @@ class _StatusKpiTile extends StatelessWidget {
     final compact = MediaQuery.sizeOf(context).width < 600;
     final color = statusColor(status);
     return Container(
-      padding: EdgeInsets.fromLTRB(12, compact ? 8 : 10, 12, compact ? 8 : 10),
+      padding: EdgeInsets.fromLTRB(
+        compact ? 10 : 12,
+        compact ? 10 : 12,
+        compact ? 10 : 12,
+        compact ? 10 : 12,
+      ),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [color.withOpacity(0.10), color.withOpacity(0.04)],
+          colors: [color.withOpacity(0.12), color.withOpacity(0.04)],
         ),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: color.withOpacity(0.18)),
+        border: Border.all(color: color.withOpacity(0.20)),
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            height: 34,
-            width: 34,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [color, color.withOpacity(0.7)],
-              ),
-              borderRadius: BorderRadius.circular(11),
-              boxShadow: [
-                BoxShadow(
-                  color: color.withOpacity(compact ? 0.2 : 0.3),
-                  blurRadius: 8,
-                  offset: const Offset(0, 3),
-                ),
-              ],
-            ),
-            child: Icon(statusIcon(status), color: Colors.white, size: 17),
-          ),
-          SizedBox(width: compact ? 8 : 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        status,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: AppColors.textSecondary,
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                    CountUpText(
-                      value: value,
-                      style: TextStyle(
-                        color: color,
-                        fontSize: compact ? 15 : 16,
-                        fontWeight: FontWeight.w900,
-                      ),
+          Row(
+            children: [
+              Container(
+                height: compact ? 28 : 32,
+                width: compact ? 28 : 32,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [color, color.withOpacity(0.7)],
+                  ),
+                  borderRadius: BorderRadius.circular(10),
+                  boxShadow: [
+                    BoxShadow(
+                      color: color.withOpacity(compact ? 0.2 : 0.3),
+                      blurRadius: 8,
+                      offset: const Offset(0, 3),
                     ),
                   ],
                 ),
-                const SizedBox(height: 5),
-                AnimatedPercentBar(percent: percent, color: color, height: 5),
-              ],
+                child: Icon(
+                  statusIcon(status),
+                  color: Colors.white,
+                  size: compact ? 15 : 17,
+                ),
+              ),
+              const Spacer(),
+              Text(
+                '${percent.round()}%',
+                style: TextStyle(
+                  color: color,
+                  fontSize: compact ? 11 : 12,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: compact ? 7 : 9),
+          CountUpText(
+            value: value,
+            style: TextStyle(
+              color: AppColors.textPrimary,
+              fontSize: compact ? 19 : 22,
+              fontWeight: FontWeight.w900,
+              letterSpacing: -0.4,
+              height: 1,
             ),
           ),
+          const SizedBox(height: 2),
+          Text(
+            status,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 11.5,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          SizedBox(height: compact ? 7 : 9),
+          AnimatedPercentBar(percent: percent, color: color, height: 5),
         ],
       ),
     );

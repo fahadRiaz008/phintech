@@ -245,7 +245,7 @@ class AuthController extends GetxController {
 
   // Lets the signed-in user change their own password. Built into
   // Supabase Auth — no admin or Edge Function needed. Called from
-  // the lock button on all three dashboards.
+  // Change Password in the drawer / web sidebar.
   // Notifications: upcoming school events and exams, read live from
   // Supabase. RLS scopes the rows automatically — admin sees
   // everything, teachers their classes, students their own class.

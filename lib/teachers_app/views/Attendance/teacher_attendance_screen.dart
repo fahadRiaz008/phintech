@@ -167,7 +167,11 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
       title: 'Attendance',
       subtitle: 'Mark your class for the day ✦',
       icon: Icons.fact_check_rounded,
-      gradientColors: const [AppColors.attendance, AppColors.primary],
+      gradientColors: const [
+                                AppColors.attendanceDeep,
+                                AppColors.attendance,
+                                AppColors.primary,
+                              ],
       bottomBar: (!_loading && _classes.isNotEmpty) ? _saveBar() : null,
       body: _loading
           ? const Center(
@@ -278,7 +282,11 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
                 title: _selectedClass?.name ?? 'Class',
                 subtitle: prettyDate(_date),
                 icon: Icons.fact_check_rounded,
-                gradientColors: const [AppColors.attendance, AppColors.primary],
+                gradientColors: const [
+                                AppColors.attendanceDeep,
+                                AppColors.attendance,
+                                AppColors.primary,
+                              ],
                 stats: [
                   GlassStat(
                     icon: Icons.check_circle_rounded,

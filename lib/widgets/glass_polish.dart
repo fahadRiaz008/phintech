@@ -410,7 +410,6 @@ class ModernDashboardHeader extends StatefulWidget {
   /// User profile photo URL (reactive); empty shows the
   /// graduation-cap avatar instead.
   final RxString? avatarUrl;
-  final VoidCallback onChangePassword;
   final VoidCallback onNotifications;
 
   const ModernDashboardHeader({
@@ -421,7 +420,6 @@ class ModernDashboardHeader extends StatefulWidget {
     required this.roleIcon,
     required this.showMenu,
     this.avatarUrl,
-    required this.onChangePassword,
     required this.onNotifications,
   });
 
@@ -450,6 +448,10 @@ class _ModernDashboardHeaderState extends State<ModernDashboardHeader>
 
   @override
   Widget build(BuildContext context) {
+    // Mobile: the lock (change password) button is gone from the
+    // header entirely — it lives in the drawer/sidebar — so the
+    // greeting, name and role pill get full breathing room.
+    final compact = MediaQuery.sizeOf(context).width < 600;
     return FadeSlideIn(
       child: Container(
         padding: const EdgeInsets.all(1.4),
@@ -541,9 +543,9 @@ class _ModernDashboardHeaderState extends State<ModernDashboardHeader>
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 12,
+                  padding: EdgeInsets.symmetric(
+                    horizontal: compact ? 12 : 14,
+                    vertical: compact ? 11 : 12,
                   ),
                   child: Row(
                     children: [
@@ -556,10 +558,10 @@ class _ModernDashboardHeaderState extends State<ModernDashboardHeader>
                                 Scaffold.of(headerContext).openDrawer(),
                           ),
                         ),
-                        const SizedBox(width: 10),
+                        SizedBox(width: compact ? 8 : 10),
                       ],
-                      _profileAvatar(),
-                      const SizedBox(width: 13),
+                      _profileAvatar(compact),
+                      SizedBox(width: compact ? 10 : 13),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -569,11 +571,11 @@ class _ModernDashboardHeaderState extends State<ModernDashboardHeader>
                               widget.greeting.toUpperCase(),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: AppColors.textSecondary,
-                                fontSize: 10.5,
+                                fontSize: compact ? 10 : 10.5,
                                 fontWeight: FontWeight.w700,
-                                letterSpacing: 1.1,
+                                letterSpacing: compact ? 0.8 : 1.1,
                               ),
                             ),
                             const SizedBox(height: 3),
@@ -592,64 +594,21 @@ class _ModernDashboardHeaderState extends State<ModernDashboardHeader>
                                     child: widget.name,
                                   ),
                                 ),
-                                if (MediaQuery.of(context).size.width >
-                                    400) ...[
+                                if (!compact) ...[
                                   const SizedBox(width: 8),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 9,
-                                      vertical: 3.5,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      gradient: const LinearGradient(
-                                        colors: [
-                                          Color(0xFF0E7C86),
-                                          Color(0xFF7C5CFC),
-                                        ],
-                                      ),
-                                      borderRadius: BorderRadius.circular(20),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: AppColors.primary.withOpacity(
-                                            0.35,
-                                          ),
-                                          blurRadius: 8,
-                                          offset: const Offset(0, 3),
-                                        ),
-                                      ],
-                                    ),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Icon(
-                                          widget.roleIcon,
-                                          color: Colors.white,
-                                          size: 10,
-                                        ),
-                                        const SizedBox(width: 4),
-                                        Text(
-                                          widget.roleLabel,
-                                          style: const TextStyle(
-                                            color: Colors.white,
-                                            fontSize: 9.5,
-                                            fontWeight: FontWeight.w800,
-                                            letterSpacing: 0.8,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
+                                  _rolePill(),
                                 ],
                               ],
                             ),
+                            if (compact) ...[
+                              const SizedBox(height: 5),
+                              Align(
+                                alignment: Alignment.centerLeft,
+                                child: _rolePill(),
+                              ),
+                            ],
                           ],
                         ),
-                      ),
-                      const SizedBox(width: 8),
-                      _HeaderActionButton(
-                        icon: Icons.lock_rounded,
-                        tint: const Color(0xFF168AAD),
-                        onTap: widget.onChangePassword,
                       ),
                       const SizedBox(width: 8),
                       Stack(
@@ -689,6 +648,42 @@ class _ModernDashboardHeaderState extends State<ModernDashboardHeader>
     );
   }
 
+
+  Widget _rolePill() {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3.5),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFF0E7C86), Color(0xFF7C5CFC)],
+        ),
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.primary.withOpacity(0.35),
+            blurRadius: 8,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(widget.roleIcon, color: Colors.white, size: 10),
+          const SizedBox(width: 4),
+          Text(
+            widget.roleLabel,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 9.5,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 0.8,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _glowBlob(double size, Color color, double opacity) {
     return Container(
       height: size,
@@ -705,7 +700,7 @@ class _ModernDashboardHeaderState extends State<ModernDashboardHeader>
   /// Dribbble-style profile avatar: gradient ring, the user's
   /// photo when set, otherwise a graduation-cap avatar, with a
   /// gold cap badge and presence dot.
-  Widget _profileAvatar() {
+  Widget _profileAvatar(bool compact) {
     final avatar = widget.avatarUrl;
     Widget inner(String url) {
       if (url.isNotEmpty) {
@@ -723,8 +718,8 @@ class _ModernDashboardHeaderState extends State<ModernDashboardHeader>
         clipBehavior: Clip.none,
         children: [
           Container(
-            height: 56,
-            width: 56,
+            height: compact ? 48 : 56,
+            width: compact ? 48 : 56,
             padding: const EdgeInsets.all(2.6),
             decoration: BoxDecoration(
               shape: BoxShape.circle,
@@ -874,6 +869,9 @@ class _HeaderActionButton extends StatefulWidget {
     required this.onTap,
   });
 
+  double sizeFor(BuildContext context) =>
+      MediaQuery.sizeOf(context).width < 600 ? 38 : 42;
+
   @override
   State<_HeaderActionButton> createState() => _HeaderActionButtonState();
 }
@@ -894,8 +892,8 @@ class _HeaderActionButtonState extends State<_HeaderActionButton> {
           onTap: widget.onTap,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 160),
-            height: 42,
-            width: 42,
+            height: widget.sizeFor(context),
+            width: widget.sizeFor(context),
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topLeft,

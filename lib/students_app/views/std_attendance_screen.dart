@@ -72,7 +72,11 @@ class _StdAttendanceScreenState extends State<StdAttendanceScreen> {
       title: 'My Attendance',
       subtitle: 'Your presence, day by day ✦',
       icon: Icons.fact_check_rounded,
-      gradientColors: const [AppColors.attendance, AppColors.primary],
+      gradientColors: const [
+                                AppColors.attendanceDeep,
+                                AppColors.attendance,
+                                AppColors.primary,
+                              ],
       body: _loading
           ? const Center(
               child: CircularProgressIndicator(color: AppColors.attendance),
@@ -418,7 +422,11 @@ class _StdAttendanceScreenState extends State<StdAttendanceScreen> {
           gradient: const LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [AppColors.attendance, AppColors.primary],
+            colors: [
+                          AppColors.attendanceDeep,
+                          AppColors.attendance,
+                          AppColors.primary,
+                        ],
           ),
           borderRadius: BorderRadius.circular(compact ? 18 : 22),
           boxShadow: [

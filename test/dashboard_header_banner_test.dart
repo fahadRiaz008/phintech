@@ -29,7 +29,6 @@ void main() {
                     roleLabel: 'STUDENT',
                     roleIcon: Icons.backpack_rounded,
                     showMenu: true,
-                    onChangePassword: () {},
                     onNotifications: () {},
                   ),
                   const SizedBox(height: 14),

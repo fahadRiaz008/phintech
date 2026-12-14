@@ -30,6 +30,16 @@ class AppColors {
   static const Color notification = Color(0xFFE5484D); // reports red
   static const Color fees = Color(0xFF2E9E5B); // reports green
   static const Color attendance = Color(0xFF8B5CF6); // reports violet
+
+  /// Deep violet — attendance identity gradient start (2026-12-14
+  /// refresh: deep violet -> violet -> teal, inside the teal theme).
+  static const Color attendanceDeep = Color(0xFF6D28D9);
+
+  static const LinearGradient attendanceGradient = LinearGradient(
+    colors: [Color(0xFF6D28D9), Color(0xFF8B5CF6), Color(0xFF0E7C86)],
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+  );
   static const Color results = Color(0xFFDB2777); // reports pink
   static const Color reports = Color(0xFF0E7C86); // = primary teal
 

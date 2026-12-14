@@ -156,10 +156,12 @@ void main() {
           ],
         ),
         width: width,
+        height: 1800,
       );
       expect(tester.takeException(), isNull);
       expect(find.text('Class-wise Attendance'), findsOneWidget);
-      expect(find.text('Class 5'), findsOneWidget);
+      // Class 5 appears in the Best Class insight + its class card.
+      expect(find.text('Class 5'), findsWidgets);
       expect(find.textContaining('Not marked yet'), findsOneWidget);
     });
 

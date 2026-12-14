@@ -14,6 +14,7 @@ import '../../controllers/admin_controller.dart';
 import '../assignments/assign_classes_screen.dart';
 import '../attendance/admin_attendance_screen.dart';
 import '../fees/manage_fees_screen.dart';
+import '../overview/admin_overview_screen.dart';
 import '../overview/school_overview_screen.dart';
 import '../reports/reports_screen.dart';
 import '../students/manage_students_screen.dart';
@@ -47,6 +48,12 @@ class AdminDashboard extends StatelessWidget {
     final wide = mq.size.width >= kWebBreakpoint;
 
     final navItems = <AccountDrawerItem>[
+      AccountDrawerItem(
+        icon: Icons.dashboard_rounded,
+        label: 'Overview',
+        color: AppColors.primary,
+        onTap: () => Get.to(() => const AdminOverviewScreen()),
+      ),
       AccountDrawerItem(
         icon: Icons.people_rounded,
         label: 'Manage Teachers',
@@ -141,6 +148,26 @@ class AdminDashboard extends StatelessWidget {
                             return SingleChildScrollView(
                               child: Column(
                                 children: [
+                                  // Prominent full-width Overview entry:
+                                  // the whole school on one screen.
+                                  SizedBox(
+                                    height: rowH,
+                                    child: CustomDashboardCard(
+                                      animationDelay: const Duration(
+                                        milliseconds: 120,
+                                      ),
+                                      title: 'Overview',
+                                      subtitle:
+                                          'Whole school at a glance — '
+                                          'attendance, fees & more',
+                                      icon: Icons.dashboard_rounded,
+                                      color: AppColors.primary,
+                                      onTap: () => Get.to(
+                                        () => const AdminOverviewScreen(),
+                                      ),
+                                    ),
+                                  ),
+                                  SizedBox(height: gap),
                                   SizedBox(
                                     height: rowH,
                                     child: Row(
@@ -392,6 +419,18 @@ class AdminDashboard extends StatelessWidget {
                         height: 158,
                         child: Row(
                           children: [
+                            Expanded(
+                              child: CustomDashboardCard(
+                                animationDelay: Duration(milliseconds: 120),
+                                title: 'Overview',
+                                subtitle: 'Whole school at a glance',
+                                icon: Icons.dashboard_rounded,
+                                color: AppColors.primary,
+                                onTap: () =>
+                                    Get.to(() => const AdminOverviewScreen()),
+                              ),
+                            ),
+                            SizedBox(width: gap),
                             Expanded(
                               child: CustomDashboardCard(
                                 animationDelay: Duration(milliseconds: 210),

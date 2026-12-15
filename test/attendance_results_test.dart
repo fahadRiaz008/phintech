@@ -130,7 +130,7 @@ void main() {
       );
       expect(tester.takeException(), isNull);
       expect(find.text('Ali Ahmed'), findsOneWidget);
-      expect(find.text('All Present'), findsOneWidget);
+      expect(find.text('Mark All Present'), findsOneWidget);
       expect(find.text('Save Attendance'), findsOneWidget);
       // Segmented toggles exist for every student.
       expect(find.text('Present'), findsWidgets);
@@ -292,7 +292,7 @@ void main() {
       ),
       width: 390,
     );
-    await tester.tap(find.text('All Present'));
+    await tester.tap(find.text('Mark All Present'));
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.textContaining('3 of 3 marked'), findsOneWidget);
     await tester.tap(find.text('Save Attendance'));

@@ -257,7 +257,7 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
                       ),
                       SizedBox(width: 6),
                       Text(
-                        'All Present',
+                        'Mark All Present',
                         style: TextStyle(
                           color: Colors.white,
                           fontSize: compact ? 12 : 13,

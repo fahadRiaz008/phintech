@@ -112,6 +112,41 @@ class ClassStudentsController extends GetxController {
     return attendance[studentId] ?? 'Not Marked';
   }
 
+  /// Marks every student Present for today in one tap and saves
+  /// it. Individual students can still be changed afterwards with
+  /// the status toggle. On failure the previous marks return.
+  Future<void> markAllPresent() async {
+    final cls = classInfo;
+    if (cls == null || students.isEmpty) return;
+    final previous = Map<String, String>.of(attendance);
+    final marks = <String, String>{
+      for (final student in students)
+        if ((student['id'] ?? '').isNotEmpty) student['id']!: kStatusPresent,
+    };
+    if (marks.isEmpty) return;
+    attendance.assignAll({...attendance, ...marks});
+    try {
+      await AttendanceData.saveAttendance(
+        classId: cls.id,
+        date: DateTime.now(),
+        marks: marks,
+      );
+      Get.snackbar(
+        'Attendance saved',
+        'All ${marks.length} students marked Present for today. '
+            'Tap a student to change anyone individually.',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+    } catch (_) {
+      attendance.assignAll(previous);
+      Get.snackbar(
+        'Attendance',
+        'The attendance could not be saved. Please try again.',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+    }
+  }
+
   /// Cycles today's status for one student and saves it.
   /// 'Not Marked' deletes today's row. On failure the previous
   /// status is restored and a snackbar explains.

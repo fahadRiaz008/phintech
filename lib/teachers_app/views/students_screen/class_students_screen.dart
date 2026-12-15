@@ -171,6 +171,39 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
                   ),
                 ),
 
+                SizedBox(height: compact ? 11 : 14),
+
+                // One tap marks the whole class Present for today;
+                // individual students stay editable with the
+                // status toggle on each tile.
+                Obx(
+                  () => SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton.icon(
+                      onPressed: controller.students.isEmpty
+                          ? null
+                          : controller.markAllPresent,
+                      icon: const Icon(Icons.done_all_rounded, size: 18),
+                      label: const Text('Mark All Present'),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF15803D),
+                        foregroundColor: Colors.white,
+                        elevation: 0,
+                        padding: EdgeInsets.symmetric(
+                          vertical: compact ? 12 : 14,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        textStyle: TextStyle(
+                          fontSize: compact ? 13.5 : 14.5,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+
                 SizedBox(height: compact ? 12 : 18),
 
                 Row(

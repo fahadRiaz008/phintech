@@ -8,6 +8,7 @@ import 'package:phintech/login/login_view.dart';
 import 'package:phintech/students_app/views/student_dashboard/std_dashboard_screen.dart';
 import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
 import 'package:phintech/teachers_app/views/TeacherDashboard/TeacherDashboard.dart';
+import 'package:phintech/widgets/my_profile_screen.dart';
 import 'package:phintech/widgets/notifications_data.dart';
 import 'package:phintech/widgets/notifications_screen.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -139,12 +140,8 @@ class AuthController extends GetxController {
           initAspectRatio: CropAspectRatioPreset.square,
           lockAspectRatio: true,
         ),
-        IOSUiSettings(
-          title: 'Crop Photo',
-          aspectRatioLockEnabled: true,
-        ),
-        if (kIsWeb && Get.context != null)
-          WebUiSettings(context: Get.context!),
+        IOSUiSettings(title: 'Crop Photo', aspectRatioLockEnabled: true),
+        if (kIsWeb && Get.context != null) WebUiSettings(context: Get.context!),
       ],
     );
     if (cropped == null) return;
@@ -152,7 +149,9 @@ class AuthController extends GetxController {
     try {
       final bytes = await cropped.readAsBytes();
       final path = '${user.id}.jpg';
-      await _db.storage.from('avatars').uploadBinary(
+      await _db.storage
+          .from('avatars')
+          .uploadBinary(
             path,
             bytes,
             fileOptions: const FileOptions(
@@ -161,11 +160,10 @@ class AuthController extends GetxController {
             ),
           );
       // Cache-bust so the new photo shows immediately everywhere.
-      final url = '${_db.storage.from('avatars').getPublicUrl(path)}'
+      final url =
+          '${_db.storage.from('avatars').getPublicUrl(path)}'
           '?v=${DateTime.now().millisecondsSinceEpoch}';
-      await _db
-          .from('profiles')
-          .update({'avatar_url': url}).eq('id', user.id);
+      await _db.from('profiles').update({'avatar_url': url}).eq('id', user.id);
       avatarUrl.value = url;
       Get.snackbar(
         'Profile Photo',
@@ -182,11 +180,7 @@ class AuthController extends GetxController {
   }
 
   void _showError(String message) {
-    Get.snackbar(
-      'Error',
-      message,
-      snackPosition: SnackPosition.BOTTOM,
-    );
+    Get.snackbar('Error', message, snackPosition: SnackPosition.BOTTOM);
   }
 
   Future<void> login() async {
@@ -317,9 +311,7 @@ class AuthController extends GetxController {
         actions: [
           TextButton(
             onPressed: () => Get.back(),
-            style: TextButton.styleFrom(
-              foregroundColor: AppColors.primary,
-            ),
+            style: TextButton.styleFrom(foregroundColor: AppColors.primary),
             child: const Text('Cancel'),
           ),
           ElevatedButton(
@@ -382,142 +374,10 @@ class AuthController extends GetxController {
   String get userName =>
       (_db.auth.currentUser?.userMetadata?['full_name'] ?? '').toString();
 
-  // Loads the signed-in user's profile (+ teacher/student record)
-  // and shows it in a dialog. Used by the account drawer.
-  Future<void> showProfileDialog() async {
-    final user = _db.auth.currentUser;
-    if (user == null) return;
-
-    Get.dialog(
-      const Center(child: CircularProgressIndicator()),
-      barrierDismissible: false,
-    );
-
-    final rows = <List<String>>[
-      ['Name', userName.isEmpty ? '—' : userName],
-      ['Email', userEmail],
-    ];
-
-    try {
-      final profile = await _db
-          .from('profiles')
-          .select('role')
-          .eq('id', user.id)
-          .maybeSingle();
-      final role = (profile?['role'] ?? '').toString();
-      if (role.isNotEmpty) {
-        rows.add([
-          'Role',
-          '${role[0].toUpperCase()}${role.substring(1)}',
-        ]);
-      }
-
-      if (role == 'teacher') {
-        final t = await _db
-            .from('teachers')
-            .select('subject, phone, qualification, experience_years')
-            .eq('profile_id', user.id)
-            .maybeSingle();
-        if (t != null) {
-          void addIf(String label, dynamic value) {
-            final v = (value ?? '').toString();
-            if (v.isNotEmpty) rows.add([label, v]);
-          }
-
-          addIf('Subject', t['subject']);
-          addIf('Phone', t['phone']);
-          addIf('Qualification', t['qualification']);
-          if (t['experience_years'] != null) {
-            rows.add(['Experience', '${t['experience_years']} years']);
-          }
-        }
-      } else if (role == 'student') {
-        final st = await _db
-            .from('students')
-            .select('roll_number, admission_no, classes(name)')
-            .eq('profile_id', user.id)
-            .maybeSingle();
-        if (st != null) {
-          void addIf(String label, dynamic value) {
-            final v = (value ?? '').toString();
-            if (v.isNotEmpty) rows.add([label, v]);
-          }
-
-          final cls = st['classes'];
-          if (cls is Map) addIf('Class', cls['name']);
-          addIf('Roll No', st['roll_number']);
-          addIf('Admission No', st['admission_no']);
-        }
-      }
-    } catch (_) {
-      // Profile dialog still shows the basic rows.
-    }
-
-    Get.back(); // close the loading spinner
-
-    Get.dialog(
-      AlertDialog(
-        backgroundColor: AppColors.white,
-        surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-          side: BorderSide(color: AppColors.border),
-        ),
-        titleTextStyle: TextStyle(
-          color: AppColors.textPrimary,
-          fontSize: 18,
-          fontWeight: FontWeight.w700,
-        ),
-        contentTextStyle: TextStyle(color: AppColors.textSecondary),
-        title: const Text('My Profile'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: rows
-              .map(
-                (r) => Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 4),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      SizedBox(
-                        width: 105,
-                        child: Text(
-                          r[0],
-                          style: TextStyle(
-                            color: AppColors.textSecondary,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ),
-                      Expanded(
-                        child: Text(
-                          r[1],
-                          style: TextStyle(
-                            color: AppColors.textPrimary,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              )
-              .toList(),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Get.back(),
-            style: TextButton.styleFrom(
-              foregroundColor: AppColors.primary,
-            ),
-            child: const Text('Close'),
-          ),
-        ],
-      ),
-    );
+  // Opens the full-screen My Profile (photo + editable own
+  // information). Name kept for existing drawer/sidebar callers.
+  void showProfileDialog() {
+    Get.to(() => const MyProfileScreen());
   }
 
   // App info dialog, used by the account drawer.
@@ -578,9 +438,7 @@ class AuthController extends GetxController {
         actions: [
           TextButton(
             onPressed: () => Get.back(),
-            style: TextButton.styleFrom(
-              foregroundColor: AppColors.primary,
-            ),
+            style: TextButton.styleFrom(foregroundColor: AppColors.primary),
             child: const Text('Close'),
           ),
         ],
@@ -609,9 +467,7 @@ class AuthController extends GetxController {
         actions: [
           TextButton(
             onPressed: () => Get.back(),
-            style: TextButton.styleFrom(
-              foregroundColor: AppColors.primary,
-            ),
+            style: TextButton.styleFrom(foregroundColor: AppColors.primary),
             child: const Text('Cancel'),
           ),
           ElevatedButton(
@@ -641,9 +497,7 @@ class AuthController extends GetxController {
     emailController.clear();
     passwordController.clear();
 
-    Get.offAll(
-      () => const LoginView(),
-    );
+    Get.offAll(() => const LoginView());
   }
 
   @override

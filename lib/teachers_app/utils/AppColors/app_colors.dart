@@ -76,8 +76,9 @@ class AppColors {
 
   static Color get textPrimary =>
       _c(const Color(0xFF171A2C), const Color(0xFFE8EEF2));
+  /// Darkened 2026-12-15 for WCAG AA contrast on white/background.
   static Color get textSecondary =>
-      _c(const Color(0xFF858A9A), const Color(0xFF9AA8B5));
+      _c(const Color(0xFF5B6274), const Color(0xFFA7B4C2));
   static Color get border => _c(const Color(0xFFE9EAF1), const Color(0xFF26364A));
 
   // Feature colours: deep and mature, harmonised with teal.
@@ -110,6 +111,13 @@ class AppColors {
   static Color get unpaid => datesheet;
   static Color get draft => _c(const Color(0xFF475569), const Color(0xFF94A3B8));
 
+  // Semantic colours (design system): use these names for
+  // status meaning instead of feature colours.
+  static Color get success => fees;
+  static Color get warning => _c(const Color(0xFF92400E), const Color(0xFFF2B25C));
+  static Color get danger => notification;
+  static Color get info => calendar;
+
   /// Teal → deep teal, exactly the Reports header band gradient.
   static LinearGradient get welcomeGradient => LinearGradient(
     colors: [
@@ -119,4 +127,15 @@ class AppColors {
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
+}
+
+
+/// 8px spacing grid tokens (design system).
+class AppSpacing {
+  static const double xs = 4, sm = 8, md = 16, lg = 24, xl = 32, xxl = 48;
+}
+
+/// Corner radius tokens.
+class AppRadius {
+  static const double sm = 8, md = 14, lg = 20, xl = 26;
 }

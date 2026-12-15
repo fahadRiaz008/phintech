@@ -38,6 +38,36 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
 </head>
 <body>
+  <!-- Branded loading screen while Flutter web downloads. -->
+  <div id="phintech-loader" style="position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(135deg,#0E7C86,#155E75);color:#fff;font-family:system-ui,sans-serif;z-index:9999">
+    <img src="icons/Icon-192.png" alt="Phintech" width="96" height="96" style="border-radius:24px;background:#fff;padding:8px">
+    <div style="font-size:28px;font-weight:800;margin-top:18px">Phintech</div>
+    <div style="opacity:.85;margin-top:4px">School LMS</div>
+    <div style="width:42px;height:42px;margin-top:26px;border:4px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:phintech-spin .9s linear infinite"></div>
+    <style>@keyframes phintech-spin{to{transform:rotate(360deg)}}</style>
+  </div>
+  <button id="phintech-install" style="display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:22px;z-index:10000;background:#0E7C86;color:#fff;border:0;border-radius:999px;padding:14px 22px;font-size:15px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.25);cursor:pointer">Install Phintech App</button>
+  <script>
+    window.addEventListener('flutter-first-frame', function () {
+      var el = document.getElementById('phintech-loader');
+      if (el) el.remove();
+    });
+    var deferredInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      var btn = document.getElementById('phintech-install');
+      btn.style.display = 'block';
+      btn.onclick = function () {
+        btn.style.display = 'none';
+        deferredInstallPrompt.prompt();
+        deferredInstallPrompt = null;
+      };
+    });
+    window.addEventListener('appinstalled', function () {
+      document.getElementById('phintech-install').style.display = 'none';
+    });
+  </script>
   <!--
     You can customize the "flutter_bootstrap.js" script.
     This is useful to provide a custom configuration to the Flutter loader

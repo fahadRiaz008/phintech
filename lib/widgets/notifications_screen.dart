@@ -4,6 +4,7 @@ import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
 import 'package:phintech/widgets/animated_widgets.dart';
 import 'package:phintech/widgets/glass_polish.dart';
 import 'package:phintech/widgets/notifications_data.dart';
+import 'package:phintech/widgets/state_widgets.dart';
 
 /// Notifications inbox for the signed-in user (Admin, Teacher
 /// or Student — each sees only their own rows).
@@ -97,14 +98,7 @@ class NotificationsScreen extends StatelessWidget {
                         children: [
                           if (web) _summaryRow(svc, items, unread, compact),
                           if (svc.isLoading.value && items.isEmpty)
-                            Padding(
-                              padding: const EdgeInsets.only(top: 56),
-                              child: Center(
-                                child: CircularProgressIndicator(
-                                  color: AppColors.primary,
-                                ),
-                              ),
-                            )
+                            const SkeletonList(tiles: 4)
                           else if (items.isEmpty)
                             Padding(
                               padding: EdgeInsets.only(top: compact ? 36 : 56),

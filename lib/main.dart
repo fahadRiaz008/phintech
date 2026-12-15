@@ -149,6 +149,44 @@ class MyApp extends StatelessWidget {
               : (dark ? const Color(0xFF26364A) : const Color(0xFFD8DEE8)),
         ),
       ),
+      // Accessibility: minimum 48px tap targets.
+      iconButtonTheme: IconButtonThemeData(
+        style: IconButton.styleFrom(
+          minimumSize: const Size(48, 48),
+          tapTargetSize: MaterialTapTargetSize.padded,
+        ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          minimumSize: const Size(48, 48),
+          backgroundColor: const Color(0xFF0E7C86),
+          foregroundColor: Colors.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+        ),
+      ),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          minimumSize: const Size(48, 48),
+          backgroundColor: const Color(0xFF0E7C86),
+          foregroundColor: Colors.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size(48, 48),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+      ),
       progressIndicatorTheme: ProgressIndicatorThemeData(
         color: dark ? const Color(0xFF1FA8B5) : const Color(0xFF0E7C86),
       ),
@@ -168,6 +206,9 @@ class MyApp extends StatelessWidget {
           themeMode: themeController.isDark.value
               ? ThemeMode.dark
               : ThemeMode.light,
+          // Subtle page transition everywhere.
+          defaultTransition: Transition.fadeIn,
+          transitionDuration: const Duration(milliseconds: 260),
           home: SplashView(),
         ),
       ),

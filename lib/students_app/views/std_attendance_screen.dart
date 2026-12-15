@@ -6,6 +6,7 @@ import 'package:phintech/widgets/animated_widgets.dart';
 import 'package:phintech/widgets/attendance_data.dart';
 import 'package:phintech/widgets/attendance_widgets.dart';
 import 'package:phintech/widgets/glass_polish.dart';
+import 'package:phintech/widgets/state_widgets.dart';
 
 /// Student's own attendance: % ring, Present/Absent/Leave counts
 /// and the full day-by-day history (newest first).
@@ -215,9 +216,7 @@ class _StdAttendanceScreenState extends State<StdAttendanceScreen> {
         AppColors.primary,
       ],
       body: _loading
-          ? Center(
-              child: CircularProgressIndicator(color: AppColors.attendance),
-            )
+          ? const SingleChildScrollView(child: SkeletonList())
           : web
           ? listScroll
           : Column(

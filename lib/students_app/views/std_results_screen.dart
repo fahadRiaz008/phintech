@@ -6,6 +6,7 @@ import 'package:phintech/widgets/animated_widgets.dart';
 import 'package:phintech/widgets/attendance_data.dart';
 import 'package:phintech/widgets/attendance_widgets.dart';
 import 'package:phintech/widgets/glass_polish.dart';
+import 'package:phintech/widgets/state_widgets.dart';
 
 /// Student's published test results: overall average ring and a
 /// per-test % bar list. Draft results never reach this screen —
@@ -209,7 +210,7 @@ class _StdResultsScreenState extends State<StdResultsScreen> {
       icon: Icons.assignment_turned_in_rounded,
       gradientColors: [AppColors.results, AppColors.datesheet],
       body: _loading
-          ? Center(child: CircularProgressIndicator(color: AppColors.results))
+          ? const SingleChildScrollView(child: SkeletonList())
           : !_tableReady
           ? GlassEmptyState(
               icon: Icons.assignment_turned_in_rounded,

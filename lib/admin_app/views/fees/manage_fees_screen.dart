@@ -1160,7 +1160,7 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                         ),
                         if (!isPaid) ...[
                           PressScale(
-                            onTap: () => controller.markVoucherPaid(voucher),
+                            onTap: () => _confirmMarkPaid(controller, voucher),
                             child: Container(
                               padding: EdgeInsets.symmetric(
                                 horizontal: compact ? 11 : 13,
@@ -1316,6 +1316,26 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
           TextButton(onPressed: () => Get.back(), child: const Text('Close')),
         ],
       ),
+    );
+  }
+
+  void _confirmMarkPaid(
+    AdminController controller,
+    Map<String, dynamic> voucher,
+  ) {
+    Get.defaultDialog(
+      title: 'Mark as Paid?',
+      middleText:
+          'This will record the fee payment for this voucher. '
+          'You can still delete the voucher later if needed.',
+      textCancel: 'Cancel',
+      textConfirm: 'Mark Paid',
+      confirmTextColor: Colors.white,
+      buttonColor: AppColors.success,
+      onConfirm: () {
+        Get.back();
+        controller.markVoucherPaid(voucher);
+      },
     );
   }
 
@@ -1952,7 +1972,7 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                                 ),
                               ),
                               TextButton(
-                                onPressed: () => controller.markVoucherPaid(v),
+                                onPressed: () => _confirmMarkPaid(controller, v),
                                 child: const Text('Mark Paid'),
                               ),
                             ],

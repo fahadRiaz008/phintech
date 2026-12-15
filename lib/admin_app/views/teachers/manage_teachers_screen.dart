@@ -114,97 +114,136 @@ class _ManageTeachersScreenState extends State<ManageTeachersScreen> {
                     final filtered = controller.teachers
                         .where(_matches)
                         .toList();
-                    return LayoutBuilder(
-                      builder: (context, constraints) {
-                        // Compact tiles: one column on mobile,
-                        // multi-column grid on wide screens.
-                        return RefreshIndicator(
-                          onRefresh: controller.refreshLists,
-                          color: AppColors.primary,
-                          child: SingleChildScrollView(
-                            physics: const AlwaysScrollableScrollPhysics(),
-                            padding: EdgeInsets.fromLTRB(
-                              compact ? 14 : 16,
-                              compact ? 11 : 14,
-                              compact ? 14 : 16,
-                              96,
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                GlassSummaryBand(
-                                  title: 'Teaching Staff',
-                                  subtitle:
-                                      'Our teachers — the pride of our school',
-                                  icon: Icons.person_rounded,
-                                  gradientColors: [
-                                    AppColors.primary,
-                                    Color(0xFF0B6E7A),
-                                  ],
-                                  stats: [
-                                    GlassStat(
-                                      icon: Icons.people_rounded,
-                                      label: 'Teachers',
-                                      value: controller.teachers.length,
-                                    ),
-                                    GlassStat(
-                                      icon: Icons.meeting_room_rounded,
-                                      label: 'Class Assignments',
-                                      value: assignedCount,
-                                    ),
-                                    GlassStat(
-                                      icon: Icons.school_rounded,
-                                      label: 'Classes',
-                                      value: controller.classes.length,
-                                    ),
-                                  ],
+                    final wide =
+                        MediaQuery.sizeOf(context).width >= kWebBreakpoint;
+                    final horizontal = compact ? 14.0 : 16.0;
+                    final top = compact ? 11.0 : 14.0;
+                    final summary = GlassSummaryBand(
+                      title: 'Teaching Staff',
+                      subtitle: 'Our teachers — the pride of our school',
+                      icon: Icons.person_rounded,
+                      gradientColors: [AppColors.primary, Color(0xFF0B6E7A)],
+                      stats: [
+                        GlassStat(
+                          icon: Icons.people_rounded,
+                          label: 'Teachers',
+                          value: controller.teachers.length,
+                        ),
+                        GlassStat(
+                          icon: Icons.meeting_room_rounded,
+                          label: 'Class Assignments',
+                          value: assignedCount,
+                        ),
+                        GlassStat(
+                          icon: Icons.school_rounded,
+                          label: 'Classes',
+                          value: controller.classes.length,
+                        ),
+                      ],
+                    );
+                    // Compact tiles: one column on mobile,
+                    // multi-column grid on wide screens.
+                    final restChildren = <Widget>[
+                      PeopleSearchField(
+                        controller: _searchController,
+                        hintText: 'Search teachers...',
+                        query: _query,
+                        onChanged: (v) => setState(() => _query = v),
+                        resultText:
+                            'Showing ${filtered.length} of '
+                            '${controller.teachers.length} teachers',
+                      ),
+                      SizedBox(height: compact ? 12 : 16),
+                      _sectionHeader(
+                        compact,
+                        'All Teachers',
+                        filtered.length,
+                        AppColors.primary,
+                        hint: unassigned > 0
+                            ? '$unassigned without a class yet'
+                            : 'Every teacher has a class',
+                      ),
+                      if (filtered.isEmpty)
+                        GlassEmptyState(
+                          icon: Icons.search_off_rounded,
+                          title: 'No teachers match your search',
+                          subtitle: 'Try a different name, subject or class.',
+                        )
+                      else
+                        ResponsivePeopleTiles(
+                          children: [
+                            for (var i = 0; i < filtered.length; i++)
+                              StaggeredItem(
+                                index: i,
+                                child: _teacherTile(
+                                  context,
+                                  controller,
+                                  filtered[i],
                                 ),
-                                SizedBox(height: compact ? 12 : 18),
-                                PeopleSearchField(
-                                  controller: _searchController,
-                                  hintText: 'Search teachers...',
-                                  query: _query,
-                                  onChanged: (v) => setState(() => _query = v),
-                                  resultText:
-                                      'Showing ${filtered.length} of '
-                                      '${controller.teachers.length} teachers',
-                                ),
-                                SizedBox(height: compact ? 12 : 16),
-                                _sectionHeader(
-                                  compact,
-                                  'All Teachers',
-                                  filtered.length,
-                                  AppColors.primary,
-                                  hint: unassigned > 0
-                                      ? '$unassigned without a class yet'
-                                      : 'Every teacher has a class',
-                                ),
-                                if (filtered.isEmpty)
-                                  GlassEmptyState(
-                                    icon: Icons.search_off_rounded,
-                                    title: 'No teachers match your search',
-                                    subtitle:
-                                        'Try a different name, subject or class.',
-                                  )
-                                else
-                                  ResponsivePeopleTiles(
-                                    children: [
-                                      for (var i = 0; i < filtered.length; i++)
-                                        StaggeredItem(
-                                          index: i,
-                                          child: _teacherTile(
-                                            context,
-                                            controller,
-                                            filtered[i],
-                                          ),
-                                        ),
-                                    ],
-                                  ),
-                              ],
+                              ),
+                          ],
+                        ),
+                    ];
+                    // Web (>=1024): summary scrolls with the list
+                    // below the fixed header. Mobile/tablet
+                    // (<1024): header + summary stay fixed and
+                    // only search/list below scroll.
+                    if (wide) {
+                      return RefreshIndicator(
+                        onRefresh: controller.refreshLists,
+                        color: AppColors.primary,
+                        child: SingleChildScrollView(
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          padding: EdgeInsets.fromLTRB(
+                            horizontal,
+                            top,
+                            horizontal,
+                            420,
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              summary,
+                              SizedBox(height: compact ? 12 : 18),
+                              ...restChildren,
+                            ],
+                          ),
+                        ),
+                      );
+                    }
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Padding(
+                          padding: EdgeInsets.fromLTRB(
+                            horizontal,
+                            top,
+                            horizontal,
+                            0,
+                          ),
+                          child: summary,
+                        ),
+                        SizedBox(height: compact ? 12 : 18),
+                        Expanded(
+                          child: RefreshIndicator(
+                            onRefresh: controller.refreshLists,
+                            color: AppColors.primary,
+                            child: SingleChildScrollView(
+                              physics: const AlwaysScrollableScrollPhysics(),
+                              padding: EdgeInsets.fromLTRB(
+                                horizontal,
+                                0,
+                                horizontal,
+                                96,
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: restChildren,
+                              ),
                             ),
                           ),
-                        );
-                      },
+                        ),
+                      ],
                     );
                   }),
                 ),

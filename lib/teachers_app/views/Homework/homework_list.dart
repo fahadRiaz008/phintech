@@ -15,6 +15,30 @@ class HomeworkList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final compact = MediaQuery.sizeOf(context).width < 600;
+    final wide = MediaQuery.sizeOf(context).width >= 1024;
+    // Summary band: fixed above the scroll area on mobile/tablet
+    // (<1024), first item inside the scroll on web (>=1024).
+    final summaryBand = Obx(() {
+      final items = controller.getHomeworkForClass(className);
+      return GlassSummaryBand(
+        title: '$className Homework',
+        subtitle: 'Assigned tasks for this class',
+        icon: Icons.assignment_rounded,
+        gradientColors: [AppColors.homework, Color(0xFF0F766E)],
+        stats: [
+          GlassStat(
+            icon: Icons.assignment_rounded,
+            label: 'Tasks',
+            value: items.length,
+          ),
+          GlassStat(
+            icon: Icons.book_rounded,
+            label: 'Subjects',
+            value: items.map((e) => e['subject'] ?? '').toSet().length,
+          ),
+        ],
+      );
+    });
     return Scaffold(
       backgroundColor: AppColors.background,
 
@@ -122,6 +146,17 @@ class HomeworkList extends StatelessWidget {
                   ),
                 ),
 
+                if (!wide)
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      compact ? 14 : 20,
+                      compact ? 12 : 16,
+                      compact ? 14 : 20,
+                      0,
+                    ),
+                    child: summaryBand,
+                  ),
+                if (!wide) SizedBox(height: compact ? 2 : 4),
                 Expanded(
                   child: RefreshIndicator(
                     onRefresh: controller.refresh,
@@ -134,42 +169,15 @@ class HomeworkList extends StatelessWidget {
                         compact ? 14 : 20,
                         compact ? 12 : 16,
                         compact ? 14 : 20,
-                        compact ? 12 : 16,
+                        wide ? 420 : 28,
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Obx(() {
-                            final items = controller.getHomeworkForClass(
-                              className,
-                            );
-                            return GlassSummaryBand(
-                              title: '$className Homework',
-                              subtitle: 'Assigned tasks for this class',
-                              icon: Icons.assignment_rounded,
-                              gradientColors: [
-                                AppColors.homework,
-                                Color(0xFF0F766E),
-                              ],
-                              stats: [
-                                GlassStat(
-                                  icon: Icons.assignment_rounded,
-                                  label: 'Tasks',
-                                  value: items.length,
-                                ),
-                                GlassStat(
-                                  icon: Icons.book_rounded,
-                                  label: 'Subjects',
-                                  value: items
-                                      .map((e) => e['subject'] ?? '')
-                                      .toSet()
-                                      .length,
-                                ),
-                              ],
-                            );
-                          }),
-
-                          SizedBox(height: compact ? 12 : 20),
+                          if (wide) ...[
+                            summaryBand,
+                            SizedBox(height: compact ? 12 : 20),
+                          ],
 
                           Row(
                             children: [

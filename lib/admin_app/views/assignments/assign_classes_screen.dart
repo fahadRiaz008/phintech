@@ -132,91 +132,112 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
         .where((t) => ((t['assignedClasses'] as List?)?.isEmpty ?? true))
         .length;
 
-    return SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(
-        compact ? 14 : 16,
-        compact ? 11 : 14,
-        compact ? 14 : 16,
-        28,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          GlassSummaryBand(
-            title: 'Assign Classes',
-            subtitle: 'Each teacher, their own classes',
-            icon: Icons.assignment_ind_rounded,
-            gradientColors: [_assignBlue, AppColors.datesheet],
-            stats: [
-              GlassStat(
-                icon: Icons.people_rounded,
-                label: 'Teachers',
-                value: controller.teachers.length,
-              ),
-              GlassStat(
-                icon: Icons.assignment_turned_in_rounded,
-                label: 'Assignments',
-                value: totalAssignments,
-              ),
-              GlassStat(
-                icon: Icons.meeting_room_rounded,
-                label: 'Classes',
-                value: controller.classes.length,
-              ),
-            ],
+    final summary = GlassSummaryBand(
+      title: 'Assign Classes',
+      subtitle: 'Each teacher, their own classes',
+      icon: Icons.assignment_ind_rounded,
+      gradientColors: [_assignBlue, AppColors.datesheet],
+      stats: [
+        GlassStat(
+          icon: Icons.people_rounded,
+          label: 'Teachers',
+          value: controller.teachers.length,
+        ),
+        GlassStat(
+          icon: Icons.assignment_turned_in_rounded,
+          label: 'Assignments',
+          value: totalAssignments,
+        ),
+        GlassStat(
+          icon: Icons.meeting_room_rounded,
+          label: 'Classes',
+          value: controller.classes.length,
+        ),
+      ],
+    );
+    final rest = LayoutBuilder(
+      builder: (context, constraints) {
+        final selector = StaggeredItem(
+          index: 1,
+          child: _selectorCard(controller, teacher),
+        );
+        final assignment = StaggeredItem(
+          index: 2,
+          child: _assignmentCard(controller, teacher, assigned),
+        );
+        final progress = StaggeredItem(
+          index: 3,
+          child: _progressCard(
+            controller,
+            teacher,
+            assigned,
+            unassignedTeachers,
           ),
-          SizedBox(height: compact ? 12 : 16),
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final selector = StaggeredItem(
-                index: 1,
-                child: _selectorCard(controller, teacher),
-              );
-              final assignment = StaggeredItem(
-                index: 2,
-                child: _assignmentCard(controller, teacher, assigned),
-              );
-              final progress = StaggeredItem(
-                index: 3,
-                child: _progressCard(
-                  controller,
-                  teacher,
-                  assigned,
-                  unassignedTeachers,
-                ),
-              );
-              if (constraints.maxWidth >= 900) {
-                return Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+        );
+        if (constraints.maxWidth >= 900) {
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                flex: 4,
+                child: Column(
                   children: [
-                    Expanded(
-                      flex: 4,
-                      child: Column(
-                        children: [
-                          selector,
-                          SizedBox(height: compact ? 12 : 16),
-                          progress,
-                        ],
-                      ),
-                    ),
-                    SizedBox(width: compact ? 12 : 16),
-                    Expanded(flex: 6, child: assignment),
+                    selector,
+                    SizedBox(height: compact ? 12 : 16),
+                    progress,
                   ],
-                );
-              }
-              return Column(
-                children: [
-                  selector,
-                  SizedBox(height: compact ? 12 : 16),
-                  assignment,
-                  SizedBox(height: compact ? 12 : 16),
-                  progress,
-                ],
-              );
-            },
+                ),
+              ),
+              SizedBox(width: compact ? 12 : 16),
+              Expanded(flex: 6, child: assignment),
+            ],
+          );
+        }
+        return Column(
+          children: [
+            selector,
+            SizedBox(height: compact ? 12 : 16),
+            assignment,
+            SizedBox(height: compact ? 12 : 16),
+            progress,
+          ],
+        );
+      },
+    );
+    final horizontal = compact ? 14.0 : 16.0;
+    final top = compact ? 11.0 : 14.0;
+    final gap = compact ? 12.0 : 16.0;
+    // Web (>=1024): summary scrolls with the content below the
+    // fixed header. Mobile/tablet (<1024): header + summary stay
+    // fixed and only the content below scrolls.
+    if (MediaQuery.sizeOf(context).width >= kWebBreakpoint) {
+      return SingleChildScrollView(
+        padding: EdgeInsets.fromLTRB(horizontal, top, horizontal, 420),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            summary,
+            SizedBox(height: gap),
+            rest,
+          ],
+        ),
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: EdgeInsets.fromLTRB(horizontal, top, horizontal, 0),
+          child: summary,
+        ),
+        SizedBox(height: gap),
+        Expanded(
+          child: SingleChildScrollView(
+            padding: EdgeInsets.fromLTRB(horizontal, 0, horizontal, 32),
+            child: rest,
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 

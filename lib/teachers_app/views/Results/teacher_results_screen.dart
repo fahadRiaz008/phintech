@@ -355,79 +355,102 @@ class _TeacherResultsScreenState extends State<TeacherResultsScreen> {
 
   Widget _content() {
     final compact = MediaQuery.sizeOf(context).width < 600;
+    final wide = MediaQuery.sizeOf(context).width >= 1024;
     final published = _tests.where((t) => t.published).length;
-    return ListView(
-      physics: const BouncingScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(0, 4, 0, 28),
+    // Class selector + summary band: fixed above the scroll area on
+    // mobile/tablet (<1024), first items inside the scroll on web
+    // (>=1024) so they move away with the list there.
+    final classChips = ClassChipsRow(
+      classes: _classes,
+      selectedId: _selectedClass?.id,
+      color: AppColors.results,
+      onSelected: (cls) {
+        if (cls.id == _selectedClass?.id) return;
+        setState(() => _selectedClass = cls);
+        if (!_testMode) _loadClass();
+      },
+    );
+    final summaryBand = Padding(
+      padding: EdgeInsets.symmetric(horizontal: compact ? 14 : 16),
+      child: GlassSummaryBand(
+        title: _selectedClass?.name ?? 'Class',
+        subtitle: 'Tests, marks and publishing',
+        icon: Icons.assignment_turned_in_rounded,
+        gradientColors: [AppColors.results, AppColors.datesheet],
+        stats: [
+          GlassStat(
+            icon: Icons.description_rounded,
+            label: 'Tests',
+            value: _tests.length,
+          ),
+          GlassStat(
+            icon: Icons.publish_rounded,
+            label: 'Published',
+            value: published,
+          ),
+          GlassStat(
+            icon: Icons.edit_note_rounded,
+            label: 'Drafts',
+            value: _tests.length - published,
+          ),
+          GlassStat(
+            icon: Icons.groups_rounded,
+            label: 'Students',
+            value: _students.length,
+          ),
+        ],
+      ),
+    );
+    return Column(
       children: [
-        ClassChipsRow(
-          classes: _classes,
-          selectedId: _selectedClass?.id,
-          color: AppColors.results,
-          onSelected: (cls) {
-            if (cls.id == _selectedClass?.id) return;
-            setState(() => _selectedClass = cls);
-            if (!_testMode) _loadClass();
-          },
-        ),
-        SizedBox(height: compact ? 11 : 14),
-        Padding(
-          padding: EdgeInsets.symmetric(horizontal: compact ? 14 : 16),
-          child: GlassSummaryBand(
-            title: _selectedClass?.name ?? 'Class',
-            subtitle: 'Tests, marks and publishing',
-            icon: Icons.assignment_turned_in_rounded,
-            gradientColors: [AppColors.results, AppColors.datesheet],
-            stats: [
-              GlassStat(
-                icon: Icons.description_rounded,
-                label: 'Tests',
-                value: _tests.length,
-              ),
-              GlassStat(
-                icon: Icons.publish_rounded,
-                label: 'Published',
-                value: published,
-              ),
-              GlassStat(
-                icon: Icons.edit_note_rounded,
-                label: 'Drafts',
-                value: _tests.length - published,
-              ),
-              GlassStat(
-                icon: Icons.groups_rounded,
-                label: 'Students',
-                value: _students.length,
+        if (!wide) ...[
+          const SizedBox(height: 4),
+          classChips,
+          SizedBox(height: compact ? 11 : 14),
+          summaryBand,
+          SizedBox(height: compact ? 12 : 18),
+        ],
+        Expanded(
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(
+              parent: BouncingScrollPhysics(),
+            ),
+            padding: EdgeInsets.fromLTRB(0, 4, 0, wide ? 420 : 28),
+            children: [
+              if (wide) ...[
+                classChips,
+                SizedBox(height: compact ? 11 : 14),
+                summaryBand,
+                SizedBox(height: compact ? 12 : 18),
+              ],
+              // Wide web: existing tests and the entry form sit side by
+              // side so the whole width works; mobile stacks them.
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: compact ? 14 : 16),
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    if (constraints.maxWidth < 1024) {
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _testsSection(),
+                          SizedBox(height: compact ? 12 : 20),
+                          _formSection(),
+                        ],
+                      );
+                    }
+                    return Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(flex: 5, child: _testsSection()),
+                        SizedBox(width: compact ? 12 : 16),
+                        Expanded(flex: 6, child: _formSection()),
+                      ],
+                    );
+                  },
+                ),
               ),
             ],
-          ),
-        ),
-        SizedBox(height: compact ? 12 : 18),
-        // Wide web: existing tests and the entry form sit side by
-        // side so the whole width works; mobile stacks them.
-        Padding(
-          padding: EdgeInsets.symmetric(horizontal: compact ? 14 : 16),
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              if (constraints.maxWidth < 1024) {
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _testsSection(),
-                    SizedBox(height: compact ? 12 : 20),
-                    _formSection(),
-                  ],
-                );
-              }
-              return Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(flex: 5, child: _testsSection()),
-                  SizedBox(width: compact ? 12 : 16),
-                  Expanded(flex: 6, child: _formSection()),
-                ],
-              );
-            },
           ),
         ),
       ],

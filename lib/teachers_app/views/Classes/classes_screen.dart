@@ -13,6 +13,29 @@ class ClassesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final compact = MediaQuery.sizeOf(context).width < 600;
+    final wide = MediaQuery.sizeOf(context).width >= 1024;
+    // Summary band: fixed above the scroll area on mobile/tablet
+    // (<1024), first item inside the scroll on web (>=1024).
+    final summaryBand = Obx(
+      () => GlassSummaryBand(
+        title: 'My Classes',
+        subtitle: 'Tap a class to view its students',
+        icon: Icons.groups_rounded,
+        gradientColors: [AppColors.primary, Color(0xFF0B6E7A)],
+        stats: [
+          GlassStat(
+            icon: Icons.meeting_room_rounded,
+            label: 'Classes',
+            value: controller.classes.length,
+          ),
+          GlassStat(
+            icon: Icons.school_rounded,
+            label: 'Assigned',
+            value: controller.classes.length,
+          ),
+        ],
+      ),
+    );
     final List<Color> colors = [
       AppColors.primary,
       AppColors.homework,
@@ -126,6 +149,17 @@ class ClassesScreen extends StatelessWidget {
                   ),
                 ),
 
+                if (!wide)
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      compact ? 14 : 20,
+                      compact ? 12 : 16,
+                      compact ? 14 : 20,
+                      0,
+                    ),
+                    child: summaryBand,
+                  ),
+                if (!wide) SizedBox(height: compact ? 2 : 4),
                 Expanded(
                   child: RefreshIndicator(
                     onRefresh: controller.refresh,
@@ -138,36 +172,15 @@ class ClassesScreen extends StatelessWidget {
                         compact ? 14 : 20,
                         compact ? 12 : 16,
                         compact ? 14 : 20,
-                        compact ? 12 : 16,
+                        wide ? 420 : 28,
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Obx(
-                            () => GlassSummaryBand(
-                              title: 'My Classes',
-                              subtitle: 'Tap a class to view its students',
-                              icon: Icons.groups_rounded,
-                              gradientColors: [
-                                AppColors.primary,
-                                Color(0xFF0B6E7A),
-                              ],
-                              stats: [
-                                GlassStat(
-                                  icon: Icons.meeting_room_rounded,
-                                  label: 'Classes',
-                                  value: controller.classes.length,
-                                ),
-                                GlassStat(
-                                  icon: Icons.school_rounded,
-                                  label: 'Assigned',
-                                  value: controller.classes.length,
-                                ),
-                              ],
-                            ),
-                          ),
-
-                          SizedBox(height: compact ? 12 : 20),
+                          if (wide) ...[
+                            summaryBand,
+                            SizedBox(height: compact ? 12 : 20),
+                          ],
 
                           Row(
                             crossAxisAlignment: CrossAxisAlignment.end,

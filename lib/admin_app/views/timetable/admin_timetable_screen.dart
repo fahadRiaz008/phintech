@@ -295,18 +295,51 @@ class _AdminTimetableScreenState extends State<AdminTimetableScreen> {
                         )
                       else
                         SizedBox(height: compact ? 9 : 12),
-                      Expanded(
-                        child: RefreshIndicator(
-                          color: AppColors.timetable,
-                          onRefresh: _injected ? () async {} : _load,
-                          child: SingleChildScrollView(
-                            physics: const AlwaysScrollableScrollPhysics(
-                              parent: BouncingScrollPhysics(),
+                      // Web (>=1024): summary scrolls with the
+                      // schedule below the fixed header.
+                      // Mobile/tablet (<1024): header + summary
+                      // stay fixed; only filters/schedule scroll.
+                      if (wide)
+                        Expanded(
+                          child: RefreshIndicator(
+                            color: AppColors.timetable,
+                            onRefresh: _injected ? () async {} : _load,
+                            child: SingleChildScrollView(
+                              physics: const AlwaysScrollableScrollPhysics(
+                                parent: BouncingScrollPhysics(),
+                              ),
+                              padding: const EdgeInsets.only(bottom: 420),
+                              child: _buildBody(
+                                wide: wide,
+                                twoColumn: twoColumn,
+                                includeSummary: true,
+                              ),
                             ),
-                            child: _buildBody(wide: wide, twoColumn: twoColumn),
+                          ),
+                        )
+                      else ...[
+                        if (!(_error != null && _classes.isEmpty)) ...[
+                          _summaryBand(),
+                          SizedBox(height: compact ? 11 : 14),
+                        ],
+                        Expanded(
+                          child: RefreshIndicator(
+                            color: AppColors.timetable,
+                            onRefresh: _injected ? () async {} : _load,
+                            child: SingleChildScrollView(
+                              physics: const AlwaysScrollableScrollPhysics(
+                                parent: BouncingScrollPhysics(),
+                              ),
+                              padding: const EdgeInsets.only(bottom: 84),
+                              child: _buildBody(
+                                wide: wide,
+                                twoColumn: twoColumn,
+                                includeSummary: false,
+                              ),
+                            ),
                           ),
                         ),
-                      ),
+                      ],
                     ],
                   ),
                 ),
@@ -318,7 +351,40 @@ class _AdminTimetableScreenState extends State<AdminTimetableScreen> {
     );
   }
 
-  Widget _buildBody({required bool wide, required bool twoColumn}) {
+  Widget _summaryBand() {
+    final schedule = _dayEntries;
+    return GlassSummaryBand(
+      title: 'Class Timetable',
+      subtitle:
+          '${_selectedClass?.name ?? 'No class selected'} • '
+          '${kWeekDays[_day - 1]} at a glance',
+      icon: Icons.schedule_rounded,
+      gradientColors: _gradient,
+      stats: [
+        GlassStat(
+          icon: Icons.view_timeline_rounded,
+          label: 'Periods',
+          value: schedule.length,
+        ),
+        GlassStat(
+          icon: Icons.book_rounded,
+          label: 'Subjects',
+          value: schedule.map((e) => e.subject).toSet().length,
+        ),
+        GlassStat(
+          icon: Icons.calendar_view_week_rounded,
+          label: 'Week Total',
+          value: _entries.length,
+        ),
+      ],
+    );
+  }
+
+  Widget _buildBody({
+    required bool wide,
+    required bool twoColumn,
+    required bool includeSummary,
+  }) {
     final compact = MediaQuery.sizeOf(context).width < 600;
     if (_error != null && _classes.isEmpty) {
       return Padding(
@@ -349,32 +415,10 @@ class _AdminTimetableScreenState extends State<AdminTimetableScreen> {
     final mainColumn = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        GlassSummaryBand(
-          title: 'Class Timetable',
-          subtitle:
-              '${_selectedClass?.name ?? 'No class selected'} • '
-              '${kWeekDays[_day - 1]} at a glance',
-          icon: Icons.schedule_rounded,
-          gradientColors: _gradient,
-          stats: [
-            GlassStat(
-              icon: Icons.view_timeline_rounded,
-              label: 'Periods',
-              value: schedule.length,
-            ),
-            GlassStat(
-              icon: Icons.book_rounded,
-              label: 'Subjects',
-              value: schedule.map((e) => e.subject).toSet().length,
-            ),
-            GlassStat(
-              icon: Icons.calendar_view_week_rounded,
-              label: 'Week Total',
-              value: _entries.length,
-            ),
-          ],
-        ),
-        SizedBox(height: compact ? 11 : 14),
+        if (includeSummary) ...[
+          _summaryBand(),
+          SizedBox(height: compact ? 11 : 14),
+        ],
         _buildClassFilter(),
         SizedBox(height: compact ? 9 : 12),
         _buildDaySelector(),
@@ -385,22 +429,14 @@ class _AdminTimetableScreenState extends State<AdminTimetableScreen> {
       ],
     );
 
-    if (!twoColumn) {
-      return Padding(
-        padding: const EdgeInsets.only(bottom: 92),
-        child: mainColumn,
-      );
-    }
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 92),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(flex: 5, child: mainColumn),
-          SizedBox(width: compact ? 12 : 18),
-          SizedBox(width: 320, child: _buildWeekOverview()),
-        ],
-      ),
+    if (!twoColumn) return mainColumn;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(flex: 5, child: mainColumn),
+        SizedBox(width: compact ? 12 : 18),
+        SizedBox(width: 320, child: _buildWeekOverview()),
+      ],
     );
   }
 

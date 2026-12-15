@@ -155,52 +155,61 @@ class StdTimetableScreen extends StatelessWidget {
     final daySubjects = schedule.map((p) => p['subject'] ?? '').toSet().length;
     final wide = viewportWidth >= 1024;
 
-    return RefreshIndicator(
+    // Fahad's scroll rule: below 1024 the day selector +
+    // summary band stay fixed and only the schedule below
+    // scrolls; on web (>=1024) they scroll with the list.
+    final summary = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (wide)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: SizedBox(
+              width: 640,
+              child: _daySelector(compact, controller),
+            ),
+          )
+        else
+          _daySelector(compact, controller),
+        SizedBox(height: compact ? 12 : 16),
+        GlassSummaryBand(
+          title: 'Timetable Overview',
+          subtitle: 'Your week, period by period',
+          icon: Icons.calendar_view_week_rounded,
+          gradientColors: _gradient,
+          stats: [
+            GlassStat(
+              icon: Icons.schedule_rounded,
+              label: '${controller.dayName(day).substring(0, 3)} periods',
+              value: schedule.length,
+            ),
+            GlassStat(
+              icon: Icons.book_rounded,
+              label: 'Subjects',
+              value: daySubjects,
+            ),
+            GlassStat(
+              icon: Icons.calendar_month_rounded,
+              label: 'Week total',
+              value: controller.totalPeriods,
+            ),
+          ],
+        ),
+        SizedBox(height: compact ? 12 : 18),
+      ],
+    );
+    final listScroll = RefreshIndicator(
       color: AppColors.timetable,
       onRefresh: controller.refresh,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(
           parent: BouncingScrollPhysics(),
         ),
-        padding: EdgeInsets.only(bottom: compact ? 8 : 10),
+        // Web: extra bottom room so even a short list scrolls
+        // enough for the summary card to move.
+        padding: EdgeInsets.only(bottom: wide ? 420 : 28),
         children: [
-          // Day selector scrolls with the page (only the
-          // header above stays fixed).
-          if (wide)
-            Align(
-              alignment: Alignment.centerLeft,
-              child: SizedBox(
-                width: 640,
-                child: _daySelector(compact, controller),
-              ),
-            )
-          else
-            _daySelector(compact, controller),
-          SizedBox(height: compact ? 12 : 16),
-          GlassSummaryBand(
-            title: 'Timetable Overview',
-            subtitle: 'Your week, period by period',
-            icon: Icons.calendar_view_week_rounded,
-            gradientColors: _gradient,
-            stats: [
-              GlassStat(
-                icon: Icons.schedule_rounded,
-                label: '${controller.dayName(day).substring(0, 3)} periods',
-                value: schedule.length,
-              ),
-              GlassStat(
-                icon: Icons.book_rounded,
-                label: 'Subjects',
-                value: daySubjects,
-              ),
-              GlassStat(
-                icon: Icons.calendar_month_rounded,
-                label: 'Week total',
-                value: controller.totalPeriods,
-              ),
-            ],
-          ),
-          SizedBox(height: compact ? 12 : 18),
+          if (wide) summary,
           if (wide)
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -223,6 +232,14 @@ class StdTimetableScreen extends StatelessWidget {
           ],
         ],
       ),
+    );
+    if (wide) return listScroll;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        summary,
+        Expanded(child: listScroll),
+      ],
     );
   }
 

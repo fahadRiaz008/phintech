@@ -64,7 +64,7 @@ void main() {
     });
   });
 
-  testWidgets('student list: header fixed, summary/search/list scroll', (
+  testWidgets('student list mobile: header+summary fixed, search/list scroll', (
     tester,
   ) async {
     addTearDown(Get.reset);
@@ -93,7 +93,7 @@ void main() {
     final headerBefore = tester.getTopLeft(find.text('Students & Admissions'));
     final searchBefore = tester.getTopLeft(find.byType(TextField).first);
     await tester.drag(
-      find.byType(SingleChildScrollView),
+      find.text('Student Number 1').first,
       const Offset(0, -400),
     );
     await tester.pump(const Duration(milliseconds: 600));

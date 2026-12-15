@@ -1,5 +1,5 @@
-// Student screens scroll entirely except the header: the summary
-// band, search and list move together as one (Teachers pattern).
+// Mobile rule: header + summary band fixed, only the list below
+// scrolls. (Web >=1024 summary scrolls with the list.)
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
@@ -47,7 +47,7 @@ void main() {
     'admissions': const ManageStudentsScreen(),
     'class students': const ClassStudentsScreen(),
   }.entries) {
-    testWidgets('${entry.key}: summary scrolls, header fixed', (tester) async {
+    testWidgets('${entry.key}: mobile summary fixed, list scrolls', (tester) async {
       await pump(tester, entry.value);
       final band = find.byType(GlassSummaryBand);
       final header = find.byType(ModernInnerHeader);
@@ -62,8 +62,8 @@ void main() {
       );
       await tester.pump(const Duration(milliseconds: 700));
 
-      // Summary card moved up with the scroll; header did not move.
-      expect(tester.getTopLeft(band).dy, lessThan(bandTopBefore - 100));
+      // Mobile: summary card and header stay fixed.
+      expect(tester.getTopLeft(band).dy, bandTopBefore);
       expect(tester.getTopLeft(header).dy, headerTopBefore);
       expect(tester.takeException(), isNull);
     });

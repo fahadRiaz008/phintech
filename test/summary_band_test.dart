@@ -56,10 +56,12 @@ void main() {
       }
       expect(find.text('Class Assignments'), findsOneWidget);
       expect(find.text('In Selected Class'), findsOneWidget);
-      // Stats strip scrolls sideways when pills cannot all fit.
+      // Stats strip scrolls sideways only when pills cannot all
+      // fit; when they fit there is no sideways scrollable, so a
+      // wheel/drag over the card scrolls the page instead.
       expect(
         find.byType(SingleChildScrollView),
-        findsOneWidget,
+        width < 1024 ? findsOneWidget : findsNothing,
       );
     });
   }

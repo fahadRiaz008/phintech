@@ -78,6 +78,135 @@ class _StudentPerformanceScreenState extends State<StudentPerformanceScreen> {
   @override
   Widget build(BuildContext context) {
     final student = widget.student;
+    // Fahad's scroll rule: below 1024 the student summary
+    // (header) card stays fixed and only the content below
+    // scrolls; on web (>=1024) it scrolls with the list.
+    // The attendance/results cards stay in the scroll on
+    // mobile too — the results card holds every test row,
+    // so fixing it would overflow and trap the history.
+    final web = MediaQuery.sizeOf(context).width >= 1024;
+    final summary = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [_headerCard(student), const SizedBox(height: 14)],
+    );
+    final listScroll = RefreshIndicator(
+      color: AppColors.attendance,
+      onRefresh: _load,
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        // Web: extra bottom room so even a short list scrolls
+        // enough for the summary card to move.
+        padding: EdgeInsets.fromLTRB(16, web ? 4 : 0, 16, web ? 420 : 28),
+        children: [
+          if (web) summary,
+          // Attendance + results side by side on wide
+          // screens, stacked on mobile.
+          LayoutBuilder(
+            builder: (context, constraints) {
+              if (constraints.maxWidth < 900) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _attendanceCard(),
+                    const SizedBox(height: 14),
+                    _resultsCard(),
+                  ],
+                );
+              }
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(child: _attendanceCard()),
+                  const SizedBox(width: 14),
+                  Expanded(child: _resultsCard()),
+                ],
+              );
+            },
+          ),
+          const SizedBox(height: 20),
+          Row(
+            children: [
+              const Expanded(child: SectionTitle(text: 'Attendance History')),
+              if (_history.isNotEmpty)
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 5,
+                  ),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        AppColors.attendance.withOpacity(0.16),
+                        AppColors.primary.withOpacity(0.10),
+                      ],
+                    ),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color: AppColors.attendance.withOpacity(0.22),
+                    ),
+                  ),
+                  child: Text(
+                    '${_history.length} '
+                    '${_history.length == 1 ? 'day' : 'days'}',
+                    style: TextStyle(
+                      color: AppColors.attendance,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          if (_history.isEmpty)
+            SectionCard(
+              child: GlassEmptyState(
+                icon: Icons.fact_check_rounded,
+                title: 'No attendance marked yet',
+                subtitle: 'Days marked by the teacher will appear here.',
+                color: AppColors.attendance,
+              ),
+            )
+          else
+            LayoutBuilder(
+              builder: (context, constraints) {
+                // Timeline on mobile; card grid on wide.
+                if (constraints.maxWidth < 900) {
+                  return Column(
+                    children: [
+                      for (var i = 0; i < _history.length; i++)
+                        StaggeredItem(
+                          index: i,
+                          child: _timelineRow(
+                            _history[i],
+                            isLast: i == _history.length - 1,
+                          ),
+                        ),
+                    ],
+                  );
+                }
+                final cols = constraints.maxWidth >= 1080 ? 3 : 2;
+                final gap = 12.0;
+                final width = (constraints.maxWidth - gap * (cols - 1)) / cols;
+                return Wrap(
+                  spacing: gap,
+                  runSpacing: gap,
+                  children: [
+                    for (var i = 0; i < _history.length; i++)
+                      SizedBox(
+                        width: width,
+                        child: StaggeredItem(
+                          index: i,
+                          child: _historyCard(_history[i]),
+                        ),
+                      ),
+                  ],
+                );
+              },
+            ),
+        ],
+      ),
+    );
     return _ScreenShell(
       title: 'Student Performance',
       subtitle: 'Attendance and test results ✦',
@@ -87,126 +216,17 @@ class _StudentPerformanceScreenState extends State<StudentPerformanceScreen> {
           ? Center(
               child: CircularProgressIndicator(color: AppColors.attendance),
             )
-          : RefreshIndicator(
-              color: AppColors.attendance,
-              onRefresh: _load,
-              child: ListView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
-                children: [
-                  _headerCard(student),
-                  const SizedBox(height: 14),
-                  // Attendance + results side by side on wide
-                  // screens, stacked on mobile.
-                  LayoutBuilder(
-                    builder: (context, constraints) {
-                      if (constraints.maxWidth < 900) {
-                        return Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            _attendanceCard(),
-                            const SizedBox(height: 14),
-                            _resultsCard(),
-                          ],
-                        );
-                      }
-                      return Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(child: _attendanceCard()),
-                          const SizedBox(width: 14),
-                          Expanded(child: _resultsCard()),
-                        ],
-                      );
-                    },
-                  ),
-                  const SizedBox(height: 20),
-                  Row(
-                    children: [
-                      const Expanded(
-                        child: SectionTitle(text: 'Attendance History'),
-                      ),
-                      if (_history.isNotEmpty)
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 5,
-                          ),
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              colors: [
-                                AppColors.attendance.withOpacity(0.16),
-                                AppColors.primary.withOpacity(0.10),
-                              ],
-                            ),
-                            borderRadius: BorderRadius.circular(20),
-                            border: Border.all(
-                              color: AppColors.attendance.withOpacity(0.22),
-                            ),
-                          ),
-                          child: Text(
-                            '${_history.length} '
-                            '${_history.length == 1 ? 'day' : 'days'}',
-                            style: TextStyle(
-                              color: AppColors.attendance,
-                              fontSize: 11,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  if (_history.isEmpty)
-                    SectionCard(
-                      child: GlassEmptyState(
-                        icon: Icons.fact_check_rounded,
-                        title: 'No attendance marked yet',
-                        subtitle:
-                            'Days marked by the teacher will appear here.',
-                        color: AppColors.attendance,
-                      ),
-                    )
-                  else
-                    LayoutBuilder(
-                      builder: (context, constraints) {
-                        // Timeline on mobile; card grid on wide.
-                        if (constraints.maxWidth < 900) {
-                          return Column(
-                            children: [
-                              for (var i = 0; i < _history.length; i++)
-                                StaggeredItem(
-                                  index: i,
-                                  child: _timelineRow(
-                                    _history[i],
-                                    isLast: i == _history.length - 1,
-                                  ),
-                                ),
-                            ],
-                          );
-                        }
-                        final cols = constraints.maxWidth >= 1080 ? 3 : 2;
-                        final gap = 12.0;
-                        final width =
-                            (constraints.maxWidth - gap * (cols - 1)) / cols;
-                        return Wrap(
-                          spacing: gap,
-                          runSpacing: gap,
-                          children: [
-                            for (var i = 0; i < _history.length; i++)
-                              SizedBox(
-                                width: width,
-                                child: StaggeredItem(
-                                  index: i,
-                                  child: _historyCard(_history[i]),
-                                ),
-                              ),
-                          ],
-                        );
-                      },
-                    ),
-                ],
-              ),
+          : web
+          ? listScroll
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: EdgeInsets.fromLTRB(16, 4, 16, 0),
+                  child: summary,
+                ),
+                Expanded(child: listScroll),
+              ],
             ),
     );
   }

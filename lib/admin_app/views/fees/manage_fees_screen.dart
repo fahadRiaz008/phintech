@@ -112,7 +112,7 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                                 compact ? 14 : 16,
                                 compact ? 12 : 16,
                                 compact ? 14 : 16,
-                                28,
+                                isWide ? 420 : 32,
                               ),
                               children: [
                                 SoftCard(
@@ -147,120 +147,173 @@ class _ManageFeesScreenState extends State<ManageFeesScreen> {
                           return statusOk && searchOk;
                         }).toList();
 
-                        return RefreshIndicator(
-                          color: AppColors.fees,
-                          onRefresh: () async {
-                            await controller.refreshLists();
-                            await controller.loadFeeVouchers();
-                            await controller.loadFeeStructures();
-                          },
-                          child: ListView(
-                            physics: const AlwaysScrollableScrollPhysics(),
-                            padding: EdgeInsets.fromLTRB(
-                              compact ? 14 : 16,
-                              compact ? 12 : 16,
-                              compact ? 14 : 16,
-                              28,
-                            ),
-                            children: [
-                              // Web: summary + actions beside the analytics
-                              // card so the wide screen is fully used.
-                              if (isWide && all.isNotEmpty)
-                                Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Expanded(
-                                      flex: 5,
-                                      child: Column(
-                                        children: [
-                                          _summaryBanner(all),
-                                          SizedBox(height: compact ? 11 : 14),
-                                          _generateButton(controller),
-                                          SizedBox(height: compact ? 8 : 10),
-                                          _feesToolsRow(controller),
-                                        ],
-                                      ),
+                        final horizontal = compact ? 14.0 : 16.0;
+                        final top = compact ? 12.0 : 16.0;
+                        final summary = _summaryBanner(all);
+                        Future<void> refresh() async {
+                          await controller.refreshLists();
+                          await controller.loadFeeVouchers();
+                          await controller.loadFeeStructures();
+                        }
+
+                        // Web top block: summary + actions beside
+                        // the analytics card so the wide screen is
+                        // fully used.
+                        final topBlock = (isWide && all.isNotEmpty)
+                            ? Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Expanded(
+                                    flex: 5,
+                                    child: Column(
+                                      children: [
+                                        summary,
+                                        SizedBox(height: compact ? 11 : 14),
+                                        _generateButton(controller),
+                                        SizedBox(height: compact ? 8 : 10),
+                                        _feesToolsRow(controller),
+                                      ],
                                     ),
-                                    SizedBox(width: compact ? 12 : 16),
-                                    Expanded(
-                                      flex: 6,
-                                      child: FeeAnalyticsCard(vouchers: all),
-                                    ),
-                                  ],
-                                )
-                              else ...[
-                                _summaryBanner(all),
-                                if (all.isNotEmpty) ...[
-                                  SizedBox(height: compact ? 11 : 14),
-                                  FeeAnalyticsCard(vouchers: all),
-                                ],
-                                SizedBox(height: compact ? 11 : 14),
-                                if (isWide)
-                                  Row(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Expanded(
-                                        flex: 2,
-                                        child: _generateButton(controller),
-                                      ),
-                                      SizedBox(width: compact ? 10 : 12),
-                                      Expanded(
-                                        flex: 3,
-                                        child: _feesToolsRow(controller),
-                                      ),
-                                    ],
-                                  )
-                                else ...[
-                                  _generateButton(controller),
-                                  SizedBox(height: compact ? 8 : 10),
-                                  _feesToolsRow(controller),
-                                ],
-                              ],
-                              SizedBox(height: compact ? 12 : 18),
-                              _vouchersHeader(filtered.length),
-                              SizedBox(height: compact ? 9 : 12),
-                              PeopleSearchField(
-                                controller: _searchController,
-                                hintText:
-                                    'Search by student, class or voucher no...',
-                                query: _query,
-                                color: AppColors.fees,
-                                resultText:
-                                    'Showing ${filtered.length} of ${all.length} vouchers',
-                                onChanged: (value) =>
-                                    setState(() => _query = value),
-                              ),
-                              SizedBox(height: compact ? 9 : 12),
-                              _filterChips(all),
-                              SizedBox(height: compact ? 11 : 14),
-                              if (filtered.isEmpty)
-                                SoftCard(
-                                  tint: AppColors.fees,
-                                  child: GlassEmptyState(
-                                    icon: Icons.receipt_long_rounded,
-                                    title: all.isEmpty
-                                        ? 'No fee vouchers yet.'
-                                        : _query.isNotEmpty
-                                        ? 'No vouchers match your search.'
-                                        : 'No $_filter vouchers.',
-                                    subtitle: all.isEmpty
-                                        ? 'Tap Generate Fees to bill a class.'
-                                        : _query.isNotEmpty
-                                        ? 'Try a different name, class or voucher number.'
-                                        : 'Try another filter to see more vouchers.',
-                                    color: AppColors.fees,
                                   ),
-                                )
-                              else
-                                _voucherGrid(
-                                  controller,
-                                  filtered,
-                                  width,
-                                  columns,
-                                ),
-                            ],
+                                  SizedBox(width: compact ? 12 : 16),
+                                  Expanded(
+                                    flex: 6,
+                                    child: FeeAnalyticsCard(vouchers: all),
+                                  ),
+                                ],
+                              )
+                            : Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  summary,
+                                  if (all.isNotEmpty) ...[
+                                    SizedBox(height: compact ? 11 : 14),
+                                    FeeAnalyticsCard(vouchers: all),
+                                  ],
+                                  SizedBox(height: compact ? 11 : 14),
+                                  if (isWide)
+                                    Row(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Expanded(
+                                          flex: 2,
+                                          child: _generateButton(controller),
+                                        ),
+                                        SizedBox(width: compact ? 10 : 12),
+                                        Expanded(
+                                          flex: 3,
+                                          child: _feesToolsRow(controller),
+                                        ),
+                                      ],
+                                    )
+                                  else ...[
+                                    _generateButton(controller),
+                                    SizedBox(height: compact ? 8 : 10),
+                                    _feesToolsRow(controller),
+                                  ],
+                                ],
+                              );
+                        final listChildren = <Widget>[
+                          SizedBox(height: compact ? 12 : 18),
+                          _vouchersHeader(filtered.length),
+                          SizedBox(height: compact ? 9 : 12),
+                          PeopleSearchField(
+                            controller: _searchController,
+                            hintText:
+                                'Search by student, class or voucher no...',
+                            query: _query,
+                            color: AppColors.fees,
+                            resultText:
+                                'Showing ${filtered.length} of ${all.length} vouchers',
+                            onChanged: (value) =>
+                                setState(() => _query = value),
                           ),
+                          SizedBox(height: compact ? 9 : 12),
+                          _filterChips(all),
+                          SizedBox(height: compact ? 11 : 14),
+                          if (filtered.isEmpty)
+                            SoftCard(
+                              tint: AppColors.fees,
+                              child: GlassEmptyState(
+                                icon: Icons.receipt_long_rounded,
+                                title: all.isEmpty
+                                    ? 'No fee vouchers yet.'
+                                    : _query.isNotEmpty
+                                    ? 'No vouchers match your search.'
+                                    : 'No $_filter vouchers.',
+                                subtitle: all.isEmpty
+                                    ? 'Tap Generate Fees to bill a class.'
+                                    : _query.isNotEmpty
+                                    ? 'Try a different name, class or voucher number.'
+                                    : 'Try another filter to see more vouchers.',
+                                color: AppColors.fees,
+                              ),
+                            )
+                          else
+                            _voucherGrid(controller, filtered, width, columns),
+                        ];
+                        // Web (>=1024): summary/analytics scroll
+                        // with the vouchers below the fixed header.
+                        // Mobile/tablet (<1024): header + summary
+                        // banner stay fixed; analytics, actions,
+                        // search/filters and vouchers scroll.
+                        if (isWide) {
+                          return RefreshIndicator(
+                            color: AppColors.fees,
+                            onRefresh: refresh,
+                            child: ListView(
+                              physics: const AlwaysScrollableScrollPhysics(),
+                              padding: EdgeInsets.fromLTRB(
+                                horizontal,
+                                top,
+                                horizontal,
+                                420,
+                              ),
+                              children: [topBlock, ...listChildren],
+                            ),
+                          );
+                        }
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Padding(
+                              padding: EdgeInsets.fromLTRB(
+                                horizontal,
+                                top,
+                                horizontal,
+                                0,
+                              ),
+                              child: summary,
+                            ),
+                            SizedBox(height: compact ? 11 : 14),
+                            Expanded(
+                              child: RefreshIndicator(
+                                color: AppColors.fees,
+                                onRefresh: refresh,
+                                child: ListView(
+                                  physics:
+                                      const AlwaysScrollableScrollPhysics(),
+                                  padding: EdgeInsets.fromLTRB(
+                                    horizontal,
+                                    0,
+                                    horizontal,
+                                    32,
+                                  ),
+                                  children: [
+                                    if (all.isNotEmpty) ...[
+                                      FeeAnalyticsCard(vouchers: all),
+                                      SizedBox(height: compact ? 11 : 14),
+                                    ],
+                                    _generateButton(controller),
+                                    SizedBox(height: compact ? 8 : 10),
+                                    _feesToolsRow(controller),
+                                    ...listChildren,
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
                         );
                       });
                     },

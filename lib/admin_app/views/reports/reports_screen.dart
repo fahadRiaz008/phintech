@@ -57,35 +57,32 @@ class ReportsScreen extends StatelessWidget {
       subtitle: 'Attendance, fees and results — with PDF download',
       icon: Icons.assessment_rounded,
       gradientColors: [AppColors.reports, Color(0xFF155E75)],
+      // Fixed below the header on mobile/tablet; scrolls with
+      // the report cards on web (see ReportScaffold).
+      summary: FadeSlideIn(
+        child: GlassSummaryBand(
+          title: 'School Reports Centre',
+          subtitle: 'Live data, ready to print on school letterhead',
+          icon: Icons.summarize_rounded,
+          gradientColors: [AppColors.reports, Color(0xFF155E75)],
+          stats: const [
+            GlassStat(
+              icon: Icons.description_rounded,
+              label: 'Reports',
+              value: 4,
+            ),
+            GlassStat(
+              icon: Icons.picture_as_pdf_rounded,
+              label: 'PDF export',
+              value: 4,
+            ),
+            GlassStat(icon: Icons.bolt_rounded, label: 'Live data', value: 100),
+          ],
+        ),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          FadeSlideIn(
-            child: GlassSummaryBand(
-              title: 'School Reports Centre',
-              subtitle: 'Live data, ready to print on school letterhead',
-              icon: Icons.summarize_rounded,
-              gradientColors: [AppColors.reports, Color(0xFF155E75)],
-              stats: const [
-                GlassStat(
-                  icon: Icons.description_rounded,
-                  label: 'Reports',
-                  value: 4,
-                ),
-                GlassStat(
-                  icon: Icons.picture_as_pdf_rounded,
-                  label: 'PDF export',
-                  value: 4,
-                ),
-                GlassStat(
-                  icon: Icons.bolt_rounded,
-                  label: 'Live data',
-                  value: 100,
-                ),
-              ],
-            ),
-          ),
-          SizedBox(height: compact ? 12 : 18),
           ReportSectionTitle(
             title: 'Choose a report',
             trailing: 'Tap a card to open',

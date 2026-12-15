@@ -22,6 +22,32 @@ class HomeworkClasses extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final compact = MediaQuery.sizeOf(context).width < 600;
+    final wide = MediaQuery.sizeOf(context).width >= 1024;
+    // Summary band: fixed above the scroll area on mobile/tablet
+    // (<1024), first item inside the scroll on web (>=1024).
+    final summaryBand = Obx(
+      () => GlassSummaryBand(
+        title: 'Homework by Class',
+        subtitle: 'Assign and track class homework',
+        icon: Icons.menu_book_rounded,
+        gradientColors: [AppColors.homework, Color(0xFF0F766E)],
+        stats: [
+          GlassStat(
+            icon: Icons.meeting_room_rounded,
+            label: 'Classes',
+            value: controller.homeworkClasses.length,
+          ),
+          GlassStat(
+            icon: Icons.assignment_rounded,
+            label: 'Homework',
+            value: controller.homeworkClasses.fold<int>(
+              0,
+              (sum, c) => sum + controller.getHomeworkForClass(c).length,
+            ),
+          ),
+        ],
+      ),
+    );
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -108,6 +134,17 @@ class HomeworkClasses extends StatelessWidget {
                   ),
                 ),
 
+                if (!wide)
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      compact ? 14 : 20,
+                      compact ? 12 : 16,
+                      compact ? 14 : 20,
+                      0,
+                    ),
+                    child: summaryBand,
+                  ),
+                if (!wide) SizedBox(height: compact ? 2 : 4),
                 Expanded(
                   child: RefreshIndicator(
                     onRefresh: controller.refresh,
@@ -120,43 +157,15 @@ class HomeworkClasses extends StatelessWidget {
                         compact ? 14 : 20,
                         compact ? 12 : 16,
                         compact ? 14 : 20,
-                        compact ? 12 : 16,
+                        wide ? 420 : 28,
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Obx(
-                            () => GlassSummaryBand(
-                              title: 'Homework by Class',
-                              subtitle: 'Assign and track class homework',
-                              icon: Icons.menu_book_rounded,
-                              gradientColors: [
-                                AppColors.homework,
-                                Color(0xFF0F766E),
-                              ],
-                              stats: [
-                                GlassStat(
-                                  icon: Icons.meeting_room_rounded,
-                                  label: 'Classes',
-                                  value: controller.homeworkClasses.length,
-                                ),
-                                GlassStat(
-                                  icon: Icons.assignment_rounded,
-                                  label: 'Homework',
-                                  value: controller.homeworkClasses.fold<int>(
-                                    0,
-                                    (sum, c) =>
-                                        sum +
-                                        controller
-                                            .getHomeworkForClass(c)
-                                            .length,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-
-                          SizedBox(height: compact ? 12 : 20),
+                          if (wide) ...[
+                            summaryBand,
+                            SizedBox(height: compact ? 12 : 20),
+                          ],
 
                           Row(
                             children: [

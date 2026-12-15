@@ -114,50 +114,52 @@ class StdHomeworkScreen extends StatelessWidget {
     // history. A day the teacher gave nothing shows nothing.
     final list = controller.selectedDayHomework;
     final subjects = list.map((h) => h['subject'] ?? '').toSet().length;
-    final daysWithHomework = controller.homeworkList
-        .map((h) => h['givenRaw'] ?? '')
-        .where((d) => d.toString().isNotEmpty)
-        .toSet()
-        .length;
     final isToday = controller.isToday;
 
-    return RefreshIndicator(
+    // Fahad's scroll rule: below 1024 the summary band + date
+    // selector stay fixed and only the list below scrolls; on
+    // web (>=1024) they scroll together with the list.
+    final web = viewportWidth >= 1024;
+    final summary = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        GlassSummaryBand(
+          title: isToday ? "Today's Homework" : 'Homework History',
+          subtitle: isToday
+              ? 'Homework given today'
+              : 'Homework given on this day',
+          icon: Icons.assignment_turned_in_rounded,
+          gradientColors: _gradient,
+          stats: [
+            GlassStat(
+              icon: Icons.assignment_rounded,
+              label: 'Tasks',
+              value: list.length,
+            ),
+            GlassStat(
+              icon: Icons.book_rounded,
+              label: 'Subjects',
+              value: subjects,
+            ),
+          ],
+        ),
+        SizedBox(height: compact ? 12 : 18),
+        _dateSelector(context, compact, controller),
+        SizedBox(height: compact ? 12 : 16),
+      ],
+    );
+    final listScroll = RefreshIndicator(
       color: AppColors.homework,
       onRefresh: controller.refresh,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(
           parent: BouncingScrollPhysics(),
         ),
-        padding: EdgeInsets.only(bottom: compact ? 8 : 10),
+        // Web: extra bottom room so even a short list scrolls
+        // enough for the summary card to move.
+        padding: EdgeInsets.only(bottom: web ? 420 : 28),
         children: [
-          GlassSummaryBand(
-            title: isToday ? "Today's Homework" : 'Homework History',
-            subtitle: isToday
-                ? 'Homework given today'
-                : 'Homework given on this day',
-            icon: Icons.assignment_turned_in_rounded,
-            gradientColors: _gradient,
-            stats: [
-              GlassStat(
-                icon: Icons.assignment_rounded,
-                label: 'Tasks',
-                value: list.length,
-              ),
-              GlassStat(
-                icon: Icons.book_rounded,
-                label: 'Subjects',
-                value: subjects,
-              ),
-              GlassStat(
-                icon: Icons.calendar_month_rounded,
-                label: 'Days',
-                value: daysWithHomework,
-              ),
-            ],
-          ),
-          SizedBox(height: compact ? 12 : 18),
-          _dateSelector(context, compact, controller),
-          SizedBox(height: compact ? 12 : 16),
+          if (web) summary,
           if (list.isEmpty)
             GlassEmptyState(
               icon: Icons.menu_book_rounded,
@@ -180,6 +182,14 @@ class StdHomeworkScreen extends StatelessWidget {
           ],
         ],
       ),
+    );
+    if (web) return listScroll;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        summary,
+        Expanded(child: listScroll),
+      ],
     );
   }
 

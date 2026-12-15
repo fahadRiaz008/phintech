@@ -10,8 +10,58 @@ class StdFeeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final compact = MediaQuery.sizeOf(context).width < 600;
+    final width = MediaQuery.sizeOf(context).width;
+    final compact = width < 600;
+    // Fahad's scroll rule: below 1024 the voucher (summary)
+    // card stays fixed and only the payment history below
+    // scrolls; on web (>=1024) it scrolls with the list.
+    final web = width >= 1024;
     final controller = Get.put(StdFeeController());
+    final horizontal = compact ? 14.0 : 20.0;
+    final summary = FadeSlideIn(
+      delay: const Duration(milliseconds: 120),
+      child: Obx(
+        () => controller.currentVoucher['voucherId'] == null
+            ? _buildEmptyVoucherCard()
+            : _buildCurrentVoucherCard(compact, controller),
+      ),
+    );
+    final historyScroll = SingleChildScrollView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: EdgeInsets.fromLTRB(
+        horizontal,
+        web ? (compact ? 12 : 16) : 0,
+        horizontal,
+        // Web: extra bottom room so even a short list scrolls
+        // enough for the summary card to move.
+        web ? 420 : 28,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (web) ...[summary, SizedBox(height: compact ? 16 : 20)],
+          Text(
+            'Payment History',
+            style: TextStyle(
+              color: AppColors.textPrimary,
+              fontSize: compact ? 15.5 : 17,
+              fontWeight: compact ? FontWeight.w700 : FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Your previous fee payments',
+            style: TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 11.5,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          SizedBox(height: compact ? 11 : 14),
+          Obx(() => _buildPaymentHistoryList(compact, controller)),
+        ],
+      ),
+    );
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -34,52 +84,19 @@ class StdFeeScreen extends StatelessWidget {
                 onBack: () => Get.back(),
               ),
             ),
-            // Only the header stays fixed; everything below
-            // scrolls together as one.
-            Expanded(
-              child: SingleChildScrollView(
-                physics: const AlwaysScrollableScrollPhysics(),
+            if (!web) ...[
+              Padding(
                 padding: EdgeInsets.fromLTRB(
-                  compact ? 14 : 20,
+                  horizontal,
                   compact ? 12 : 16,
-                  compact ? 14 : 20,
-                  compact ? 12 : 16,
+                  horizontal,
+                  0,
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    FadeSlideIn(
-                      delay: const Duration(milliseconds: 120),
-                      child: Obx(
-                        () => controller.currentVoucher['voucherId'] == null
-                            ? _buildEmptyVoucherCard()
-                            : _buildCurrentVoucherCard(compact, controller),
-                      ),
-                    ),
-                    SizedBox(height: compact ? 16 : 20),
-                    Text(
-                      'Payment History',
-                      style: TextStyle(
-                        color: AppColors.textPrimary,
-                        fontSize: compact ? 15.5 : 17,
-                        fontWeight: compact ? FontWeight.w700 : FontWeight.w800,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Your previous fee payments',
-                      style: TextStyle(
-                        color: AppColors.textSecondary,
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    SizedBox(height: compact ? 11 : 14),
-                    Obx(() => _buildPaymentHistoryList(compact, controller)),
-                  ],
-                ),
+                child: summary,
               ),
-            ),
+              SizedBox(height: compact ? 16 : 20),
+            ],
+            Expanded(child: historyScroll),
           ],
         ),
       ),

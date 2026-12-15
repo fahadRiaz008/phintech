@@ -68,150 +68,167 @@ class _StdAttendanceScreenState extends State<StdAttendanceScreen> {
       leave: leave,
     );
 
+    // Fahad's scroll rule: below 1024 the hero summary +
+    // insight stay fixed and only the history below scrolls;
+    // on web (>=1024) they scroll together with the list.
+    final web = MediaQuery.sizeOf(context).width >= 1024;
+    final horizontal = compact ? 14.0 : 16.0;
+    final summary = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // Hero summary + insight: side by side on wide
+        // screens, stacked (and still rich) on mobile.
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final summary = _summaryCard(present, absent, leave, percent);
+            final insight = _insightCard(present, percent);
+            if (constraints.maxWidth < 900) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  summary,
+                  SizedBox(height: compact ? 9 : 12),
+                  insight,
+                ],
+              );
+            }
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(flex: 3, child: summary),
+                SizedBox(width: compact ? 11 : 14),
+                Expanded(flex: 2, child: insight),
+              ],
+            );
+          },
+        ),
+        SizedBox(height: compact ? 12 : 20),
+      ],
+    );
+    final listScroll = RefreshIndicator(
+      color: AppColors.attendance,
+      onRefresh: widget.initialHistory != null ? () async {} : _load,
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        // Web: extra bottom room so even a short list scrolls
+        // enough for the summary card to move.
+        padding: EdgeInsets.fromLTRB(
+          horizontal,
+          web ? 4 : 0,
+          horizontal,
+          web ? 420 : 28,
+        ),
+        children: [
+          if (web) summary,
+          Row(
+            children: [
+              const Expanded(child: SectionTitle(text: 'History')),
+              if (_history.isNotEmpty)
+                Container(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: compact ? 9 : 10,
+                    vertical: compact ? 4 : 5,
+                  ),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        AppColors.attendance.withOpacity(0.16),
+                        AppColors.primary.withOpacity(0.10),
+                      ],
+                    ),
+                    borderRadius: BorderRadius.circular(compact ? 16 : 20),
+                    border: Border.all(
+                      color: AppColors.attendance.withOpacity(0.22),
+                    ),
+                  ),
+                  child: Text(
+                    '${_history.length} '
+                    '${_history.length == 1 ? 'day' : 'days'}',
+                    style: TextStyle(
+                      color: AppColors.attendance,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          SizedBox(height: compact ? 9 : 12),
+          if (_history.isEmpty)
+            SectionCard(
+              child: GlassEmptyState(
+                icon: Icons.fact_check_rounded,
+                title: 'No attendance marked yet',
+                subtitle:
+                    'When your teacher marks attendance, '
+                    'each day will appear here.',
+                color: AppColors.attendance,
+              ),
+            )
+          else
+            LayoutBuilder(
+              builder: (context, constraints) {
+                // Timeline on mobile; card grid on wide.
+                if (constraints.maxWidth < 900) {
+                  return Column(
+                    children: [
+                      for (var i = 0; i < _history.length; i++)
+                        StaggeredItem(
+                          index: i,
+                          child: _timelineRow(
+                            _history[i],
+                            isLast: i == _history.length - 1,
+                          ),
+                        ),
+                    ],
+                  );
+                }
+                final cols = constraints.maxWidth >= 1080 ? 3 : 2;
+                final gap = compact ? 9.0 : 12.0;
+                final width = (constraints.maxWidth - gap * (cols - 1)) / cols;
+                return Wrap(
+                  spacing: gap,
+                  runSpacing: gap,
+                  children: [
+                    for (var i = 0; i < _history.length; i++)
+                      SizedBox(
+                        width: width,
+                        child: StaggeredItem(
+                          index: i,
+                          child: _historyCard(_history[i]),
+                        ),
+                      ),
+                  ],
+                );
+              },
+            ),
+        ],
+      ),
+    );
     return _ScreenShell(
       title: 'My Attendance',
       subtitle: 'Your presence, day by day ✦',
       icon: Icons.fact_check_rounded,
       gradientColors: [
-                                AppColors.attendanceDeep,
-                                AppColors.attendance,
-                                AppColors.primary,
-                              ],
+        AppColors.attendanceDeep,
+        AppColors.attendance,
+        AppColors.primary,
+      ],
       body: _loading
           ? Center(
               child: CircularProgressIndicator(color: AppColors.attendance),
             )
-          : RefreshIndicator(
-              color: AppColors.attendance,
-              onRefresh: widget.initialHistory != null ? () async {} : _load,
-              child: ListView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: EdgeInsets.fromLTRB(
-                  compact ? 14 : 16,
-                  4,
-                  compact ? 14 : 16,
-                  28,
+          : web
+          ? listScroll
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: EdgeInsets.fromLTRB(horizontal, 4, horizontal, 0),
+                  child: summary,
                 ),
-                children: [
-                  // Hero summary + insight: side by side on wide
-                  // screens, stacked (and still rich) on mobile.
-                  LayoutBuilder(
-                    builder: (context, constraints) {
-                      final summary = _summaryCard(
-                        present,
-                        absent,
-                        leave,
-                        percent,
-                      );
-                      final insight = _insightCard(present, percent);
-                      if (constraints.maxWidth < 900) {
-                        return Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            summary,
-                            SizedBox(height: compact ? 9 : 12),
-                            insight,
-                          ],
-                        );
-                      }
-                      return Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(flex: 3, child: summary),
-                          SizedBox(width: compact ? 11 : 14),
-                          Expanded(flex: 2, child: insight),
-                        ],
-                      );
-                    },
-                  ),
-                  SizedBox(height: compact ? 12 : 20),
-                  Row(
-                    children: [
-                      const Expanded(child: SectionTitle(text: 'History')),
-                      if (_history.isNotEmpty)
-                        Container(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: compact ? 9 : 10,
-                            vertical: compact ? 4 : 5,
-                          ),
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              colors: [
-                                AppColors.attendance.withOpacity(0.16),
-                                AppColors.primary.withOpacity(0.10),
-                              ],
-                            ),
-                            borderRadius: BorderRadius.circular(
-                              compact ? 16 : 20,
-                            ),
-                            border: Border.all(
-                              color: AppColors.attendance.withOpacity(0.22),
-                            ),
-                          ),
-                          child: Text(
-                            '${_history.length} '
-                            '${_history.length == 1 ? 'day' : 'days'}',
-                            style: TextStyle(
-                              color: AppColors.attendance,
-                              fontSize: 11,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                  SizedBox(height: compact ? 9 : 12),
-                  if (_history.isEmpty)
-                    SectionCard(
-                      child: GlassEmptyState(
-                        icon: Icons.fact_check_rounded,
-                        title: 'No attendance marked yet',
-                        subtitle:
-                            'When your teacher marks attendance, '
-                            'each day will appear here.',
-                        color: AppColors.attendance,
-                      ),
-                    )
-                  else
-                    LayoutBuilder(
-                      builder: (context, constraints) {
-                        // Timeline on mobile; card grid on wide.
-                        if (constraints.maxWidth < 900) {
-                          return Column(
-                            children: [
-                              for (var i = 0; i < _history.length; i++)
-                                StaggeredItem(
-                                  index: i,
-                                  child: _timelineRow(
-                                    _history[i],
-                                    isLast: i == _history.length - 1,
-                                  ),
-                                ),
-                            ],
-                          );
-                        }
-                        final cols = constraints.maxWidth >= 1080 ? 3 : 2;
-                        final gap = compact ? 9.0 : 12.0;
-                        final width =
-                            (constraints.maxWidth - gap * (cols - 1)) / cols;
-                        return Wrap(
-                          spacing: gap,
-                          runSpacing: gap,
-                          children: [
-                            for (var i = 0; i < _history.length; i++)
-                              SizedBox(
-                                width: width,
-                                child: StaggeredItem(
-                                  index: i,
-                                  child: _historyCard(_history[i]),
-                                ),
-                              ),
-                          ],
-                        );
-                      },
-                    ),
-                ],
-              ),
+                Expanded(child: listScroll),
+              ],
             ),
     );
   }
@@ -423,10 +440,10 @@ class _StdAttendanceScreenState extends State<StdAttendanceScreen> {
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-                          AppColors.attendanceDeep,
-                          AppColors.attendance,
-                          AppColors.primary,
-                        ],
+              AppColors.attendanceDeep,
+              AppColors.attendance,
+              AppColors.primary,
+            ],
           ),
           borderRadius: BorderRadius.circular(compact ? 18 : 22),
           boxShadow: [

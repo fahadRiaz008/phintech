@@ -1,5 +1,5 @@
-// Every list screen: only the header is fixed; the summary band
-// scrolls together with the content below it.
+// Mobile (<1024): header + summary fixed, list scrolls.
+// Web (>=1024): header fixed, summary scrolls with the list.
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -47,7 +47,7 @@ void main() {
   }
 
   Future<void> expectSummaryScrolls(WidgetTester tester,
-      {Finder? headerFinder}) async {
+      {Finder? headerFinder, bool bandFixed = false}) async {
     final band = find.byType(GlassSummaryBand);
     final header = headerFinder ?? find.byType(ModernInnerHeader);
     expect(band, findsOneWidget);
@@ -61,17 +61,21 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 700));
 
-    expect(tester.getTopLeft(band).dy, lessThan(bandTopBefore - 100));
+    if (bandFixed) {
+      expect(tester.getTopLeft(band).dy, bandTopBefore);
+    } else {
+      expect(tester.getTopLeft(band).dy, lessThan(bandTopBefore - 40));
+    }
     expect(tester.getTopLeft(header).dy, headerTopBefore);
     expect(tester.takeException(), isNull);
   }
 
-  testWidgets('reports: summary scrolls, header fixed', (tester) async {
+  testWidgets('reports (mobile): summary fixed, header fixed', (tester) async {
     await pump(tester, const ReportsScreen());
-    await expectSummaryScrolls(tester);
+    await expectSummaryScrolls(tester, bandFixed: true);
   });
 
-  testWidgets('teacher classes: summary scrolls, header fixed',
+  testWidgets('teacher classes (mobile): summary fixed, header fixed',
       (tester) async {
     final c = _FakeClassesController();
     c.classes.assignAll([
@@ -81,7 +85,7 @@ void main() {
     Get.put<ClassesController>(c);
     await pump(tester, ClassesScreen());
     await expectSummaryScrolls(tester,
-        headerFinder: find.text('Manage your classes'));
+        headerFinder: find.text('Manage your classes'), bandFixed: true);
   });
 
   // Fahad's screenshot screen, at web width: the big teal

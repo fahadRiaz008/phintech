@@ -221,52 +221,71 @@ class StdDateSheetScreen extends StatelessWidget {
     }).toList();
     final nextExam = upcoming.isEmpty ? null : upcoming.first;
 
-    return RefreshIndicator(
+    // Fahad's scroll rule: below 1024 the class card +
+    // summary band (+ next-exam banner) stay fixed and only
+    // the exam list below scrolls; on web (>=1024) they
+    // scroll together with the list.
+    final web = viewportWidth >= 1024;
+    final summary = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _classCard(compact, controller),
+        SizedBox(height: compact ? 12 : 16),
+        GlassSummaryBand(
+          title: 'Exam Overview',
+          subtitle: 'Prepare well, shine bright',
+          icon: Icons.assignment_rounded,
+          gradientColors: _gradient,
+          stats: [
+            GlassStat(
+              icon: Icons.event_note_rounded,
+              label: 'Exams',
+              value: list.length,
+            ),
+            GlassStat(
+              icon: Icons.book_rounded,
+              label: 'Subjects',
+              value: subjects,
+            ),
+            GlassStat(
+              icon: Icons.upcoming_rounded,
+              label: 'Upcoming',
+              value: upcoming.length,
+            ),
+          ],
+        ),
+        if (nextExam != null) ...[
+          SizedBox(height: compact ? 11 : 14),
+          _nextExamBanner(compact, nextExam),
+        ],
+        SizedBox(height: compact ? 12 : 18),
+      ],
+    );
+    final listScroll = RefreshIndicator(
       color: AppColors.datesheet,
       onRefresh: controller.refresh,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(
           parent: BouncingScrollPhysics(),
         ),
-        padding: EdgeInsets.only(bottom: compact ? 8 : 10),
+        // Web: extra bottom room so even a short list scrolls
+        // enough for the summary card to move.
+        padding: EdgeInsets.only(bottom: web ? 420 : 28),
         children: [
-          // Class card scrolls with the page (only the
-          // header above stays fixed).
-          _classCard(compact, controller),
-          SizedBox(height: compact ? 12 : 16),
-          GlassSummaryBand(
-            title: 'Exam Overview',
-            subtitle: 'Prepare well, shine bright',
-            icon: Icons.assignment_rounded,
-            gradientColors: _gradient,
-            stats: [
-              GlassStat(
-                icon: Icons.event_note_rounded,
-                label: 'Exams',
-                value: list.length,
-              ),
-              GlassStat(
-                icon: Icons.book_rounded,
-                label: 'Subjects',
-                value: subjects,
-              ),
-              GlassStat(
-                icon: Icons.upcoming_rounded,
-                label: 'Upcoming',
-                value: upcoming.length,
-              ),
-            ],
-          ),
-          if (nextExam != null) ...[
-            SizedBox(height: compact ? 11 : 14),
-            _nextExamBanner(compact, nextExam),
-          ],
-          SizedBox(height: compact ? 12 : 18),
+          if (web) summary,
           _sectionRow(compact, 'All exams', '${list.length}'),
           SizedBox(height: compact ? 9 : 12),
           _cardGrid(compact, list, viewportWidth),
         ],
       ),
+    );
+    if (web) return listScroll;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        summary,
+        Expanded(child: listScroll),
+      ],
     );
   }
 

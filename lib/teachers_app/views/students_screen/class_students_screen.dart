@@ -45,6 +45,38 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
     final compact = MediaQuery.sizeOf(context).width < 600;
     final currentDate = DateTime.now();
     final formattedDate = DateFormat('EEEE, dd MMMM yyyy').format(currentDate);
+    final wide = MediaQuery.sizeOf(context).width >= 1024;
+    // Summary band: fixed above the scroll area on mobile/tablet
+    // (<1024), first item inside the scroll on web (>=1024).
+    final summaryBand = Obx(
+      () => GlassSummaryBand(
+        title: 'Attendance • $formattedDate',
+        subtitle: 'Tap the status button to mark attendance',
+        icon: Icons.calendar_month_rounded,
+        gradientColors: [AppColors.primary, Color(0xFF0B6E7A)],
+        stats: [
+          GlassStat(
+            icon: Icons.groups_rounded,
+            label: 'Students',
+            value: controller.students.length,
+          ),
+          GlassStat(
+            icon: Icons.check_circle_rounded,
+            label: 'Present',
+            value: controller.attendance.values
+                .where((v) => v == 'Present')
+                .length,
+          ),
+          GlassStat(
+            icon: Icons.cancel_rounded,
+            label: 'Absent',
+            value: controller.attendance.values
+                .where((v) => v == 'Absent')
+                .length,
+          ),
+        ],
+      ),
+    );
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -141,50 +173,21 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
 
                 SizedBox(height: compact ? 12 : 16),
 
-                // Only the header above stays fixed: summary,
-                // Mark All Present, search and the list all
-                // scroll together as one.
+                // Header + summary band stay fixed on mobile/tablet;
+                // on web the band scrolls with Mark All Present,
+                // search and the list below.
+                if (!wide) summaryBand,
+                if (!wide) SizedBox(height: compact ? 11 : 14),
                 Expanded(
                   child: SingleChildScrollView(
                     physics: const AlwaysScrollableScrollPhysics(),
-                    padding: EdgeInsets.only(bottom: compact ? 4 : 6),
+                    padding: EdgeInsets.only(bottom: wide ? 420 : 28),
                     child: Column(
                       children: [
-                        Obx(
-                          () => GlassSummaryBand(
-                            title: 'Attendance • $formattedDate',
-                            subtitle:
-                                'Tap the status button to mark attendance',
-                            icon: Icons.calendar_month_rounded,
-                            gradientColors: [
-                              AppColors.primary,
-                              Color(0xFF0B6E7A),
-                            ],
-                            stats: [
-                              GlassStat(
-                                icon: Icons.groups_rounded,
-                                label: 'Students',
-                                value: controller.students.length,
-                              ),
-                              GlassStat(
-                                icon: Icons.check_circle_rounded,
-                                label: 'Present',
-                                value: controller.attendance.values
-                                    .where((v) => v == 'Present')
-                                    .length,
-                              ),
-                              GlassStat(
-                                icon: Icons.cancel_rounded,
-                                label: 'Absent',
-                                value: controller.attendance.values
-                                    .where((v) => v == 'Absent')
-                                    .length,
-                              ),
-                            ],
-                          ),
-                        ),
-
-                        SizedBox(height: compact ? 11 : 14),
+                        if (wide) ...[
+                          summaryBand,
+                          SizedBox(height: compact ? 11 : 14),
+                        ],
 
                         // One tap marks the whole class Present for today;
                         // individual students stay editable with the

@@ -71,6 +71,8 @@ class CalendarScreen extends StatelessWidget {
                               )
                             : SizedBox(height: compact ? 8 : 10),
                       ),
+                      if (!wide) Obx(() => _buildSummary()),
+                      if (!wide) SizedBox(height: compact ? 9 : 12),
                       Expanded(
                         child: RefreshIndicator(
                           color: AppColors.calendar,
@@ -80,7 +82,12 @@ class CalendarScreen extends StatelessWidget {
                               physics: const AlwaysScrollableScrollPhysics(
                                 parent: BouncingScrollPhysics(),
                               ),
-                              child: _buildBody(context, twoColumn: twoColumn),
+                              padding: EdgeInsets.only(bottom: wide ? 420 : 28),
+                              child: _buildBody(
+                                context,
+                                twoColumn: twoColumn,
+                                includeSummary: wide,
+                              ),
                             ),
                           ),
                         ),
@@ -96,9 +103,8 @@ class CalendarScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildBody(BuildContext context, {required bool twoColumn}) {
-    final compact = MediaQuery.sizeOf(context).width < 600;
-    final summary = GlassSummaryBand(
+  Widget _buildSummary() {
+    return GlassSummaryBand(
       title: 'Events & Exams',
       subtitle: 'Events, holidays & exams in one place',
       icon: Icons.calendar_month_rounded,
@@ -123,6 +129,15 @@ class CalendarScreen extends StatelessWidget {
         ),
       ],
     );
+  }
+
+  Widget _buildBody(
+    BuildContext context, {
+    required bool twoColumn,
+    required bool includeSummary,
+  }) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
+    final summary = _buildSummary();
 
     if (!twoColumn) {
       return Padding(
@@ -130,8 +145,10 @@ class CalendarScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            summary,
-            SizedBox(height: compact ? 9 : 12),
+            if (includeSummary) ...[
+              summary,
+              SizedBox(height: compact ? 9 : 12),
+            ],
             _buildCalendarCard(compact),
             SizedBox(height: compact ? 8 : 10),
             _buildSelectedDateHeader(compact),
@@ -148,8 +165,7 @@ class CalendarScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          summary,
-          SizedBox(height: compact ? 11 : 14),
+          if (includeSummary) ...[summary, SizedBox(height: compact ? 11 : 14)],
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

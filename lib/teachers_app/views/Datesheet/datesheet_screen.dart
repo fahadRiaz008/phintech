@@ -62,6 +62,8 @@ class DateSheetScreen extends StatelessWidget {
                               )
                             : SizedBox(height: compact ? 9 : 12),
                       ),
+                      if (!wide) Obx(() => _buildExamBanner()),
+                      if (!wide) SizedBox(height: compact ? 9 : 12),
                       Expanded(
                         child: RefreshIndicator(
                           color: AppColors.datesheet,
@@ -72,12 +74,16 @@ class DateSheetScreen extends StatelessWidget {
                                 parent: BouncingScrollPhysics(),
                               ),
                               child: Padding(
-                                padding: const EdgeInsets.only(bottom: 92),
+                                padding: EdgeInsets.only(
+                                  bottom: wide ? 420 : 88,
+                                ),
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    _buildExamBanner(),
-                                    SizedBox(height: compact ? 9 : 12),
+                                    if (wide) ...[
+                                      _buildExamBanner(),
+                                      SizedBox(height: compact ? 9 : 12),
+                                    ],
                                     _buildSectionHeader(compact),
                                     const SizedBox(height: 9),
                                     _buildClassFilter(),

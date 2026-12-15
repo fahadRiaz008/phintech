@@ -14,14 +14,19 @@ import 'package:phintech/widgets/web_layout.dart';
 
 /// Inner-screen scaffold: modern gradient header fixed on top,
 /// centred max-width body scrolling below it (full multi-column
-/// width on web, dense stacked on mobile). Only the header is
-/// pinned — summary bands, filters and lists in [child] all
-/// scroll together in the one scroll view.
+/// width on web, dense stacked on mobile). On web (>=1024) only
+/// the header is pinned and [summary] scrolls together with
+/// [child]; on mobile/tablet (<1024) the header and [summary]
+/// stay fixed and only [child] below scrolls.
 class ReportScaffold extends StatelessWidget {
   final String title;
   final String subtitle;
   final IconData icon;
   final List<Color> gradientColors;
+
+  /// Optional summary band/card: fixed below the header on
+  /// mobile/tablet, first item in the scroll view on web.
+  final Widget? summary;
   final Widget child;
 
   const ReportScaffold({
@@ -30,6 +35,7 @@ class ReportScaffold extends StatelessWidget {
     required this.subtitle,
     required this.icon,
     required this.gradientColors,
+    this.summary,
     required this.child,
   });
 
@@ -66,6 +72,18 @@ class ReportScaffold extends StatelessWidget {
                     onBack: () => Get.back(),
                   ),
                 ),
+                if (!wide && summary != null) ...[
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      horizontal,
+                      compact ? 12 : 16,
+                      horizontal,
+                      0,
+                    ),
+                    child: summary,
+                  ),
+                  SizedBox(height: compact ? 12 : 16),
+                ],
                 Expanded(
                   child: SingleChildScrollView(
                     physics: const AlwaysScrollableScrollPhysics(
@@ -73,11 +91,20 @@ class ReportScaffold extends StatelessWidget {
                     ),
                     padding: EdgeInsets.fromLTRB(
                       horizontal,
-                      compact ? 12 : 16,
+                      (!wide && summary != null) ? 0 : (compact ? 12 : 16),
                       horizontal,
-                      28,
+                      wide ? 420 : 32,
                     ),
-                    child: child,
+                    child: (wide && summary != null)
+                        ? Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              summary!,
+                              SizedBox(height: compact ? 12 : 16),
+                              child,
+                            ],
+                          )
+                        : child,
                   ),
                 ),
               ],

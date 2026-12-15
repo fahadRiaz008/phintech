@@ -72,6 +72,137 @@ class _StdResultsScreenState extends State<StdResultsScreen> {
   @override
   Widget build(BuildContext context) {
     final compact = MediaQuery.sizeOf(context).width < 600;
+    // Fahad's scroll rule: below 1024 the hero summary +
+    // subject strength stay fixed and only the test list
+    // below scrolls; on web (>=1024) they scroll with it.
+    final web = MediaQuery.sizeOf(context).width >= 1024;
+    final horizontal = compact ? 14.0 : 16.0;
+    final summary = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // Hero summary + subject strength: side by
+        // side on wide screens, stacked on mobile.
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final summary = _summaryCard();
+            final insight = _subjectCard();
+            if (constraints.maxWidth < 900) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  summary,
+                  SizedBox(height: compact ? 9 : 12),
+                  insight,
+                ],
+              );
+            }
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(flex: 3, child: summary),
+                SizedBox(width: compact ? 11 : 14),
+                Expanded(flex: 2, child: insight),
+              ],
+            );
+          },
+        ),
+        SizedBox(height: compact ? 12 : 20),
+      ],
+    );
+    final listScroll = RefreshIndicator(
+      color: AppColors.results,
+      onRefresh: widget.initialResults != null ? () async {} : _load,
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        // Web: extra bottom room so even a short list scrolls
+        // enough for the summary card to move.
+        padding: EdgeInsets.fromLTRB(
+          horizontal,
+          web ? 4 : 0,
+          horizontal,
+          web ? 420 : 28,
+        ),
+        children: [
+          if (web) summary,
+          Row(
+            children: [
+              Expanded(
+                child: SectionTitle(
+                  text: 'Test by Test',
+                  color: AppColors.results,
+                ),
+              ),
+              if (_results.isNotEmpty)
+                Container(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: compact ? 9 : 10,
+                    vertical: compact ? 4 : 5,
+                  ),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        AppColors.results.withOpacity(0.16),
+                        AppColors.datesheet.withOpacity(0.10),
+                      ],
+                    ),
+                    borderRadius: BorderRadius.circular(compact ? 16 : 20),
+                    border: Border.all(
+                      color: AppColors.results.withOpacity(0.22),
+                    ),
+                  ),
+                  child: Text(
+                    '${_results.length} '
+                    '${_results.length == 1 ? 'test' : 'tests'}',
+                    style: TextStyle(
+                      color: AppColors.results,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          SizedBox(height: compact ? 9 : 12),
+          if (_results.isEmpty)
+            SectionCard(
+              child: GlassEmptyState(
+                icon: Icons.description_rounded,
+                title: 'No results yet',
+                subtitle:
+                    'Published test results will appear '
+                    'here, newest first.',
+                color: AppColors.results,
+              ),
+            )
+          else
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final cols = constraints.maxWidth >= 1080
+                    ? 3
+                    : constraints.maxWidth >= 680
+                    ? 2
+                    : 1;
+                final gap = compact ? 9.0 : 12.0;
+                final width = (constraints.maxWidth - gap * (cols - 1)) / cols;
+                return Wrap(
+                  spacing: gap,
+                  runSpacing: gap,
+                  children: [
+                    for (var i = 0; i < _results.length; i++)
+                      SizedBox(
+                        width: width,
+                        child: StaggeredItem(
+                          index: i,
+                          child: _resultCard(_results[i]),
+                        ),
+                      ),
+                  ],
+                );
+              },
+            ),
+        ],
+      ),
+    );
     return _ScreenShell(
       title: 'My Results',
       subtitle: 'Published test results ✦',
@@ -88,126 +219,17 @@ class _StdResultsScreenState extends State<StdResultsScreen> {
                   'school starts publishing them.',
               color: AppColors.results,
             )
-          : RefreshIndicator(
-              color: AppColors.results,
-              onRefresh: widget.initialResults != null ? () async {} : _load,
-              child: ListView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: EdgeInsets.fromLTRB(
-                  compact ? 14 : 16,
-                  4,
-                  compact ? 14 : 16,
-                  28,
+          : web
+          ? listScroll
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: EdgeInsets.fromLTRB(horizontal, 4, horizontal, 0),
+                  child: summary,
                 ),
-                children: [
-                  // Hero summary + subject strength: side by
-                  // side on wide screens, stacked on mobile.
-                  LayoutBuilder(
-                    builder: (context, constraints) {
-                      final summary = _summaryCard();
-                      final insight = _subjectCard();
-                      if (constraints.maxWidth < 900) {
-                        return Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            summary,
-                            SizedBox(height: compact ? 9 : 12),
-                            insight,
-                          ],
-                        );
-                      }
-                      return Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(flex: 3, child: summary),
-                          SizedBox(width: compact ? 11 : 14),
-                          Expanded(flex: 2, child: insight),
-                        ],
-                      );
-                    },
-                  ),
-                  SizedBox(height: compact ? 12 : 20),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: SectionTitle(
-                          text: 'Test by Test',
-                          color: AppColors.results,
-                        ),
-                      ),
-                      if (_results.isNotEmpty)
-                        Container(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: compact ? 9 : 10,
-                            vertical: compact ? 4 : 5,
-                          ),
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              colors: [
-                                AppColors.results.withOpacity(0.16),
-                                AppColors.datesheet.withOpacity(0.10),
-                              ],
-                            ),
-                            borderRadius: BorderRadius.circular(
-                              compact ? 16 : 20,
-                            ),
-                            border: Border.all(
-                              color: AppColors.results.withOpacity(0.22),
-                            ),
-                          ),
-                          child: Text(
-                            '${_results.length} '
-                            '${_results.length == 1 ? 'test' : 'tests'}',
-                            style: TextStyle(
-                              color: AppColors.results,
-                              fontSize: 11,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                  SizedBox(height: compact ? 9 : 12),
-                  if (_results.isEmpty)
-                    SectionCard(
-                      child: GlassEmptyState(
-                        icon: Icons.description_rounded,
-                        title: 'No results yet',
-                        subtitle:
-                            'Published test results will appear '
-                            'here, newest first.',
-                        color: AppColors.results,
-                      ),
-                    )
-                  else
-                    LayoutBuilder(
-                      builder: (context, constraints) {
-                        final cols = constraints.maxWidth >= 1080
-                            ? 3
-                            : constraints.maxWidth >= 680
-                            ? 2
-                            : 1;
-                        final gap = compact ? 9.0 : 12.0;
-                        final width =
-                            (constraints.maxWidth - gap * (cols - 1)) / cols;
-                        return Wrap(
-                          spacing: gap,
-                          runSpacing: gap,
-                          children: [
-                            for (var i = 0; i < _results.length; i++)
-                              SizedBox(
-                                width: width,
-                                child: StaggeredItem(
-                                  index: i,
-                                  child: _resultCard(_results[i]),
-                                ),
-                              ),
-                          ],
-                        );
-                      },
-                    ),
-                ],
-              ),
+                Expanded(child: listScroll),
+              ],
             ),
     );
   }

@@ -182,20 +182,26 @@ class GlassSummaryBand extends StatelessWidget {
                                       gap * (stats.length - 1)) /
                                   stats.length;
                         final pillWidth = share > minPill ? share : minPill;
+                        final pills = Row(
+                          children: [
+                            for (var i = 0; i < stats.length; i++) ...[
+                              if (i > 0) SizedBox(width: gap),
+                              SizedBox(
+                                width: pillWidth,
+                                child: _statPill(stats[i], i, compact),
+                              ),
+                            ],
+                          ],
+                        );
+                        // When the pills fit, no sideways scrollable:
+                        // a wheel/drag over the card must scroll the
+                        // page (summary moves with the list), not get
+                        // captured by the strip.
+                        if (share >= minPill) return pills;
                         return SingleChildScrollView(
                           scrollDirection: Axis.horizontal,
                           physics: const BouncingScrollPhysics(),
-                          child: Row(
-                            children: [
-                              for (var i = 0; i < stats.length; i++) ...[
-                                if (i > 0) SizedBox(width: gap),
-                                SizedBox(
-                                  width: pillWidth,
-                                  child: _statPill(stats[i], i, compact),
-                                ),
-                              ],
-                            ],
-                          ),
+                          child: pills,
                         );
                       },
                     ),

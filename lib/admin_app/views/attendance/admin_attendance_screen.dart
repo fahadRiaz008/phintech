@@ -127,68 +127,129 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
                 Expanded(
                   child: _loading
                       ? _skeleton()
-                      : RefreshIndicator(
-                          color: AppColors.attendance,
-                          onRefresh: _testMode ? () async {} : _load,
-                          child: LayoutBuilder(
-                            builder: (context, constraints) {
-                              final width = constraints.maxWidth;
-                              final columns = width >= 1180
-                                  ? 3
-                                  : width >= 760
-                                  ? 2
-                                  : 1;
-                              return ListView(
-                                physics: const AlwaysScrollableScrollPhysics(),
-                                padding: EdgeInsets.fromLTRB(
-                                  compact ? 14 : 16,
-                                  compact ? 12 : 16,
-                                  compact ? 14 : 16,
-                                  28,
-                                ),
-                                children: [
-                                  _dateRow(),
-                                  SizedBox(height: compact ? 11 : 14),
-                                  _overallCard(width),
-                                  SizedBox(height: compact ? 11 : 14),
-                                  _insightsRow(),
-                                  SizedBox(height: compact ? 14 : 22),
-                                  _sectionHeader(),
-                                  SizedBox(height: compact ? 9 : 12),
-                                  if (_summary.isNotEmpty) ...[
-                                    _searchAndFilters(),
+                      : LayoutBuilder(
+                          builder: (context, constraints) {
+                            final width = constraints.maxWidth;
+                            final columns = width >= 1180
+                                ? 3
+                                : width >= 760
+                                ? 2
+                                : 1;
+                            // Short screens: the tall summary block
+                            // scrolls with the list instead of
+                            // fixing (fixing would overflow).
+                            final wide =
+                                MediaQuery.sizeOf(context).width >=
+                                    kWebBreakpoint ||
+                                MediaQuery.sizeOf(context).height < 720;
+                            final horizontal = compact ? 14.0 : 16.0;
+                            final top = compact ? 12.0 : 16.0;
+                            // Date row + overall summary card: the
+                            // fixed-on-mobile summary block.
+                            final summaryBlock = Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                _dateRow(),
+                                SizedBox(height: compact ? 11 : 14),
+                                _overallCard(width),
+                              ],
+                            );
+                            final restChildren = <Widget>[
+                              _insightsRow(),
+                              SizedBox(height: compact ? 14 : 22),
+                              _sectionHeader(),
+                              SizedBox(height: compact ? 9 : 12),
+                              if (_summary.isNotEmpty) ...[
+                                _searchAndFilters(),
+                                SizedBox(height: compact ? 11 : 14),
+                              ],
+                              if (_summary.isEmpty)
+                                SoftCard(
+                                  tint: AppColors.attendance,
+                                  child: GlassEmptyState(
+                                    icon: Icons.meeting_room_rounded,
+                                    title: 'No classes yet',
+                                    subtitle:
+                                        'Classes will appear here once they are set up.',
+                                    color: AppColors.attendance,
+                                  ),
+                                )
+                              else if (_filteredSummary.isEmpty)
+                                SoftCard(
+                                  tint: AppColors.attendance,
+                                  child: GlassEmptyState(
+                                    icon: Icons.search_off_rounded,
+                                    title: 'No classes match',
+                                    subtitle:
+                                        'Try a different search or filter.',
+                                    color: (AppColors.dark
+                                        ? AppColors.attendance
+                                        : AppColors.attendanceDeep),
+                                  ),
+                                )
+                              else
+                                _classGrid(width, columns),
+                            ];
+                            // Web (>=1024): summary scrolls with
+                            // the class list below the fixed
+                            // header. Mobile/tablet (<1024):
+                            // header + date/overall summary stay
+                            // fixed; insights, search/filters and
+                            // classes scroll.
+                            if (wide) {
+                              return RefreshIndicator(
+                                color: AppColors.attendance,
+                                onRefresh: _testMode ? () async {} : _load,
+                                child: ListView(
+                                  physics:
+                                      const AlwaysScrollableScrollPhysics(),
+                                  padding: EdgeInsets.fromLTRB(
+                                    horizontal,
+                                    top,
+                                    horizontal,
+                                    420,
+                                  ),
+                                  children: [
+                                    summaryBlock,
                                     SizedBox(height: compact ? 11 : 14),
+                                    ...restChildren,
                                   ],
-                                  if (_summary.isEmpty)
-                                    SoftCard(
-                                      tint: AppColors.attendance,
-                                      child: GlassEmptyState(
-                                        icon: Icons.meeting_room_rounded,
-                                        title: 'No classes yet',
-                                        subtitle:
-                                            'Classes will appear here once they are set up.',
-                                        color: AppColors.attendance,
-                                      ),
-                                    )
-                                  else if (_filteredSummary.isEmpty)
-                                    SoftCard(
-                                      tint: AppColors.attendance,
-                                      child: GlassEmptyState(
-                                        icon: Icons.search_off_rounded,
-                                        title: 'No classes match',
-                                        subtitle:
-                                            'Try a different search or filter.',
-                                        color: (AppColors.dark
-                                            ? AppColors.attendance
-                                            : AppColors.attendanceDeep),
-                                      ),
-                                    )
-                                  else
-                                    _classGrid(width, columns),
-                                ],
+                                ),
                               );
-                            },
-                          ),
+                            }
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Padding(
+                                  padding: EdgeInsets.fromLTRB(
+                                    horizontal,
+                                    top,
+                                    horizontal,
+                                    0,
+                                  ),
+                                  child: summaryBlock,
+                                ),
+                                SizedBox(height: compact ? 11 : 14),
+                                Expanded(
+                                  child: RefreshIndicator(
+                                    color: AppColors.attendance,
+                                    onRefresh: _testMode ? () async {} : _load,
+                                    child: ListView(
+                                      physics:
+                                          const AlwaysScrollableScrollPhysics(),
+                                      padding: EdgeInsets.fromLTRB(
+                                        horizontal,
+                                        0,
+                                        horizontal,
+                                        32,
+                                      ),
+                                      children: restChildren,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            );
+                          },
                         ),
                 ),
               ],

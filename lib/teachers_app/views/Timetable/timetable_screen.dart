@@ -53,6 +53,8 @@ class TimetableScreen extends StatelessWidget {
                               )
                             : SizedBox(height: compact ? 9 : 12),
                       ),
+                      if (!wide) Obx(() => _buildSummaryBand(compact)),
+                      if (!wide) SizedBox(height: compact ? 11 : 14),
                       Expanded(
                         child: RefreshIndicator(
                           color: AppColors.timetable,
@@ -62,6 +64,7 @@ class TimetableScreen extends StatelessWidget {
                               physics: const AlwaysScrollableScrollPhysics(
                                 parent: BouncingScrollPhysics(),
                               ),
+                              padding: EdgeInsets.only(bottom: wide ? 420 : 28),
                               child: _buildBody(
                                 context,
                                 wide: wide,
@@ -82,44 +85,50 @@ class TimetableScreen extends StatelessWidget {
     );
   }
 
+  Widget _buildSummaryBand(bool compact) {
+    final day = controller.selectedDay.value;
+    final schedule = controller.getScheduleForDay(day);
+    return GlassSummaryBand(
+      title: 'Teaching Schedule',
+      subtitle:
+          '${controller.dayName(day)} at a glance'
+          '${controller.selectedClass.value == 'All Classes' ? '' : ' • ${controller.selectedClass.value}'}',
+      icon: Icons.schedule_rounded,
+      gradientColors: [Color(0xFF1E40AF), AppColors.timetable],
+      stats: [
+        GlassStat(
+          icon: Icons.view_timeline_rounded,
+          label: 'Periods',
+          value: schedule.length,
+        ),
+        GlassStat(
+          icon: Icons.book_rounded,
+          label: 'Subjects',
+          value: schedule.map((e) => e['subject'] ?? '').toSet().length,
+        ),
+        GlassStat(
+          icon: Icons.calendar_view_week_rounded,
+          label: 'Week Total',
+          value: controller.weekPeriodCount,
+        ),
+      ],
+    );
+  }
+
   Widget _buildBody(
     BuildContext context, {
     required bool wide,
     required bool twoColumn,
   }) {
     final compact = MediaQuery.sizeOf(context).width < 600;
-    final day = controller.selectedDay.value;
-    final schedule = controller.getScheduleForDay(day);
 
     final mainColumn = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        GlassSummaryBand(
-          title: 'Teaching Schedule',
-          subtitle:
-              '${controller.dayName(day)} at a glance'
-              '${controller.selectedClass.value == 'All Classes' ? '' : ' • ${controller.selectedClass.value}'}',
-          icon: Icons.schedule_rounded,
-          gradientColors: [Color(0xFF1E40AF), AppColors.timetable],
-          stats: [
-            GlassStat(
-              icon: Icons.view_timeline_rounded,
-              label: 'Periods',
-              value: schedule.length,
-            ),
-            GlassStat(
-              icon: Icons.book_rounded,
-              label: 'Subjects',
-              value: schedule.map((e) => e['subject'] ?? '').toSet().length,
-            ),
-            GlassStat(
-              icon: Icons.calendar_view_week_rounded,
-              label: 'Week Total',
-              value: controller.weekPeriodCount,
-            ),
-          ],
-        ),
-        SizedBox(height: compact ? 11 : 14),
+        if (wide) ...[
+          _buildSummaryBand(compact),
+          SizedBox(height: compact ? 11 : 14),
+        ],
         _buildClassFilter(compact),
         SizedBox(height: compact ? 9 : 12),
         _buildDaySelector(compact),

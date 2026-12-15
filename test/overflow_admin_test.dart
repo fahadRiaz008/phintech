@@ -505,10 +505,20 @@ void _expectNoOverflow(WidgetTester tester, String label) {
 Future<void> _tapCheck(WidgetTester tester, Finder finder, String label) async {
   // Lazy lists may not have built the target yet: scroll down
   // until it appears.
-  for (var i = 0; i < 8 && finder.evaluate().isEmpty; i++) {
-    final scrollables = find.byType(Scrollable);
+  for (var i = 0; i < 24 && finder.evaluate().isEmpty; i++) {
+    final scrollables = find.byWidgetPredicate(
+      (w) =>
+          w is Scrollable &&
+          w.axisDirection == AxisDirection.down &&
+          w.physics is! NeverScrollableScrollPhysics,
+    );
     if (scrollables.evaluate().isEmpty) break;
-    await tester.drag(scrollables.first, const Offset(0, -500));
+    // Search downwards first, then back up (target may be above
+    // the current scroll position, e.g. Generate Fees).
+    await tester.drag(
+      scrollables.first,
+      Offset(0, i < 12 ? -500 : 500),
+    );
     await tester.pump(const Duration(milliseconds: 500));
   }
   await tester.ensureVisible(finder.first);

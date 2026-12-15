@@ -71,8 +71,6 @@ class CalendarScreen extends StatelessWidget {
                               )
                             : SizedBox(height: compact ? 8 : 10),
                       ),
-                      if (!wide) Obx(() => _buildSummary()),
-                      if (!wide) SizedBox(height: compact ? 9 : 12),
                       Expanded(
                         child: RefreshIndicator(
                           color: AppColors.calendar,
@@ -86,7 +84,6 @@ class CalendarScreen extends StatelessWidget {
                               child: _buildBody(
                                 context,
                                 twoColumn: twoColumn,
-                                includeSummary: wide,
                               ),
                             ),
                           ),
@@ -103,41 +100,11 @@ class CalendarScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildSummary() {
-    return GlassSummaryBand(
-      title: 'Events & Exams',
-      subtitle: 'Events, holidays & exams in one place',
-      icon: Icons.calendar_month_rounded,
-      gradientColors: [Color(0xFF075985), AppColors.calendar],
-      stats: [
-        GlassStat(
-          icon: Icons.event_rounded,
-          label: 'Event Days',
-          value: controller.events.length,
-        ),
-        GlassStat(
-          icon: Icons.event_note_rounded,
-          label: 'Total Items',
-          value: controller.totalItems,
-        ),
-        GlassStat(
-          icon: Icons.today_rounded,
-          label: 'Selected Day',
-          value: controller
-              .getEventsForDate(controller.selectedDate.value)
-              .length,
-        ),
-      ],
-    );
-  }
-
   Widget _buildBody(
     BuildContext context, {
     required bool twoColumn,
-    required bool includeSummary,
   }) {
     final compact = MediaQuery.sizeOf(context).width < 600;
-    final summary = _buildSummary();
 
     if (!twoColumn) {
       return Padding(
@@ -145,10 +112,6 @@ class CalendarScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (includeSummary) ...[
-              summary,
-              SizedBox(height: compact ? 9 : 12),
-            ],
             _buildCalendarCard(compact),
             SizedBox(height: compact ? 8 : 10),
             _buildSelectedDateHeader(compact),
@@ -165,7 +128,6 @@ class CalendarScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (includeSummary) ...[summary, SizedBox(height: compact ? 11 : 14)],
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -710,9 +672,15 @@ class CalendarScreen extends StatelessWidget {
       );
     }
 
+    final grouped = <Map<String, String>>[
+      ...events.where((e) => e['kind'] != 'exam'),
+      ...events.where((e) => e['kind'] == 'exam'),
+    ];
+    final eventCount = events.where((e) => e['kind'] != 'exam').length;
     return Column(
-      children: List.generate(events.length, (index) {
-        final event = events[index];
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: List.generate(grouped.length, (index) {
+        final event = grouped[index];
         final isExam = event['kind'] == 'exam';
         final color = isExam ? AppColors.datesheet : AppColors.calendar;
         final scope = (event['class'] ?? '').isNotEmpty
@@ -722,7 +690,23 @@ class CalendarScreen extends StatelessWidget {
             ? '${event['location']} • $scope'
             : scope;
 
-        return StaggeredItem(
+        final showHeading = index == 0 || index == eventCount;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (showHeading)
+              Padding(
+                padding: EdgeInsets.only(top: index == 0 ? 2 : 10, bottom: 7),
+                child: Text(
+                  index == 0 && eventCount > 0 ? 'Events' : 'Exams',
+                  style: TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+            StaggeredItem(
           index: index,
           child: Container(
             width: double.infinity,
@@ -860,6 +844,8 @@ class CalendarScreen extends StatelessWidget {
               ],
             ),
           ),
+            ),
+          ],
         );
       }),
     );

@@ -24,6 +24,9 @@ class ClassStudentsController extends GetxController {
 
   final isLoading = true.obs;
 
+  /// Subtle auto-save feedback shown under Mark All Present.
+  final savedMessage = ''.obs;
+
   /// Friendly load failure message; empty when there is none.
   final loadError = ''.obs;
 
@@ -131,12 +134,9 @@ class ClassStudentsController extends GetxController {
         date: DateTime.now(),
         marks: marks,
       );
-      Get.snackbar(
-        'Attendance saved',
-        'All ${marks.length} students marked Present for today. '
-            'Tap a student to change anyone individually.',
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      savedMessage.value =
+          'All marked Present — saved automatically ✓ '
+          'Tap a student to change anyone individually.';
     } catch (_) {
       attendance.assignAll(previous);
       Get.snackbar(
@@ -181,6 +181,7 @@ class ClassStudentsController extends GetxController {
           marks: {studentId: next},
         );
       }
+      savedMessage.value = 'Saved automatically ✓';
     } catch (_) {
       attendance[studentId] = previous;
       Get.snackbar(

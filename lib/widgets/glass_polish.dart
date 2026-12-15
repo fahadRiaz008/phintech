@@ -145,8 +145,7 @@ class GlassSummaryBand extends StatelessWidget {
                             children: [
                               Text(
                                 title,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
+                                maxLines: 2,
                                 style: TextStyle(
                                   color: Colors.white,
                                   fontSize: compact ? 15 : 16.5,
@@ -156,8 +155,7 @@ class GlassSummaryBand extends StatelessWidget {
                               const SizedBox(height: 2),
                               Text(
                                 subtitle,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
+                                maxLines: 2,
                                 style: TextStyle(
                                   color: Colors.white.withOpacity(0.85),
                                   fontSize: compact ? 11 : 11.5,
@@ -170,13 +168,36 @@ class GlassSummaryBand extends StatelessWidget {
                       ],
                     ),
                     SizedBox(height: compact ? 10 : 14),
-                    Row(
-                      children: [
-                        for (var i = 0; i < stats.length; i++) ...[
-                          if (i > 0) const SizedBox(width: 10),
-                          Expanded(child: _statPill(stats[i], i, compact)),
-                        ],
-                      ],
+                    // Stats strip: pills share the width when they
+                    // fit, otherwise each keeps a readable minimum
+                    // width and the strip scrolls sideways — labels
+                    // and values are never truncated.
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        final gap = 10.0;
+                        final minPill = compact ? 122.0 : 138.0;
+                        final share = stats.isEmpty
+                            ? constraints.maxWidth
+                            : (constraints.maxWidth -
+                                      gap * (stats.length - 1)) /
+                                  stats.length;
+                        final pillWidth = share > minPill ? share : minPill;
+                        return SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          physics: const BouncingScrollPhysics(),
+                          child: Row(
+                            children: [
+                              for (var i = 0; i < stats.length; i++) ...[
+                                if (i > 0) SizedBox(width: gap),
+                                SizedBox(
+                                  width: pillWidth,
+                                  child: _statPill(stats[i], i, compact),
+                                ),
+                              ],
+                            ],
+                          ),
+                        );
+                      },
                     ),
                   ],
                 ),
@@ -237,8 +258,7 @@ class GlassSummaryBand extends StatelessWidget {
                   Expanded(
                     child: Text(
                       stat.label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                      maxLines: 2,
                       style: TextStyle(
                         color: Colors.white.withOpacity(0.88),
                         fontSize: compact ? 10 : 10.5,

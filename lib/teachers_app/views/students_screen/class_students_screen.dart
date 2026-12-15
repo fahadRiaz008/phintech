@@ -204,6 +204,24 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
                   ),
                 ),
 
+                Obx(
+                  () => Padding(
+                    padding: EdgeInsets.only(top: compact ? 7 : 9),
+                    child: Text(
+                      controller.savedMessage.value.isEmpty
+                          ? 'Attendance auto-saves as you tap — no Save '
+                                'button needed.'
+                          : controller.savedMessage.value,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: compact ? 11.5 : 12.5,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ),
+
                 SizedBox(height: compact ? 12 : 18),
 
                 Row(

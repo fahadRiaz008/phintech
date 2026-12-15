@@ -3,7 +3,6 @@ import 'package:get/get.dart';
 import 'package:phintech/students_app/Controllers/auth_controller.dart';
 import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
 import 'package:phintech/teachers_app/utils/CustomWidgets/custom_dashboard_card.dart';
-import 'package:phintech/teachers_app/views/Attendance/teacher_attendance_screen.dart';
 import 'package:phintech/teachers_app/views/Calender/calendar_screen.dart';
 import 'package:phintech/teachers_app/views/Results/teacher_results_screen.dart';
 import 'package:phintech/teachers_app/views/Classes/classes_screen.dart';
@@ -76,12 +75,6 @@ class TeacherDashboard extends StatelessWidget {
         onTap: () => Get.to(() => HomeworkClasses()),
       ),
       AccountDrawerItem(
-        icon: Icons.fact_check_rounded,
-        label: 'Attendance',
-        color: AppColors.attendance,
-        onTap: () => Get.to(() => const TeacherAttendanceScreen()),
-      ),
-      AccountDrawerItem(
         icon: Icons.assignment_turned_in_rounded,
         label: 'Results',
         color: AppColors.results,
@@ -89,7 +82,7 @@ class TeacherDashboard extends StatelessWidget {
       ),
       AccountDrawerItem(
         icon: Icons.calendar_month_rounded,
-        label: 'Calendar',
+        label: 'Events & Exams',
         color: AppColors.calendar,
         onTap: () => Get.to(() => CalendarScreen()),
       ),
@@ -150,7 +143,7 @@ class TeacherDashboard extends StatelessWidget {
                                         milliseconds: 210,
                                       ),
                                       title: 'Classes',
-                                      subtitle: 'Manage classes',
+                                      subtitle: 'Attendance & students',
                                       icon: Icons.groups_rounded,
                                       color: AppColors.classes,
                                       onTap: () =>
@@ -185,12 +178,12 @@ class TeacherDashboard extends StatelessWidget {
                                       animationDelay: Duration(
                                         milliseconds: 390,
                                       ),
-                                      title: 'Attendance',
-                                      subtitle: 'Mark daily attendance',
-                                      icon: Icons.fact_check_rounded,
-                                      color: AppColors.attendance,
+                                      title: 'Results',
+                                      subtitle: 'Publish test results',
+                                      icon: Icons.assignment_turned_in_rounded,
+                                      color: AppColors.results,
                                       onTap: () => Get.to(
-                                        () => const TeacherAttendanceScreen(),
+                                        () => const TeacherResultsScreen(),
                                       ),
                                     ),
                                   ),
@@ -200,13 +193,12 @@ class TeacherDashboard extends StatelessWidget {
                                       animationDelay: Duration(
                                         milliseconds: 480,
                                       ),
-                                      title: 'Results',
-                                      subtitle: 'Publish test results',
-                                      icon: Icons.assignment_turned_in_rounded,
-                                      color: AppColors.results,
-                                      onTap: () => Get.to(
-                                        () => const TeacherResultsScreen(),
-                                      ),
+                                      title: 'Events & Exams',
+                                      subtitle: 'School events & exams',
+                                      icon: Icons.calendar_month_rounded,
+                                      color: AppColors.calendar,
+                                      onTap: () =>
+                                          Get.to(() => CalendarScreen()),
                                     ),
                                   ),
                                 ],
@@ -223,20 +215,6 @@ class TeacherDashboard extends StatelessWidget {
                                       animationDelay: Duration(
                                         milliseconds: 570,
                                       ),
-                                      title: 'Calendar',
-                                      subtitle: 'School events',
-                                      icon: Icons.calendar_month_rounded,
-                                      color: AppColors.calendar,
-                                      onTap: () =>
-                                          Get.to(() => CalendarScreen()),
-                                    ),
-                                  ),
-                                  SizedBox(width: gap),
-                                  Expanded(
-                                    child: CustomDashboardCard(
-                                      animationDelay: Duration(
-                                        milliseconds: 660,
-                                      ),
                                       title: 'Timetable',
                                       subtitle: 'Daily schedule',
                                       icon: Icons.schedule_rounded,
@@ -245,21 +223,21 @@ class TeacherDashboard extends StatelessWidget {
                                           Get.to(() => TimetableScreen()),
                                     ),
                                   ),
+                                  SizedBox(width: gap),
+                                  Expanded(
+                                    child: CustomDashboardCard(
+                                      animationDelay: Duration(
+                                        milliseconds: 660,
+                                      ),
+                                      title: 'Date Sheet',
+                                      subtitle: 'Examination schedule',
+                                      icon: Icons.event_note_rounded,
+                                      color: AppColors.datesheet,
+                                      onTap: () =>
+                                          Get.to(() => DateSheetScreen()),
+                                    ),
+                                  ),
                                 ],
-                              ),
-                            ),
-
-                            SizedBox(height: gap),
-
-                            Expanded(
-                              child: CustomDashboardCard(
-                                animationDelay: Duration(milliseconds: 750),
-                                title: 'Date Sheet',
-                                subtitle: 'Examination schedule',
-                                icon: Icons.event_note_rounded,
-                                color: AppColors.datesheet,
-                                wide: true,
-                                onTap: () => Get.to(() => DateSheetScreen()),
                               ),
                             ),
                           ],
@@ -351,7 +329,7 @@ class TeacherDashboard extends StatelessWidget {
                               child: CustomDashboardCard(
                                 animationDelay: Duration(milliseconds: 210),
                                 title: 'Classes',
-                                subtitle: 'Manage classes',
+                                subtitle: 'Attendance & students',
                                 icon: Icons.groups_rounded,
                                 color: AppColors.classes,
                                 onTap: () => Get.to(() => ClassesScreen()),
@@ -366,19 +344,6 @@ class TeacherDashboard extends StatelessWidget {
                                 icon: Icons.assignment_rounded,
                                 color: AppColors.homework,
                                 onTap: () => Get.to(() => HomeworkClasses()),
-                              ),
-                            ),
-                            SizedBox(width: gap),
-                            Expanded(
-                              child: CustomDashboardCard(
-                                animationDelay: Duration(milliseconds: 390),
-                                title: 'Attendance',
-                                subtitle: 'Mark daily attendance',
-                                icon: Icons.fact_check_rounded,
-                                color: AppColors.attendance,
-                                onTap: () => Get.to(
-                                  () => const TeacherAttendanceScreen(),
-                                ),
                               ),
                             ),
                             SizedBox(width: gap),
@@ -404,8 +369,8 @@ class TeacherDashboard extends StatelessWidget {
                             Expanded(
                               child: CustomDashboardCard(
                                 animationDelay: Duration(milliseconds: 570),
-                                title: 'Calendar',
-                                subtitle: 'School events',
+                                title: 'Events & Exams',
+                                subtitle: 'School events & exams',
                                 icon: Icons.calendar_month_rounded,
                                 color: AppColors.calendar,
                                 onTap: () => Get.to(() => CalendarScreen()),

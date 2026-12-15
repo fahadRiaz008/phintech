@@ -4,8 +4,6 @@ import 'package:get/get.dart';
 import 'package:phintech/teachers_app/controllers/callender_controller/calendar_controller.dart';
 import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
 import 'package:phintech/widgets/glass_polish.dart';
-import 'package:phintech/widgets/teaching_data.dart';
-import 'package:phintech/widgets/teaching_forms.dart';
 
 class CalendarScreen extends StatelessWidget {
   CalendarScreen({super.key});
@@ -38,17 +36,6 @@ class CalendarScreen extends StatelessWidget {
     final compact = MediaQuery.sizeOf(context).width < 600;
     return Scaffold(
       backgroundColor: AppColors.background,
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _addEvent(context),
-        backgroundColor: AppColors.calendar,
-        foregroundColor: Colors.white,
-        elevation: 6,
-        icon: const Icon(Icons.add_rounded),
-        label: const Text(
-          'Add Event',
-          style: TextStyle(fontWeight: FontWeight.w800),
-        ),
-      ),
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
@@ -112,7 +99,7 @@ class CalendarScreen extends StatelessWidget {
   Widget _buildBody(BuildContext context, {required bool twoColumn}) {
     final compact = MediaQuery.sizeOf(context).width < 600;
     final summary = GlassSummaryBand(
-      title: 'School Calendar',
+      title: 'Events & Exams',
       subtitle: 'Events, holidays & exams in one place',
       icon: Icons.calendar_month_rounded,
       gradientColors: [Color(0xFF075985), AppColors.calendar],
@@ -139,7 +126,7 @@ class CalendarScreen extends StatelessWidget {
 
     if (!twoColumn) {
       return Padding(
-        padding: const EdgeInsets.only(bottom: 92),
+        padding: const EdgeInsets.only(bottom: 16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -157,7 +144,7 @@ class CalendarScreen extends StatelessWidget {
 
     // Wide web: month grid beside the selected-day events panel.
     return Padding(
-      padding: const EdgeInsets.only(bottom: 92),
+      padding: const EdgeInsets.only(bottom: 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -202,66 +189,6 @@ class CalendarScreen extends StatelessWidget {
   }
 
   // -------------------------------------------------------------------
-  // CRUD actions (own events only; exams are read-only here)
-  // -------------------------------------------------------------------
-
-  Future<void> _addEvent(BuildContext context) async {
-    final event = await showEventDialog(
-      context,
-      classes: controller.assignedClasses,
-      initialDate: controller.selectedDate.value,
-    );
-    if (event != null) {
-      final saved = await controller.saveEvent(event);
-      if (saved) controller.selectDate(event.date);
-    }
-  }
-
-  Future<void> _editEvent(
-    BuildContext context,
-    Map<String, String> item,
-  ) async {
-    final event = await showEventDialog(
-      context,
-      classes: controller.assignedClasses,
-      initial: SchoolEvent(
-        id: item['id'] ?? '',
-        title: item['title'] ?? '',
-        date:
-            DateTime.tryParse(item['date'] ?? '') ??
-            controller.selectedDate.value,
-        startTime: item['startTime'] ?? '',
-        endTime: item['endTime'] ?? '',
-        location: item['location'] ?? '',
-        type: item['type'] ?? 'Other',
-        classId: (item['classId'] ?? '').isEmpty ? null : item['classId'],
-        className: item['class'] ?? '',
-        createdBy: item['createdBy'] ?? '',
-      ),
-    );
-    if (event != null) {
-      final saved = await controller.saveEvent(event);
-      if (saved) controller.selectDate(event.date);
-    }
-  }
-
-  Future<void> _deleteEvent(
-    BuildContext context,
-    Map<String, String> item,
-  ) async {
-    final confirmed = await showTeachingConfirmDialog(
-      context,
-      title: 'Delete Event?',
-      message:
-          '"${item['title'] ?? 'This event'}" will be removed from '
-          'the school calendar.',
-    );
-    if (confirmed) {
-      await controller.deleteEvent(item['id'] ?? '');
-    }
-  }
-
-  // -------------------------------------------------------------------
   // Pieces
   // -------------------------------------------------------------------
 
@@ -298,7 +225,7 @@ class CalendarScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Calendar',
+                  'Events & Exams',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -760,8 +687,8 @@ class CalendarScreen extends StatelessWidget {
           icon: Icons.event_available_rounded,
           title: 'No events for this date',
           subtitle:
-              'Your schedule is clear. Tap Add Event to plan '
-              'something.',
+              'Your schedule is clear. Events are added by the '
+              'school admin.',
           color: AppColors.calendar,
         ),
       );
@@ -772,7 +699,6 @@ class CalendarScreen extends StatelessWidget {
         final event = events[index];
         final isExam = event['kind'] == 'exam';
         final color = isExam ? AppColors.datesheet : AppColors.calendar;
-        final ownEvent = controller.isOwnEvent(event);
         final scope = (event['class'] ?? '').isNotEmpty
             ? event['class']!
             : 'Whole School';
@@ -892,14 +818,6 @@ class CalendarScreen extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    if (ownEvent) ...[
-                      TeachingCardMenu(
-                        color: color,
-                        onEdit: () => _editEvent(context, event),
-                        onDelete: () => _deleteEvent(context, event),
-                      ),
-                      const SizedBox(height: 6),
-                    ],
                     Container(
                       constraints: const BoxConstraints(maxWidth: 96),
                       padding: EdgeInsets.symmetric(

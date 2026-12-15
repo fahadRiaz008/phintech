@@ -134,116 +134,131 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
 
                     final visible = students.where(_matches).toList();
 
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Padding(
-                          padding: EdgeInsets.fromLTRB(
-                            compact ? 14 : 16,
-                            compact ? 11 : 14,
-                            compact ? 14 : 16,
-                            4,
-                          ),
-                          child: GlassSummaryBand(
-                            title: 'Students',
-                            subtitle:
-                                'Students of the class, in roll number order',
-                            icon: Icons.groups_rounded,
-                            gradientColors: [
-                              AppColors.calendar,
-                              AppColors.primary,
-                            ],
-                            stats: [
-                              GlassStat(
+                    // Only the header above stays fixed: summary,
+                    // class chips, search and the list all scroll
+                    // together as one, like the Teachers screen.
+                    return RefreshIndicator(
+                      onRefresh: controller.refreshLists,
+                      color: AppColors.calendar,
+                      child: SingleChildScrollView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Padding(
+                              padding: EdgeInsets.fromLTRB(
+                                compact ? 14 : 16,
+                                compact ? 11 : 14,
+                                compact ? 14 : 16,
+                                4,
+                              ),
+                              child: GlassSummaryBand(
+                                title: 'Students',
+                                subtitle:
+                                    'Students of the class, in roll number order',
                                 icon: Icons.groups_rounded,
-                                label: 'Total Students',
-                                value: controller.students.length,
+                                gradientColors: [
+                                  AppColors.calendar,
+                                  AppColors.primary,
+                                ],
+                                stats: [
+                                  GlassStat(
+                                    icon: Icons.groups_rounded,
+                                    label: 'Total Students',
+                                    value: controller.students.length,
+                                  ),
+                                  GlassStat(
+                                    icon: Icons.meeting_room_rounded,
+                                    label: 'Classes',
+                                    value: classes.length,
+                                  ),
+                                  GlassStat(
+                                    icon: Icons.filter_list_rounded,
+                                    label: selected == 'All'
+                                        ? 'Showing All'
+                                        : selected,
+                                    value: students.length,
+                                  ),
+                                ],
                               ),
-                              GlassStat(
-                                icon: Icons.meeting_room_rounded,
-                                label: 'Classes',
-                                value: classes.length,
-                              ),
-                              GlassStat(
-                                icon: Icons.filter_list_rounded,
-                                label: selected == 'All'
-                                    ? 'Showing All'
-                                    : selected,
-                                value: students.length,
-                              ),
-                            ],
-                          ),
-                        ),
-                        // Class selector chips: gradient selected
-                        // state with a live student count per class.
-                        SizedBox(
-                          height: compact ? 52 : 56,
-                          child: ListView.builder(
-                            scrollDirection: Axis.horizontal,
-                            padding: EdgeInsets.fromLTRB(
-                              compact ? 14 : 16,
-                              8,
-                              compact ? 14 : 16,
-                              8,
                             ),
-                            itemCount: classes.length + 1,
-                            itemBuilder: (context, index) {
-                              final cls = index == 0
-                                  ? 'All'
-                                  : classes[index - 1];
-                              final isSelected = cls == selected;
-                              final count = cls == 'All'
-                                  ? controller.students.length
-                                  : controller.students
-                                        .where((s) => s['className'] == cls)
-                                        .length;
-                              return Padding(
-                                padding: const EdgeInsets.only(right: 8),
-                                child: _classChip(
-                                  cls == 'All' ? 'All Classes' : cls,
-                                  count,
-                                  isSelected,
-                                  () => setState(() => _selectedClass = cls),
+                            // Class selector chips: gradient selected
+                            // state with a live student count per class.
+                            SizedBox(
+                              height: compact ? 52 : 56,
+                              child: ListView.builder(
+                                scrollDirection: Axis.horizontal,
+                                padding: EdgeInsets.fromLTRB(
+                                  compact ? 14 : 16,
+                                  8,
+                                  compact ? 14 : 16,
+                                  8,
                                 ),
-                              );
-                            },
-                          ),
-                        ),
-                        Padding(
-                          padding: EdgeInsets.fromLTRB(
-                            compact ? 14 : 16,
-                            4,
-                            compact ? 14 : 16,
-                            0,
-                          ),
-                          child: PeopleSearchField(
-                            controller: _searchController,
-                            hintText: 'Search students...',
-                            query: _query,
-                            color: AppColors.calendar,
-                            onChanged: (v) => setState(() => _query = v),
-                            resultText:
-                                'Showing ${visible.length} of '
-                                '${students.length} students',
-                          ),
-                        ),
-                        Padding(
-                          padding: EdgeInsets.fromLTRB(
-                            compact ? 14 : 16,
-                            8,
-                            compact ? 14 : 16,
-                            0,
-                          ),
-                          child: _sectionHeader(
-                            selected == 'All' ? 'All Classes' : selected,
-                            visible.length,
-                            AppColors.calendar,
-                            hint: 'In roll number order',
-                          ),
-                        ),
-                        Expanded(
-                          child: visible.isEmpty
-                              ? GlassEmptyState(
+                                itemCount: classes.length + 1,
+                                itemBuilder: (context, index) {
+                                  final cls = index == 0
+                                      ? 'All'
+                                      : classes[index - 1];
+                                  final isSelected = cls == selected;
+                                  final count = cls == 'All'
+                                      ? controller.students.length
+                                      : controller.students
+                                            .where((s) => s['className'] == cls)
+                                            .length;
+                                  return Padding(
+                                    padding: const EdgeInsets.only(right: 8),
+                                    child: _classChip(
+                                      cls == 'All' ? 'All Classes' : cls,
+                                      count,
+                                      isSelected,
+                                      () =>
+                                          setState(() => _selectedClass = cls),
+                                    ),
+                                  );
+                                },
+                              ),
+                            ),
+                            Padding(
+                              padding: EdgeInsets.fromLTRB(
+                                compact ? 14 : 16,
+                                4,
+                                compact ? 14 : 16,
+                                0,
+                              ),
+                              child: PeopleSearchField(
+                                controller: _searchController,
+                                hintText: 'Search students...',
+                                query: _query,
+                                color: AppColors.calendar,
+                                onChanged: (v) => setState(() => _query = v),
+                                resultText:
+                                    'Showing ${visible.length} of '
+                                    '${students.length} students',
+                              ),
+                            ),
+                            Padding(
+                              padding: EdgeInsets.fromLTRB(
+                                compact ? 14 : 16,
+                                8,
+                                compact ? 14 : 16,
+                                0,
+                              ),
+                              child: _sectionHeader(
+                                selected == 'All' ? 'All Classes' : selected,
+                                visible.length,
+                                AppColors.calendar,
+                                hint: 'In roll number order',
+                              ),
+                            ),
+                            if (visible.isEmpty)
+                              Padding(
+                                padding: EdgeInsets.fromLTRB(
+                                  compact ? 14 : 16,
+                                  10,
+                                  compact ? 14 : 16,
+                                  28,
+                                ),
+                                child: GlassEmptyState(
                                   icon: _query.isEmpty
                                       ? Icons.school_rounded
                                       : Icons.search_off_rounded,
@@ -258,42 +273,29 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
                                       : 'Admitted students will appear here in '
                                             'roll number order.',
                                   color: AppColors.calendar,
-                                )
-                              : LayoutBuilder(
-                                  builder: (context, constraints) {
-                                    // Compact tiles: one column on
-                                    // mobile, grid on wide screens.
-                                    return RefreshIndicator(
-                                      onRefresh: controller.refreshLists,
-                                      color: AppColors.calendar,
-                                      child: SingleChildScrollView(
-                                        physics:
-                                            const AlwaysScrollableScrollPhysics(),
-                                        padding: EdgeInsets.fromLTRB(
-                                          compact ? 14 : 16,
-                                          2,
-                                          compact ? 14 : 16,
-                                          28,
-                                        ),
-                                        child: ResponsivePeopleTiles(
-                                          children: [
-                                            for (
-                                              var i = 0;
-                                              i < visible.length;
-                                              i++
-                                            )
-                                              StaggeredItem(
-                                                index: i,
-                                                child: _studentTile(visible[i]),
-                                              ),
-                                          ],
-                                        ),
-                                      ),
-                                    );
-                                  },
                                 ),
+                              )
+                            else
+                              Padding(
+                                padding: EdgeInsets.fromLTRB(
+                                  compact ? 14 : 16,
+                                  2,
+                                  compact ? 14 : 16,
+                                  28,
+                                ),
+                                child: ResponsivePeopleTiles(
+                                  children: [
+                                    for (var i = 0; i < visible.length; i++)
+                                      StaggeredItem(
+                                        index: i,
+                                        child: _studentTile(visible[i]),
+                                      ),
+                                  ],
+                                ),
+                              ),
+                          ],
                         ),
-                      ],
+                      ),
                     );
                   }),
                 ),

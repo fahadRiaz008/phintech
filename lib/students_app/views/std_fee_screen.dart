@@ -16,55 +16,71 @@ class StdFeeScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
-        child: SingleChildScrollView(
-          physics: const BouncingScrollPhysics(),
-          padding: EdgeInsets.fromLTRB(
-            compact ? 14 : 20,
-            compact ? 11 : 14,
-            compact ? 14 : 20,
-            compact ? 12 : 16,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              ModernInnerHeader(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                compact ? 14 : 20,
+                compact ? 11 : 14,
+                compact ? 14 : 20,
+                0,
+              ),
+              child: ModernInnerHeader(
                 title: 'Fee & Payments',
                 subtitle: 'Your fee voucher and payment history',
                 icon: Icons.payments_rounded,
                 gradientColors: [Color(0xFF1F7A45), AppColors.fees],
                 onBack: () => Get.back(),
               ),
-              SizedBox(height: compact ? 12 : 16),
-              FadeSlideIn(
-                delay: const Duration(milliseconds: 120),
-                child: Obx(
-                  () => controller.currentVoucher['voucherId'] == null
-                      ? _buildEmptyVoucherCard()
-                      : _buildCurrentVoucherCard(compact, controller),
+            ),
+            // Only the header stays fixed; everything below
+            // scrolls together as one.
+            Expanded(
+              child: SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: EdgeInsets.fromLTRB(
+                  compact ? 14 : 20,
+                  compact ? 12 : 16,
+                  compact ? 14 : 20,
+                  compact ? 12 : 16,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    FadeSlideIn(
+                      delay: const Duration(milliseconds: 120),
+                      child: Obx(
+                        () => controller.currentVoucher['voucherId'] == null
+                            ? _buildEmptyVoucherCard()
+                            : _buildCurrentVoucherCard(compact, controller),
+                      ),
+                    ),
+                    SizedBox(height: compact ? 16 : 20),
+                    Text(
+                      'Payment History',
+                      style: TextStyle(
+                        color: AppColors.textPrimary,
+                        fontSize: compact ? 15.5 : 17,
+                        fontWeight: compact ? FontWeight.w700 : FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Your previous fee payments',
+                      style: TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    SizedBox(height: compact ? 11 : 14),
+                    Obx(() => _buildPaymentHistoryList(compact, controller)),
+                  ],
                 ),
               ),
-              SizedBox(height: compact ? 16 : 20),
-              Text(
-                'Payment History',
-                style: TextStyle(
-                  color: AppColors.textPrimary,
-                  fontSize: compact ? 15.5 : 17,
-                  fontWeight: compact ? FontWeight.w700 : FontWeight.w800,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                'Your previous fee payments',
-                style: TextStyle(
-                  color: AppColors.textSecondary,
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-              SizedBox(height: compact ? 11 : 14),
-              Obx(() => _buildPaymentHistoryList(compact, controller)),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

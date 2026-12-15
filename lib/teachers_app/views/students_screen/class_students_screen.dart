@@ -141,231 +141,266 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
 
                 SizedBox(height: compact ? 12 : 16),
 
-                Obx(
-                  () => GlassSummaryBand(
-                    title: 'Attendance • $formattedDate',
-                    subtitle: 'Tap the status button to mark attendance',
-                    icon: Icons.calendar_month_rounded,
-                    gradientColors: [AppColors.primary, Color(0xFF0B6E7A)],
-                    stats: [
-                      GlassStat(
-                        icon: Icons.groups_rounded,
-                        label: 'Students',
-                        value: controller.students.length,
-                      ),
-                      GlassStat(
-                        icon: Icons.check_circle_rounded,
-                        label: 'Present',
-                        value: controller.attendance.values
-                            .where((v) => v == 'Present')
-                            .length,
-                      ),
-                      GlassStat(
-                        icon: Icons.cancel_rounded,
-                        label: 'Absent',
-                        value: controller.attendance.values
-                            .where((v) => v == 'Absent')
-                            .length,
-                      ),
-                    ],
-                  ),
-                ),
+                // Only the header above stays fixed: summary,
+                // Mark All Present, search and the list all
+                // scroll together as one.
+                Expanded(
+                  child: SingleChildScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: EdgeInsets.only(bottom: compact ? 4 : 6),
+                    child: Column(
+                      children: [
+                        Obx(
+                          () => GlassSummaryBand(
+                            title: 'Attendance • $formattedDate',
+                            subtitle:
+                                'Tap the status button to mark attendance',
+                            icon: Icons.calendar_month_rounded,
+                            gradientColors: [
+                              AppColors.primary,
+                              Color(0xFF0B6E7A),
+                            ],
+                            stats: [
+                              GlassStat(
+                                icon: Icons.groups_rounded,
+                                label: 'Students',
+                                value: controller.students.length,
+                              ),
+                              GlassStat(
+                                icon: Icons.check_circle_rounded,
+                                label: 'Present',
+                                value: controller.attendance.values
+                                    .where((v) => v == 'Present')
+                                    .length,
+                              ),
+                              GlassStat(
+                                icon: Icons.cancel_rounded,
+                                label: 'Absent',
+                                value: controller.attendance.values
+                                    .where((v) => v == 'Absent')
+                                    .length,
+                              ),
+                            ],
+                          ),
+                        ),
 
-                SizedBox(height: compact ? 11 : 14),
+                        SizedBox(height: compact ? 11 : 14),
 
-                // One tap marks the whole class Present for today;
-                // individual students stay editable with the
-                // status toggle on each tile.
-                Obx(
-                  () => SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton.icon(
-                      onPressed: controller.students.isEmpty
-                          ? null
-                          : controller.markAllPresent,
-                      icon: const Icon(Icons.done_all_rounded, size: 18),
-                      label: const Text('Mark All Present'),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF15803D),
-                        foregroundColor: Colors.white,
-                        elevation: 0,
-                        padding: EdgeInsets.symmetric(
-                          vertical: compact ? 12 : 14,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        textStyle: TextStyle(
-                          fontSize: compact ? 13.5 : 14.5,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-
-                Obx(
-                  () => Padding(
-                    padding: EdgeInsets.only(top: compact ? 7 : 9),
-                    child: Text(
-                      controller.savedMessage.value.isEmpty
-                          ? 'Attendance auto-saves as you tap — no Save '
-                                'button needed.'
-                          : controller.savedMessage.value,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: AppColors.textSecondary,
-                        fontSize: compact ? 11.5 : 12.5,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ),
-
-                SizedBox(height: compact ? 12 : 18),
-
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        'Class Students',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: AppColors.textPrimary,
-                          fontSize: compact ? 17.5 : 19,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Flexible(
-                      child: Container(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: compact ? 9 : 10,
-                          vertical: compact ? 5 : 6,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.primary.withOpacity(0.08),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Obx(
-                          () => Text(
-                            '${controller.students.length} Students',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: AppColors.primary,
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
+                        // One tap marks the whole class Present for today;
+                        // individual students stay editable with the
+                        // status toggle on each tile.
+                        Obx(
+                          () => SizedBox(
+                            width: double.infinity,
+                            child: ElevatedButton.icon(
+                              onPressed: controller.students.isEmpty
+                                  ? null
+                                  : controller.markAllPresent,
+                              icon: const Icon(
+                                Icons.done_all_rounded,
+                                size: 18,
+                              ),
+                              label: const Text('Mark All Present'),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: const Color(0xFF15803D),
+                                foregroundColor: Colors.white,
+                                elevation: 0,
+                                padding: EdgeInsets.symmetric(
+                                  vertical: compact ? 12 : 14,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(16),
+                                ),
+                                textStyle: TextStyle(
+                                  fontSize: compact ? 13.5 : 14.5,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                    ),
-                  ],
-                ),
 
-                SizedBox(height: compact ? 11 : 14),
+                        Obx(
+                          () => Padding(
+                            padding: EdgeInsets.only(top: compact ? 7 : 9),
+                            child: Text(
+                              controller.savedMessage.value.isEmpty
+                                  ? 'Attendance auto-saves as you tap — no Save '
+                                        'button needed.'
+                                  : controller.savedMessage.value,
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: AppColors.textSecondary,
+                                fontSize: compact ? 11.5 : 12.5,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ),
 
-                Obx(
-                  () => PeopleSearchField(
-                    controller: _searchController,
-                    hintText: 'Search students...',
-                    query: _query,
-                    onChanged: (v) => setState(() => _query = v),
-                    resultText:
-                        'Showing ${controller.students.where(_matches).length} '
-                        'of ${controller.students.length} students',
-                  ),
-                ),
+                        SizedBox(height: compact ? 12 : 18),
 
-                SizedBox(height: compact ? 11 : 14),
-
-                Expanded(
-                  child: Obx(() {
-                    if (controller.isLoading.value &&
-                        controller.students.isEmpty) {
-                      return _LoadingState(color: AppColors.primary);
-                    }
-                    if (controller.loadError.value.isNotEmpty &&
-                        controller.students.isEmpty) {
-                      return _LoadErrorState(
-                        message: controller.loadError.value,
-                        color: AppColors.primary,
-                        onRetry: controller.refresh,
-                      );
-                    }
-                    if (controller.students.isEmpty) {
-                      return const GlassEmptyState(
-                        icon: Icons.groups_rounded,
-                        title: 'No students in this class yet',
-                        subtitle:
-                            'Students admitted by the admin will appear here.',
-                      );
-                    }
-                    final visible = controller.students
-                        .where(_matches)
-                        .toList();
-                    if (visible.isEmpty) {
-                      return const GlassEmptyState(
-                        icon: Icons.search_off_rounded,
-                        title: 'No students match your search',
-                        subtitle: 'Try a different name or roll number.',
-                      );
-                    }
-                    return _ResponsiveCardList(
-                      itemCount: visible.length,
-                      cardExtent: 80,
-                      spacing: compact ? 8 : 10,
-                      bottomPadding: 8,
-                      itemBuilder: (context, index) {
-                        final student = visible[index];
-                        final name = student['name'] ?? '';
-                        final studentId = student['id'] ?? '';
-                        final roll = student['roll'] ?? '';
-                        final avatarUrl = student['avatarUrl'] ?? '';
-
-                        return StaggeredItem(
-                          index: index,
-                          child: Obx(() {
-                            final status = controller.getAttendance(studentId);
-                            final statusLabel = status;
-                            return PersonTile(
-                              name: name,
-                              meta:
-                                  '${roll.isEmpty ? 'Student' : 'Roll $roll'}'
-                                  ' • $statusLabel',
-                              avatarUrl: avatarUrl,
-                              color: AppColors.primary,
-                              pillLabel: roll.isEmpty ? null : 'Roll $roll',
-                              pillIcon: Icons.tag_rounded,
-                              actions: [
-                                PersonTileAction(
-                                  icon: Icons.insights_rounded,
-                                  tooltip: 'Performance',
-                                  color: AppColors.attendance,
-                                  onTap: () => Get.to(
-                                    () => StudentPerformanceScreen(
-                                      student: StudentInfo(
-                                        id: studentId,
-                                        name: name,
-                                        roll: roll,
-                                        classId: student['classId'] ?? '',
-                                        className: className,
-                                        avatarUrl: avatarUrl,
-                                      ),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                'Class Students',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: AppColors.textPrimary,
+                                  fontSize: compact ? 17.5 : 19,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Flexible(
+                              child: Container(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: compact ? 9 : 10,
+                                  vertical: compact ? 5 : 6,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: AppColors.primary.withOpacity(0.08),
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: Obx(
+                                  () => Text(
+                                    '${controller.students.length} Students',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: AppColors.primary,
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w700,
                                     ),
                                   ),
                                 ),
-                                _attendanceAction(studentId, status),
-                              ],
+                              ),
+                            ),
+                          ],
+                        ),
+
+                        SizedBox(height: compact ? 11 : 14),
+
+                        Obx(
+                          () => PeopleSearchField(
+                            controller: _searchController,
+                            hintText: 'Search students...',
+                            query: _query,
+                            onChanged: (v) => setState(() => _query = v),
+                            resultText:
+                                'Showing ${controller.students.where(_matches).length} '
+                                'of ${controller.students.length} students',
+                          ),
+                        ),
+
+                        SizedBox(height: compact ? 11 : 14),
+
+                        Obx(() {
+                          if (controller.isLoading.value &&
+                              controller.students.isEmpty) {
+                            return SizedBox(
+                              height: 280,
+                              child: _LoadingState(color: AppColors.primary),
                             );
-                          }),
-                        );
-                      },
-                    );
-                  }),
+                          }
+                          if (controller.loadError.value.isNotEmpty &&
+                              controller.students.isEmpty) {
+                            return SizedBox(
+                              height: 320,
+                              child: _LoadErrorState(
+                                message: controller.loadError.value,
+                                color: AppColors.primary,
+                                onRetry: controller.refresh,
+                              ),
+                            );
+                          }
+                          if (controller.students.isEmpty) {
+                            return const SizedBox(
+                              height: 300,
+                              child: GlassEmptyState(
+                                icon: Icons.groups_rounded,
+                                title: 'No students in this class yet',
+                                subtitle:
+                                    'Students admitted by the admin will appear here.',
+                              ),
+                            );
+                          }
+                          final visible = controller.students
+                              .where(_matches)
+                              .toList();
+                          if (visible.isEmpty) {
+                            return const SizedBox(
+                              height: 300,
+                              child: GlassEmptyState(
+                                icon: Icons.search_off_rounded,
+                                title: 'No students match your search',
+                                subtitle:
+                                    'Try a different name or roll number.',
+                              ),
+                            );
+                          }
+                          return _ResponsiveCardList(
+                            itemCount: visible.length,
+                            cardExtent: 80,
+                            spacing: compact ? 8 : 10,
+                            bottomPadding: 8,
+                            itemBuilder: (context, index) {
+                              final student = visible[index];
+                              final name = student['name'] ?? '';
+                              final studentId = student['id'] ?? '';
+                              final roll = student['roll'] ?? '';
+                              final avatarUrl = student['avatarUrl'] ?? '';
+
+                              return StaggeredItem(
+                                index: index,
+                                child: Obx(() {
+                                  final status = controller.getAttendance(
+                                    studentId,
+                                  );
+                                  final statusLabel = status;
+                                  return PersonTile(
+                                    name: name,
+                                    meta:
+                                        '${roll.isEmpty ? 'Student' : 'Roll $roll'}'
+                                        ' • $statusLabel',
+                                    avatarUrl: avatarUrl,
+                                    color: AppColors.primary,
+                                    pillLabel: roll.isEmpty
+                                        ? null
+                                        : 'Roll $roll',
+                                    pillIcon: Icons.tag_rounded,
+                                    actions: [
+                                      PersonTileAction(
+                                        icon: Icons.insights_rounded,
+                                        tooltip: 'Performance',
+                                        color: AppColors.attendance,
+                                        onTap: () => Get.to(
+                                          () => StudentPerformanceScreen(
+                                            student: StudentInfo(
+                                              id: studentId,
+                                              name: name,
+                                              roll: roll,
+                                              classId: student['classId'] ?? '',
+                                              className: className,
+                                              avatarUrl: avatarUrl,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                      _attendanceAction(studentId, status),
+                                    ],
+                                  );
+                                }),
+                              );
+                            },
+                          );
+                        }),
+                      ],
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -458,7 +493,8 @@ class _ResponsiveCardList extends StatelessWidget {
         final columns = width >= 1120 ? 3 : (width >= 760 ? 2 : 1);
         if (columns == 1) {
           return ListView.builder(
-            physics: const BouncingScrollPhysics(),
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
             padding: EdgeInsets.only(bottom: bottomPadding),
             itemCount: itemCount,
             itemBuilder: (context, index) => Padding(
@@ -468,7 +504,8 @@ class _ResponsiveCardList extends StatelessWidget {
           );
         }
         return GridView.builder(
-          physics: const BouncingScrollPhysics(),
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
           padding: EdgeInsets.only(bottom: bottomPadding),
           itemCount: itemCount,
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(

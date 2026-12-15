@@ -1044,13 +1044,10 @@ class _DefaultersReportScreenState extends State<DefaultersReportScreen> {
               shape: BoxShape.circle,
             ),
             alignment: Alignment.center,
-            child: Text(
-              _initials(row.studentName),
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: compact ? 12 : 13,
-                fontWeight: FontWeight.w800,
-              ),
+            child: const Icon(
+              Icons.school_rounded,
+              color: Colors.white,
+              size: 21,
             ),
           ),
           SizedBox(width: compact ? 9 : 11),
@@ -1108,12 +1105,6 @@ class _DefaultersReportScreenState extends State<DefaultersReportScreen> {
     );
   }
 
-  String _initials(String name) {
-    final parts = name.trim().split(RegExp(r'\s+'));
-    if (parts.isEmpty || parts.first.isEmpty) return '?';
-    if (parts.length == 1) return parts.first[0].toUpperCase();
-    return (parts.first[0] + parts.last[0]).toUpperCase();
-  }
 }
 
 // ==================================================================

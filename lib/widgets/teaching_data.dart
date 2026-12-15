@@ -184,9 +184,19 @@ class TimetableEntry {
       subject: row['subject']?.toString() ?? '',
       room: row['room']?.toString() ?? '',
       teacherId: row['teacher_id']?.toString() ?? '',
-      teacherName: row['profiles'] is Map
-          ? ((row['profiles'] as Map)['full_name']?.toString() ?? '')
-          : '',
+      // Blank only when no teacher is assigned; an assigned
+      // teacher whose profile could not be read shows 'Teacher'
+      // instead of a blank name (phase11 fixes the read itself).
+      teacherName: () {
+        final n = row['profiles'] is Map
+            ? ((row['profiles'] as Map)['full_name']?.toString() ?? '')
+                .trim()
+            : '';
+        if (n.isNotEmpty) return n;
+        return (row['teacher_id']?.toString() ?? '').isEmpty
+            ? ''
+            : 'Teacher';
+      }(),
     );
   }
 
@@ -565,7 +575,9 @@ class TeachingData {
       for (final row in rows)
         TeacherInfo(
           id: row['id']?.toString() ?? '',
-          name: row['full_name']?.toString() ?? '',
+          name: (row['full_name']?.toString() ?? '').trim().isEmpty
+              ? 'Teacher'
+              : row['full_name'].toString().trim(),
         ),
     ];
   }

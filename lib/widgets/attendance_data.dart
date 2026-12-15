@@ -21,6 +21,20 @@ String dateKey(DateTime date) => DateFormat('yyyy-MM-dd').format(date);
 String prettyDate(DateTime date) =>
     DateFormat('EEE, d MMM yyyy').format(date);
 
+/// Display name for a student whose profile row could not be
+/// read (RLS) or has a blank name: never blank — falls back to
+/// 'Roll 5', then the admission number, then plain 'Student'.
+/// A real name is returned trimmed and unchanged.
+String studentDisplayName({String? name, String? roll, String? admissionNo}) {
+  final n = (name ?? '').trim();
+  if (n.isNotEmpty) return n;
+  final r = (roll ?? '').trim();
+  if (r.isNotEmpty) return 'Roll $r';
+  final a = (admissionNo ?? '').trim();
+  if (a.isNotEmpty) return 'Student $a';
+  return 'Student';
+}
+
 /// School order: Nursery, Prep, Class 1..10, then anything else.
 int classOrderRank(String name) {
   if (name == 'Nursery') return 0;
@@ -89,7 +103,7 @@ class StudentInfo {
 
   String get initials {
     final parts = name.trim().split(RegExp(r'\s+'));
-    if (parts.isEmpty || parts.first.isEmpty) return '?';
+    if (parts.isEmpty || parts.first.isEmpty) return '';
     if (parts.length == 1) return parts.first[0].toUpperCase();
     return (parts.first[0] + parts.last[0]).toUpperCase();
   }
@@ -229,16 +243,21 @@ class AttendanceData {
     final rows = await _db
         .from('students')
         .select(
-          'profile_id, roll_number, profiles(full_name, avatar_url)',
+          'profile_id, roll_number, admission_no, '
+          'profiles(full_name, avatar_url)',
         )
         .eq('class_id', cls.id);
     final students = [
       for (final row in rows)
         StudentInfo(
           id: row['profile_id']?.toString() ?? '',
-          name: row['profiles'] is Map
-              ? (row['profiles']['full_name']?.toString() ?? '')
-              : '',
+          name: studentDisplayName(
+            name: row['profiles'] is Map
+                ? row['profiles']['full_name']?.toString()
+                : null,
+            roll: row['roll_number']?.toString(),
+            admissionNo: row['admission_no']?.toString(),
+          ),
           roll: row['roll_number']?.toString() ?? '',
           classId: cls.id,
           className: cls.name,

@@ -34,9 +34,6 @@ class WebSidebar extends StatelessWidget {
   Widget build(BuildContext context) {
     final auth = Get.find<AuthController>();
     final displayName = auth.userName.isEmpty ? roleLabel : auth.userName;
-    final initial = displayName.isNotEmpty
-        ? displayName.trim()[0].toUpperCase()
-        : '?';
 
     return Container(
       width: 272,
@@ -185,12 +182,10 @@ class WebSidebar extends StatelessWidget {
                         : null,
                     child: auth.avatarUrl.value.isNotEmpty
                         ? null
-                        : Text(
-                            initial,
-                            style: TextStyle(
-                              color: AppColors.primary,
-                              fontWeight: FontWeight.w700,
-                            ),
+                        : Icon(
+                            Icons.school_rounded,
+                            color: AppColors.primary,
+                            size: 20,
                           ),
                   ),
                 ),

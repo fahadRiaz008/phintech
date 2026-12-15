@@ -70,61 +70,74 @@ class _SchoolOverviewScreenState extends State<SchoolOverviewScreen> {
                   ? 1280
                   : 980,
             ),
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final isWide = constraints.maxWidth >= 1024;
-                return Obx(
-                  () => RefreshIndicator(
-                    color: AppColors.calendar,
-                    onRefresh: _testMode
-                        ? () async {}
-                        : controller.loadEventsAndExams,
-                    child: ListView(
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      padding: EdgeInsets.fromLTRB(
-                        compact ? 14 : 16,
-                        compact ? 11 : 14,
-                        compact ? 14 : 16,
-                        28,
-                      ),
-                      children: [
-                        ModernInnerHeader(
-                          title: 'Events & Exams',
-                          subtitle: 'Everything coming up at school',
-                          icon: Icons.event_rounded,
-                          gradientColors: [
-                            AppColors.calendar,
-                            AppColors.datesheet,
-                          ],
-                          onBack: () => Get.back(),
-                        ),
-                        SizedBox(height: compact ? 12 : 16),
-                        _kpiRow(compact, controller),
-                        _statusBanner(compact, controller),
-                        SizedBox(height: compact ? 14 : 22),
-                        if (isWide)
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Expanded(
-                                child: _eventsSection(context, controller),
-                              ),
-                              const SizedBox(width: 22),
-                              Expanded(
-                                child: _examsSection(context, controller),
-                              ),
-                            ],
-                          )
-                        else ...[
-                          _eventsSection(context, controller),
-                          const SizedBox(height: 24),
-                          _examsSection(context, controller),
-                        ],
-                      ],
-                    ),
+            child: Column(
+              children: [
+                Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    compact ? 14 : 16,
+                    compact ? 11 : 14,
+                    compact ? 14 : 16,
+                    0,
                   ),
-                );
-              },
+                  child: ModernInnerHeader(
+                    title: 'Events & Exams',
+                    subtitle: 'Everything coming up at school',
+                    icon: Icons.event_rounded,
+                    gradientColors: [AppColors.calendar, AppColors.datesheet],
+                    onBack: () => Get.back(),
+                  ),
+                ),
+                Expanded(
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final isWide = constraints.maxWidth >= 1024;
+                      return Obx(
+                        () => RefreshIndicator(
+                          color: AppColors.calendar,
+                          onRefresh: _testMode
+                              ? () async {}
+                              : controller.loadEventsAndExams,
+                          child: ListView(
+                            physics: const AlwaysScrollableScrollPhysics(),
+                            padding: EdgeInsets.fromLTRB(
+                              compact ? 14 : 16,
+                              compact ? 12 : 16,
+                              compact ? 14 : 16,
+                              28,
+                            ),
+                            children: [
+                              _kpiRow(compact, controller),
+                              _statusBanner(compact, controller),
+                              SizedBox(height: compact ? 14 : 22),
+                              if (isWide)
+                                Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Expanded(
+                                      child: _eventsSection(
+                                        context,
+                                        controller,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 22),
+                                    Expanded(
+                                      child: _examsSection(context, controller),
+                                    ),
+                                  ],
+                                )
+                              else ...[
+                                _eventsSection(context, controller),
+                                const SizedBox(height: 24),
+                                _examsSection(context, controller),
+                              ],
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
             ),
           ),
         ),

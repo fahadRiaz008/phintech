@@ -333,7 +333,8 @@ class AnimatedPercentBar extends StatelessWidget {
   }
 }
 
-/// Avatar with photo when available, gradient initials otherwise.
+/// Avatar with photo when available; otherwise a graduation
+/// cap on a tinted disc (cap-only rule — no initials).
 class StudentAvatar extends StatelessWidget {
   final StudentInfo student;
   final double size;
@@ -370,32 +371,19 @@ class StudentAvatar extends StatelessWidget {
             ? Image.network(
                 student.avatarUrl,
                 fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) => _initials(),
+                errorBuilder: (context, error, stackTrace) => _capFallback(),
               )
-            : _initials(),
+            : _capFallback(),
       ),
     );
     return ring;
   }
 
-  Widget _initials() {
+  Widget _capFallback() {
     return Container(
       color: color.withOpacity(0.14),
       alignment: Alignment.center,
-      padding: const EdgeInsets.all(3),
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        child: Text(
-          student.initials,
-          maxLines: 1,
-          softWrap: false,
-          style: TextStyle(
-            color: color,
-            fontSize: size * 0.34,
-            fontWeight: FontWeight.w800,
-          ),
-        ),
-      ),
+      child: Icon(Icons.school_rounded, color: color, size: size * 0.52),
     );
   }
 }

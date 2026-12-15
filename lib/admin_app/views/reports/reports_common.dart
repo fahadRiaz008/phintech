@@ -12,9 +12,11 @@ import 'package:phintech/widgets/web_layout.dart';
 /// count-up money and the gradient Download PDF button — all in
 /// the existing glass/AppColors design language.
 
-/// Inner-screen scaffold: modern gradient header + centred
-/// max-width scrolling body (full multi-column width on web,
-/// dense stacked on mobile).
+/// Inner-screen scaffold: modern gradient header fixed on top,
+/// centred max-width body scrolling below it (full multi-column
+/// width on web, dense stacked on mobile). Only the header is
+/// pinned — summary bands, filters and lists in [child] all
+/// scroll together in the one scroll view.
 class ReportScaffold extends StatelessWidget {
   final String title;
   final String subtitle;
@@ -36,33 +38,49 @@ class ReportScaffold extends StatelessWidget {
     final compact = MediaQuery.sizeOf(context).width < 600;
     final width = MediaQuery.of(context).size.width;
     final wide = width >= kWebBreakpoint;
+    final horizontal = wide ? 28.0 : (compact ? 14.0 : 16.0);
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: EdgeInsets.fromLTRB(
-            wide ? 28 : (compact ? 14 : 16),
-            wide ? 22 : (compact ? 11 : 14),
-            wide ? 28 : (compact ? 14 : 16),
-            28,
-          ),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 1160),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  ModernInnerHeader(
+        child: Center(
+          child: ConstrainedBox(
+            // + horizontal padding each side, so the header/body
+            // content width stays capped at 1160 exactly as when
+            // the padding sat outside the constrained box.
+            constraints: BoxConstraints(maxWidth: 1160 + horizontal * 2),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    horizontal,
+                    wide ? 22 : (compact ? 11 : 14),
+                    horizontal,
+                    0,
+                  ),
+                  child: ModernInnerHeader(
                     title: title,
                     subtitle: subtitle,
                     icon: icon,
                     gradientColors: gradientColors,
                     onBack: () => Get.back(),
                   ),
-                  SizedBox(height: compact ? 12 : 16),
-                  child,
-                ],
-              ),
+                ),
+                Expanded(
+                  child: SingleChildScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(
+                      parent: BouncingScrollPhysics(),
+                    ),
+                    padding: EdgeInsets.fromLTRB(
+                      horizontal,
+                      compact ? 12 : 16,
+                      horizontal,
+                      28,
+                    ),
+                    child: child,
+                  ),
+                ),
+              ],
             ),
           ),
         ),

@@ -327,7 +327,8 @@ void main() {
       expect(rows.first.name, 'Ali Raza');
       expect(rows.first.initials, 'AR');
       expect(rows.first.admissionDate, DateTime(2026, 12, 12));
-      expect(rows.last.initials, '?');
+      expect(rows.last.name, 'Student');
+      expect(rows.last.initials, 'S');
     });
   });
 

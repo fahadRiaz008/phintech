@@ -69,60 +69,65 @@ class NotificationsScreen extends StatelessWidget {
                           },
                     ),
                   ),
-                  Padding(
-                    padding: EdgeInsets.fromLTRB(pad + 2, 10, pad - 4, 2),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            items.isEmpty
-                                ? 'Latest updates'
-                                : unread == 0
-                                ? 'All read'
-                                : '$unread unread',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: AppColors.textSecondary,
-                              fontSize: compact ? 11.5 : 12.5,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 0.2,
-                            ),
-                          ),
-                        ),
-                        TextButton.icon(
-                          onPressed: unread == 0
-                              ? null
-                              : () => svc.markAllRead(),
-                          style: TextButton.styleFrom(
-                            foregroundColor: AppColors.primary,
-                            disabledForegroundColor: AppColors.textSecondary
-                                .withValues(alpha: 0.55),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 6,
-                            ),
-                            minimumSize: Size.zero,
-                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                            textStyle: TextStyle(
-                              fontSize: compact ? 12 : 12.5,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                          icon: const Icon(Icons.done_all_rounded, size: 16),
-                          label: const Text('Mark all read'),
-                        ),
-                      ],
-                    ),
-                  ),
                   Expanded(
                     child: RefreshIndicator(
                       color: AppColors.primary,
                       onRefresh: svc.refresh,
                       child: ListView(
                         physics: const AlwaysScrollableScrollPhysics(),
-                        padding: EdgeInsets.fromLTRB(pad, 6, pad, pad + 8),
+                        padding: EdgeInsets.fromLTRB(pad, 10, pad, pad + 8),
                         children: [
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(2, 0, 0, 8),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    items.isEmpty
+                                        ? 'Latest updates'
+                                        : unread == 0
+                                        ? 'All read'
+                                        : '$unread unread',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: AppColors.textSecondary,
+                                      fontSize: compact ? 11.5 : 12.5,
+                                      fontWeight: FontWeight.w700,
+                                      letterSpacing: 0.2,
+                                    ),
+                                  ),
+                                ),
+                                TextButton.icon(
+                                  onPressed: unread == 0
+                                      ? null
+                                      : () => svc.markAllRead(),
+                                  style: TextButton.styleFrom(
+                                    foregroundColor: AppColors.primary,
+                                    disabledForegroundColor: AppColors
+                                        .textSecondary
+                                        .withValues(alpha: 0.55),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 6,
+                                    ),
+                                    minimumSize: Size.zero,
+                                    tapTargetSize:
+                                        MaterialTapTargetSize.shrinkWrap,
+                                    textStyle: TextStyle(
+                                      fontSize: compact ? 12 : 12.5,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                  icon: const Icon(
+                                    Icons.done_all_rounded,
+                                    size: 16,
+                                  ),
+                                  label: const Text('Mark all read'),
+                                ),
+                              ],
+                            ),
+                          ),
                           if (svc.isLoading.value && items.isEmpty)
                             Padding(
                               padding: const EdgeInsets.only(top: 56),

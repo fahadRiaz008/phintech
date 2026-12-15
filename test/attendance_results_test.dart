@@ -81,6 +81,15 @@ Future<void> _pumpAt(
 }
 
 void main() {
+  group('studentDisplayName fallback', () {
+    test('real name wins, blank falls back to roll/admission/Student', () {
+      expect(studentDisplayName(name: ' Ali Raza ', roll: '5'), 'Ali Raza');
+      expect(studentDisplayName(name: '', roll: '5'), 'Roll 5');
+      expect(studentDisplayName(name: null, admissionNo: 'A-9'), 'Student A-9');
+      expect(studentDisplayName(name: '  '), 'Student');
+    });
+  });
+
   group('percentage calculations', () {
     test('attendancePercent counts Present over marked days', () {
       expect(

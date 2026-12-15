@@ -180,7 +180,7 @@ class RecentAdmission {
   String get initials {
     final parts = name.trim().split(RegExp(r'\s+'))
       ..removeWhere((p) => p.isEmpty);
-    if (parts.isEmpty) return '?';
+    if (parts.isEmpty) return '';
     if (parts.length == 1) return parts.first[0].toUpperCase();
     return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
   }
@@ -459,9 +459,13 @@ List<RecentAdmission> buildRecentAdmissions(List<Map<String, dynamic>> rows) =>
     [
       for (final row in rows)
         RecentAdmission(
-          name: row['profiles'] is Map
-              ? (row['profiles']['full_name']?.toString() ?? '')
-              : '',
+          name: studentDisplayName(
+            name: row['profiles'] is Map
+                ? row['profiles']['full_name']?.toString()
+                : null,
+            roll: row['roll_number']?.toString(),
+            admissionNo: row['admission_no']?.toString(),
+          ),
           className: _classNameOf(row),
           roll: row['roll_number']?.toString() ?? '',
           avatarUrl: row['profiles'] is Map
@@ -554,7 +558,7 @@ class OverviewDataService {
         _db
             .from('students')
             .select(
-              'roll_number, admission_date, created_at, '
+              'roll_number, admission_no, admission_date, created_at, '
               'classes(name), profiles(full_name, avatar_url)',
             )
             .order('created_at', ascending: false)

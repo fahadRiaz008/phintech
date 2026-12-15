@@ -262,7 +262,7 @@ class PersonTile extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            name.isEmpty ? '—' : name,
+                            name.isEmpty ? 'Student' : name,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
@@ -356,7 +356,8 @@ class PersonTile extends StatelessWidget {
   }
 }
 
-/// Small circular photo with an initials fallback.
+/// Small circular photo; with no photo, a graduation cap on a
+/// gradient disc (cap-only rule — no initials).
 class _PersonAvatar extends StatelessWidget {
   final String name;
   final String avatarUrl;
@@ -372,25 +373,11 @@ class _PersonAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final initials = name.trim().isEmpty
-        ? '?'
-        : name.trim().substring(0, 1).toUpperCase();
-    final initialsWidget = Center(
-      child: Padding(
-        padding: const EdgeInsets.all(4),
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(
-            initials,
-            maxLines: 1,
-            softWrap: false,
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: size * 0.42,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-        ),
+    final capWidget = Center(
+      child: Icon(
+        Icons.school_rounded,
+        color: Colors.white,
+        size: size * 0.52,
       ),
     );
     return Container(
@@ -409,12 +396,12 @@ class _PersonAvatar extends StatelessWidget {
         border: Border.all(color: color.withValues(alpha: 0.25)),
       ),
       child: avatarUrl.isEmpty
-          ? initialsWidget
+          ? capWidget
           : ClipOval(
               child: Image.network(
                 avatarUrl,
                 fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => initialsWidget,
+                errorBuilder: (_, __, ___) => capWidget,
               ),
             ),
     );

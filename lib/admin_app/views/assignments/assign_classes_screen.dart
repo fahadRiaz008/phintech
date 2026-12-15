@@ -841,13 +841,10 @@ class _AssignClassesScreenState extends State<AssignClassesScreen> {
               : null,
           child: avatarUrl.isNotEmpty
               ? null
-              : Text(
-                  name.isNotEmpty ? name[0].toUpperCase() : '?',
-                  style: TextStyle(
-                    color: color,
-                    fontSize: compact ? 17.5 : 19,
-                    fontWeight: FontWeight.w800,
-                  ),
+              : Icon(
+                  Icons.school_rounded,
+                  color: color,
+                  size: compact ? 22 : 27,
                 ),
         ),
       ),

@@ -39,9 +39,6 @@ class AccountDrawer extends StatelessWidget {
   Widget build(BuildContext context) {
     final auth = Get.find<AuthController>();
     final displayName = auth.userName.isEmpty ? roleLabel : auth.userName;
-    final initial = displayName.isNotEmpty
-        ? displayName.trim()[0].toUpperCase()
-        : '?';
 
     return Drawer(
       width: 302,
@@ -51,7 +48,7 @@ class AccountDrawer extends StatelessWidget {
       ),
       child: Column(
         children: [
-          _buildHeader(displayName, initial, auth.userEmail),
+          _buildHeader(displayName, auth.userEmail),
           Expanded(
             child: ListView(
               padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
@@ -133,7 +130,7 @@ class AccountDrawer extends StatelessWidget {
     );
   }
 
-  Widget _buildHeader(String displayName, String initial, String email) {
+  Widget _buildHeader(String displayName, String email) {
     final auth = Get.find<AuthController>();
     return Container(
       width: double.infinity,
@@ -239,13 +236,10 @@ class AccountDrawer extends StatelessWidget {
                                   : null,
                               child: auth.avatarUrl.value.isNotEmpty
                                   ? null
-                                  : Text(
-                                      initial,
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 20,
-                                        fontWeight: FontWeight.w700,
-                                      ),
+                                  : const Icon(
+                                      Icons.school_rounded,
+                                      color: Colors.white,
+                                      size: 27,
                                     ),
                             ),
                           ),

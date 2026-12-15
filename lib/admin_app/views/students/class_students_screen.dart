@@ -586,12 +586,10 @@ class _ClassStudentsScreenState extends State<ClassStudentsScreen> {
                   : null,
               child: avatarUrl.isNotEmpty
                   ? null
-                  : Text(
-                      name.isNotEmpty ? name[0].toUpperCase() : '?',
-                      style: TextStyle(
-                        color: AppColors.homework,
-                        fontWeight: FontWeight.w700,
-                      ),
+                  : Icon(
+                      Icons.school_rounded,
+                      color: AppColors.homework,
+                      size: 21,
                     ),
             ),
             const SizedBox(width: 10),

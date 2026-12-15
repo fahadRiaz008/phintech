@@ -425,7 +425,7 @@ class ReportsData {
   /// is null (whole school).
   static Future<List<StudentInfo>> students({ClassInfo? cls}) async {
     var query = _db.from('students').select(
-          'profile_id, roll_number, class_id, '
+          'profile_id, roll_number, admission_no, class_id, '
           'profiles(full_name, avatar_url), classes(name)',
         );
     if (cls != null) query = query.eq('class_id', cls.id);
@@ -434,9 +434,13 @@ class ReportsData {
       for (final row in rows)
         StudentInfo(
           id: row['profile_id']?.toString() ?? '',
-          name: row['profiles'] is Map
-              ? (row['profiles']['full_name']?.toString() ?? '')
-              : '',
+          name: studentDisplayName(
+            name: row['profiles'] is Map
+                ? row['profiles']['full_name']?.toString()
+                : null,
+            roll: row['roll_number']?.toString(),
+            admissionNo: row['admission_no']?.toString(),
+          ),
           roll: row['roll_number']?.toString() ?? '',
           classId: row['class_id']?.toString() ?? '',
           className: cls?.name ??

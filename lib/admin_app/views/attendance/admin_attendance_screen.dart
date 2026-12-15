@@ -103,89 +103,103 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
                   ? 1280
                   : 980,
             ),
-            child: _loading
-                ? _skeleton()
-                : RefreshIndicator(
-                    color: AppColors.attendance,
-                    onRefresh: _testMode ? () async {} : _load,
-                    child: LayoutBuilder(
-                      builder: (context, constraints) {
-                        final width = constraints.maxWidth;
-                        final columns = width >= 1180
-                            ? 3
-                            : width >= 760
-                            ? 2
-                            : 1;
-                        return ListView(
-                          physics: const AlwaysScrollableScrollPhysics(),
-                          padding: EdgeInsets.fromLTRB(
-                            compact ? 14 : 16,
-                            compact ? 11 : 14,
-                            compact ? 14 : 16,
-                            28,
-                          ),
-                          children: [
-                            ModernInnerHeader(
-                              title: 'Attendance',
-                              subtitle: 'Daily report of the whole school',
-                              icon: Icons.fact_check_rounded,
-                              gradientColors: [
-                                AppColors.attendanceDeep,
-                                AppColors.attendance,
-                                AppColors.primary,
-                              ],
-                              onBack: () => Get.back(),
-                            ),
-                            SizedBox(height: compact ? 12 : 16),
-                            _dateRow(),
-                            SizedBox(height: compact ? 11 : 14),
-                            _overallCard(width),
-                            SizedBox(height: compact ? 11 : 14),
-                            _insightsRow(),
-                            SizedBox(height: compact ? 14 : 22),
-                            _sectionHeader(),
-                            SizedBox(height: compact ? 9 : 12),
-                            if (_summary.isNotEmpty) ...[
-                              _searchAndFilters(),
-                              SizedBox(height: compact ? 11 : 14),
-                            ],
-                            if (_summary.isEmpty)
-                              SoftCard(
-                                tint: AppColors.attendance,
-                                child: GlassEmptyState(
-                                  icon: Icons.meeting_room_rounded,
-                                  title: 'No classes yet',
-                                  subtitle:
-                                      'Classes will appear here once they are set up.',
-                                  color: AppColors.attendance,
-                                ),
-                              )
-                            else if (_filteredSummary.isEmpty)
-                              SoftCard(
-                                tint: AppColors.attendance,
-                                child: GlassEmptyState(
-                                  icon: Icons.search_off_rounded,
-                                  title: 'No classes match',
-                                  subtitle: 'Try a different search or filter.',
-                                  color: (AppColors.dark
-                                      ? AppColors.attendance
-                                      : AppColors.attendanceDeep),
-                                ),
-                              )
-                            else
-                              _classGrid(width, columns),
-                          ],
-                        );
-                      },
-                    ),
+            child: Column(
+              children: [
+                Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    compact ? 14 : 16,
+                    compact ? 11 : 14,
+                    compact ? 14 : 16,
+                    0,
                   ),
+                  child: ModernInnerHeader(
+                    title: 'Attendance',
+                    subtitle: 'Daily report of the whole school',
+                    icon: Icons.fact_check_rounded,
+                    gradientColors: [
+                      AppColors.attendanceDeep,
+                      AppColors.attendance,
+                      AppColors.primary,
+                    ],
+                    onBack: () => Get.back(),
+                  ),
+                ),
+                Expanded(
+                  child: _loading
+                      ? _skeleton()
+                      : RefreshIndicator(
+                          color: AppColors.attendance,
+                          onRefresh: _testMode ? () async {} : _load,
+                          child: LayoutBuilder(
+                            builder: (context, constraints) {
+                              final width = constraints.maxWidth;
+                              final columns = width >= 1180
+                                  ? 3
+                                  : width >= 760
+                                  ? 2
+                                  : 1;
+                              return ListView(
+                                physics: const AlwaysScrollableScrollPhysics(),
+                                padding: EdgeInsets.fromLTRB(
+                                  compact ? 14 : 16,
+                                  compact ? 12 : 16,
+                                  compact ? 14 : 16,
+                                  28,
+                                ),
+                                children: [
+                                  _dateRow(),
+                                  SizedBox(height: compact ? 11 : 14),
+                                  _overallCard(width),
+                                  SizedBox(height: compact ? 11 : 14),
+                                  _insightsRow(),
+                                  SizedBox(height: compact ? 14 : 22),
+                                  _sectionHeader(),
+                                  SizedBox(height: compact ? 9 : 12),
+                                  if (_summary.isNotEmpty) ...[
+                                    _searchAndFilters(),
+                                    SizedBox(height: compact ? 11 : 14),
+                                  ],
+                                  if (_summary.isEmpty)
+                                    SoftCard(
+                                      tint: AppColors.attendance,
+                                      child: GlassEmptyState(
+                                        icon: Icons.meeting_room_rounded,
+                                        title: 'No classes yet',
+                                        subtitle:
+                                            'Classes will appear here once they are set up.',
+                                        color: AppColors.attendance,
+                                      ),
+                                    )
+                                  else if (_filteredSummary.isEmpty)
+                                    SoftCard(
+                                      tint: AppColors.attendance,
+                                      child: GlassEmptyState(
+                                        icon: Icons.search_off_rounded,
+                                        title: 'No classes match',
+                                        subtitle:
+                                            'Try a different search or filter.',
+                                        color: (AppColors.dark
+                                            ? AppColors.attendance
+                                            : AppColors.attendanceDeep),
+                                      ),
+                                    )
+                                  else
+                                    _classGrid(width, columns),
+                                ],
+                              );
+                            },
+                          ),
+                        ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
 
-  /// Header + placeholder cards shown immediately while the
+  /// Placeholder cards (below the fixed header) shown while the
   /// first load runs, instead of a bare spinner on empty space.
   Widget _skeleton() {
     final compact = MediaQuery.sizeOf(context).width < 600;
@@ -201,23 +215,11 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
       physics: const NeverScrollableScrollPhysics(),
       padding: EdgeInsets.fromLTRB(
         compact ? 14 : 16,
-        compact ? 11 : 14,
+        compact ? 12 : 16,
         compact ? 14 : 16,
         28,
       ),
       children: [
-        ModernInnerHeader(
-          title: 'Attendance',
-          subtitle: 'Daily report of the whole school',
-          icon: Icons.fact_check_rounded,
-          gradientColors: [
-            AppColors.attendanceDeep,
-            AppColors.attendance,
-            AppColors.primary,
-          ],
-          onBack: () => Get.back(),
-        ),
-        SizedBox(height: compact ? 12 : 16),
         bar(52),
         SizedBox(height: compact ? 11 : 14),
         bar(150),

@@ -5,7 +5,6 @@ import 'package:get/get.dart';
 import 'package:phintech/students_app/Controllers/auth_controller.dart';
 import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
 import 'package:phintech/widgets/animated_widgets.dart';
-import 'package:phintech/widgets/install_prompt.dart';
 import 'package:phintech/widgets/web_layout.dart';
 
 class LoginView extends StatefulWidget {
@@ -16,21 +15,6 @@ class LoginView extends StatefulWidget {
 }
 
 class _LoginViewState extends State<LoginView> {
-  @override
-  void initState() {
-    super.initState();
-    // PWA install option: login screen only (mobile width is
-    // enforced on the web side). Hidden again on dispose, i.e.
-    // after login or any navigation away from here.
-    setInstallPromptAllowed(true);
-  }
-
-  @override
-  void dispose() {
-    setInstallPromptAllowed(false);
-    super.dispose();
-  }
-
   static Color get teal => AppColors.primary;
   static Color get tealLight => AppColors.primaryLight;
   static Color get dark => AppColors.textPrimary;

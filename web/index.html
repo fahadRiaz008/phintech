@@ -46,33 +46,55 @@
     <div style="width:42px;height:42px;margin-top:26px;border:4px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:phintech-spin .9s linear infinite"></div>
     <style>@keyframes phintech-spin{to{transform:rotate(360deg)}}</style>
   </div>
-  <button id="phintech-install" style="display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:22px;z-index:10000;background:#0E7C86;color:#fff;border:0;border-radius:999px;padding:14px 22px;font-size:15px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.25);cursor:pointer">Install Phintech App</button>
+  <style>
+    @keyframes phintech-install-in{from{opacity:0;transform:translate(-50%,18px)}to{opacity:1;transform:translate(-50%,0)}}
+    @keyframes phintech-install-glow{0%,100%{box-shadow:0 10px 28px rgba(0,0,0,.28)}50%{box-shadow:0 10px 36px rgba(255,255,255,.35)}}
+    #phintech-install{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:78px;z-index:10000;align-items:center;gap:12px;background:linear-gradient(135deg,#ffffff,#e6f4f6);color:#0B5563;border:1px solid rgba(255,255,255,.7);border-radius:999px;padding:9px 20px 9px 10px;font-family:system-ui,sans-serif;cursor:pointer;animation:phintech-install-in .55s ease-out,phintech-install-glow 2.4s ease-in-out .6s infinite}
+    #phintech-install img{width:40px;height:40px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(14,124,134,.25)}
+    #phintech-install .phintech-install-text{text-align:left;line-height:1.15}
+    #phintech-install .phintech-install-title{font-size:15px;font-weight:800;color:#0E7C86}
+    #phintech-install .phintech-install-sub{font-size:11px;font-weight:600;color:#155E75;opacity:.75}
+    #phintech-install svg{flex:none}
+  </style>
+  <button id="phintech-install" aria-label="Install Phintech App">
+    <img src="icons/Icon-192.png" alt="">
+    <span class="phintech-install-text">
+      <span class="phintech-install-title">Install Phintech App</span><br>
+      <span class="phintech-install-sub">Add to your home screen</span>
+    </span>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0E7C86" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m6 11 6 6 6-6"/><path d="M4 21h16"/></svg>
+  </button>
   <script>
     window.addEventListener('flutter-first-frame', function () {
       var el = document.getElementById('phintech-loader');
       if (el) el.remove();
     });
-    // PWA install button: login screen + mobile width only.
+    // PWA install button: splash screen + mobile width only.
     // Flutter calls window.phintechSetInstallAllowed(true) while
-    // the login screen is mounted and (false) when leaving it, so
-    // the button never shows over the dashboards. It reappears on
-    // logout back to login, unless already installed.
+    // the splash screen is mounted and (false) when leaving it,
+    // so the button never shows on login or the dashboards.
     var deferredInstallPrompt = null;
     var installAllowed = false;
     var installDone = false;
+    var installBusy = false;
     function refreshInstallButton() {
       var btn = document.getElementById('phintech-install');
       if (!btn) return;
       var mobile = window.innerWidth < 1024;
       btn.style.display =
         (installAllowed && mobile && deferredInstallPrompt && !installDone)
-          ? 'block'
+          ? 'flex'
           : 'none';
     }
     window.phintechSetInstallAllowed = function (allowed) {
       installAllowed = !!allowed;
       refreshInstallButton();
     };
+    window.phintechInstallVisible = function () {
+      var btn = document.getElementById('phintech-install');
+      return !!btn && btn.style.display !== 'none' && btn.style.display !== '';
+    };
+    window.phintechInstallBusy = function () { return installBusy; };
     window.addEventListener('resize', refreshInstallButton);
     window.addEventListener('beforeinstallprompt', function (e) {
       e.preventDefault();
@@ -81,9 +103,14 @@
     });
     document.getElementById('phintech-install').onclick = function () {
       var promptEvent = deferredInstallPrompt;
+      if (!promptEvent) return;
       deferredInstallPrompt = null;
+      installBusy = true;
       refreshInstallButton();
-      if (promptEvent) promptEvent.prompt();
+      promptEvent.prompt();
+      // Splash waits while this dialog is open, then continues.
+      promptEvent.userChoice.then(function () { installBusy = false; },
+        function () { installBusy = false; });
     };
     window.addEventListener('appinstalled', function () {
       installDone = true;

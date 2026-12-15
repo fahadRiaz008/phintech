@@ -3,6 +3,8 @@ import 'package:get/get.dart';
 import 'package:phintech/students_app/Controllers/auth_controller.dart';
 import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
 
+import 'package:phintech/widgets/install_prompt.dart';
+
 import 'login_view.dart';
 
 class SplashView extends StatefulWidget {
@@ -20,10 +22,25 @@ class _SplashViewState extends State<SplashView> {
   void initState() {
     super.initState();
 
+    // PWA install option: splash screen only, mobile width
+    // (enforced on the web side). Hidden again on dispose, so it
+    // never shows on login or any dashboard.
+    setInstallPromptAllowed(true);
+
     // Runs only once, when the splash screen is first created.
     // If a Supabase session already exists, go straight to that
     // user's dashboard; otherwise show the login screen.
     Future.delayed(const Duration(seconds: 3), () async {
+      // If the install button is showing, give the user a few
+      // extra seconds to tap it; if they do, wait until they have
+      // answered the browser install dialog. Ignoring it simply
+      // continues after the extra wait.
+      if (isInstallPromptVisible()) {
+        await Future.delayed(const Duration(seconds: 4));
+      }
+      while (isInstallPromptBusy()) {
+        await Future.delayed(const Duration(milliseconds: 300));
+      }
       var restored = false;
       try {
         restored = await Get.find<AuthController>().restoreSession();
@@ -34,6 +51,12 @@ class _SplashViewState extends State<SplashView> {
         Get.offAll(() => const LoginView());
       }
     });
+  }
+
+  @override
+  void dispose() {
+    setInstallPromptAllowed(false);
+    super.dispose();
   }
 
   @override

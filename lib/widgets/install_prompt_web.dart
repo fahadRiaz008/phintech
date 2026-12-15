@@ -6,6 +6,16 @@ import 'dart:js_interop';
 @JS('phintechSetInstallAllowed')
 external void _phintechSetInstallAllowed(JSBoolean allowed);
 
+@JS('phintechInstallVisible')
+external JSBoolean _phintechInstallVisible();
+
+@JS('phintechInstallBusy')
+external JSBoolean _phintechInstallBusy();
+
 void setInstallPromptAllowed(bool allowed) {
   _phintechSetInstallAllowed(allowed.toJS);
 }
+
+bool isInstallPromptVisible() => _phintechInstallVisible().toDart;
+
+bool isInstallPromptBusy() => _phintechInstallBusy().toDart;

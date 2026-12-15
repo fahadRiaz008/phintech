@@ -46,17 +46,6 @@ class StdTimetableScreen extends StatelessWidget {
                     );
                   }),
                   SizedBox(height: compact ? 12 : 16),
-                  if (width >= 1024)
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: SizedBox(
-                        width: 640,
-                        child: _daySelector(compact, controller),
-                      ),
-                    )
-                  else
-                    _daySelector(compact, controller),
-                  SizedBox(height: compact ? 12 : 16),
                   Expanded(child: Obx(() => _body(compact, controller, width))),
                 ],
               ),
@@ -175,6 +164,19 @@ class StdTimetableScreen extends StatelessWidget {
         ),
         padding: EdgeInsets.only(bottom: compact ? 8 : 10),
         children: [
+          // Day selector scrolls with the page (only the
+          // header above stays fixed).
+          if (wide)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: SizedBox(
+                width: 640,
+                child: _daySelector(compact, controller),
+              ),
+            )
+          else
+            _daySelector(compact, controller),
+          SizedBox(height: compact ? 12 : 16),
           GlassSummaryBand(
             title: 'Timetable Overview',
             subtitle: 'Your week, period by period',

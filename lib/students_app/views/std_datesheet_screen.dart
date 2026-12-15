@@ -38,8 +38,6 @@ class StdDateSheetScreen extends StatelessWidget {
                     onBack: () => Get.back(),
                   ),
                   SizedBox(height: compact ? 12 : 16),
-                  _classCard(compact, controller),
-                  SizedBox(height: compact ? 12 : 16),
                   Expanded(child: Obx(() => _body(compact, controller, width))),
                 ],
               ),
@@ -232,6 +230,10 @@ class StdDateSheetScreen extends StatelessWidget {
         ),
         padding: EdgeInsets.only(bottom: compact ? 8 : 10),
         children: [
+          // Class card scrolls with the page (only the
+          // header above stays fixed).
+          _classCard(compact, controller),
+          SizedBox(height: compact ? 12 : 16),
           GlassSummaryBand(
             title: 'Exam Overview',
             subtitle: 'Prepare well, shine bright',

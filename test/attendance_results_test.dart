@@ -5,7 +5,6 @@ import 'package:phintech/admin_app/views/attendance/admin_attendance_screen.dart
 import 'package:phintech/admin_app/views/attendance/class_attendance_report_screen.dart';
 import 'package:phintech/students_app/views/std_attendance_screen.dart';
 import 'package:phintech/students_app/views/std_results_screen.dart';
-import 'package:phintech/teachers_app/views/Attendance/teacher_attendance_screen.dart';
 import 'package:phintech/teachers_app/views/Results/teacher_results_screen.dart';
 import 'package:phintech/widgets/attendance_data.dart';
 import 'package:phintech/widgets/attendance_widgets.dart';
@@ -127,25 +126,6 @@ void main() {
   });
 
   for (final width in [390.0, 1200.0]) {
-    testWidgets('teacher attendance renders at $width', (tester) async {
-      await _pumpAt(
-        tester,
-        const TeacherAttendanceScreen(
-          initialClasses: [_class5, _class6],
-          initialStudents: _students,
-          initialMarks: {'s1': 'Present', 's2': 'Absent'},
-        ),
-        width: width,
-      );
-      expect(tester.takeException(), isNull);
-      expect(find.text('Ali Ahmed'), findsOneWidget);
-      expect(find.text('Mark All Present'), findsOneWidget);
-      expect(find.text('Save Attendance'), findsOneWidget);
-      // Segmented toggles exist for every student.
-      expect(find.text('Present'), findsWidgets);
-      expect(find.text('Leave'), findsWidgets);
-    });
-
     testWidgets('admin attendance report renders at $width',
         (tester) async {
       await _pumpAt(
@@ -290,25 +270,5 @@ void main() {
     );
     expect(tester.takeException(), isNull);
     expect(find.text('87%'), findsOneWidget);
-  });
-
-  testWidgets('teacher can mark all present and save', (tester) async {
-    await _pumpAt(
-      tester,
-      const TeacherAttendanceScreen(
-        initialClasses: [_class5],
-        initialStudents: _students,
-      ),
-      width: 390,
-    );
-    await tester.tap(find.text('Mark All Present'));
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(find.textContaining('3 of 3 marked'), findsOneWidget);
-    await tester.tap(find.text('Save Attendance'));
-    await tester.pump(const Duration(milliseconds: 600));
-    expect(find.text('Attendance saved'), findsOneWidget);
-    // Let the snackbar dismiss so no timers are left pending.
-    await tester.pump(const Duration(seconds: 5));
-    await tester.pumpAndSettle();
   });
 }

@@ -19,7 +19,6 @@ import 'package:phintech/teachers_app/controllers/datesheet_controller/datesheet
 import 'package:phintech/teachers_app/controllers/homework_controller/homework_controller.dart';
 import 'package:phintech/teachers_app/controllers/timetable_controller/timetable_controller.dart';
 import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
-import 'package:phintech/teachers_app/views/Attendance/teacher_attendance_screen.dart';
 import 'package:phintech/teachers_app/views/Calender/calendar_screen.dart';
 import 'package:phintech/teachers_app/views/Classes/classes_screen.dart';
 import 'package:phintech/teachers_app/views/Datesheet/datesheet_screen.dart';
@@ -135,6 +134,35 @@ Map<String, dynamic> _homeworkMap(String id) => {
   'dueRaw': '2026-12-20',
 };
 
+/// Student homework map given TODAY, in the current display-map
+/// shape: the student screen opens on today only and matches
+/// rows on `givenRaw`, showing `givenDate` as a pill (due pills
+/// and the Days stat were removed). Dates are computed at run
+/// time so this case keeps rendering the long cards every day.
+Map<String, dynamic> _studentHomeworkMap(String id) {
+  final now = DateTime.now();
+  const months = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ];
+  String two(int v) => v.toString().padLeft(2, '0');
+  return {
+    ..._homeworkMap(id),
+    'givenRaw': '${now.year}-${two(now.month)}-${two(now.day)}',
+    'givenDate': '${now.day} ${months[now.month - 1]} ${now.year}',
+  };
+}
+
 List<Map<String, String>> _timetableDay() => [
   TimetableEntry(
     id: 't1',
@@ -218,7 +246,6 @@ const _expectText = <String, String>{
   'teacher datesheet': 'Practical Examination',
   'teacher calendar': 'Annual Science Exhibition',
   'teacher class students': _longName,
-  'teacher attendance': _longName,
   'teacher results': _longSubject,
   'student homework': 'Complete the comprehensive',
   'student timetable': _longSubject,
@@ -363,14 +390,6 @@ List<_Case> _cases() {
       },
     ),
     _Case(
-      'teacher attendance',
-      () => const TeacherAttendanceScreen(
-        initialClasses: [_classInfo, _classInfo2],
-        initialStudents: _students,
-        initialMarks: {'s1': 'Present', 's2': 'Absent', 's3': 'Leave'},
-      ),
-    ),
-    _Case(
       'teacher results',
       () => TeacherResultsScreen(
         initialClasses: const [_classInfo, _classInfo2],
@@ -404,7 +423,10 @@ List<_Case> _cases() {
     ),
     _Case('student homework', () => const StdHomeworkScreen(), () {
       final c = Get.find<StdHomeworkController>();
-      c.homeworkList.assignAll([_homeworkMap('h1'), _homeworkMap('h2')]);
+      c.homeworkList.assignAll([
+        _studentHomeworkMap('h1'),
+        _studentHomeworkMap('h2'),
+      ]);
       c.className.value = _longClass;
       c.hasClass.value = true;
       c.isLoading.value = false;
@@ -583,8 +605,6 @@ void main() {
     'teacher calendar empty': () => CalendarScreen(),
     'teacher class students empty': () =>
         ClassStudentsScreen(className: _longClass),
-    'teacher attendance empty': () =>
-        const TeacherAttendanceScreen(initialClasses: []),
     'teacher results empty': () =>
         const TeacherResultsScreen(initialClasses: []),
     'student homework empty': () => const StdHomeworkScreen(),

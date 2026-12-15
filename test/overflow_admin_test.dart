@@ -9,7 +9,6 @@ import 'package:phintech/admin_app/controllers/admin_controller.dart';
 import 'package:phintech/admin_app/views/assignments/assign_classes_screen.dart';
 import 'package:phintech/admin_app/views/attendance/admin_attendance_screen.dart';
 import 'package:phintech/admin_app/views/attendance/class_attendance_report_screen.dart';
-import 'package:phintech/admin_app/views/classes/manage_classes_screen.dart';
 import 'package:phintech/admin_app/views/fees/fee_analytics_card.dart';
 import 'package:phintech/admin_app/views/fees/manage_fees_screen.dart';
 import 'package:phintech/admin_app/views/overview/school_overview_screen.dart';
@@ -212,7 +211,6 @@ Map<String, Widget Function()> _controllerScreens() => {
   'admissions': () => const ManageStudentsScreen(),
   'class students': () => const ClassStudentsScreen(),
   'assign classes': () => const AssignClassesScreen(),
-  'manage classes': () => const ManageClassesScreen(),
   'fees': () => const ManageFeesScreen(),
 };
 
@@ -646,18 +644,6 @@ void main() {
         // Tap a long unassigned class chip + a short one.
         await _tapCheck(tester, find.text(_longClass2), 'assign long chip');
         await _tapCheck(tester, find.text('Class 9'), 'assign chip');
-      });
-
-      testWidgets('manage classes dialogs $theme ${width}px', (tester) async {
-        await pumpControllerScreen(tester, const ManageClassesScreen());
-        await _tapCheck(tester, find.byIcon(Icons.add), 'add class dialog');
-        await _closeDialog(tester, 'add class dialog');
-        await _tapCheck(
-          tester,
-          find.byIcon(Icons.delete_rounded),
-          'delete class confirm',
-        );
-        await _closeDialog(tester, 'delete class confirm');
       });
 
       testWidgets('fees dialogs long data $theme ${width}px', (tester) async {

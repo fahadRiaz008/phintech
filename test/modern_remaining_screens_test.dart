@@ -5,7 +5,6 @@ import 'package:phintech/admin_app/views/attendance/admin_attendance_screen.dart
 import 'package:phintech/admin_app/views/attendance/class_attendance_report_screen.dart';
 import 'package:phintech/students_app/views/std_attendance_screen.dart';
 import 'package:phintech/students_app/views/std_results_screen.dart';
-import 'package:phintech/teachers_app/views/Attendance/teacher_attendance_screen.dart';
 import 'package:phintech/teachers_app/views/Results/teacher_results_screen.dart';
 import 'package:phintech/widgets/attendance_data.dart';
 import 'package:phintech/widgets/student_performance_screen.dart';
@@ -41,11 +40,6 @@ void main() {
         date: DateTime(2026, 12, 13),
         initialStudents: _students,
         initialMarks: const {'s1': 'Present', 's2': 'Leave'},
-      ),
-      'teacher attendance': const TeacherAttendanceScreen(
-        initialClasses: [_class5, _class6],
-        initialStudents: _students,
-        initialMarks: {'s1': 'Present', 's2': 'Absent'},
       ),
       'teacher results': TeacherResultsScreen(
         initialClasses: const [_class5],

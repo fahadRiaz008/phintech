@@ -15,6 +15,15 @@
     ],
     "headers": [
       {
+        "source": "/",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache, no-store, must-revalidate"
+          }
+        ]
+      },
+      {
         "source": "/@(index.html|main.dart.js|flutter_bootstrap.js|flutter_service_worker.js|version.json)",
         "headers": [
           {

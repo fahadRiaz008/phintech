@@ -167,6 +167,12 @@ class _AttendanceReportScreenState extends State<AttendanceReportScreen> {
       subtitle: 'Monthly attendance with PDF download',
       icon: Icons.fact_check_rounded,
       gradientColors: _gradient,
+      // Summary-card rule: fixed below the header on
+      // mobile/tablet (<1024); scrolls with the filters and
+      // preview below on web (>=1024) — see ReportScaffold.
+      summary: (!_loading && _error == null && _data != null)
+          ? _summaryCard(_data!)
+          : null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -217,9 +223,54 @@ class _AttendanceReportScreenState extends State<AttendanceReportScreen> {
     );
   }
 
-  Widget _preview(AttendanceReportData data) {
+  /// Summary band handed to [ReportScaffold.summary]: the
+  /// attendance ring card. Stacked on phones (fixed below the
+  /// header there), a horizontal band at wide widths so it
+  /// uses the full web width instead of stretching empty.
+  Widget _summaryCard(AttendanceReportData data) {
     final compact = MediaQuery.sizeOf(context).width < 600;
-    final summary = SoftCard(
+    final ring = PercentRing(
+      percent: data.overallPercent,
+      size: 128,
+      color: _color,
+      caption: 'attendance',
+    );
+    Widget heading({required bool centered}) => Column(
+      crossAxisAlignment: centered
+          ? CrossAxisAlignment.center
+          : CrossAxisAlignment.start,
+      children: [
+        Text(
+          '${data.scopeLabel} • ${data.monthLabel}',
+          textAlign: centered ? TextAlign.center : TextAlign.start,
+          style: TextStyle(
+            color: AppColors.textPrimary,
+            fontSize: compact ? 13.5 : 14,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        const SizedBox(height: 3),
+        Text(
+          '${data.schoolDays} school day${data.schoolDays == 1 ? '' : 's'} marked • '
+          '${data.rows.length} student${data.rows.length == 1 ? '' : 's'}',
+          textAlign: centered ? TextAlign.center : TextAlign.start,
+          style: TextStyle(
+            color: AppColors.textSecondary,
+            fontSize: 11.5,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ],
+    );
+    final stats = Row(
+      children: [
+        _miniStat('Present', data.totalPresent, AppColors.fees),
+        _miniStat('Absent', data.totalAbsent, AppColors.notification),
+        _miniStat('Leave', data.totalLeave, AppColors.leave),
+      ],
+    );
+    return SoftCard(
+      key: const ValueKey('attendance-report-summary'),
       tint: _color,
       padding: EdgeInsets.fromLTRB(
         compact ? 14 : 18,
@@ -227,47 +278,42 @@ class _AttendanceReportScreenState extends State<AttendanceReportScreen> {
         compact ? 14 : 18,
         compact ? 12 : 16,
       ),
-      child: Column(
-        children: [
-          PercentRing(
-            percent: data.overallPercent,
-            size: 128,
-            color: _color,
-            caption: 'attendance',
-          ),
-          SizedBox(height: compact ? 9 : 12),
-          Text(
-            '${data.scopeLabel} • ${data.monthLabel}',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: AppColors.textPrimary,
-              fontSize: compact ? 13.5 : 14,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          const SizedBox(height: 3),
-          Text(
-            '${data.schoolDays} school day${data.schoolDays == 1 ? '' : 's'} marked • '
-            '${data.rows.length} student${data.rows.length == 1 ? '' : 's'}',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: AppColors.textSecondary,
-              fontSize: 11.5,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          SizedBox(height: compact ? 11 : 14),
-          Row(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          if (constraints.maxWidth >= 760) {
+            return Row(
+              children: [
+                ring,
+                const SizedBox(width: 24),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      heading(centered: false),
+                      SizedBox(height: compact ? 11 : 14),
+                      stats,
+                    ],
+                  ),
+                ),
+              ],
+            );
+          }
+          return Column(
             children: [
-              _miniStat('Present', data.totalPresent, AppColors.fees),
-              _miniStat('Absent', data.totalAbsent, AppColors.notification),
-              _miniStat('Leave', data.totalLeave, AppColors.leave),
+              ring,
+              SizedBox(height: compact ? 9 : 12),
+              heading(centered: true),
+              SizedBox(height: compact ? 11 : 14),
+              stats,
             ],
-          ),
-        ],
+          );
+        },
       ),
     );
+  }
 
+  Widget _preview(AttendanceReportData data) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     final table = SoftCard(
       tint: _color,
       padding: EdgeInsets.fromLTRB(
@@ -320,27 +366,7 @@ class _AttendanceReportScreenState extends State<AttendanceReportScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        LayoutBuilder(
-          builder: (context, constraints) {
-            if (constraints.maxWidth >= kWebBreakpoint) {
-              return Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(width: 330, child: summary),
-                  SizedBox(width: compact ? 12 : 16),
-                  Expanded(child: table),
-                ],
-              );
-            }
-            return Column(
-              children: [
-                summary,
-                SizedBox(height: compact ? 11 : 14),
-                table,
-              ],
-            );
-          },
-        ),
+        table,
         SizedBox(height: compact ? 12 : 16),
         _downloadRow(
           DownloadPdfButton(
@@ -539,6 +565,12 @@ class _FeesReportScreenState extends State<FeesReportScreen> {
       subtitle: 'Monthly collection with PDF download',
       icon: Icons.payments_rounded,
       gradientColors: _gradient,
+      // Summary-card rule: fixed below the header on
+      // mobile/tablet (<1024); scrolls with the filters and
+      // preview below on web (>=1024) — see ReportScaffold.
+      summary: (!_loading && _error == null && _data != null)
+          ? _summaryBand(_data!)
+          : null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -568,46 +600,52 @@ class _FeesReportScreenState extends State<FeesReportScreen> {
     );
   }
 
+  /// KPI band handed to [ReportScaffold.summary]: fixed below
+  /// the header on mobile/tablet, scrolls with the class-wise
+  /// preview and PDF button on web.
+  Widget _summaryBand(FeesReportData data) {
+    return KpiGrid(
+      key: const ValueKey('fees-report-summary'),
+      tiles: [
+        ReportKpiTile(
+          icon: Icons.receipt_long_rounded,
+          label: 'Total billed',
+          color: AppColors.primary,
+          value: MoneyCountUp(amount: data.billed),
+        ),
+        ReportKpiTile(
+          icon: Icons.check_circle_rounded,
+          label: 'Collected (${data.paidCount} paid)',
+          color: _color,
+          value: MoneyCountUp(amount: data.collected),
+        ),
+        ReportKpiTile(
+          icon: Icons.schedule_rounded,
+          label: 'Outstanding (${data.unpaidCount} unpaid)',
+          color: AppColors.unpaid,
+          value: MoneyCountUp(amount: data.outstanding),
+        ),
+        ReportKpiTile(
+          icon: Icons.pie_chart_rounded,
+          label: 'Collection rate',
+          color: AppColors.calendar,
+          value: TweenAnimationBuilder<double>(
+            tween: Tween(begin: 0, end: data.collectionPercent),
+            duration: const Duration(milliseconds: 900),
+            curve: Curves.easeOutCubic,
+            builder: (context, value, _) =>
+                Text('${value.toStringAsFixed(1)}%', style: kKpiValueStyle),
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _preview(FeesReportData data) {
     final compact = MediaQuery.sizeOf(context).width < 600;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        KpiGrid(
-          tiles: [
-            ReportKpiTile(
-              icon: Icons.receipt_long_rounded,
-              label: 'Total billed',
-              color: AppColors.primary,
-              value: MoneyCountUp(amount: data.billed),
-            ),
-            ReportKpiTile(
-              icon: Icons.check_circle_rounded,
-              label: 'Collected (${data.paidCount} paid)',
-              color: _color,
-              value: MoneyCountUp(amount: data.collected),
-            ),
-            ReportKpiTile(
-              icon: Icons.schedule_rounded,
-              label: 'Outstanding (${data.unpaidCount} unpaid)',
-              color: AppColors.unpaid,
-              value: MoneyCountUp(amount: data.outstanding),
-            ),
-            ReportKpiTile(
-              icon: Icons.pie_chart_rounded,
-              label: 'Collection rate',
-              color: AppColors.calendar,
-              value: TweenAnimationBuilder<double>(
-                tween: Tween(begin: 0, end: data.collectionPercent),
-                duration: const Duration(milliseconds: 900),
-                curve: Curves.easeOutCubic,
-                builder: (context, value, _) =>
-                    Text('${value.toStringAsFixed(1)}%', style: kKpiValueStyle),
-              ),
-            ),
-          ],
-        ),
-        SizedBox(height: compact ? 11 : 14),
         SoftCard(
           tint: _color,
           padding: EdgeInsets.fromLTRB(
@@ -860,6 +898,12 @@ class _DefaultersReportScreenState extends State<DefaultersReportScreen> {
       subtitle: 'Unpaid and overdue fees with PDF download',
       icon: Icons.warning_amber_rounded,
       gradientColors: _gradient,
+      // Summary-card rule: fixed below the header on
+      // mobile/tablet (<1024); scrolls with the filters and
+      // preview below on web (>=1024) — see ReportScaffold.
+      summary: (!_loading && _error == null && _data != null)
+          ? _summaryBand(_data!)
+          : null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -889,49 +933,49 @@ class _DefaultersReportScreenState extends State<DefaultersReportScreen> {
     );
   }
 
+  /// KPI band handed to [ReportScaffold.summary]: fixed below
+  /// the header on mobile/tablet, scrolls with the follow-up
+  /// list and PDF button on web.
+  Widget _summaryBand(DefaultersReportData data) {
+    return KpiGrid(
+      key: const ValueKey('defaulters-report-summary'),
+      tiles: [
+        ReportKpiTile(
+          icon: Icons.account_balance_wallet_rounded,
+          label: 'Total outstanding',
+          color: _color,
+          value: MoneyCountUp(amount: data.totalOutstanding),
+        ),
+        ReportKpiTile(
+          icon: Icons.people_rounded,
+          label: 'Defaulters',
+          color: AppColors.unpaid,
+          value: CountUpText(value: data.rows.length, style: kKpiValueStyle),
+        ),
+        ReportKpiTile(
+          icon: Icons.warning_amber_rounded,
+          label: 'Overdue vouchers',
+          color: _color,
+          value: CountUpText(value: data.overdueCount, style: kKpiValueStyle),
+        ),
+        ReportKpiTile(
+          icon: Icons.schedule_rounded,
+          label: 'Unpaid (not overdue)',
+          color: AppColors.calendar,
+          value: CountUpText(
+            value: data.rows.length - data.overdueCount,
+            style: kKpiValueStyle,
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _preview(DefaultersReportData data) {
     final compact = MediaQuery.sizeOf(context).width < 600;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        KpiGrid(
-          tiles: [
-            ReportKpiTile(
-              icon: Icons.account_balance_wallet_rounded,
-              label: 'Total outstanding',
-              color: _color,
-              value: MoneyCountUp(amount: data.totalOutstanding),
-            ),
-            ReportKpiTile(
-              icon: Icons.people_rounded,
-              label: 'Defaulters',
-              color: AppColors.unpaid,
-              value: CountUpText(
-                value: data.rows.length,
-                style: kKpiValueStyle,
-              ),
-            ),
-            ReportKpiTile(
-              icon: Icons.warning_amber_rounded,
-              label: 'Overdue vouchers',
-              color: _color,
-              value: CountUpText(
-                value: data.overdueCount,
-                style: kKpiValueStyle,
-              ),
-            ),
-            ReportKpiTile(
-              icon: Icons.schedule_rounded,
-              label: 'Unpaid (not overdue)',
-              color: AppColors.calendar,
-              value: CountUpText(
-                value: data.rows.length - data.overdueCount,
-                style: kKpiValueStyle,
-              ),
-            ),
-          ],
-        ),
-        SizedBox(height: compact ? 11 : 14),
         SoftCard(
           tint: _color,
           padding: EdgeInsets.fromLTRB(
@@ -1104,7 +1148,6 @@ class _DefaultersReportScreenState extends State<DefaultersReportScreen> {
       ),
     );
   }
-
 }
 
 // ==================================================================
@@ -1276,6 +1319,12 @@ class _ResultSheetScreenState extends State<ResultSheetScreen> {
       subtitle: 'Ranked test results with PDF download',
       icon: Icons.emoji_events_rounded,
       gradientColors: _gradient,
+      // Summary-card rule: fixed below the header on
+      // mobile/tablet (<1024); scrolls with the filters and
+      // preview below on web (>=1024) — see ReportScaffold.
+      summary: (!_loading && _error == null && _data != null)
+          ? _summaryCard(_data!)
+          : null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -1354,183 +1403,201 @@ class _ResultSheetScreenState extends State<ResultSheetScreen> {
     );
   }
 
-  Widget _preview(ResultSheetData data) {
+  /// Summary band handed to [ReportScaffold.summary]: the
+  /// class-average ring card with the topper strip. Stacked on
+  /// phones (fixed below the header there), a horizontal band
+  /// at wide widths so it uses the full web width instead of
+  /// stretching empty.
+  Widget _summaryCard(ResultSheetData data) {
     final compact = MediaQuery.sizeOf(context).width < 600;
     final topper = data.topper;
+    final ring = PercentRing(
+      percent: data.averagePercent,
+      size: 122,
+      color: _color,
+      caption: 'class average',
+    );
+    Widget info({required bool centered}) => Column(
+      crossAxisAlignment: centered
+          ? CrossAxisAlignment.center
+          : CrossAxisAlignment.start,
+      children: [
+        Text(
+          '${data.className} • ${data.subject}',
+          textAlign: centered ? TextAlign.center : TextAlign.start,
+          style: TextStyle(
+            color: AppColors.textPrimary,
+            fontSize: compact ? 13.5 : 14,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        const SizedBox(height: 3),
+        Text(
+          '${data.testName} • '
+          '${DateFormat('d MMM yyyy').format(data.testDate)} • '
+          'Total ${data.totalMarks} marks',
+          textAlign: centered ? TextAlign.center : TextAlign.start,
+          style: TextStyle(
+            color: AppColors.textSecondary,
+            fontSize: 11.5,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        SizedBox(height: compact ? 8 : 10),
+        ReportStatusPill(
+          label: data.published ? 'PUBLISHED' : 'DRAFT',
+          color: data.published ? AppColors.fees : AppColors.draft,
+        ),
+      ],
+    );
+    final Widget? topperCard = topper == null
+        ? null
+        : Container(
+            padding: EdgeInsets.fromLTRB(
+              compact ? 12 : 14,
+              compact ? 10 : 12,
+              compact ? 12 : 14,
+              compact ? 10 : 12,
+            ),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0xFFD4AF37), Color(0xFFB8860B)],
+              ),
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(
+                    0xFFD4AF37,
+                  ).withOpacity(compact ? 0.23 : 0.35),
+                  blurRadius: compact ? 9 : 14,
+                  offset: Offset(0, compact ? 4 : 6),
+                ),
+              ],
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  Icons.emoji_events_rounded,
+                  color: Colors.white,
+                  size: compact ? 21 : 26,
+                ),
+                SizedBox(width: compact ? 9 : 11),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'TOPPER',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 9.5,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 1.2,
+                        ),
+                      ),
+                      Text(
+                        topper.student.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: compact ? 13.5 : 14.5,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Text(
+                  '${topper.obtainedMarks}/${topper.totalMarks}',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: compact ? 14 : 15,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+              ],
+            ),
+          );
+    return SoftCard(
+      key: const ValueKey('result-sheet-summary'),
+      tint: _color,
+      padding: EdgeInsets.fromLTRB(
+        compact ? 14 : 18,
+        compact ? 12 : 16,
+        compact ? 14 : 18,
+        compact ? 12 : 16,
+      ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          if (constraints.maxWidth >= 760) {
+            return Row(
+              children: [
+                ring,
+                const SizedBox(width: 24),
+                Expanded(child: info(centered: false)),
+                if (topperCard != null) ...[
+                  const SizedBox(width: 24),
+                  Expanded(child: topperCard),
+                ],
+              ],
+            );
+          }
+          return Column(
+            children: [
+              ring,
+              SizedBox(height: compact ? 9 : 12),
+              info(centered: true),
+              if (topperCard != null) ...[
+                SizedBox(height: compact ? 11 : 14),
+                topperCard,
+              ],
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _preview(ResultSheetData data) {
+    final compact = MediaQuery.sizeOf(context).width < 600;
+    final table = SoftCard(
+      tint: _color,
+      padding: EdgeInsets.fromLTRB(
+        compact ? 14 : 16,
+        compact ? 12 : 16,
+        compact ? 14 : 16,
+        compact ? 8 : 10,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ReportSectionTitle(
+            title: 'Ranked results',
+            trailing: '${data.rows.length} students',
+            color: _color,
+          ),
+          const SizedBox(height: 8),
+          if (data.isEmpty)
+            GlassEmptyState(
+              icon: Icons.assignment_rounded,
+              title: 'No results recorded',
+              subtitle: 'No student has marks for this test yet.',
+              color: _color,
+            )
+          else
+            for (var i = 0; i < data.rows.length; i++)
+              StaggeredItem(index: i, child: _resultRow(data.rows[i])),
+        ],
+      ),
+    );
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final summary = SoftCard(
-              tint: _color,
-              padding: EdgeInsets.fromLTRB(
-                compact ? 14 : 18,
-                compact ? 12 : 16,
-                compact ? 14 : 18,
-                compact ? 12 : 16,
-              ),
-              child: Column(
-                children: [
-                  PercentRing(
-                    percent: data.averagePercent,
-                    size: 122,
-                    color: _color,
-                    caption: 'class average',
-                  ),
-                  SizedBox(height: compact ? 9 : 12),
-                  Text(
-                    '${data.className} • ${data.subject}',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: compact ? 13.5 : 14,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    '${data.testName} • '
-                    '${DateFormat('d MMM yyyy').format(data.testDate)} • '
-                    'Total ${data.totalMarks} marks',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: AppColors.textSecondary,
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  SizedBox(height: compact ? 8 : 10),
-                  ReportStatusPill(
-                    label: data.published ? 'PUBLISHED' : 'DRAFT',
-                    color: data.published ? AppColors.fees : AppColors.draft,
-                  ),
-                  if (topper != null) ...[
-                    SizedBox(height: compact ? 11 : 14),
-                    Container(
-                      padding: EdgeInsets.fromLTRB(
-                        compact ? 12 : 14,
-                        compact ? 10 : 12,
-                        compact ? 12 : 14,
-                        compact ? 10 : 12,
-                      ),
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: [Color(0xFFD4AF37), Color(0xFFB8860B)],
-                        ),
-                        borderRadius: BorderRadius.circular(16),
-                        boxShadow: [
-                          BoxShadow(
-                            color: const Color(
-                              0xFFD4AF37,
-                            ).withOpacity(compact ? 0.23 : 0.35),
-                            blurRadius: compact ? 9 : 14,
-                            offset: Offset(0, compact ? 4 : 6),
-                          ),
-                        ],
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(
-                            Icons.emoji_events_rounded,
-                            color: Colors.white,
-                            size: compact ? 21 : 26,
-                          ),
-                          SizedBox(width: compact ? 9 : 11),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                const Text(
-                                  'TOPPER',
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 9.5,
-                                    fontWeight: FontWeight.w800,
-                                    letterSpacing: 1.2,
-                                  ),
-                                ),
-                                Text(
-                                  topper.student.name,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: compact ? 13.5 : 14.5,
-                                    fontWeight: FontWeight.w900,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          Text(
-                            '${topper.obtainedMarks}/${topper.totalMarks}',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: compact ? 14 : 15,
-                              fontWeight: FontWeight.w900,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            );
-
-            final table = SoftCard(
-              tint: _color,
-              padding: EdgeInsets.fromLTRB(
-                compact ? 14 : 16,
-                compact ? 12 : 16,
-                compact ? 14 : 16,
-                compact ? 8 : 10,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  ReportSectionTitle(
-                    title: 'Ranked results',
-                    trailing: '${data.rows.length} students',
-                    color: _color,
-                  ),
-                  const SizedBox(height: 8),
-                  if (data.isEmpty)
-                    GlassEmptyState(
-                      icon: Icons.assignment_rounded,
-                      title: 'No results recorded',
-                      subtitle: 'No student has marks for this test yet.',
-                      color: _color,
-                    )
-                  else
-                    for (var i = 0; i < data.rows.length; i++)
-                      StaggeredItem(index: i, child: _resultRow(data.rows[i])),
-                ],
-              ),
-            );
-
-            if (constraints.maxWidth >= kWebBreakpoint) {
-              return Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(width: 340, child: summary),
-                  SizedBox(width: compact ? 12 : 16),
-                  Expanded(child: table),
-                ],
-              );
-            }
-            return Column(
-              children: [
-                summary,
-                SizedBox(height: compact ? 11 : 14),
-                table,
-              ],
-            );
-          },
-        ),
+        table,
         SizedBox(height: compact ? 12 : 16),
         _downloadRow(
           DownloadPdfButton(

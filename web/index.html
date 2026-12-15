@@ -52,20 +52,43 @@
       var el = document.getElementById('phintech-loader');
       if (el) el.remove();
     });
+    // PWA install button: login screen + mobile width only.
+    // Flutter calls window.phintechSetInstallAllowed(true) while
+    // the login screen is mounted and (false) when leaving it, so
+    // the button never shows over the dashboards. It reappears on
+    // logout back to login, unless already installed.
     var deferredInstallPrompt = null;
+    var installAllowed = false;
+    var installDone = false;
+    function refreshInstallButton() {
+      var btn = document.getElementById('phintech-install');
+      if (!btn) return;
+      var mobile = window.innerWidth < 1024;
+      btn.style.display =
+        (installAllowed && mobile && deferredInstallPrompt && !installDone)
+          ? 'block'
+          : 'none';
+    }
+    window.phintechSetInstallAllowed = function (allowed) {
+      installAllowed = !!allowed;
+      refreshInstallButton();
+    };
+    window.addEventListener('resize', refreshInstallButton);
     window.addEventListener('beforeinstallprompt', function (e) {
       e.preventDefault();
       deferredInstallPrompt = e;
-      var btn = document.getElementById('phintech-install');
-      btn.style.display = 'block';
-      btn.onclick = function () {
-        btn.style.display = 'none';
-        deferredInstallPrompt.prompt();
-        deferredInstallPrompt = null;
-      };
+      refreshInstallButton();
     });
+    document.getElementById('phintech-install').onclick = function () {
+      var promptEvent = deferredInstallPrompt;
+      deferredInstallPrompt = null;
+      refreshInstallButton();
+      if (promptEvent) promptEvent.prompt();
+    };
     window.addEventListener('appinstalled', function () {
-      document.getElementById('phintech-install').style.display = 'none';
+      installDone = true;
+      deferredInstallPrompt = null;
+      refreshInstallButton();
     });
   </script>
   <!--

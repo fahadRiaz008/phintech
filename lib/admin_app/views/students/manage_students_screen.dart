@@ -91,106 +91,10 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
                     onBack: _goBack,
                   ),
                 ),
-                // Summary band + class filter: side by side on
-                // wide screens, stacked on mobile.
-                Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    compact ? 14 : 16,
-                    compact ? 11 : 14,
-                    compact ? 14 : 16,
-                    4,
-                  ),
-                  child: LayoutBuilder(
-                    builder: (context, constraints) {
-                      final band = Obx(
-                        () => GlassSummaryBand(
-                          title: 'Admissions',
-                          subtitle: 'Every student record, all in one place',
-                          icon: Icons.school_rounded,
-                          gradientColors: [
-                            AppColors.homework,
-                            AppColors.calendar,
-                          ],
-                          stats: [
-                            GlassStat(
-                              icon: Icons.groups_rounded,
-                              label: 'Students',
-                              value: controller.students.length,
-                            ),
-                            GlassStat(
-                              icon: Icons.meeting_room_rounded,
-                              label: 'Classes',
-                              value: controller.classes.length,
-                            ),
-                            GlassStat(
-                              icon: Icons.person_add_rounded,
-                              label: 'In Selected Class',
-                              value: _selectedClass == 'All Classes'
-                                  ? controller.students.length
-                                  : controller.students
-                                        .where(
-                                          (st) =>
-                                              st['className'] == _selectedClass,
-                                        )
-                                        .length,
-                            ),
-                          ],
-                        ),
-                      );
-                      if (constraints.maxWidth >= 900) {
-                        return Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Expanded(child: band),
-                            SizedBox(width: compact ? 12 : 16),
-                            SizedBox(
-                              width: 330,
-                              child: _filterCard(controller),
-                            ),
-                          ],
-                        );
-                      }
-                      return Column(
-                        children: [
-                          band,
-                          SizedBox(height: compact ? 9 : 12),
-                          _filterCard(controller),
-                        ],
-                      );
-                    },
-                  ),
-                ),
-                Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    compact ? 14 : 16,
-                    compact ? 8 : 10,
-                    compact ? 14 : 16,
-                    0,
-                  ),
-                  child: Obx(() {
-                    final inClass = _selectedClass == 'All Classes'
-                        ? controller.students.length
-                        : controller.students
-                              .where((s) => s['className'] == _selectedClass)
-                              .length;
-                    final shown = controller.students
-                        .where(
-                          (s) =>
-                              (_selectedClass == 'All Classes' ||
-                                  s['className'] == _selectedClass) &&
-                              _matches(s),
-                        )
-                        .length;
-                    return PeopleSearchField(
-                      controller: _searchController,
-                      hintText: 'Search students...',
-                      query: _query,
-                      color: AppColors.homework,
-                      onChanged: (v) => setState(() => _query = v),
-                      resultText: 'Showing $shown of $inClass students',
-                    );
-                  }),
-                ),
+                // Everything below the header scrolls as one —
+                // summary band, class filter, search and the list —
+                // exactly like the Teachers screen. Only the header
+                // stays fixed.
                 Expanded(
                   child: Obx(() {
                     final filtered = controller.students
@@ -201,65 +105,123 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
                               _matches(s),
                         )
                         .toList();
-
-                    if (filtered.isEmpty) {
-                      return GlassEmptyState(
-                        icon: _query.isEmpty
-                            ? Icons.school_rounded
-                            : Icons.search_off_rounded,
-                        title: _query.isEmpty
-                            ? 'No students found'
-                            : 'No students match your search',
-                        subtitle: _query.isEmpty
-                            ? 'Admit a student with the button below, or pick '
-                                  'another class.'
-                            : 'Try a different name, roll or admission number.',
-                        color: AppColors.homework,
-                      );
-                    }
-                    return LayoutBuilder(
-                      builder: (context, constraints) {
-                        // Compact tiles: one column on mobile,
-                        // multi-column grid on wide screens.
-                        return RefreshIndicator(
-                          onRefresh: controller.refreshLists,
-                          color: AppColors.homework,
-                          child: SingleChildScrollView(
-                            physics: const AlwaysScrollableScrollPhysics(),
-                            padding: EdgeInsets.fromLTRB(
-                              compact ? 14 : 16,
-                              compact ? 8 : 10,
-                              compact ? 14 : 16,
-                              96,
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                _sectionHeader(
-                                  _selectedClass == 'All Classes'
-                                      ? 'All Students'
-                                      : _selectedClass,
-                                  filtered.length,
-                                  AppColors.homework,
-                                  hint: 'Tap a student for the full record',
-                                ),
-                                ResponsivePeopleTiles(
-                                  children: [
-                                    for (var i = 0; i < filtered.length; i++)
-                                      StaggeredItem(
-                                        index: i,
-                                        child: _studentTile(
-                                          controller,
-                                          filtered[i],
-                                        ),
+                    final inClass = _selectedClass == 'All Classes'
+                        ? controller.students.length
+                        : controller.students
+                              .where((s) => s['className'] == _selectedClass)
+                              .length;
+                    final band = GlassSummaryBand(
+                      title: 'Admissions',
+                      subtitle: 'Every student record, all in one place',
+                      icon: Icons.school_rounded,
+                      gradientColors: [AppColors.homework, AppColors.calendar],
+                      stats: [
+                        GlassStat(
+                          icon: Icons.groups_rounded,
+                          label: 'Students',
+                          value: controller.students.length,
+                        ),
+                        GlassStat(
+                          icon: Icons.meeting_room_rounded,
+                          label: 'Classes',
+                          value: controller.classes.length,
+                        ),
+                        GlassStat(
+                          icon: Icons.person_add_rounded,
+                          label: 'In Selected Class',
+                          value: inClass,
+                        ),
+                      ],
+                    );
+                    return RefreshIndicator(
+                      onRefresh: controller.refreshLists,
+                      color: AppColors.homework,
+                      child: SingleChildScrollView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        padding: EdgeInsets.fromLTRB(
+                          compact ? 14 : 16,
+                          compact ? 11 : 14,
+                          compact ? 14 : 16,
+                          96,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            LayoutBuilder(
+                              builder: (context, constraints) {
+                                if (constraints.maxWidth >= 900) {
+                                  return Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Expanded(child: band),
+                                      SizedBox(width: compact ? 12 : 16),
+                                      SizedBox(
+                                        width: 330,
+                                        child: _filterCard(controller),
                                       ),
+                                    ],
+                                  );
+                                }
+                                return Column(
+                                  children: [
+                                    band,
+                                    SizedBox(height: compact ? 9 : 12),
+                                    _filterCard(controller),
                                   ],
-                                ),
-                              ],
+                                );
+                              },
                             ),
-                          ),
-                        );
-                      },
+                            SizedBox(height: compact ? 10 : 14),
+                            PeopleSearchField(
+                              controller: _searchController,
+                              hintText: 'Search students...',
+                              query: _query,
+                              color: AppColors.homework,
+                              onChanged: (v) => setState(() => _query = v),
+                              resultText:
+                                  'Showing ${filtered.length} of $inClass students',
+                            ),
+                            SizedBox(height: compact ? 10 : 14),
+                            if (filtered.isEmpty)
+                              GlassEmptyState(
+                                icon: _query.isEmpty
+                                    ? Icons.school_rounded
+                                    : Icons.search_off_rounded,
+                                title: _query.isEmpty
+                                    ? 'No students found'
+                                    : 'No students match your search',
+                                subtitle: _query.isEmpty
+                                    ? 'Admit a student with the button below, or pick '
+                                          'another class.'
+                                    : 'Try a different name, roll or admission number.',
+                                color: AppColors.homework,
+                              )
+                            else ...[
+                              _sectionHeader(
+                                _selectedClass == 'All Classes'
+                                    ? 'All Students'
+                                    : _selectedClass,
+                                filtered.length,
+                                AppColors.homework,
+                                hint: 'Tap a student for the full record',
+                              ),
+                              ResponsivePeopleTiles(
+                                children: [
+                                  for (var i = 0; i < filtered.length; i++)
+                                    StaggeredItem(
+                                      index: i,
+                                      child: _studentTile(
+                                        controller,
+                                        filtered[i],
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
                     );
                   }),
                 ),

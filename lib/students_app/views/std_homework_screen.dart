@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:intl/intl.dart';
 import 'package:phintech/students_app/Controllers/std_homework_controller.dart';
 import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
 import 'package:phintech/widgets/glass_polish.dart';
@@ -47,7 +48,11 @@ class StdHomeworkScreen extends StatelessWidget {
                     );
                   }),
                   SizedBox(height: compact ? 12 : 16),
-                  Expanded(child: Obx(() => _body(compact, controller, width))),
+                  Expanded(
+                    child: Obx(
+                      () => _body(context, compact, controller, width),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -58,6 +63,7 @@ class StdHomeworkScreen extends StatelessWidget {
   }
 
   Widget _body(
+    BuildContext context,
     bool compact,
     StdHomeworkController controller,
     double viewportWidth,
@@ -90,34 +96,30 @@ class StdHomeworkScreen extends StatelessWidget {
       );
     }
 
-    final list = controller.homeworkList.toList();
-    if (list.isEmpty) {
+    if (!controller.hasClass.value) {
       return _scrollableState(
         controller,
-        controller.hasClass.value
-            ? GlassEmptyState(
-                icon: Icons.menu_book_rounded,
-                title: 'No homework yet',
-                subtitle:
-                    'Enjoy your free time — new homework will appear here.',
-                color: AppColors.homework,
-              )
-            : GlassEmptyState(
-                icon: Icons.groups_rounded,
-                title: 'No class assigned yet',
-                subtitle:
-                    'Once the school admin admits you into a class, '
-                    'your homework will appear here.',
-                color: AppColors.homework,
-              ),
+        GlassEmptyState(
+          icon: Icons.groups_rounded,
+          title: 'No class assigned yet',
+          subtitle:
+              'Once the school admin admits you into a class, '
+              'your homework will appear here.',
+          color: AppColors.homework,
+        ),
       );
     }
 
+    // One day at a time: today by default, previous days for
+    // history. A day the teacher gave nothing shows nothing.
+    final list = controller.selectedDayHomework;
     final subjects = list.map((h) => h['subject'] ?? '').toSet().length;
-    final dueSoon = list.where((h) {
-      final days = _daysUntil(h['dueRaw']?.toString());
-      return days != null && days <= 3;
-    }).length;
+    final daysWithHomework = controller.homeworkList
+        .map((h) => h['givenRaw'] ?? '')
+        .where((d) => d.toString().isNotEmpty)
+        .toSet()
+        .length;
+    final isToday = controller.isToday;
 
     return RefreshIndicator(
       color: AppColors.homework,
@@ -129,8 +131,10 @@ class StdHomeworkScreen extends StatelessWidget {
         padding: EdgeInsets.only(bottom: compact ? 8 : 10),
         children: [
           GlassSummaryBand(
-            title: 'Homework Overview',
-            subtitle: 'Stay on top of every task',
+            title: isToday ? "Today's Homework" : 'Homework History',
+            subtitle: isToday
+                ? 'Homework given today'
+                : 'Homework given on this day',
             icon: Icons.assignment_turned_in_rounded,
             gradientColors: _gradient,
             stats: [
@@ -145,18 +149,150 @@ class StdHomeworkScreen extends StatelessWidget {
                 value: subjects,
               ),
               GlassStat(
-                icon: Icons.schedule_rounded,
-                label: 'Due soon',
-                value: dueSoon,
+                icon: Icons.calendar_month_rounded,
+                label: 'Days',
+                value: daysWithHomework,
               ),
             ],
           ),
           SizedBox(height: compact ? 12 : 18),
-          _sectionRow(compact, 'All tasks', '${list.length}'),
-          SizedBox(height: compact ? 9 : 12),
-          _cardGrid(compact, list, viewportWidth),
+          _dateSelector(context, compact, controller),
+          SizedBox(height: compact ? 12 : 16),
+          if (list.isEmpty)
+            GlassEmptyState(
+              icon: Icons.menu_book_rounded,
+              title: isToday ? 'No homework today' : 'No homework on this day',
+              subtitle: isToday
+                  ? 'Enjoy your free time — if your teacher gives '
+                        'homework today, it will appear here.'
+                  : 'Your teacher did not give any homework on '
+                        'this day. Use the arrows to check other days.',
+              color: AppColors.homework,
+            )
+          else ...[
+            _sectionRow(
+              compact,
+              isToday ? "Today's tasks" : 'Tasks on this day',
+              '${list.length}',
+            ),
+            SizedBox(height: compact ? 9 : 12),
+            _cardGrid(compact, list, viewportWidth),
+          ],
         ],
       ),
+    );
+  }
+
+  /// Previous / next day arrows, the selected date (tap to pick a
+  /// day) and a Today chip when viewing history.
+  Widget _dateSelector(
+    BuildContext context,
+    bool compact,
+    StdHomeworkController controller,
+  ) {
+    final date = controller.selectedDate.value;
+    final isToday = controller.isToday;
+    final label = isToday
+        ? 'Today • ${DateFormat('EEE, d MMM').format(date)}'
+        : DateFormat('EEE, d MMM yyyy').format(date);
+    Widget arrow(IconData icon, VoidCallback? onTap, String tooltip) {
+      return IconButton(
+        onPressed: onTap,
+        tooltip: tooltip,
+        icon: Icon(icon, size: compact ? 20 : 22),
+        color: AppColors.homework,
+        disabledColor: AppColors.textSecondary.withOpacity(0.35),
+        style: IconButton.styleFrom(
+          backgroundColor: AppColors.homework.withOpacity(0.10),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(compact ? 12 : 14),
+          ),
+        ),
+      );
+    }
+
+    return Row(
+      children: [
+        arrow(
+          Icons.chevron_left_rounded,
+          controller.previousDay,
+          'Previous day',
+        ),
+        SizedBox(width: compact ? 8 : 10),
+        Expanded(
+          child: InkWell(
+            borderRadius: BorderRadius.circular(compact ? 12 : 14),
+            onTap: () async {
+              final picked = await showDatePicker(
+                context: context,
+                initialDate: date,
+                firstDate: DateTime(date.year - 2),
+                lastDate: DateTime.now(),
+              );
+              if (picked != null) controller.selectDate(picked);
+            },
+            child: Container(
+              padding: EdgeInsets.symmetric(
+                horizontal: compact ? 12 : 14,
+                vertical: compact ? 11 : 13,
+              ),
+              decoration: BoxDecoration(
+                color: AppColors.homework.withOpacity(0.08),
+                borderRadius: BorderRadius.circular(compact ? 12 : 14),
+                border: Border.all(color: AppColors.homework.withOpacity(0.18)),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    Icons.calendar_month_rounded,
+                    color: AppColors.homework,
+                    size: compact ? 16 : 18,
+                  ),
+                  SizedBox(width: compact ? 7 : 9),
+                  Flexible(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: AppColors.textPrimary,
+                        fontSize: compact ? 13 : 14,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        SizedBox(width: compact ? 8 : 10),
+        arrow(
+          Icons.chevron_right_rounded,
+          isToday ? null : controller.nextDay,
+          'Next day',
+        ),
+        if (!isToday) ...[
+          SizedBox(width: compact ? 8 : 10),
+          ActionChip(
+            label: const Text('Today'),
+            avatar: Icon(
+              Icons.today_rounded,
+              size: 15,
+              color: AppColors.homework,
+            ),
+            onPressed: controller.goToday,
+            backgroundColor: AppColors.homework.withOpacity(0.10),
+            side: BorderSide(color: AppColors.homework.withOpacity(0.25)),
+            labelStyle: TextStyle(
+              color: AppColors.homework,
+              fontWeight: FontWeight.w800,
+              fontSize: compact ? 12 : 13,
+            ),
+          ),
+        ],
+      ],
     );
   }
 
@@ -309,16 +445,6 @@ class StdHomeworkScreen extends StatelessWidget {
     );
   }
 
-  /// Whole days from today until [dateRaw] ('yyyy-MM-dd'), or null
-  /// when there is no due date.
-  int? _daysUntil(String? dateRaw) {
-    final date = DateTime.tryParse(dateRaw ?? '');
-    if (date == null) return null;
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    return DateTime(date.year, date.month, date.day).difference(today).inDays;
-  }
-
   Widget _homeworkCard(bool compact, Map<String, dynamic> hw) {
     final subject = (hw['subject'] ?? '').toString();
     final description = (hw['description'] ?? '').toString().trim();
@@ -335,7 +461,7 @@ class StdHomeworkScreen extends StatelessWidget {
               Flexible(
                 child: Align(
                   alignment: Alignment.centerRight,
-                  child: _duePill(compact, hw),
+                  child: _givenPill(compact, hw),
                 ),
               ),
             ],
@@ -368,52 +494,36 @@ class StdHomeworkScreen extends StatelessWidget {
     );
   }
 
-  Widget _duePill(bool compact, Map<String, dynamic> hw) {
-    final dueDate = (hw['dueDate'] ?? '').toString();
-    final days = _daysUntil(hw['dueRaw']?.toString());
-    final String label;
-    final Color color;
-    if (days == null) {
-      label = 'No due date';
-      color = AppColors.textSecondary;
-    } else if (days < 0) {
-      label = 'Overdue • $dueDate';
-      color = AppColors.notification;
-    } else if (days == 0) {
-      label = 'Due today';
-      color = AppColors.notification;
-    } else if (days == 1) {
-      label = 'Due tomorrow';
-      color = AppColors.attendance;
-    } else if (days <= 7) {
-      label = 'Due in $days days';
-      color = AppColors.attendance;
-    } else {
-      label = 'Due $dueDate';
-      color = AppColors.homework;
-    }
+  /// The day this homework was given (no due dates any more).
+  Widget _givenPill(bool compact, Map<String, dynamic> hw) {
+    final given = (hw['givenDate'] ?? '').toString();
+    if (given.isEmpty) return const SizedBox.shrink();
     return Container(
       padding: EdgeInsets.symmetric(
         horizontal: compact ? 8 : 9,
         vertical: compact ? 4 : 5,
       ),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.10),
+        color: AppColors.homework.withOpacity(0.10),
         borderRadius: BorderRadius.circular(compact ? 16 : 20),
-        border: Border.all(color: color.withOpacity(0.20)),
+        border: Border.all(color: AppColors.homework.withOpacity(0.20)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.schedule_rounded, color: color, size: 12),
+          Icon(
+            Icons.calendar_month_rounded,
+            color: AppColors.homework,
+            size: 12,
+          ),
           const SizedBox(width: 5),
           Flexible(
             child: Text(
-              label,
+              given,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                color: color,
+                color: AppColors.homework,
                 fontSize: 11,
                 fontWeight: FontWeight.w800,
               ),

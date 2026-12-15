@@ -87,6 +87,10 @@ class HomeworkItem {
   final String description;
   final DateTime? dueDate;
 
+  /// When the teacher gave this homework (row `created_at`, local
+  /// time). Student homework is grouped by this date.
+  final DateTime? createdAt;
+
   const HomeworkItem({
     this.id = '',
     this.classId = '',
@@ -95,6 +99,7 @@ class HomeworkItem {
     required this.title,
     this.description = '',
     this.dueDate,
+    this.createdAt,
   });
 
   factory HomeworkItem.fromRow(Map<String, dynamic> row) {
@@ -107,20 +112,28 @@ class HomeworkItem {
       title: row['title']?.toString() ?? '',
       description: row['description']?.toString() ?? '',
       dueDate: DateTime.tryParse(row['due_date']?.toString() ?? ''),
+      createdAt: DateTime.tryParse(
+        row['created_at']?.toString() ?? '',
+      )?.toLocal(),
     );
   }
 
   Map<String, dynamic> toDisplayMap() => {
-        'id': id,
-        'classId': classId,
-        'className': className,
-        'subject': subject,
-        'title': title,
-        'description': description,
-        'dueDate':
-            dueDate == null ? '' : DateFormat('dd MMM yyyy').format(dueDate!),
-        'dueRaw': dueDate == null ? '' : dateKey(dueDate!),
-      };
+    'id': id,
+    'classId': classId,
+    'className': className,
+    'subject': subject,
+    'title': title,
+    'description': description,
+    'dueDate': dueDate == null
+        ? ''
+        : DateFormat('dd MMM yyyy').format(dueDate!),
+    'dueRaw': dueDate == null ? '' : dateKey(dueDate!),
+    'givenDate': createdAt == null
+        ? ''
+        : DateFormat('dd MMM yyyy').format(createdAt!),
+    'givenRaw': createdAt == null ? '' : dateKey(createdAt!),
+  };
 }
 
 class TimetableEntry {
@@ -178,19 +191,19 @@ class TimetableEntry {
   }
 
   Map<String, String> toDisplayMap() => {
-        'id': id,
-        'classId': classId,
-        'class': className,
-        'day': '$dayOfWeek',
-        'period': '$periodNo',
-        'startTime': startTime,
-        'endTime': endTime,
-        'time': timeRange(startTime, endTime),
-        'subject': subject,
-        'room': room,
-        'teacherId': teacherId,
-        'teacher': teacherName,
-      };
+    'id': id,
+    'classId': classId,
+    'class': className,
+    'day': '$dayOfWeek',
+    'period': '$periodNo',
+    'startTime': startTime,
+    'endTime': endTime,
+    'time': timeRange(startTime, endTime),
+    'subject': subject,
+    'room': room,
+    'teacherId': teacherId,
+    'teacher': teacherName,
+  };
 }
 
 /// A teacher the Admin can assign to a timetable period.
@@ -269,7 +282,7 @@ class ExamItem {
       subject: row['subject']?.toString() ?? '',
       examDate:
           DateTime.tryParse(row['exam_date']?.toString() ?? '') ??
-              DateTime.now(),
+          DateTime.now(),
       startTime: hhmm(row['start_time']),
       endTime: hhmm(row['end_time']),
       room: row['room']?.toString() ?? '',
@@ -278,19 +291,19 @@ class ExamItem {
   }
 
   Map<String, String> toDisplayMap() => {
-        'id': id,
-        'classId': classId,
-        'class': className,
-        'subject': subject,
-        'date': DateFormat('dd MMM yyyy').format(examDate),
-        'dateRaw': dateKey(examDate),
-        'day': DateFormat('EEEE').format(examDate),
-        'startTime': startTime,
-        'endTime': endTime,
-        'time': timeRange(startTime, endTime),
-        'room': room,
-        'type': examType,
-      };
+    'id': id,
+    'classId': classId,
+    'class': className,
+    'subject': subject,
+    'date': DateFormat('dd MMM yyyy').format(examDate),
+    'dateRaw': dateKey(examDate),
+    'day': DateFormat('EEEE').format(examDate),
+    'startTime': startTime,
+    'endTime': endTime,
+    'time': timeRange(startTime, endTime),
+    'room': room,
+    'type': examType,
+  };
 }
 
 class SchoolEvent {
@@ -335,7 +348,7 @@ class SchoolEvent {
       title: row['title']?.toString() ?? '',
       date:
           DateTime.tryParse(row['event_date']?.toString() ?? '') ??
-              DateTime.now(),
+          DateTime.now(),
       startTime: hhmm(row['start_time']),
       endTime: hhmm(row['end_time']),
       location: row['location']?.toString() ?? '',
@@ -347,38 +360,36 @@ class SchoolEvent {
   }
 
   factory SchoolEvent.fromExam(ExamItem exam) => SchoolEvent(
-        id: exam.id,
-        title: '${exam.subject} Exam',
-        date: exam.examDate,
-        startTime: exam.startTime,
-        endTime: exam.endTime,
-        location: exam.room,
-        type: 'Exam',
-        classId: exam.classId.isEmpty ? null : exam.classId,
-        className: exam.className,
-        isExam: true,
-      );
+    id: exam.id,
+    title: '${exam.subject} Exam',
+    date: exam.examDate,
+    startTime: exam.startTime,
+    endTime: exam.endTime,
+    location: exam.room,
+    type: 'Exam',
+    classId: exam.classId.isEmpty ? null : exam.classId,
+    className: exam.className,
+    isExam: true,
+  );
 
   Map<String, String> toDisplayMap() => {
-        'id': id,
-        'title': title,
-        'date': dateKey(date),
-        'time': timeRange(startTime, endTime),
-        'startTime': startTime,
-        'endTime': endTime,
-        'location': location,
-        'type': type,
-        'classId': classId ?? '',
-        'class': className,
-        'createdBy': createdBy,
-        'kind': isExam ? 'exam' : 'event',
-      };
+    'id': id,
+    'title': title,
+    'date': dateKey(date),
+    'time': timeRange(startTime, endTime),
+    'startTime': startTime,
+    'endTime': endTime,
+    'location': location,
+    'type': type,
+    'classId': classId ?? '',
+    'class': className,
+    'createdBy': createdBy,
+    'kind': isExam ? 'exam' : 'event',
+  };
 }
 
 /// 'yyyy-MM-dd' -> events that day, all-day first then by start.
-Map<String, List<SchoolEvent>> groupEventsByDate(
-  List<SchoolEvent> events,
-) {
+Map<String, List<SchoolEvent>> groupEventsByDate(List<SchoolEvent> events) {
   final grouped = <String, List<SchoolEvent>>{};
   for (final event in events) {
     (grouped[dateKey(event.date)] ??= []).add(event);
@@ -466,7 +477,8 @@ class TeachingData {
       await NotificationsService.instance.notifyClass(
         classId: saved.classId,
         title: 'New Homework',
-        body: '${saved.subject}: ${saved.title}'
+        body:
+            '${saved.subject}: ${saved.title}'
             '${saved.dueDate == null ? '' : ' (due ${dateKey(saved.dueDate!)})'}',
         type: 'homework',
         relatedId: saved.id,
@@ -507,9 +519,7 @@ class TeachingData {
     return [for (final row in rows) TimetableEntry.fromRow(row)];
   }
 
-  static Future<TimetableEntry> saveTimetableEntry(
-    TimetableEntry entry,
-  ) async {
+  static Future<TimetableEntry> saveTimetableEntry(TimetableEntry entry) async {
     final payload = {
       'class_id': entry.classId,
       'day_of_week': entry.dayOfWeek,
@@ -568,9 +578,7 @@ class TeachingData {
       'id, class_id, subject, exam_date, start_time, end_time, '
       'room, exam_type, classes(name)';
 
-  static Future<List<ExamItem>> examsForClasses(
-    List<String> classIds,
-  ) async {
+  static Future<List<ExamItem>> examsForClasses(List<String> classIds) async {
     if (classIds.isEmpty) return const [];
     final rows = await _db
         .from('exams')
@@ -683,7 +691,8 @@ class TeachingData {
 /// to each of their assigned classes. Never throws.
 Future<void> _notifyEvent(SchoolEvent event) async {
   final service = NotificationsService.instance;
-  final body = '${event.title} on ${dateKey(event.date)}'
+  final body =
+      '${event.title} on ${dateKey(event.date)}'
       '${event.location.isEmpty ? '' : ' at ${event.location}'}';
   try {
     if (event.classId != null && event.classId!.isNotEmpty) {

@@ -1,5 +1,5 @@
 {
   "projects": {
-    "default": "REPLACE_WITH_PHINTECH_FIREBASE_PROJECT_ID"
+    "default": "phintech-school-lms"
   }
 }

@@ -1,0 +1,49 @@
+# Deploy Phintech (Flutter web) to Firebase Hosting on every push to main.
+# This replaces the default workflow that `firebase init hosting:github`
+# creates, because the default one does NOT build Flutter — it would deploy
+# an empty/placeholder build/web folder.
+#
+# Project: phintech-school-lms
+# Secret: created automatically by `firebase init hosting:github` as
+# FIREBASE_SERVICE_ACCOUNT_PHINTECH_SCHOOL_LMS. If your secret has a
+# different name, change only the firebaseServiceAccount line below.
+
+name: Deploy to Firebase Hosting on merge
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build_and_deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.50.3"
+          channel: stable
+          cache: true
+
+      - name: Generate app icons from school logo
+        run: |
+          python3 -m pip install --quiet Pillow
+          python3 tools/generate_icons.py
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build web (release)
+        run: flutter build web --release --base-href /
+
+      - name: Deploy to Firebase Hosting
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_PHINTECH_SCHOOL_LMS }}
+          channelId: live
+          projectId: phintech-school-lms

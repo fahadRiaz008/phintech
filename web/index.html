@@ -39,21 +39,10 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
 </head>
 <body>
-  <!-- Loading screen: pixel-matched to the Flutter SplashView
-       (same gradient, logo box, text sizes) so an installed PWA
-       opens straight on the original splash with no resizing. -->
-  <style>html,body{margin:0;padding:0;height:100%;background:#0E7C86;overflow:hidden}</style>
-  <div id="phintech-loader" style="position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(135deg,#0E7C86,#155E75);color:#fff;font-family:Poppins,system-ui,sans-serif;z-index:9999">
-    <div style="width:125px;height:125px;padding:18px;box-sizing:border-box;background:#fff;border-radius:36px;box-shadow:0 12px 30px rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center">
-      <img src="icons/Icon-192.png" alt="Phintech" style="width:100%;height:100%;object-fit:contain">
-    </div>
-    <div style="font-size:29px;font-weight:900;letter-spacing:3px;margin-top:28px">PHINTECH</div>
-    <div style="font-size:11px;font-weight:600;letter-spacing:4px;margin-top:5px">S C H O O L</div>
-    <div style="font-size:13px;letter-spacing:1px;opacity:.86;margin-top:18px">Learn \u2022 Grow \u2022 Succeed</div>
-    <div style="width:22px;height:22px;margin-top:35px;border:2px solid rgba(255,255,255,.35);border-top-color:rgba(255,255,255,.82);border-radius:50%;animation:phintech-spin .9s linear infinite"></div>
-    <div style="position:absolute;bottom:28px;left:0;right:0;text-align:center;font-size:11px;letter-spacing:.8px;opacity:.7">Empowering Young Minds</div>
-    <style>@keyframes phintech-spin{to{transform:rotate(360deg)}}</style>
-  </div>
+  <!-- No HTML loading splash: plain teal background only, so the
+       first thing seen is the original Flutter SplashView.
+       (Fahad: extra splashes removed.) -->
+  <style>html,body{margin:0;padding:0;height:100%;overflow:hidden;background:linear-gradient(135deg,#0E7C86,#155E75)}</style>
   <style>
     @keyframes phintech-install-in{from{opacity:0;transform:translate(-50%,18px)}to{opacity:1;transform:translate(-50%,0)}}
     @keyframes phintech-install-glow{0%,100%{box-shadow:0 10px 28px rgba(0,0,0,.28)}50%{box-shadow:0 10px 36px rgba(255,255,255,.35)}}
@@ -74,10 +63,6 @@
     </span>
   </button>
   <script>
-    window.addEventListener('flutter-first-frame', function () {
-      var el = document.getElementById('phintech-loader');
-      if (el) el.remove();
-    });
     // PWA install button: splash screen + mobile width only.
     // Flutter calls window.phintechSetInstallAllowed(true) while
     // the splash screen is mounted and (false) when leaving it,

@@ -31,9 +31,12 @@ void main() {
     expect(html, contains('window.phintechTriggerInstall'));
     expect(html, contains('window.phintechIsInstalled'));
 
-    // Loader pixel-matched to Flutter splash: no resize steps.
-    expect(html, contains('width:125px;height:125px'));
-    expect(html, contains('PHINTECH'));
+    // No HTML loading splash at all: plain teal background only,
+    // so only the original Flutter SplashView is ever seen.
+    expect(html, isNot(contains('phintech-loader')));
+    expect(html, isNot(contains('PHINTECH')));
+    expect(html, isNot(contains(r'\u2022')));
+    expect(html, contains('linear-gradient(135deg,#0E7C86,#155E75)'));
     expect(html, contains('viewport-fit=cover'));
     expect(html, contains('Install App'));
     expect(html, contains('Add Phintech to home screen'));

@@ -8,6 +8,7 @@ import 'package:phintech/login/login_view.dart';
 import 'package:phintech/students_app/views/student_dashboard/std_dashboard_screen.dart';
 import 'package:phintech/teachers_app/utils/AppColors/app_colors.dart';
 import 'package:phintech/teachers_app/views/TeacherDashboard/TeacherDashboard.dart';
+import 'package:phintech/widgets/install_prompt.dart';
 import 'package:phintech/widgets/my_profile_screen.dart';
 import 'package:phintech/widgets/notifications_data.dart';
 import 'package:phintech/widgets/notifications_screen.dart';
@@ -433,6 +434,7 @@ class AuthController extends GetxController {
               textAlign: TextAlign.center,
               style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
             ),
+            const InstallAppButton(),
           ],
         ),
         actions: [

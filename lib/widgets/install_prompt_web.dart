@@ -19,3 +19,18 @@ void setInstallPromptAllowed(bool allowed) {
 bool isInstallPromptVisible() => _phintechInstallVisible().toDart;
 
 bool isInstallPromptBusy() => _phintechInstallBusy().toDart;
+
+@JS('phintechInstallAvailable')
+external JSBoolean _phintechInstallAvailable();
+
+@JS('phintechTriggerInstall')
+external JSBoolean _phintechTriggerInstall();
+
+@JS('phintechIsInstalled')
+external JSBoolean _phintechIsInstalled();
+
+bool isInstallAvailable() => _phintechInstallAvailable().toDart;
+
+bool triggerInstall() => _phintechTriggerInstall().toDart;
+
+bool isAppInstalled() => _phintechIsInstalled().toDart;

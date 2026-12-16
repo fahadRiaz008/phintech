@@ -25,9 +25,18 @@ void main() {
     );
     expect(html, contains('appinstalled'));
 
-    // Pretty splash button: logo, title, subtitle.
-    expect(html, contains('Install Phintech App'));
-    expect(html, contains('Add to your home screen'));
+    // Medium pretty button + About-dialog JS APIs.
+    expect(html, contains('width:min(78vw,264px)'));
+    expect(html, contains('window.phintechInstallAvailable'));
+    expect(html, contains('window.phintechTriggerInstall'));
+    expect(html, contains('window.phintechIsInstalled'));
+
+    // Loader pixel-matched to Flutter splash: no resize steps.
+    expect(html, contains('width:125px;height:125px'));
+    expect(html, contains('PHINTECH'));
+    expect(html, contains('viewport-fit=cover'));
+    expect(html, contains('Install App'));
+    expect(html, contains('Add Phintech to home screen'));
     expect(html, contains('icons/Icon-192.png'));
 
     // Splash can wait for the install dialog choice.
@@ -56,5 +65,14 @@ void main() {
     final dart = File('lib/login/login_view.dart').readAsStringSync();
     expect(dart, isNot(contains('install_prompt')));
     expect(dart, isNot(contains('setInstallPromptAllowed')));
+  });
+  test('About Phintech has the install button', () {
+    final auth =
+        File('lib/students_app/Controllers/auth_controller.dart')
+            .readAsStringSync();
+    expect(auth, contains('InstallAppButton'));
+    final prompt = File('lib/widgets/install_prompt.dart').readAsStringSync();
+    expect(prompt, contains('App installed'));
+    expect(prompt, contains('width: 240'));
   });
 }

@@ -20,6 +20,7 @@
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="description" content="Phintech School LMS — Admin, Teacher and Student dashboards.">
   <meta name="theme-color" content="#0E7C86">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
@@ -38,31 +39,39 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
 </head>
 <body>
-  <!-- Branded loading screen while Flutter web downloads. -->
-  <div id="phintech-loader" style="position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(135deg,#0E7C86,#155E75);color:#fff;font-family:system-ui,sans-serif;z-index:9999">
-    <img src="icons/Icon-192.png" alt="Phintech" width="96" height="96" style="border-radius:24px;background:#fff;padding:8px">
-    <div style="font-size:28px;font-weight:800;margin-top:18px">Phintech</div>
-    <div style="opacity:.85;margin-top:4px">School LMS</div>
-    <div style="width:42px;height:42px;margin-top:26px;border:4px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:phintech-spin .9s linear infinite"></div>
+  <!-- Loading screen: pixel-matched to the Flutter SplashView
+       (same gradient, logo box, text sizes) so an installed PWA
+       opens straight on the original splash with no resizing. -->
+  <style>html,body{margin:0;padding:0;height:100%;background:#0E7C86;overflow:hidden}</style>
+  <div id="phintech-loader" style="position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(135deg,#0E7C86,#155E75);color:#fff;font-family:Poppins,system-ui,sans-serif;z-index:9999">
+    <div style="width:125px;height:125px;padding:18px;box-sizing:border-box;background:#fff;border-radius:36px;box-shadow:0 12px 30px rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center">
+      <img src="icons/Icon-192.png" alt="Phintech" style="width:100%;height:100%;object-fit:contain">
+    </div>
+    <div style="font-size:29px;font-weight:900;letter-spacing:3px;margin-top:28px">PHINTECH</div>
+    <div style="font-size:11px;font-weight:600;letter-spacing:4px;margin-top:5px">S C H O O L</div>
+    <div style="font-size:13px;letter-spacing:1px;opacity:.86;margin-top:18px">Learn \u2022 Grow \u2022 Succeed</div>
+    <div style="width:22px;height:22px;margin-top:35px;border:2px solid rgba(255,255,255,.35);border-top-color:rgba(255,255,255,.82);border-radius:50%;animation:phintech-spin .9s linear infinite"></div>
+    <div style="position:absolute;bottom:28px;left:0;right:0;text-align:center;font-size:11px;letter-spacing:.8px;opacity:.7">Empowering Young Minds</div>
     <style>@keyframes phintech-spin{to{transform:rotate(360deg)}}</style>
   </div>
   <style>
     @keyframes phintech-install-in{from{opacity:0;transform:translate(-50%,18px)}to{opacity:1;transform:translate(-50%,0)}}
     @keyframes phintech-install-glow{0%,100%{box-shadow:0 10px 28px rgba(0,0,0,.28)}50%{box-shadow:0 10px 36px rgba(255,255,255,.35)}}
-    #phintech-install{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:78px;z-index:10000;align-items:center;gap:12px;background:linear-gradient(135deg,#ffffff,#e6f4f6);color:#0B5563;border:1px solid rgba(255,255,255,.7);border-radius:999px;padding:9px 20px 9px 10px;font-family:system-ui,sans-serif;cursor:pointer;animation:phintech-install-in .55s ease-out,phintech-install-glow 2.4s ease-in-out .6s infinite}
-    #phintech-install img{width:40px;height:40px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(14,124,134,.25)}
+    #phintech-install{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:76px;z-index:10000;width:min(78vw,264px);height:56px;align-items:center;gap:12px;background:#ffffff;color:#0B5563;border:none;border-radius:18px;padding:0 16px 0 9px;font-family:Poppins,system-ui,sans-serif;cursor:pointer;box-shadow:0 14px 32px rgba(4,47,56,.35);animation:phintech-install-in .5s ease-out}
+    #phintech-install .phintech-install-chip{flex:none;width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#0E7C86,#155E75);display:flex;align-items:center;justify-content:center}
     #phintech-install .phintech-install-text{text-align:left;line-height:1.15}
-    #phintech-install .phintech-install-title{font-size:15px;font-weight:800;color:#0E7C86}
-    #phintech-install .phintech-install-sub{font-size:11px;font-weight:600;color:#155E75;opacity:.75}
+    #phintech-install .phintech-install-title{font-size:15px;font-weight:800;color:#0B5563}
+    #phintech-install .phintech-install-sub{font-size:11px;font-weight:600;color:#5B7A80}
     #phintech-install svg{flex:none}
   </style>
   <button id="phintech-install" aria-label="Install Phintech App">
-    <img src="icons/Icon-192.png" alt="">
-    <span class="phintech-install-text">
-      <span class="phintech-install-title">Install Phintech App</span><br>
-      <span class="phintech-install-sub">Add to your home screen</span>
+    <span class="phintech-install-chip">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11"/><path d="m6.5 10.5 5.5 5.5 5.5-5.5"/><path d="M4 20h16"/></svg>
     </span>
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0E7C86" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m6 11 6 6 6-6"/><path d="M4 21h16"/></svg>
+    <span class="phintech-install-text">
+      <span class="phintech-install-title">Install App</span><br>
+      <span class="phintech-install-sub">Add Phintech to home screen</span>
+    </span>
   </button>
   <script>
     window.addEventListener('flutter-first-frame', function () {
@@ -101,9 +110,9 @@
       deferredInstallPrompt = e;
       refreshInstallButton();
     });
-    document.getElementById('phintech-install').onclick = function () {
+    function triggerInstall() {
       var promptEvent = deferredInstallPrompt;
-      if (!promptEvent) return;
+      if (!promptEvent) return false;
       deferredInstallPrompt = null;
       installBusy = true;
       refreshInstallButton();
@@ -111,6 +120,18 @@
       // Splash waits while this dialog is open, then continues.
       promptEvent.userChoice.then(function () { installBusy = false; },
         function () { installBusy = false; });
+      return true;
+    }
+    document.getElementById('phintech-install').onclick = triggerInstall;
+    // About Phintech dialog (Flutter) uses these.
+    window.phintechInstallAvailable = function () {
+      return !!deferredInstallPrompt && !installDone;
+    };
+    window.phintechTriggerInstall = triggerInstall;
+    window.phintechIsInstalled = function () {
+      return installDone ||
+        window.matchMedia('(display-mode: standalone)').matches ||
+        window.navigator.standalone === true;
     };
     window.addEventListener('appinstalled', function () {
       installDone = true;
